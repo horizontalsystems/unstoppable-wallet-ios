@@ -1,9 +1,13 @@
 import SwiftUI
 
-struct CheckBoxView: View {
+public struct CheckBoxView: View {
     let checked: Bool
 
-    var body: some View {
+    public init(checked: Bool) {
+        self.checked = checked
+    }
+
+    public var body: some View {
         ZStack {
             if checked {
                 ThemeImage("done_e_filled_full", size: .iconSize24, colorStyle: .brand)

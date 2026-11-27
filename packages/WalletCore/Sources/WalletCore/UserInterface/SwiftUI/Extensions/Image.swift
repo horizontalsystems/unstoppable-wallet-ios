@@ -22,7 +22,7 @@ extension Image {
             .frame(size: size)
     }
 
-    static var disclosureIcon: some View {
+    public static var disclosureIcon: some View {
         Image("arrow_b_right").icon(size: CGFloat.iconSize20)
     }
 

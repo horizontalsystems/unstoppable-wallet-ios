@@ -1,7 +1,7 @@
 import Foundation
 import MarketKit
 
-public class SwapFinalQuote {
+open class SwapFinalQuote {
     private let expectedBuyAmount: Decimal
     private let slippage: Decimal?
     public let recipient: String?
@@ -81,15 +81,15 @@ public class SwapFinalQuote {
         isEstimateOnly ? UnsupportedExecutable() : buildExecutable(tokenIn: tokenIn)
     }
 
-    func buildExecutable(tokenIn _: Token) -> ISwapExecutable {
+    open func buildExecutable(tokenIn _: Token) -> ISwapExecutable {
         UnsupportedExecutable()
     }
 
-    func feeFields(baseToken _: Token, currency _: Currency, baseTokenRate _: Decimal?) -> [SendField] {
+    open func feeFields(baseToken _: Token, currency _: Currency, baseTokenRate _: Decimal?) -> [SendField] {
         []
     }
 
-    func cautions(baseToken: Token) -> [CautionNew] {
+    open func cautions(baseToken: Token) -> [CautionNew] {
         var cautions = [CautionNew]()
 
         if let transactionError, let caution = caution(transactionError: transactionError, baseToken: baseToken) {
@@ -99,7 +99,7 @@ public class SwapFinalQuote {
         return cautions
     }
 
-    func caution(transactionError _: Error, baseToken _: Token) -> CautionNew? {
+    open func caution(transactionError _: Error, baseToken _: Token) -> CautionNew? {
         nil
     }
 

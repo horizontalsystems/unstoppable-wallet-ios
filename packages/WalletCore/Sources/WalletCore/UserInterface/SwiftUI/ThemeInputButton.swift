@@ -2,13 +2,13 @@ import SwiftUI
 import UIKit
 
 @MainActor
-struct ThemeInputButton: Identifiable {
+public struct ThemeInputButton: Identifiable {
     enum Kind {
         case icon(String)
         case text(String)
     }
 
-    let id: String
+    public let id: String
     let kind: Kind
     let identifier: String?
     let action: @MainActor () -> Void
@@ -28,7 +28,7 @@ struct ThemeInputButton: Identifiable {
         ThemeInputButton(id: text, kind: .text(text), identifier: identifier, action: action)
     }
 
-    static func paste(identifier: String? = nil, onPaste: @escaping @MainActor (String) -> Void) -> ThemeInputButton {
+    public static func paste(identifier: String? = nil, onPaste: @escaping @MainActor (String) -> Void) -> ThemeInputButton {
         .text("button.paste".localized, identifier: identifier) {
             if let string = UIPasteboard.general.string {
                 onPaste(string)
@@ -60,7 +60,7 @@ struct ThemeInputButton: Identifiable {
         }
     }
 
-    static func shortcuts(isEmpty: Bool, whenEmpty: [ThemeInputButton], deleteIdentifier: String? = nil, onDelete: @escaping @MainActor () -> Void) -> [ThemeInputButton] {
+    public static func shortcuts(isEmpty: Bool, whenEmpty: [ThemeInputButton], deleteIdentifier: String? = nil, onDelete: @escaping @MainActor () -> Void) -> [ThemeInputButton] {
         isEmpty ? whenEmpty : [.delete(identifier: deleteIdentifier, action: onDelete)]
     }
 

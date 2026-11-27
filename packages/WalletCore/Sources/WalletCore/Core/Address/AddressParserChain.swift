@@ -5,7 +5,7 @@ import RxCocoa
 import RxRelay
 import RxSwift
 
-protocol IAddressParserItem: AnyObject {
+public protocol IAddressParserItem: AnyObject {
     var blockchainType: BlockchainType { get }
     func handle(address: String) -> Single<Address>
     func isValid(address: String) -> Single<Bool>

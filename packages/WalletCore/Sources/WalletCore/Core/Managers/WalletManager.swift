@@ -98,7 +98,7 @@ extension WalletManager {
         handle(newWallets: wallets, deletedWallets: [])
     }
 
-    func save(enabledWallets: [EnabledWallet]) {
+    public func save(enabledWallets: [EnabledWallet]) {
         storage.handle(newEnabledWallets: enabledWallets)
         reloadWallets()
     }

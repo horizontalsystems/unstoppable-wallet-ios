@@ -2,11 +2,11 @@ import Kingfisher
 import MarketKit
 import SwiftUI
 
-struct NodeNetworkView: View {
+public struct NodeNetworkView: View {
     @StateObject private var viewModel: NodeNetworkViewModel
     @Binding private var isPresented: Bool
 
-    init(blockchain: Blockchain, isPresented: Binding<Bool>) {
+    public init(blockchain: Blockchain, isPresented: Binding<Bool>) {
         _viewModel = .init(wrappedValue: NodeNetworkViewModel(blockchain: blockchain))
         _isPresented = isPresented
     }
@@ -16,7 +16,7 @@ struct NodeNetworkView: View {
         "\(viewModel.blockchain.type.uid)_network"
     }
 
-    var body: some View {
+    public var body: some View {
         ThemeNavigationStack {
             ThemeView {
                 BottomGradientWrapper {

@@ -1,6 +1,6 @@
 import MarketKit
 
-protocol IAddTokenBlockchainService {
+public protocol IAddTokenBlockchainService {
     var placeholder: String { get }
     func validate(reference: String) throws
     func tokenQuery(reference: String) -> TokenQuery

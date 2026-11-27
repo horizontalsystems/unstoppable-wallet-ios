@@ -49,7 +49,7 @@ public class SpamWrapper {
         }
     }
 
-    func spamManager(source: TransactionSource) -> SpamManager? {
+    public func spamManager(source: TransactionSource) -> SpamManager? {
         guard let accountId = accountManager.activeAccount?.id else {
             return nil
         }

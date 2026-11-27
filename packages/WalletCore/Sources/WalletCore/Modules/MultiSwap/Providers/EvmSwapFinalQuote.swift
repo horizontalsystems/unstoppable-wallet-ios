@@ -52,7 +52,7 @@ public class EvmSwapFinalQuote: SwapFinalQuote {
         super.canSwap && gasPrice != nil && evmFeeData != nil && transactionData != nil
     }
 
-    override func buildExecutable(tokenIn: Token) -> ISwapExecutable {
+    override public func buildExecutable(tokenIn: Token) -> ISwapExecutable {
         EvmExecutable(
             token: tokenIn,
             transactionData: transactionData,
@@ -64,7 +64,7 @@ public class EvmSwapFinalQuote: SwapFinalQuote {
         )
     }
 
-    override func caution(transactionError: Error, baseToken: Token) -> CautionNew? {
+    override public func caution(transactionError: Error, baseToken: Token) -> CautionNew? {
         EvmSendHelper.caution(transactionError: transactionError, feeToken: baseToken)
     }
 
@@ -80,7 +80,7 @@ public class EvmSwapFinalQuote: SwapFinalQuote {
         return fields
     }
 
-    override func feeFields(baseToken: Token, currency: Currency, baseTokenRate: Decimal?) -> [SendField] {
+    override public func feeFields(baseToken: Token, currency: Currency, baseTokenRate: Decimal?) -> [SendField] {
         EvmSendHelper.feeFields(evmFeeData: evmFeeData, gasPrice: gasPrice, feeToken: baseToken, currency: currency, feeTokenRate: baseTokenRate)
     }
 }

@@ -2,11 +2,11 @@ import BitcoinCore
 import MarketKit
 
 open class Address: Equatable {
-    let raw: String
+    public let raw: String
     let domain: String?
-    let blockchainType: BlockchainType?
+    public let blockchainType: BlockchainType?
 
-    init(raw: String, domain: String? = nil, blockchainType: BlockchainType? = nil) {
+    public init(raw: String, domain: String? = nil, blockchainType: BlockchainType? = nil) {
         self.raw = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         self.domain = domain?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.blockchainType = blockchainType

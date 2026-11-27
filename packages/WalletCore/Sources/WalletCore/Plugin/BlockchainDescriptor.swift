@@ -39,7 +39,7 @@ public struct BlockchainDescriptor {
         self.init(type: type, family: family, order: .max)
     }
 
-    init(
+    public init(
         type: BlockchainType,
         family: String,
         order: Int = .max,

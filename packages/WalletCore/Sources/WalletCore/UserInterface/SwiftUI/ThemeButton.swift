@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ThemeButton: View {
+public struct ThemeButton: View {
     let text: String
     var icon: String?
     var iconColorStyle: ColorStyle?
@@ -14,6 +14,28 @@ struct ThemeButton: View {
 
     @Environment(\.layoutDirection) var layoutDirection
 
+    public init(
+        text: String,
+        icon: String? = nil,
+        iconColorStyle: ColorStyle? = nil,
+        spinner: Bool = false,
+        progress: Double? = nil,
+        style: ThemeButton.Style = .primary,
+        mode: ThemeButton.Mode = .solid,
+        size: ThemeButton.Size = .medium,
+        action: @escaping () -> Void
+    ) {
+        self.text = text
+        self.icon = icon
+        self.iconColorStyle = iconColorStyle
+        self.spinner = spinner
+        self.progress = progress
+        self.style = style
+        self.mode = mode
+        self.size = size
+        self.action = action
+    }
+
     /// with an icon, the icon + text block sits this far toward the leading edge; the paddings stay symmetric
     private static let iconContentShift: CGFloat = .margin4
 
@@ -26,7 +48,7 @@ struct ThemeButton: View {
         return layoutDirection == .rightToLeft ? Self.iconContentShift : -Self.iconContentShift
     }
 
-    var body: some View {
+    public var body: some View {
         Button(action: action) {
             HStack(spacing: size.iconSpacing) {
                 if let progress {
@@ -76,17 +98,17 @@ struct ThemeButton: View {
 }
 
 extension ThemeButton {
-    enum Style {
+    public enum Style {
         case primary
         case secondary
     }
 
-    enum Mode {
+    public enum Mode {
         case solid
         case transparent
     }
 
-    enum Size {
+    public enum Size {
         case medium
         case small
 

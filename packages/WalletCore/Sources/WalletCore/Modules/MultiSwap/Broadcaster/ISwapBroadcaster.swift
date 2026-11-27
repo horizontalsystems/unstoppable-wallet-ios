@@ -6,7 +6,11 @@ public protocol ISwapExecutable {}
 public protocol IPrepared {}
 
 public struct DirectPrepared: IPrepared {
-    let executable: ISwapExecutable
+    public let executable: ISwapExecutable
+
+    public init(executable: ISwapExecutable) {
+        self.executable = executable
+    }
 }
 
 public struct BroadcastResult {

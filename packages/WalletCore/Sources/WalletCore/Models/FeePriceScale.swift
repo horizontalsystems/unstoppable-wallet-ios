@@ -1,6 +1,6 @@
 import Foundation
 
-enum FeePriceScale {
+public enum FeePriceScale {
     case satoshi
     case gwei
     case nAvax

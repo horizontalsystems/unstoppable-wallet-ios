@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum ThemeListStyle {
+public enum ThemeListStyle {
     case lawrence
     case bordered
     // same as .bordered but without row separators
@@ -82,7 +82,7 @@ extension EnvironmentValues {
     }
 }
 
-extension View {
+public extension View {
     func themeListStyle(_ themeListStyle: ThemeListStyle) -> some View {
         environment(\.themeListStyle, themeListStyle)
     }

@@ -4,18 +4,18 @@ import MarketKit
 /// the app's registry file gives it to a plugin through the plugin's initializer. The context gives access to
 /// accounts (`accountManager`), and so to their seed material: a plugin handles it under `docs/CRYPTO_GUIDELINES.md`.
 public final class PluginContext {
-    let marketKit: MarketKit.Kit
-    let walletManager: WalletManager
-    let coinManager: CoinManager
-    let accountManager: AccountManager
-    let restoreStateManager: RestoreStateManager
-    let restoreSettingsManager: RestoreSettingsManager
-    let testNetManager: TestNetManager
-    let blockchainSettingsStorage: BlockchainSettingsStorage
-    let spamWrapper: SpamWrapper
-    let autoEnableTokensOnReceive: Bool
+    public let marketKit: MarketKit.Kit
+    public let walletManager: WalletManager
+    public let coinManager: CoinManager
+    public let accountManager: AccountManager
+    public let restoreStateManager: RestoreStateManager
+    public let restoreSettingsManager: RestoreSettingsManager
+    public let testNetManager: TestNetManager
+    public let blockchainSettingsStorage: BlockchainSettingsStorage
+    public let spamWrapper: SpamWrapper
+    public let autoEnableTokensOnReceive: Bool
     /// The app's label, used by kits to name their on-disk data.
-    let appLabel: String
+    public let appLabel: String
 
     private weak var attachedAdapterManager: AdapterManager?
 
@@ -39,7 +39,7 @@ public final class PluginContext {
 
     /// Not available inside `bootstrap(context:)`: `Core` creates the adapter manager after the plugins are
     /// bootstrapped. A plugin keeps the context and reads this later.
-    var adapterManager: AdapterManager {
+    public var adapterManager: AdapterManager {
         guard let attachedAdapterManager else {
             preconditionFailure("adapterManager is not attached yet, or Core was released")
         }

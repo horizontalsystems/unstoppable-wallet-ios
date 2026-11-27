@@ -18,12 +18,12 @@ public class CoinManager {
 
 /// The token-lookup seam converters depend on. Mirrors Android's ICoinManager and lets
 /// a converter be tested without standing up MarketKit and the wallet manager.
-protocol ICoinManager {
+public protocol ICoinManager {
     func token(query: TokenQuery) throws -> Token?
 }
 
 extension CoinManager: ICoinManager {
-    func token(query: TokenQuery) throws -> Token? {
+    public func token(query: TokenQuery) throws -> Token? {
         try marketKit.token(query: query) ?? customToken(query: query)
     }
 }

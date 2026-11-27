@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct InputTextView: View {
+public struct InputTextView: View {
     var placeholder: String = ""
     var multiline: Bool
     var font: Font
@@ -21,7 +21,7 @@ struct InputTextView: View {
 
     var isValidText: ((String) -> Bool)?
 
-    init(placeholder: String = "", multiline: Bool = false, font: Font = .themeBody, text: Binding<String>, secured: Binding<Bool> = .constant(false), isValidText: ((String) -> Bool)? = nil) {
+    public init(placeholder: String = "", multiline: Bool = false, font: Font = .themeBody, text: Binding<String>, secured: Binding<Bool> = .constant(false), isValidText: ((String) -> Bool)? = nil) {
         self.placeholder = placeholder
         self.multiline = multiline
         self.font = font
@@ -31,7 +31,7 @@ struct InputTextView: View {
         self.isValidText = isValidText
     }
 
-    var body: some View {
+    public var body: some View {
         let view = editView()
             .font(font)
             .tint(.themeInputFieldTintColor)

@@ -35,7 +35,7 @@ public enum AccountType: Identifiable {
         self
     }
 
-    var mnemonicSeed: Data? {
+    public var mnemonicSeed: Data? {
         switch self {
         case let .mnemonic(words, salt, bip39Compliant):
             return bip39Compliant

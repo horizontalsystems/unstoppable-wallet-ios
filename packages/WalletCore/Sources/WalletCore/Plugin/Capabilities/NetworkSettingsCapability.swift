@@ -3,18 +3,25 @@ import MarketKit
 import SwiftUI
 
 /// A row the plugin adds to the Blockchain settings screen.
-struct NetworkSettingsItem {
-    let blockchainType: BlockchainType
+public struct NetworkSettingsItem {
+    public let blockchainType: BlockchainType
     /// The current node or source name, shown as the row's subtitle.
-    let title: String
+    public let title: String
     /// Sent with page `.blockchainSettings` when the row is opened.
-    let openStatEvent: StatEvent?
+    public let openStatEvent: StatEvent?
     /// The screen the row opens.
-    let destination: (Blockchain, Binding<Bool>) -> AnyView
+    public let destination: (Blockchain, Binding<Bool>) -> AnyView
+
+    public init(blockchainType: BlockchainType, title: String, openStatEvent: StatEvent?, destination: @escaping (Blockchain, Binding<Bool>) -> AnyView) {
+        self.blockchainType = blockchainType
+        self.title = title
+        self.openStatEvent = openStatEvent
+        self.destination = destination
+    }
 }
 
 /// Supplies the node-network handlers and the Blockchain settings rows of the plugin's blockchains.
-protocol NetworkSettingsCapability: BlockchainPlugin {
+public protocol NetworkSettingsCapability: BlockchainPlugin {
     /// A constant: read before `bootstrap`, from an un-bootstrapped instance.
     var nodeNetworkHandlers: [NodeNetworkHandlerProvider.Type] { get }
     /// Called on the main thread.

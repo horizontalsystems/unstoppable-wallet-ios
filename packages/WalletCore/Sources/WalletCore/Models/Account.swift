@@ -19,7 +19,7 @@ public class Account: Identifiable {
         self.fileBackedUp = fileBackedUp
     }
 
-    var watchAccount: Bool {
+    public var watchAccount: Bool {
         switch type {
         case .evmAddress, .tronAddress, .tonAddress, .solanaAddress, .stellarAccount, .xrpAddress, .nearAddress, .thorChainAddress, .mayaChainAddress, .btcAddress, .moneroWatchAccount, .zcashViewingKey:
             return true

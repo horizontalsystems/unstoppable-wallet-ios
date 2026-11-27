@@ -9,12 +9,12 @@ open class TransactionRecord: Identifiable {
     let blockHeight: Int?
     let confirmationsThreshold: Int?
     public let date: Date
-    let failed: Bool
+    public let failed: Bool
 
     public internal(set) var spam: Bool
     var paginationRaw: String
 
-    init(source: TransactionSource, uid: String, transactionHash: String, transactionIndex: Int, blockHeight: Int?, confirmationsThreshold: Int?, date: Date, failed: Bool, paginationRaw: String? = nil, spam: Bool = false) {
+    public init(source: TransactionSource, uid: String, transactionHash: String, transactionIndex: Int, blockHeight: Int?, confirmationsThreshold: Int?, date: Date, failed: Bool, paginationRaw: String? = nil, spam: Bool = false) {
         self.source = source
         self.uid = uid
         self.transactionHash = transactionHash
@@ -28,7 +28,7 @@ open class TransactionRecord: Identifiable {
         self.paginationRaw = paginationRaw ?? transactionHash
     }
 
-    public func status(lastBlockHeight: Int?) -> TransactionStatus {
+    open func status(lastBlockHeight: Int?) -> TransactionStatus {
         if failed {
             return .failed
         } else if let blockHeight, let lastBlockHeight {

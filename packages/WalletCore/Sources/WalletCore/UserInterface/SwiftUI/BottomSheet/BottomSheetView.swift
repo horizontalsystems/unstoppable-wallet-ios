@@ -167,3 +167,9 @@ public struct InfoDescription: Identifiable {
         title + description
     }
 }
+
+public extension InfoDescription {
+    init(title: String, description: String) {
+        self.init(title: title, description: description, icon: ThemeImage.book)
+    }
+}

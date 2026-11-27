@@ -1,7 +1,7 @@
 import MarketKit
 
 extension TokenType {
-    var isNative: Bool {
+    public var isNative: Bool {
         switch self {
         case .native, .derived, .addressType: return true
         default: return false

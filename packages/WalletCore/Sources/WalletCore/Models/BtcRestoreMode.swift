@@ -1,11 +1,11 @@
 import MarketKit
 
-enum BtcRestoreMode: String, CaseIterable, Identifiable, Codable {
+public enum BtcRestoreMode: String, CaseIterable, Identifiable, Codable {
     case blockchair
     case hybrid
     case blockchain
 
-    var id: Self {
+    public var id: Self {
         self
     }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ThemeInput<Content: View>: View {
+public struct ThemeInput<Content: View>: View {
     private let kind: ThemeInputKind
     private let state: ThemeInputState
     private let description: String?
@@ -26,7 +26,7 @@ struct ThemeInput<Content: View>: View {
         self.content = content()
     }
 
-    init(
+    public init(
         kind: ThemeInputKind = .field,
         caution: CautionState,
         description: String? = nil,
@@ -60,7 +60,7 @@ struct ThemeInput<Content: View>: View {
         )
     }
 
-    var body: some View {
+    public var body: some View {
         VStack(spacing: .margin8) {
             form
                 // sits behind the content, so it only gets the taps that miss the field and the buttons
@@ -148,7 +148,7 @@ struct ThemeInput<Content: View>: View {
     }
 }
 
-enum ThemeInputKind {
+public enum ThemeInputKind {
     case field
     case area
 }

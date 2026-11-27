@@ -146,11 +146,11 @@ extension BlockchainSettingsStorage {
     }
 
     /// A plugin-owned setting of `blockchainType`, stored under the plugin's own key.
-    func value(blockchainType: BlockchainType, key: String) -> String? {
+    public func value(blockchainType: BlockchainType, key: String) -> String? {
         try? storage.record(blockchainUid: blockchainType.uid, key: key).map(\.value)
     }
 
-    func save(value: String, blockchainType: BlockchainType, key: String) {
+    public func save(value: String, blockchainType: BlockchainType, key: String) {
         let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: key, value: value)
         try? storage.save(record: record)
     }

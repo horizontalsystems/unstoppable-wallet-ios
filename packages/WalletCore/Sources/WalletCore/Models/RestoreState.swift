@@ -1,10 +1,10 @@
 import GRDB
 
-struct RestoreState: Codable {
+public struct RestoreState: Codable {
     let accountId: String
     let blockchainUid: String
-    var shouldRestore: Bool
-    var initialRestored: Bool
+    public var shouldRestore: Bool
+    public var initialRestored: Bool
 
     init(accountId: String, blockchainUid: String, shouldRestore: Bool = false, initialRestored: Bool = false) {
         self.accountId = accountId

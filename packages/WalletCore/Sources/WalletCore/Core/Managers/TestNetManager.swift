@@ -6,7 +6,7 @@ public class TestNetManager {
 
     private let userDefaultsStorage: UserDefaultsStorage
 
-    @PostPublished private(set) var testNetEnabled: Bool
+    @PostPublished public private(set) var testNetEnabled: Bool
 
     public init(userDefaultsStorage: UserDefaultsStorage) {
         self.userDefaultsStorage = userDefaultsStorage

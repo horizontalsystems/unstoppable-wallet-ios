@@ -18,7 +18,7 @@ public struct AppValue {
         self.value = value
     }
 
-    init(tokenName: String, tokenCode: String, tokenDecimals: Int, value: Decimal) {
+    public init(tokenName: String, tokenCode: String, tokenDecimals: Int, value: Decimal) {
         kind = .unknownToken(tokenName: tokenName, tokenCode: tokenCode, tokenDecimals: tokenDecimals)
         self.value = value
     }
@@ -190,7 +190,7 @@ extension AppValue {
 
 extension AppValue: Equatable {}
 
-protocol TransferEventsProvider {
+public protocol TransferEventsProvider {
     var transferEvents: TransferEvents { get }
 }
 
@@ -198,7 +198,7 @@ public struct TransferEvents {
     let incoming: [TransferEvent]
     let outgoing: [TransferEvent]
 
-    init(incoming: [TransferEvent] = [], outgoing: [TransferEvent] = []) {
+    public init(incoming: [TransferEvent] = [], outgoing: [TransferEvent] = []) {
         self.incoming = incoming
         self.outgoing = outgoing
     }
@@ -211,4 +211,9 @@ public struct TransferEvents {
 public struct TransferEvent {
     public let address: String
     public let value: AppValue
+
+    public init(address: String, value: AppValue) {
+        self.address = address
+        self.value = value
+    }
 }

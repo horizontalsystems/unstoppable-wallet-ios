@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum PlaceholderLayoutType {
+public enum PlaceholderLayoutType {
     case upperMiddle
     case middle
 
@@ -43,14 +43,22 @@ struct PlaceholderWrapperViewNew<Content: View>: View {
     }
 }
 
-struct PlaceholderViewNew<Content: View>: View {
+public struct PlaceholderViewNew<Content: View>: View {
     let icon: String
     var title: String?
     var subtitle: String?
     var layoutType: PlaceholderLayoutType = .upperMiddle
     @ViewBuilder var additionalContent: Content
 
-    var body: some View {
+    public init(icon: String, title: String? = nil, subtitle: String? = nil, layoutType: PlaceholderLayoutType = .upperMiddle, @ViewBuilder additionalContent: () -> Content) {
+        self.icon = icon
+        self.title = title
+        self.subtitle = subtitle
+        self.layoutType = layoutType
+        self.additionalContent = additionalContent()
+    }
+
+    public var body: some View {
         PlaceholderWrapperViewNew(layoutType: layoutType) {
             ErrorMessage(icon: icon, title: title, subtitle: subtitle) {
                 additionalContent
@@ -59,7 +67,7 @@ struct PlaceholderViewNew<Content: View>: View {
     }
 }
 
-extension PlaceholderViewNew where Content == EmptyView {
+public extension PlaceholderViewNew where Content == EmptyView {
     init(icon: String, title: String? = nil, subtitle: String? = nil) {
         self.init(icon: icon, title: title, subtitle: subtitle, additionalContent: { EmptyView() })
     }

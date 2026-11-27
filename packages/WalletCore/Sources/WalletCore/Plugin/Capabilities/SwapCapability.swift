@@ -1,7 +1,7 @@
 import MarketKit
 
 /// Supplies the swap pieces of the plugin's blockchains.
-protocol SwapCapability: BlockchainPlugin {
+public protocol SwapCapability: BlockchainPlugin {
     /// A constant: read before `bootstrap`, from an un-bootstrapped instance.
     var swapBroadcasters: [ISwapBroadcasterType.Type] { get }
 

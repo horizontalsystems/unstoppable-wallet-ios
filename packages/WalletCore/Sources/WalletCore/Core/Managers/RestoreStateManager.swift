@@ -9,7 +9,7 @@ public class RestoreStateManager {
 }
 
 extension RestoreStateManager {
-    func restoreState(account: Account, blockchainType: BlockchainType) -> RestoreState {
+    public func restoreState(account: Account, blockchainType: BlockchainType) -> RestoreState {
         (try? storage.restoreState(accountId: account.id, blockchainUid: blockchainType.uid)) ?? RestoreState(accountId: account.id, blockchainUid: blockchainType.uid)
     }
 
@@ -27,7 +27,7 @@ extension RestoreStateManager {
         try? storage.save(restoreState: state)
     }
 
-    func setInitialRestored(account: Account, blockchainType: BlockchainType) {
+    public func setInitialRestored(account: Account, blockchainType: BlockchainType) {
         var state = (try? storage.restoreState(accountId: account.id, blockchainUid: blockchainType.uid)) ?? RestoreState(accountId: account.id, blockchainUid: blockchainType.uid)
         state.initialRestored = true
         try? storage.save(restoreState: state)

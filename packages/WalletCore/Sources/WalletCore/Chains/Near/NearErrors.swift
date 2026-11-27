@@ -18,7 +18,7 @@ enum NearSwapQuoteError: Error, UserFacingError {
 }
 
 extension NearKit.NoEndpointAvailable: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         underlying?.isNoConnection == true ? AppError.noConnection : self
     }
 }

@@ -1,6 +1,6 @@
 /// Identifiers UI tests select by. The names are shared with the Android app's `TestTags`:
 /// the same strings, in snake_case on purpose. The rules for naming and adding a control are in `docs/test-identifiers.md`.
-enum TestTags {
+public enum TestTags {
     static let introCreateWallet = "intro_create_wallet"
     static let introAddExistingWallet = "intro_add_existing_wallet"
     static let introAgreement = "intro_agreement"
@@ -195,9 +195,9 @@ enum TestTags {
     static let enterAddressContacts = "enter_address_contacts"
     static let enterAddressClear = "enter_address_clear"
 
-    static let confirmAmount = "confirm_amount"
-    static let confirmRecipient = "confirm_recipient"
-    static let confirmNetworkFee = "confirm_network_fee"
+    public static let confirmAmount = "confirm_amount"
+    public static let confirmRecipient = "confirm_recipient"
+    public static let confirmNetworkFee = "confirm_network_fee"
     static let confirmSend = "confirm_send"
 
     static let feeSettingsMaxFeeInput = "fee_settings_max_fee_input"

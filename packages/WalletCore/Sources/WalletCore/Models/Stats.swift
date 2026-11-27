@@ -1,6 +1,6 @@
 import MarketKit
 
-enum StatPage: String {
+public enum StatPage: String {
     case aboutApp = "about_app"
     case accountExtendedPrivateKey = "account_extended_private_key"
     case accountExtendedPublicKey = "account_extended_public_key"
@@ -162,7 +162,7 @@ enum StatPage: String {
     case zcashViewingKey = "zcash_viewing_key"
 }
 
-enum StatSection: String {
+public enum StatSection: String {
     case addressFrom = "address_from"
     case addressRecipient = "address_recipient"
     case addressSpender = "address_spender"
@@ -187,7 +187,7 @@ enum StatSection: String {
     case watchlist
 }
 
-enum StatEvent {
+public enum StatEvent {
     case add(entity: StatEntity)
     case addEvmSource(chainUid: String)
     case addMoneroNode(chainUid: String)
@@ -522,7 +522,7 @@ enum StatParam: String {
     case walletType = "wallet_type"
 }
 
-enum StatPremiumTrigger: String {
+public enum StatPremiumTrigger: String {
     case activeAddresses = "active_addresses"
     case banner
     case blockchains
@@ -562,7 +562,7 @@ enum StatPremiumTrigger: String {
     case vipSupport = "vip_support"
 }
 
-enum StatTab: String {
+public enum StatTab: String {
     case markets, balance, transactions, settings
     case coins, overview, news, pairs, platforms, watchlist, sectors, vaults
     case analytics
@@ -570,7 +570,7 @@ enum StatTab: String {
     case privateSend = "private_send", crossPay = "cross_pay"
 }
 
-enum StatSortType: String {
+public enum StatSortType: String {
     case balance
     case name
     case priceChange = "price_change"
@@ -592,7 +592,7 @@ enum StatSortType: String {
     case highestTvl = "highest_tvl"
 }
 
-enum StatPeriod: String {
+public enum StatPeriod: String {
     case hour24 = "24h"
     case day1 = "1d"
     case week1 = "1w"
@@ -608,13 +608,13 @@ enum StatPeriod: String {
     case all
 }
 
-enum StatField: String {
+public enum StatField: String {
     case marketCap = "market_cap"
     case volume
     case price
 }
 
-enum StatMarketTop: String {
+public enum StatMarketTop: String {
     case top100
     case top200
     case top300
@@ -625,7 +625,7 @@ enum StatMarketTop: String {
     case top2500
 }
 
-enum StatEntity: String {
+public enum StatEntity: String {
     case account
     case address
     case all

@@ -4,7 +4,7 @@ import Foundation
 import HsToolKit
 import MarketKit
 
-func stat(page: StatPage, section: StatSection? = nil, event: StatEvent) {
+public func stat(page: StatPage, section: StatSection? = nil, event: StatEvent) {
     guard Core.instance != nil else {
         return
     }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct MultiText: View {
+public struct MultiText: View {
     var eyebrow: CustomStringConvertible?
     var eyebrowBadge: CustomStringConvertible?
     var title: CustomStringConvertible?
@@ -10,7 +10,27 @@ struct MultiText: View {
     var subtitle2: CustomStringConvertible?
     var description: CustomStringConvertible?
 
-    var body: some View {
+    public init(
+        eyebrow: CustomStringConvertible? = nil,
+        eyebrowBadge: CustomStringConvertible? = nil,
+        title: CustomStringConvertible? = nil,
+        badge: CustomStringConvertible? = nil,
+        subtitleBadge: CustomStringConvertible? = nil,
+        subtitle: CustomStringConvertible? = nil,
+        subtitle2: CustomStringConvertible? = nil,
+        description: CustomStringConvertible? = nil
+    ) {
+        self.eyebrow = eyebrow
+        self.eyebrowBadge = eyebrowBadge
+        self.title = title
+        self.badge = badge
+        self.subtitleBadge = subtitleBadge
+        self.subtitle = subtitle
+        self.subtitle2 = subtitle2
+        self.description = description
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: .margin8) {
                 if let eyebrow {

@@ -63,15 +63,15 @@ public class TronSwapFinalQuote: SwapFinalQuote {
         super.canSwap && kind != nil
     }
 
-    override func buildExecutable(tokenIn: Token) -> ISwapExecutable {
+    override public func buildExecutable(tokenIn: Token) -> ISwapExecutable {
         TronExecutable(kind: kind, transferIntent: transferIntent, token: tokenIn)
     }
 
-    override func caution(transactionError: Error, baseToken: Token) -> CautionNew? {
+    override public func caution(transactionError: Error, baseToken: Token) -> CautionNew? {
         TronSendHelper.caution(transactionError: transactionError, feeToken: baseToken)
     }
 
-    override func feeFields(baseToken: Token, currency: Currency, baseTokenRate: Decimal?) -> [SendField] {
+    override public func feeFields(baseToken: Token, currency: Currency, baseTokenRate: Decimal?) -> [SendField] {
         TronSendHelper.feeFields(baseToken: baseToken, totalFees: fees.calculateTotalFees(), fees: fees, currency: currency, feeTokenRate: baseTokenRate)
     }
 }

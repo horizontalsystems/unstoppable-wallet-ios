@@ -10,7 +10,7 @@ import MarketKit
 /// 3. Adapter calls update(records:) for each transactionsSingle/transactionsObservable response
 ///
 /// All operations are serialized in a single queue to ensure consistent cache state.
-final class SpamManager {
+public final class SpamManager {
     private let queue: DispatchQueue
 
     private let accountId: String
@@ -54,7 +54,7 @@ final class SpamManager {
     /// Initialize spam manager: load output cache from DB and process unscanned transactions.
     /// Called once from adapter's init.
     /// Non-blocking — runs in background queue.
-    func initialize(adapter: ITransactionsAdapter) {
+    public func initialize(adapter: ITransactionsAdapter) {
         queue.async { [weak self] in
             self?.performInitialize(adapter: adapter)
         }
@@ -64,7 +64,7 @@ final class SpamManager {
     /// Records are reference types (class), so the caller's original array
     /// retains its order (e.g. descending from evmKit) while .spam is set
     /// by processing in ascending (oldest-first) order internally.
-    func update(records: [TransactionRecord]) {
+    public func update(records: [TransactionRecord]) {
         waitForInitialization()
 
         // Sort ascending for correct spam detection

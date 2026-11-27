@@ -12,11 +12,11 @@ import XrpKit
 // localize converted error via AppError
 // other errors prevented either in the Kit logic or via business logic of the app but need to be shown in debug routine
 
-protocol ConvertibleError {
+public protocol ConvertibleError {
     var convertedError: Error { get }
 }
 
-extension Error {
+public extension Error {
     var convertedError: Error {
         if let error = self as? ConvertibleError {
             return error.convertedError
@@ -28,7 +28,7 @@ extension Error {
 // converted errors
 
 extension NetworkManager.RequestError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         switch self {
         case .noResponse: return AppError.noConnection
         case let .invalidResponse(statusCode, data):
@@ -48,7 +48,7 @@ extension NetworkManager.RequestError: ConvertibleError {
 }
 
 extension Mnemonic.ValidationError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         switch self {
         case let .invalidWords(count: count):
             return AppError.invalidWords(count: count)
@@ -61,7 +61,7 @@ extension Mnemonic.ValidationError: ConvertibleError {
 }
 
 extension ReachabilityManager.ReachabilityError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         switch self {
         case .notReachable: return AppError.noConnection
         }
@@ -69,7 +69,7 @@ extension ReachabilityManager.ReachabilityError: ConvertibleError {
 }
 
 extension EvmKit.Kit.SyncError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         switch self {
         case .noNetworkConnection: return AppError.noConnection
         default: return self
@@ -78,32 +78,32 @@ extension EvmKit.Kit.SyncError: ConvertibleError {
 }
 
 extension EvmKit.Address.ValidationError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         AppError.addressInvalid
     }
 }
 
 extension HodlerPluginError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         AppError.notSupportedByHodler
     }
 }
 
 extension BitcoinCoreErrors.AddressConversionErrors: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         AppError.addressInvalid
     }
 }
 
 extension XrpKit.NoEndpointAvailable: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         underlying?.isNoConnection == true ? AppError.noConnection : self
     }
 }
 
-extension Error {
+public extension Error {
     /// the kits throw NoEndpointAvailable over the last transport error, which Alamofire wraps;
-    /// internal so a chain folder can convert its own kit's NoEndpointAvailable
+    /// public so a chain package can convert its own kit's NoEndpointAvailable
     var isNoConnection: Bool {
         let error = (self as? AFError)?.underlyingError ?? self
 
@@ -120,13 +120,13 @@ extension Error {
 }
 
 extension HsToolKit.WebSocketStateError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         AppError.noConnection
     }
 }
 
 extension EvmKit.JsonRpcResponse.ResponseError: ConvertibleError {
-    var convertedError: Error {
+    public var convertedError: Error {
         switch self {
         case let .rpcError(rpcError):
             if rpcError.message == "insufficient funds for transfer" || rpcError.message.starts(with: "gas required exceeds allowance") {

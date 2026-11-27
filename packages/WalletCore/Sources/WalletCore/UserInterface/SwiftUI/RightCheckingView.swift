@@ -1,13 +1,13 @@
 import SwiftUI
 
-struct RightChecking: ViewModifier {
+public struct RightChecking: ViewModifier {
     @Binding var state: State
 
-    init(state: Binding<State>) {
+    public init(state: Binding<State>) {
         _state = state
     }
 
-    func body(content: Content) -> some View {
+    public func body(content: Content) -> some View {
         HStack(spacing: .margin8) {
             content
 
@@ -21,7 +21,7 @@ struct RightChecking: ViewModifier {
     }
 }
 
-extension RightChecking {
+public extension RightChecking {
     enum State {
         case idle, loading, checked
     }

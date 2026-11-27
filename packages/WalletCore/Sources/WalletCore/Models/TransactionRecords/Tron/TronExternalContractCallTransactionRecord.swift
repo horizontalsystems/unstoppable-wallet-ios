@@ -29,7 +29,7 @@ public class TronExternalContractCallTransactionRecord: TronTransactionRecord, T
         }
     }
 
-    var transferEvents: TransferEvents {
+    public var transferEvents: TransferEvents {
         .init(incoming: incomingEvents, outgoing: outgoingEvents)
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-enum AppError: Error {
+public enum AppError: Error {
     case noConnection
     case invalidResponse(reason: String)
     case binance(reason: BinanceError)
@@ -13,12 +13,12 @@ enum AppError: Error {
     case weakReference
     case unknownError
 
-    enum BinanceError: Error {
+    public enum BinanceError: Error {
         case memoRequired
         case onlyDigitsAllowed
     }
 
-    enum ZcashError: Error {
+    public enum ZcashError: Error {
         case sendToSelf
         case cantCreateKeys
         case noAccountId
@@ -31,7 +31,7 @@ enum AppError: Error {
         case syncRequired
     }
 
-    enum EthereumError: Error {
+    public enum EthereumError: Error {
         case insufficientBalanceWithFee
         case executionReverted(message: String)
         case lowerThanBaseGasLimit
@@ -43,7 +43,7 @@ enum AppError: Error {
 }
 
 extension AppError: LocalizedError {
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .noConnection: return "alert.no_internet".localized
         case let .invalidResponse(reason): return reason

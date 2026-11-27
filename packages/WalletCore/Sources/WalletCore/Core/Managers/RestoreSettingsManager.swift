@@ -13,7 +13,7 @@ public class RestoreSettingsManager {
 }
 
 extension RestoreSettingsManager {
-    func settings(accountId: String, blockchainType: BlockchainType) -> RestoreSettings {
+    public func settings(accountId: String, blockchainType: BlockchainType) -> RestoreSettings {
         let records = storage.restoreSettings(accountId: accountId, blockchainUid: blockchainType.uid)
 
         var settings = RestoreSettings()
@@ -66,7 +66,7 @@ extension RestoreSettingsManager {
     }
 }
 
-enum RestoreSettingType: String {
+public enum RestoreSettingType: String {
     case birthdayHeight = "birthday_height"
     case nearAccountId = "near_account_id"
 
@@ -93,7 +93,7 @@ enum RestoreSettingType: String {
     }
 }
 
-typealias RestoreSettings = [RestoreSettingType: String]
+public typealias RestoreSettings = [RestoreSettingType: String]
 
 extension RestoreSettings {
     var birthdayHeight: Int? {

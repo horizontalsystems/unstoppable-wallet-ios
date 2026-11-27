@@ -1,14 +1,19 @@
 import MarketKit
 
 /// A blockchain whose addresses the watch screen recognises.
-struct WatchAddressSupport {
-    let blockchainType: BlockchainType
+public struct WatchAddressSupport {
+    public let blockchainType: BlockchainType
     /// Position among the watch screen's address parsers; lower is tried first.
-    let priority: Int
+    public let priority: Int
+
+    public init(blockchainType: BlockchainType, priority: Int) {
+        self.blockchainType = blockchainType
+        self.priority = priority
+    }
 }
 
 /// Supplies the account rules of the plugin's blockchains: token support and watch accounts.
-protocol AccountCapability: BlockchainPlugin {
+public protocol AccountCapability: BlockchainPlugin {
     /// nil when the token is not on one of the plugin's blockchains. Pure; called on any thread.
     func supports(accountType: AccountType, token: Token) -> Bool?
     /// A constant.

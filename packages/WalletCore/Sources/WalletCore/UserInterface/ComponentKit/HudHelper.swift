@@ -8,7 +8,7 @@ public class HudHelper {
     }
 }
 
-extension HudHelper {
+public extension HudHelper {
     enum BannerType {
         static let waitingForSessionKey = "waiting_for_session"
 

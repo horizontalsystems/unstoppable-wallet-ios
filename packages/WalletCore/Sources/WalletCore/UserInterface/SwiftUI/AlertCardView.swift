@@ -1,14 +1,14 @@
 import SwiftUI
 
-struct AlertCardView: View {
-    static let defaultIcon = "warning_filled"
+public struct AlertCardView: View {
+    public static let defaultIcon = "warning_filled"
     private let iconName: String
     private let title: String?
     private let text: ThemeText.TextType
     private let type: CardType
     private let style: Style
 
-    init(_ item: AlertCardViewItem) {
+    public init(_ item: AlertCardViewItem) {
         iconName = item.icon
         title = item.style == .inline ? nil : (item.title ?? item.type.defaultTitle)
         text = item.text
@@ -24,7 +24,7 @@ struct AlertCardView: View {
         self.style = style
     }
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .center, spacing: 8) {
             if let title {
                 titleView(title: title)
@@ -66,7 +66,7 @@ struct AlertCardView: View {
     }
 }
 
-extension AlertCardView {
+public extension AlertCardView {
     enum CardType: Equatable {
         case regular
         case caution
@@ -131,14 +131,14 @@ extension AlertCardView {
     }
 }
 
-struct AlertCardViewItem: Equatable {
+public struct AlertCardViewItem: Equatable {
     let icon: String
     let title: String?
     let text: ThemeText.TextType
     let type: AlertCardView.CardType
     let style: AlertCardView.Style
 
-    init(icon: String = AlertCardView.defaultIcon, title: String? = nil, text: String, type: AlertCardView.CardType = .caution, style: AlertCardView.Style = .structured) {
+    public init(icon: String = AlertCardView.defaultIcon, title: String? = nil, text: String, type: AlertCardView.CardType = .caution, style: AlertCardView.Style = .structured) {
         self.init(icon: icon, title: title, text: .plain(text), type: type, style: style)
     }
 
