@@ -438,7 +438,6 @@ extension MultiSwapSendHandler {
         case noSolanaAdapter
         case noXrpAdapter
         case noTonAdapter
-        case noNearAdapter
 
         case unsupportedTokenIn
         case unsupportedTokenOut

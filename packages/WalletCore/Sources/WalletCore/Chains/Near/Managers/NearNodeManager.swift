@@ -4,6 +4,10 @@ import MarketKit
 import NearKit
 
 public class NearNodeManager {
+    // stored keys: values must not change
+    private static let mainNetKey = "near-node"
+    private static let testNetKey = "near-node-testnet"
+
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let nodeUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
 
@@ -24,7 +28,7 @@ extension NearNodeManager {
     func node(network: NearKit.Network) -> NearNode {
         let nodes = allNodes(network: network)
 
-        if let urlString = blockchainSettingsStorage.nearNodeUrl(blockchainType: .near, testNet: !network.isMainNet),
+        if let urlString = blockchainSettingsStorage.value(blockchainType: .near, key: Self.key(network: network)),
            let node = nodes.first(where: { $0.url.absoluteString == urlString })
         {
             return node
@@ -34,8 +38,12 @@ extension NearNodeManager {
     }
 
     func setCurrent(node: NearNode, network: NearKit.Network) {
-        blockchainSettingsStorage.save(nearNodeUrl: node.url.absoluteString, blockchainType: .near, testNet: !network.isMainNet)
+        blockchainSettingsStorage.save(value: node.url.absoluteString, blockchainType: .near, key: Self.key(network: network))
         nodeUpdatedSubject.send(.near)
+    }
+
+    private static func key(network: NearKit.Network) -> String {
+        network.isMainNet ? mainNetKey : testNetKey
     }
 
     /// the selected node leads, the others stay behind it as the kit's failover

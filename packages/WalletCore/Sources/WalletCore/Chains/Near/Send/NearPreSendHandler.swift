@@ -9,7 +9,7 @@ import RxSwift
 /// the parser (`NearAddressParserItem`), for every screen that takes a NEAR address.
 class NearPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ISendNearAdapter & IBalanceAdapter else { return nil }
+        guard let adapter = NearPlugin.shared.adapterManager.adapter(for: wallet) as? ISendNearAdapter & IBalanceAdapter else { return nil }
         return NearPreSendHandler(token: wallet.token, adapter: adapter)
     }
 

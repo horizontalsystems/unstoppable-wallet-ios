@@ -7,6 +7,7 @@ import NearKit
 class NearAccountNameViewModel: ObservableObject {
     private let publicKey: NearKit.PublicKey
     private let network = NearPlugin.shared.kitManager.network
+    private let fastNearApiKey = NearPlugin.shared.fastNearApiKey
     private let rpcUrls: [URL]
     private let onEnterAccountId: (String) -> Void
 
@@ -64,14 +65,14 @@ extension NearAccountNameViewModel {
 
         state = .loading
 
-        checkTask = Task { [weak self, publicKey, network, rpcUrls] in
+        checkTask = Task { [weak self, publicKey, network, rpcUrls, fastNearApiKey] in
             let result: State
 
             do {
-                let accountState = try await NearKit.Kit.accountState(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey)
+                let accountState = try await NearKit.Kit.accountState(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
                 if !accountState.exists {
                     result = .failed(text: "restore.near_account_name.not_found".localized)
-                } else if try await !NearKit.Kit.hasFullAccess(accountId: accountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey) {
+                } else if try await !NearKit.Kit.hasFullAccess(accountId: accountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey) {
                     result = .failed(text: "restore.near_account_name.no_access".localized)
                 } else {
                     result = .idle

@@ -962,7 +962,6 @@ extension USwapMultiSwapProvider {
         case noXrpAdapter
         case noTronAdapter
         case noEvmAdapter
-        case noNearAdapter
 
         /// Only the cases that carry text meant for the user; the rest render the generic copy.
         var errorDescription: String? {

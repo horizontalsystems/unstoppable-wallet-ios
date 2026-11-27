@@ -95,7 +95,7 @@ struct RestoreSettingsServiceTests {
 
         #expect(recorder.requests.isEmpty)
         #expect(recorder.approved.count == 1)
-        #expect(recorder.approved.first?.nearAccountId == nil)
+        #expect(recorder.approved.first?[.nearAccountId] == nil)
     }
 
     /// no handler for a watch account: nothing to ask
@@ -113,7 +113,7 @@ struct RestoreSettingsServiceTests {
 
         service.enter(settings: [.nearAccountId: "alice.near"], token: Self.near)
 
-        #expect(recorder.approved.first?.nearAccountId == "alice.near")
+        #expect(recorder.approved.first?[.nearAccountId] == "alice.near")
     }
 
     @Test func factoryFindsTheFirstMatchingHandler() {

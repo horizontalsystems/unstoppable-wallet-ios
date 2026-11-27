@@ -7,8 +7,8 @@ class OutputTransactionFactory {
     /// - Returns: nil if the record is not the user's own send;
     ///            empty array if it is but has no extractable addresses;
     ///            non-empty array with destination addresses
-    static func outgoingAddresses(from record: TransactionRecord) -> [String]? {
-        if let summary = Core.instance?.registry.transactionSummary(record: record) {
+    static func outgoingAddresses(from record: TransactionRecord, registry: BlockchainRegistry? = Core.instance?.registry) -> [String]? {
+        if let summary = registry?.transactionSummary(record: record) {
             return outgoingAddresses(summary: summary)
         }
 
@@ -60,8 +60,8 @@ class OutputTransactionFactory {
     /// Counterparties of every other record: the recipient of a sent leg, otherwise the sender
     /// of a received one. Poisoning routinely mimics whoever just paid the user, and a watch-only
     /// wallet has no outgoing history at all, so senders are correlation context too.
-    static func counterpartyAddresses(from record: TransactionRecord) -> [String] {
-        if let summary = Core.instance?.registry.transactionSummary(record: record) {
+    static func counterpartyAddresses(from record: TransactionRecord, registry: BlockchainRegistry? = Core.instance?.registry) -> [String] {
+        if let summary = registry?.transactionSummary(record: record) {
             return counterpartyAddresses(summary: summary)
         }
 

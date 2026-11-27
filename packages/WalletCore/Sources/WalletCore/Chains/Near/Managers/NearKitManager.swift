@@ -10,6 +10,8 @@ public class NearKitManager {
     private let walletManager: WalletManager
     private let nodeManager: NearNodeManager
     private let testNetManager: TestNetManager
+    private let fastNearApiKey: String?
+    private let autoEnableTokensOnReceive: Bool
 
     private var ftBalancesCancellable: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
@@ -19,12 +21,12 @@ public class NearKitManager {
     private var currentAccountId: String?
     private var watchedContractIds = Set<String>()
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).near-kit-manager", qos: .userInitiated)
+    private let queue: DispatchQueue
     private let kitStoppedSubject = PassthroughSubject<Void, Never>()
 
     public init(
         restoreStateManager: RestoreStateManager, restoreSettingsManager: RestoreSettingsManager, marketKit: MarketKit.Kit, walletManager: WalletManager,
-        nodeManager: NearNodeManager, testNetManager: TestNetManager
+        nodeManager: NearNodeManager, testNetManager: TestNetManager, appLabel: String, fastNearApiKey: String?, autoEnableTokensOnReceive: Bool
     ) {
         self.restoreStateManager = restoreStateManager
         self.restoreSettingsManager = restoreSettingsManager
@@ -32,6 +34,9 @@ public class NearKitManager {
         self.walletManager = walletManager
         self.nodeManager = nodeManager
         self.testNetManager = testNetManager
+        self.fastNearApiKey = fastNearApiKey
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        queue = DispatchQueue(label: "\(appLabel).near-kit-manager", qos: .userInitiated)
 
         nodeManager.nodeUpdatedPublisher
             .receive(on: DispatchQueue.global(qos: .userInitiated))
@@ -80,7 +85,7 @@ public class NearKitManager {
             accountId: accountId,
             network: network,
             rpcUrls: nodeManager.rpcUrls(network: network),
-            fastNearApiKey: AppConfig.fastNearApiKey,
+            fastNearApiKey: fastNearApiKey,
             walletId: account.id,
             minLogLevel: .error
         )
@@ -115,7 +120,7 @@ public class NearKitManager {
 
     /// the index lists every token the account ever touched, so only tokens known to the coin list are enabled
     private func handle(ftBalances: [FtBalance], account: Account) {
-        guard Core.shared.config.autoEnableTokensOnReceive else {
+        guard autoEnableTokensOnReceive else {
             return
         }
 

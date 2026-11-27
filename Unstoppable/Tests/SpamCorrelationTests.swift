@@ -188,24 +188,22 @@ struct SpamCorrelationTests {
         #expect(OutputTransactionFactory.counterpartyAddresses(summary: mixed) == ["recipient"])
     }
 
-    /// A NEAR record reaches the summary rules through the registry
-    @Test func signedNearSendRecordGivesItsRecipient() throws {
-        try #require(Core.instance != nil)
-
-        let record = NearTransactionRecord(
-            source: TransactionSource(blockchainType: .near, meta: nil),
-            hash: "hash",
+    /// A plugin's record reaches the summary rules through the registry
+    @Test func signedPluginSendRecordGivesItsRecipient() {
+        let plugin = FakeSummaryPlugin(summary: summary(.send(value: value(1), to: "recipient.near", sentToSelf: false, memo: nil), signed: true))
+        let registry = BlockchainRegistry(plugins: [plugin])
+        let record = TransactionRecord(
+            source: TransactionSource(blockchainType: FakeSummaryPlugin.blockchainType, meta: nil),
+            uid: "uid",
+            transactionHash: "hash",
+            transactionIndex: 0,
             blockHeight: 1,
-            timestamp: 1,
-            pending: false,
-            failed: false,
-            expired: false,
-            signed: true,
-            type: .send(value: value(1), to: "recipient.near", sentToSelf: false, memo: nil),
-            fee: nil
+            confirmationsThreshold: nil,
+            date: Date(timeIntervalSince1970: 1),
+            failed: false
         )
 
-        #expect(OutputTransactionFactory.outgoingAddresses(from: record) == ["recipient.near"])
+        #expect(OutputTransactionFactory.outgoingAddresses(from: record, registry: registry) == ["recipient.near"])
     }
 
     private func summary(_ kind: TransactionSummary.Kind, signed: Bool) -> TransactionSummary {
@@ -292,5 +290,25 @@ struct SpamSharedValueScoringTests {
 
     private func context(events: TransferEvents) -> SpamEvaluationContext {
         SpamEvaluationContext(transaction: SpamTransactionInfo(hash: "hash", blockchainType: .ethereum, timestamp: 0, blockHeight: nil, events: events))
+    }
+}
+
+/// Describes every record of its blockchain with one fixed summary.
+private final class FakeSummaryPlugin: BlockchainPlugin, TransactionPresentationCapability {
+    static let blockchainType = BlockchainType.unsupported(uid: "fake-summary-chain")
+
+    let id = "fake-summary"
+    let descriptors = [BlockchainDescriptor(type: FakeSummaryPlugin.blockchainType, family: "fake-summary")]
+
+    private let fixedSummary: TransactionSummary
+
+    init(summary: TransactionSummary) {
+        fixedSummary = summary
+    }
+
+    func bootstrap(context _: PluginContext) throws {}
+
+    func summary(record _: TransactionRecord) -> TransactionSummary? {
+        fixedSummary
     }
 }

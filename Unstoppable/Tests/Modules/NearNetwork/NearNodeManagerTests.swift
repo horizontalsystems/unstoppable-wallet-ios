@@ -86,7 +86,7 @@ struct NearNodeManagerTests {
     @Test func unknownStoredNodeFallsBackToTheFirst() throws {
         let env = try NearNodeTestEnvironment()
 
-        env.settingsStorage.save(nearNodeUrl: "https://gone.example.org/", blockchainType: .near, testNet: false)
+        env.settingsStorage.save(value: "https://gone.example.org/", blockchainType: .near, key: "near-node")
 
         #expect(env.manager.node(network: mainNet).url == mainNet.rpcUrls[0])
         #expect(env.manager.rpcUrls(network: mainNet) == mainNet.rpcUrls)

@@ -9,6 +9,7 @@ class NearAccountPickerViewModel: ObservableObject {
 
     let publicKey: NearKit.PublicKey
     private let network = NearPlugin.shared.kitManager.network
+    private let fastNearApiKey = NearPlugin.shared.fastNearApiKey
     private let rpcUrls: [URL]
     private let onSelect: (String) -> Void
     private let onUseDefault: () -> Void
@@ -36,8 +37,8 @@ class NearAccountPickerViewModel: ObservableObject {
 
     /// details only inform the choice: an account whose details fail to load is still listed
     private func account(accountId: String) async -> Account {
-        async let state = try? NearKit.Kit.accountState(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey)
-        async let keys = try? NearKit.Kit.accessKeys(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey)
+        async let state = try? NearKit.Kit.accountState(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
+        async let keys = try? NearKit.Kit.accessKeys(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
 
         let accountState = await state
         let fullAccessKeys = await keys?.filter(\.isFullAccess).map(\.publicKey)
@@ -148,7 +149,7 @@ extension NearAccountPickerViewModel {
         do {
             // the implicit account comes first and is always listed, even unfunded: the page never
             // closes on its own (Android does, which on iOS flashes the sheet)
-            let accountIds = try await NearKit.Kit.findAccounts(publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey)
+            let accountIds = try await NearKit.Kit.findAccounts(publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
 
             let entered = accounts.filter { !accountIds.contains($0.accountId) }
             let found = await withTaskGroup(of: Account.self) { group in
@@ -203,10 +204,10 @@ extension NearAccountPickerViewModel {
     /// lets it through: a failed search is usually the connection, and the implicit account is the phrase's own.
     @MainActor
     func useDefault() async {
-        let accountState = try? await NearKit.Kit.accountState(accountId: implicitAccountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey)
+        let accountState = try? await NearKit.Kit.accountState(accountId: implicitAccountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
 
         if let accountState, accountState.exists,
-           let hasFullAccess = try? await NearKit.Kit.hasFullAccess(accountId: implicitAccountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: AppConfig.fastNearApiKey),
+           let hasFullAccess = try? await NearKit.Kit.hasFullAccess(accountId: implicitAccountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey),
            !hasFullAccess
         {
             HudHelper.instance.show(banner: .error(string: "restore.near_account.access_lost".localized))

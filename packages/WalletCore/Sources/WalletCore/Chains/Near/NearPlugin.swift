@@ -2,12 +2,12 @@ import Combine
 import Foundation
 import MarketKit
 
+/// NEAR and its NEP-141 tokens. Its chain-specific configuration (the FastNEAR API key) comes through the initializer.
 final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettingsCapability {
     private struct State {
+        let context: PluginContext
         let nodeManager: NearNodeManager
         let kitManager: NearKitManager
-        let coinManager: CoinManager
-        let spamWrapper: SpamWrapper
     }
 
     let id = "near"
@@ -35,6 +35,13 @@ final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettingsCapabil
 
     private var state: State?
 
+    /// The FastNEAR API key the kit and the account screens send; nil when the app has none.
+    let fastNearApiKey: String?
+
+    init(fastNearApiKey: String?) {
+        self.fastNearApiKey = fastNearApiKey
+    }
+
     private var bootstrapped: State {
         guard let state else {
             preconditionFailure("NearPlugin is not bootstrapped")
@@ -50,19 +57,34 @@ final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettingsCapabil
         bootstrapped.kitManager
     }
 
+    var adapterManager: AdapterManager {
+        bootstrapped.context.adapterManager
+    }
+
+    var accountManager: AccountManager {
+        bootstrapped.context.accountManager
+    }
+
+    var coinManager: CoinManager {
+        bootstrapped.context.coinManager
+    }
+
     func bootstrap(context: PluginContext) throws {
         let nodeManager = NearNodeManager(blockchainSettingsStorage: context.blockchainSettingsStorage)
         let kitManager = NearKitManager(
             restoreStateManager: context.restoreStateManager, restoreSettingsManager: context.restoreSettingsManager, marketKit: context.marketKit, walletManager: context.walletManager,
-            nodeManager: nodeManager, testNetManager: context.testNetManager
+            nodeManager: nodeManager, testNetManager: context.testNetManager, appLabel: context.appLabel,
+            fastNearApiKey: fastNearApiKey, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
         )
 
-        state = State(nodeManager: nodeManager, kitManager: kitManager, coinManager: context.coinManager, spamWrapper: context.spamWrapper)
+        state = State(context: context, nodeManager: nodeManager, kitManager: kitManager)
     }
 }
 
 extension NearPlugin {
     /// For the static handler factories and screens of this folder, which run after launch. Not for generic code.
+    /// The one place of the NEAR code that reads the shared `Core`: the static factories (`SendHandler.instance(sendData:)`
+    /// and its siblings) are class methods with no injection point.
     static var shared: NearPlugin {
         guard let plugin = Core.shared.registry.plugin(NearPlugin.self) else {
             preconditionFailure("NearPlugin is not registered")
@@ -96,8 +118,8 @@ extension NearPlugin: AdapterCapability {
         let state = bootstrapped
         let query = TokenQuery(blockchainType: .near, tokenType: .native)
 
-        if let nearKit = state.kitManager.nearKit, let baseToken = try? state.coinManager.token(query: query) {
-            return NearTransactionAdapter(nearKit: nearKit, source: source, baseToken: baseToken, coinManager: state.coinManager, spamWrapper: state.spamWrapper)
+        if let nearKit = state.kitManager.nearKit, let baseToken = try? state.context.coinManager.token(query: query) {
+            return NearTransactionAdapter(nearKit: nearKit, source: source, baseToken: baseToken, coinManager: state.context.coinManager, spamWrapper: state.context.spamWrapper)
         }
 
         return nil

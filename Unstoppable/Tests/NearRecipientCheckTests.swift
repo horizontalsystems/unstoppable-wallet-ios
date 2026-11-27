@@ -69,11 +69,6 @@ struct NearRecipientCheckTests {
         #expect(sendData.memo == nil)
     }
 
-    /// a Private Send or Cross Pay payout to NEAR is not refused up front (unlike XRP and Stellar)
-    @Test func nearRecipientIsNotRefusedUpFront() {
-        #expect(!PrivateSendHandlerProvider.unsupportedBlockchainTypes.contains(.near))
-    }
-
     @Test func swapDepositAttachmentIsRefused() throws {
         #expect(throws: USwapMultiSwapApi.Attachment.AttachmentError.undeliverable) {
             try USwapMultiSwapApi.Attachment.memo(.text("order-42"), memoType: BlockchainType.near.memoType)

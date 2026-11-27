@@ -348,11 +348,14 @@ public class Core {
             marketKit: marketKit,
             walletManager: walletManager,
             coinManager: coinManager,
+            accountManager: accountManager,
             restoreStateManager: restoreStateManager,
             restoreSettingsManager: restoreSettingsManager,
             testNetManager: testNetManager,
             blockchainSettingsStorage: blockchainSettingsStorage,
-            spamWrapper: spamWrapper
+            spamWrapper: spamWrapper,
+            autoEnableTokensOnReceive: config.autoEnableTokensOnReceive,
+            appLabel: AppConfig.label
         )
         let registry = BlockchainRegistry(plugins: plugins)
         try registry.bootstrap(context: pluginContext)
@@ -396,6 +399,7 @@ public class Core {
             thorChainKitManager: thorChainKitManager,
             mayaChainKitManager: mayaChainKitManager
         )
+        pluginContext.attach(adapterManager: adapterManager)
         transactionAdapterManager = TransactionAdapterManager(
             adapterManager: adapterManager,
             evmBlockchainManager: evmBlockchainManager,

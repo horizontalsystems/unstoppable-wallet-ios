@@ -1,28 +1,54 @@
 import MarketKit
 
-/// The generic managers a plugin may depend on while bootstrapping. Carries no account storage and no secret material.
+/// The shared services and generic app values a plugin may depend on. Chain-specific configuration is not here:
+/// the app's registry file gives it to a plugin through the plugin's initializer. The context gives access to
+/// accounts (`accountManager`), and so to their seed material: a plugin handles it under `docs/CRYPTO_GUIDELINES.md`.
 public final class PluginContext {
     let marketKit: MarketKit.Kit
     let walletManager: WalletManager
     let coinManager: CoinManager
+    let accountManager: AccountManager
     let restoreStateManager: RestoreStateManager
     let restoreSettingsManager: RestoreSettingsManager
     let testNetManager: TestNetManager
     let blockchainSettingsStorage: BlockchainSettingsStorage
     let spamWrapper: SpamWrapper
+    let autoEnableTokensOnReceive: Bool
+    /// The app's label, used by kits to name their on-disk data.
+    let appLabel: String
+
+    private weak var attachedAdapterManager: AdapterManager?
 
     init(
-        marketKit: MarketKit.Kit, walletManager: WalletManager, coinManager: CoinManager, restoreStateManager: RestoreStateManager,
+        marketKit: MarketKit.Kit, walletManager: WalletManager, coinManager: CoinManager, accountManager: AccountManager, restoreStateManager: RestoreStateManager,
         restoreSettingsManager: RestoreSettingsManager, testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage,
-        spamWrapper: SpamWrapper
+        spamWrapper: SpamWrapper, autoEnableTokensOnReceive: Bool, appLabel: String
     ) {
         self.marketKit = marketKit
         self.walletManager = walletManager
         self.coinManager = coinManager
+        self.accountManager = accountManager
         self.restoreStateManager = restoreStateManager
         self.restoreSettingsManager = restoreSettingsManager
         self.testNetManager = testNetManager
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.spamWrapper = spamWrapper
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        self.appLabel = appLabel
+    }
+
+    /// Not available inside `bootstrap(context:)`: `Core` creates the adapter manager after the plugins are
+    /// bootstrapped. A plugin keeps the context and reads this later.
+    var adapterManager: AdapterManager {
+        guard let attachedAdapterManager else {
+            preconditionFailure("adapterManager is not attached yet, or Core was released")
+        }
+        return attachedAdapterManager
+    }
+
+    /// Called once by `Core.init` on the launch thread, before `Core.instance` is set; the context is read-only afterwards.
+    func attach(adapterManager: AdapterManager) {
+        assert(attachedAdapterManager == nil, "attach(adapterManager:) called twice")
+        attachedAdapterManager = adapterManager
     }
 }

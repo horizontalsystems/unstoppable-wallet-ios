@@ -29,6 +29,11 @@ struct USwapPrivateSendGateTests {
         #expect(USwapPrivateSendGate.privateVenueIds(entry: nil, blockchainType: .ethereum, privateProviderIds: Self.privateIds).isEmpty)
     }
 
+    /// a Private Send or Cross Pay payout to NEAR is not refused up front (unlike XRP and Stellar)
+    @Test func nearRecipientIsNotRefusedUpFront() {
+        #expect(!PrivateSendHandlerProvider.unsupportedBlockchainTypes.contains(.near))
+    }
+
     @Test func publicOnlyTokenYieldsNothing() {
         let entry = USwapCatalogEntry(identifier: "ETH.ETH", providerIds: ["THORCHAIN", "EXOLIX"])
 

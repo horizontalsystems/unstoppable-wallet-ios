@@ -193,8 +193,8 @@ extension NearSendHandler {
 
 extension NearSendHandler {
     static func instance(token: Token, amount: Decimal, address: String, memo: String?) -> NearSendHandler? {
-        guard let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: .near, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ISendNearAdapter & IBalanceAdapter,
-              let account = Core.shared.accountManager.activeAccount,
+        guard let baseToken = try? NearPlugin.shared.coinManager.token(query: .init(blockchainType: .near, tokenType: .native)), let adapter = NearPlugin.shared.adapterManager.adapter(for: token) as? ISendNearAdapter & IBalanceAdapter,
+              let account = NearPlugin.shared.accountManager.activeAccount,
               let signer = try? NearKitManager.signer(accountType: account.type)
         else {
             return nil

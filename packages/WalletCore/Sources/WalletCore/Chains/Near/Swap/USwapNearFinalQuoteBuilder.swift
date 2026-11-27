@@ -17,7 +17,7 @@ final class USwapNearFinalQuoteBuilder: USwapFinalQuoteBuilder {
     /// `depositType = ORIGIN_CHAIN`).
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? ISendNearAdapter & IBalanceAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noNearAdapter
+            throw NearSwapQuoteError.noNearAdapter
         }
         guard let deposit = input.deposit else {
             throw USwapMultiSwapProvider.SwapError.noTransactionData

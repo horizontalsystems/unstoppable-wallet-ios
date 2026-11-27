@@ -19,7 +19,7 @@ class NearSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let adapter = adapterManager.adapter(for: executable.token) as? ISendNearAdapter else {
-            throw MultiSwapSendHandler.SendError.noNearAdapter
+            throw NearSwapError.noNearAdapter
         }
         // the quote failed to estimate, so nothing the user confirmed can be sent
         guard let estimate = executable.estimate else {
@@ -48,6 +48,6 @@ extension NearSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return NearSwapBroadcaster(account: account, adapterManager: Core.shared.adapterManager)
+        return NearSwapBroadcaster(account: account, adapterManager: NearPlugin.shared.adapterManager)
     }
 }
