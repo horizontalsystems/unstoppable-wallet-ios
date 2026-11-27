@@ -64,6 +64,16 @@
                ReferencedContainer = "container:Unstoppable.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "WalletNearTests"
+               BuildableName = "WalletNearTests"
+               BlueprintName = "WalletNearTests"
+               ReferencedContainer = "container:../packages/WalletNear">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

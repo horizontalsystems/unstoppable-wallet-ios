@@ -15,6 +15,7 @@
 		D33D6B1F2F98F5BF00E16ADA /* WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D33D63A22F98DD5D00E16ADA /* WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D33D6B222F98F5C900E16ADA /* IntentExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D33D63B32F98DD6A00E16ADA /* IntentExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D368E5BD2FC991E500487B08 /* WalletCore in Frameworks */ = {isa = PBXBuildFile; productRef = D368E5BC2FC991E500487B08 /* WalletCore */; };
+		D3A1C7E02FD0A00000E1EA02 /* WalletNear in Frameworks */ = {isa = PBXBuildFile; productRef = D3A1C7E02FD0A00000E1EA01 /* WalletNear */; };
 		D368E5C02FC9966B00487B08 /* HsToolKit in Frameworks */ = {isa = PBXBuildFile; productRef = D368E5BF2FC9966B00487B08 /* HsToolKit */; };
 		D368E5C22FC9967500487B08 /* HsToolKit in Frameworks */ = {isa = PBXBuildFile; productRef = D368E5C12FC9967500487B08 /* HsToolKit */; };
 		D3C9F7482FADF57B00C7916F /* AppWidget.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = D3E161E02FADAB4E006A73DD /* AppWidget.intentdefinition */; };
@@ -210,6 +211,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D368E5BD2FC991E500487B08 /* WalletCore in Frameworks */,
+				D3A1C7E02FD0A00000E1EA02 /* WalletNear in Frameworks */,
 				D33D6AED2F98F2CF00E16ADA /* LocalAuthentication.framework in Frameworks */,
 				D33D6AFD2F98F2CF00E16ADA /* AVFoundation.framework in Frameworks */,
 			);
@@ -340,6 +342,7 @@
 			name = App;
 			packageProductDependencies = (
 				D368E5BC2FC991E500487B08 /* WalletCore */,
+				D3A1C7E02FD0A00000E1EA01 /* WalletNear */,
 			);
 			productName = Wallet;
 			productReference = D33D6B1D2F98F2CF00E16ADA /* Unstoppable.app */;
@@ -1634,6 +1637,10 @@
 		D368E5BC2FC991E500487B08 /* WalletCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WalletCore;
+		};
+		D3A1C7E02FD0A00000E1EA01 /* WalletNear */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WalletNear;
 		};
 		D368E5BF2FC9966B00487B08 /* HsToolKit */ = {
 			isa = XCSwiftPackageProductDependency;
