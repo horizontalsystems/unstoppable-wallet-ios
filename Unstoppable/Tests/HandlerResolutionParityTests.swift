@@ -1,4 +1,5 @@
 import Testing
+@testable import Unstoppable
 @testable import WalletCore
 
 @Suite(.serialized)
@@ -51,19 +52,19 @@ struct HandlerResolutionParityTests {
     ]
 
     @Test func sendHandlerOrder() {
-        #expect(names(HandlerRegistrations.builtIn().sendHandlers) == Self.builtInSendHandlers)
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).sendHandlers) == Self.builtInSendHandlers)
     }
 
     @Test func preSendHandlerOrder() {
-        #expect(names(HandlerRegistrations.builtIn().preSendHandlers) == Self.builtInPreSendHandlers)
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).preSendHandlers) == Self.builtInPreSendHandlers)
     }
 
     @Test func transactionServiceOrder() {
-        #expect(names(HandlerRegistrations.builtIn().transactionServices) == Self.builtInTransactionServices)
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).transactionServices) == Self.builtInTransactionServices)
     }
 
     @Test func swapBroadcasterOrder() {
-        #expect(names(HandlerRegistrations.builtIn().swapBroadcasters) == [
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).swapBroadcasters) == [
             "EvmSwapBroadcaster",
             "UtxoSwapBroadcaster",
             "ZcashSwapBroadcaster",
@@ -80,7 +81,7 @@ struct HandlerResolutionParityTests {
     }
 
     @Test func nodeNetworkHandlerOrder() {
-        #expect(names(HandlerRegistrations.builtIn().nodeNetworkHandlers) == [
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).nodeNetworkHandlers) == [
             "ZcashNodeNetworkHandler",
             "XrpNodeNetworkHandler",
             "NearNodeNetworkHandler",
@@ -88,14 +89,14 @@ struct HandlerResolutionParityTests {
     }
 
     @Test func restoreSettingsHandlerOrder() {
-        #expect(names(HandlerRegistrations.builtIn().restoreSettingsHandlers) == [
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).restoreSettingsHandlers) == [
             "BirthdayHeightRestoreSettingsHandler",
             "NearAccountRestoreSettingsHandler",
         ])
     }
 
     @Test func spendStepHandlerOrder() {
-        #expect(names(HandlerRegistrations.builtIn().spendStepHandlers) == [
+        #expect(names(HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).spendStepHandlers) == [
             "ZcashShieldStepHandler",
         ])
     }
@@ -105,7 +106,7 @@ struct HandlerResolutionParityTests {
         defer { SendHandlerFactory.restore(handlers: original.handlers, preSendHandlers: original.preSendHandlers) }
 
         SendHandlerFactory.restore(handlers: [], preSendHandlers: [])
-        let registrations = HandlerRegistrations.builtIn()
+        let registrations = HandlerRegistrations.builtIn(plugins: AppRegistry.plugins())
         registrations.sendHandlers.forEach { SendHandlerFactory.register($0) }
         registrations.preSendHandlers.forEach { SendHandlerFactory.register($0) }
         SendHandlerFactory.prepend(PrependedSendHandler.self)
@@ -124,7 +125,7 @@ struct HandlerResolutionParityTests {
         defer { TransactionServiceFactory.restore(original) }
 
         TransactionServiceFactory.restore([])
-        HandlerRegistrations.builtIn().transactionServices.forEach { TransactionServiceFactory.register($0) }
+        HandlerRegistrations.builtIn(plugins: AppRegistry.plugins()).transactionServices.forEach { TransactionServiceFactory.register($0) }
         TransactionServiceFactory.prepend(PrependedTransactionService.self)
 
         let snapshot = TransactionServiceFactory.snapshot()

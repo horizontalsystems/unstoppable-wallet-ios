@@ -12,7 +12,7 @@ public class Core {
 
     /// Starts `Core` with `plugins`. Generic code reaches a chain only through the registry, so a list without
     /// a plugin runs without that chain.
-    static func initApp(config: Config, plugins: [BlockchainPlugin], widgetRefresher: IWidgetRefresher? = nil) throws {
+    public static func initApp(config: Config, plugins: [BlockchainPlugin], widgetRefresher: IWidgetRefresher? = nil) throws {
         let core = try Core(config: config, plugins: plugins, widgetRefresher: widgetRefresher)
         instance = core
 

@@ -13,7 +13,7 @@ struct HandlerRegistrations {
     /// reproduce the order the lists had before the chains moved. The anchors are transitional and move as
     /// families migrate; chain handlers claim disjoint inputs, so only the generic providers' positions are
     /// load-bearing.
-    static func builtIn(plugins: [BlockchainPlugin] = BuiltInPlugins.all()) -> HandlerRegistrations {
+    static func builtIn(plugins: [BlockchainPlugin]) -> HandlerRegistrations {
         let send = plugins.compactMap { $0 as? SendCapability }
         let restoreSettings = plugins.compactMap { $0 as? RestoreSettingsCapability }
         let networkSettings = plugins.compactMap { $0 as? NetworkSettingsCapability }

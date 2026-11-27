@@ -55,7 +55,7 @@ struct UnstoppableApp: App {
         EvmKitConfigFactory.register(UnstoppableEvmKitConfigProvider.self)
         EvmTransactionConverterFactory.register(UnstoppableEvmTransactionConverterProvider.self)
 
-        try Core.initApp(config: Core.Config(), widgetRefresher: WidgetRefresher())
+        try AppRegistry.initCore(widgetRefresher: WidgetRefresher())
 
         initPrivateSend()
 
