@@ -8,10 +8,14 @@ public protocol ISendHandler {
     // When false, a quote that reaches its `expirationDuration` is not silently re-requested;
     // instead the screen marks it expired and waits for the user to refresh manually.
     var autoRefreshEnabled: Bool { get }
+    /// A refreshed operation may change visible details. Reuse the loading state until its snapshot is ready.
+    var showsRefreshProgress: Bool { get }
     var initialTransactionSettings: InitialTransactionSettings? { get }
     var menuItems: [SendMenuItem] { get }
     var refreshPublisher: AnyPublisher<Void, Never>? { get }
     func sendData(transactionSettings: TransactionSettings?) async throws -> ISendData
+    /// Only an explicit user action may authenticate while preparing a refreshed operation.
+    func sendData(transactionSettings: TransactionSettings?, interactive: Bool) async throws -> ISendData
     func send(data: ISendData) async throws
 }
 
@@ -20,6 +24,10 @@ public protocol ISendHandler {
 public protocol IHandledSendError: Error {}
 
 public extension ISendHandler {
+    func sendData(transactionSettings: TransactionSettings?, interactive _: Bool) async throws -> ISendData {
+        try await sendData(transactionSettings: transactionSettings)
+    }
+
     var syncingText: String? {
         nil
     }
@@ -30,6 +38,10 @@ public extension ISendHandler {
 
     var autoRefreshEnabled: Bool {
         true
+    }
+
+    var showsRefreshProgress: Bool {
+        false
     }
 
     var initialTransactionSettings: InitialTransactionSettings? {

@@ -12,6 +12,8 @@ public class SendViewModel: ObservableObject {
     private let appManager = Core.shared.appManager
 
     private var syncTask: AnyTask?
+    // a refresh the user asked for may wait on authentication; a background one does not replace it
+    private var interactiveSync = false
     private var ratesCancellable: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
     private var timer: Timer?
@@ -125,6 +127,7 @@ public class SendViewModel: ObservableObject {
     }
 
     public var canSend: Bool {
+        if handler?.showsRefreshProgress == true, !state.isSuccess { return false }
         guard let sendData, sendData.canSend else {
             return false
         }
@@ -197,14 +200,17 @@ public extension SendViewModel {
         }
     }
 
-    func sync(silent: Bool = false) {
+    func sync(silent: Bool = false, interactive: Bool = false) {
         guard let handler else {
             return
         }
+        if handler.showsRefreshProgress, sending { return }
+        if !interactive, interactiveSync { return }
 
         syncTask = nil
+        interactiveSync = interactive
 
-        if !state.isSyncing, !silent {
+        if !state.isSyncing, !silent || handler.showsRefreshProgress {
             state = .syncing
         }
 
@@ -215,7 +221,7 @@ public extension SendViewModel {
             do {
                 try await transactionService?.sync()
 
-                let _sendData = try await handler.sendData(transactionSettings: transactionService?.transactionSettings)
+                let _sendData = try await handler.sendData(transactionSettings: transactionService?.transactionSettings, interactive: interactive)
 
                 await self?.syncRates(coins: [handler.baseToken.coin] + _sendData.rateCoins)
 
@@ -230,6 +236,7 @@ public extension SendViewModel {
                     guard let self, !Task.isCancelled else {
                         return
                     }
+                    interactiveSync = false
                     // A send that started while this sync was in flight owns the screen: landing now
                     // would swap the quote under it and re-arm the expiry timer. Mark the drop so the
                     // send's end can re-sync instead of leaving `state` at .syncing with nothing in flight.
@@ -255,6 +262,7 @@ public extension SendViewModel {
         // Throws (handled, so not reported) rather than returns: callers treat a normal return as a
         // successful send. Kept outside the `do` so the in-flight send's `sending` flag is not reset.
         guard !sending else { throw AlreadySendingError() }
+        if handler?.showsRefreshProgress == true, !canSend { throw SendError.noSendData }
 
         do {
             guard let handler else {

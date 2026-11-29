@@ -100,7 +100,7 @@ extension AccountManager {
         storage.account(id: id)
     }
 
-    func update(account: Account) {
+    public func update(account: Account) {
         storage.save(account: account)
 
         accountsSubject.send(storage.accounts)

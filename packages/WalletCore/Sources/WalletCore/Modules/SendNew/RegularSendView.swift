@@ -50,12 +50,12 @@ struct RegularSendView: View {
                                 .disabled(true)
                         } else {
                             ThemeButton(text: "send.confirmation.refresh".localized, style: .secondary) {
-                                sendViewModel.sync()
+                                sendViewModel.sync(interactive: true)
                             }
                         }
                     case .failed:
                         ThemeButton(text: "send.confirmation.refresh".localized, style: .secondary) {
-                            sendViewModel.sync()
+                            sendViewModel.sync(interactive: true)
                         }
                     }
                 }
