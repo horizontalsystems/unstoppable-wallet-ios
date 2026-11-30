@@ -1,5 +1,5 @@
 {
-  "originHash" : "7c8b7af8a9cccd246dc6fbce78b39f3b256ae17f4814f06d65b671fbfff5aa08",
+  "originHash" : "60c3dcc3824d9601124ce60a6366ae711b38ad0b499cf0c4fe4edab13cc393d4",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/EvmKit.Swift",
       "state" : {
-        "revision" : "29a7d05205e37a9366ae1a24a159ba66278b9702",
-        "version" : "2.8.0"
+        "revision" : "c1461093729a1afd7544a1f01cfa417c51e7a882",
+        "version" : "2.9.0"
       }
     },
     {
@@ -258,8 +258,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/MarketKit.Swift",
       "state" : {
-        "revision" : "866bfa19d6eb3b675e068efafa163d2892b70eeb",
-        "version" : "3.6.22"
+        "revision" : "758d155a5373959b93445ce1593b39d8a4e61afe",
+        "version" : "3.6.23"
       }
     },
     {
@@ -618,8 +618,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/TronKit.Swift.git",
       "state" : {
-        "revision" : "ebc55591a23aeac1c9fb58c90a77c15828728d7d",
-        "version" : "1.6.0"
+        "revision" : "99256ec5b32929d3faca0a73008f00ba78d3e068",
+        "version" : "1.7.0"
       }
     },
     {

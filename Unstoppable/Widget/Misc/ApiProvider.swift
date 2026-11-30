@@ -15,7 +15,7 @@ class ApiProvider {
         headers.add(name: "widget", value: "true")
 
         if let apiKey = WidgetConfig.hsProviderApiKey {
-            headers.add(name: "apikey", value: apiKey)
+            headers.add(name: "X-API-Key", value: apiKey)
         }
 
         self.headers = headers

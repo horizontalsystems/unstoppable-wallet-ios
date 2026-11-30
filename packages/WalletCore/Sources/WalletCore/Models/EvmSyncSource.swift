@@ -33,7 +33,7 @@ extension EvmSyncSource: Equatable {
 extension RpcSource {
     var url: URL {
         switch self {
-        case let .http(urls, _): return urls[0]
+        case let .http(urls, _, _): return urls[0]
         case let .webSocket(url, _): return url
         }
     }

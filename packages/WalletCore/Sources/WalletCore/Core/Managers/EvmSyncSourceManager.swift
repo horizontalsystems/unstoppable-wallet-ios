@@ -8,6 +8,7 @@ public class EvmSyncSourceManager {
     private let testNetManager: TestNetManager
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let evmSyncSourceStorage: EvmSyncSourceStorage
+    private let hsApiKeyHeaders: [String: String]
 
     private let syncSourceRelay = PublishRelay<BlockchainType>()
     private let syncSourcesUpdatedRelay = PublishRelay<BlockchainType>()
@@ -16,6 +17,7 @@ public class EvmSyncSourceManager {
         self.testNetManager = testNetManager
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.evmSyncSourceStorage = evmSyncSourceStorage
+        hsApiKeyHeaders = HsApiKey.headers
     }
 
     private func defaultTransactionSource(blockchainType: BlockchainType) -> EvmKit.TransactionSource {
@@ -65,7 +67,7 @@ extension EvmSyncSourceManager {
                     ),
                     EvmSyncSource(
                         name: "BlocksDecoded Sepolia",
-                        rpcSource: .http(urls: [URL(string: "\(AppConfig.marketApiUrl)/v1/ethereum-rpc/sepolia")!], auth: nil),
+                        rpcSource: .http(urls: [URL(string: "\(AppConfig.marketApiUrl)/v1/ethereum-rpc/sepolia")!], auth: nil, headers: hsApiKeyHeaders),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -73,7 +75,7 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "Unstoppable",
-                        rpcSource: .http(urls: [URL(string: "https://ethereum-rpc.unstoppable.money")!], auth: nil),
+                        rpcSource: .http(urls: [URL(string: "https://ethereum-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
@@ -154,7 +156,7 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "Unstoppable",
-                    rpcSource: .http(urls: [URL(string: "https://optimism-rpc.unstoppable.money")!], auth: nil),
+                    rpcSource: .http(urls: [URL(string: "https://optimism-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
@@ -216,7 +218,7 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "Unstoppable",
-                    rpcSource: .http(urls: [URL(string: "https://base-rpc.unstoppable.money")!], auth: nil),
+                    rpcSource: .http(urls: [URL(string: "https://base-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
@@ -247,7 +249,7 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "Unstoppable",
-                    rpcSource: .http(urls: [URL(string: "https://robinhood-rpc.unstoppable.money")!], auth: nil),
+                    rpcSource: .http(urls: [URL(string: "https://robinhood-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
@@ -294,7 +296,7 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "Unstoppable",
-                        rpcSource: .http(urls: [URL(string: "https://tron-rpc.unstoppable.money")!], auth: nil),
+                        rpcSource: .http(urls: [URL(string: "https://tron-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(

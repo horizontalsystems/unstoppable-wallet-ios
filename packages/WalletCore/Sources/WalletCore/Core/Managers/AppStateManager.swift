@@ -38,7 +38,7 @@ public class AppStateManager {
 
         Task { [weak self, networkManager] in
             let parameters: Parameters = ["version": AppConfig.appVersion]
-            let response: Response = try await networkManager.fetch(url: "\(AppConfig.marketApiUrl)/v1/status/app-state", parameters: parameters)
+            let response: Response = try await networkManager.fetch(url: "\(AppConfig.marketApiUrl)/v1/status/app-state", parameters: parameters, headers: HsApiKey.httpHeaders)
 
             self?.swapEnabled = response.swapEnabled
             self?.localStorage.swapEnabled = response.swapEnabled
