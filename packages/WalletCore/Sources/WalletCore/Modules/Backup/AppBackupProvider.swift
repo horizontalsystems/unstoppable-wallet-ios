@@ -309,7 +309,6 @@ extension AppBackupProvider {
             btcBlockchainManager.restore(backup: raw.settings.btcModes)
             chartRepository.restore(backup: raw.settings.chartIndicators)
             localStorage.restore(backup: raw.settings)
-            languageManager.currentLanguage = raw.settings.currentLanguage
             if let currency = currencyManager.currencies.first(where: { $0.code == raw.settings.baseCurrency }) {
                 currencyManager.baseCurrency = currency
             }
