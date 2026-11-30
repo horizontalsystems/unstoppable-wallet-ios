@@ -175,7 +175,7 @@ struct WalletView: View {
     }
 
     private func itemsView() -> some View {
-        ListForEachIdentifiable(viewModel.items) { item in
+        ListForEachIdentifiable(viewModel.items, showsTopDivider: false) { item in
             WalletListItemView(item: item, balancePrimaryValue: viewModel.balancePrimaryValue, balanceHidden: viewModel.balanceHidden, amountRounding: viewModel.amountRounding, subtitleMode: .price, isReachable: viewModel.isReachable) {
                 selectedWallet = item.wallet
             } failedAction: {

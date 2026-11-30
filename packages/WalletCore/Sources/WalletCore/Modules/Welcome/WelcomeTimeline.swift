@@ -2,9 +2,12 @@ import Foundation
 
 enum WelcomeTimeline {
     static let final: Step = .legal
+    /// The logo is fully gone before the first headline line starts to reveal.
+    static let logoLeaveDuration: Double = 0.45
 
     enum Step: Int, CaseIterable, Comparable {
         case initial
+        case logoLeave
         case line1
         case line2
         case line3
@@ -16,6 +19,7 @@ enum WelcomeTimeline {
         var time: Double {
             switch self {
             case .initial: return 0
+            case .logoLeave: return Step.line1.time - WelcomeTimeline.logoLeaveDuration
             case .line1: return 2.45
             case .line2: return 2.63
             case .line3: return 2.81

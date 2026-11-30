@@ -74,9 +74,9 @@ struct WelcomeScreenView: View {
         }
     }
 
-    /// Shown from the first frame without animation; leaves when the first headline line starts to reveal. Never shown with Reduce Motion.
+    /// Shown from the first frame without animation; leaves at `logoLeave`, and is fully gone when the first headline line starts to reveal. Never shown with Reduce Motion.
     private var isLogoShown: Bool {
-        !reduceMotion && step < .line1
+        !reduceMotion && step < .logoLeave
     }
 
     private var logo: some View {
@@ -85,7 +85,7 @@ struct WelcomeScreenView: View {
                 .opacity(isLogoShown ? 1 : 0)
                 .scaleEffect(isLogoShown ? 1 : Self.logoGoneScale)
                 .offset(y: isLogoShown ? 0 : Self.logoGoneOffset)
-                .animation(reduceMotion ? nil : .timingCurve(0.4, 0, 1, 1, duration: Self.logoLeaveDuration), value: isLogoShown)
+                .animation(reduceMotion ? nil : .timingCurve(0.4, 0, 1, 1, duration: WelcomeTimeline.logoLeaveDuration), value: isLogoShown)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -244,9 +244,8 @@ struct WelcomeScreenView: View {
 
 extension WelcomeScreenView {
     private static let logoGoneScale: CGFloat = 0.92
-    /// Figma frame 6633:172018: the leaving logo sits 131pt above its centred position.
-    private static let logoGoneOffset: CGFloat = -131
-    private static let logoLeaveDuration: Double = 0.45
+    /// The leaving logo rises by a short step while it fades out.
+    private static let logoGoneOffset: CGFloat = -.margin48
 
     private static let captionOpacity: Double = 0.5
     private static let buttonRevealOffset: CGFloat = 40

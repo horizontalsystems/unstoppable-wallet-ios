@@ -111,11 +111,13 @@ struct ListForEach<Content: View, Item: Hashable>: View {
 struct ListForEachIdentifiable<Content: View, Item: Identifiable>: View {
     private let items: [Item]
     private let onMove: ((IndexSet, Int) -> Void)?
+    private let showsTopDivider: Bool
     private let itemContent: (Item) -> Content
 
-    init(_ items: [Item], onMove: ((IndexSet, Int) -> Void)? = nil, @ViewBuilder itemContent: @escaping (Item) -> Content) {
+    init(_ items: [Item], onMove: ((IndexSet, Int) -> Void)? = nil, showsTopDivider: Bool = true, @ViewBuilder itemContent: @escaping (Item) -> Content) {
         self.items = items
         self.onMove = onMove
+        self.showsTopDivider = showsTopDivider
         self.itemContent = itemContent
     }
 
@@ -128,7 +130,7 @@ struct ListForEachIdentifiable<Content: View, Item: Identifiable>: View {
 
     private func view(_ item: Item) -> some View {
         VStack(spacing: 0) {
-            if items.first?.id == item.id {
+            if showsTopDivider, items.first?.id == item.id {
                 HorizontalDivider()
             }
 
