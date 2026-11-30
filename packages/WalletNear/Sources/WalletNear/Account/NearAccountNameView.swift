@@ -16,7 +16,7 @@ struct NearAccountNameView: View {
             BottomGradientWrapper {
                 ScrollView {
                     VStack(spacing: .margin24) {
-                        ThemeText("restore.near_account_name.description".localized, style: .subhead)
+                        ThemeText("restore.near_account_name.description", bundle: .module, style: .subhead)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, .margin16)
 
@@ -53,7 +53,7 @@ struct NearAccountNameView: View {
                 .disabled(!viewModel.buttonEnabled)
             }
         }
-        .navigationTitle("restore.near_account_name.title".localized)
+        .navigationTitle(String(localized: "restore.near_account_name.title", bundle: .module))
         .onAppear {
             inputFocused = true
         }

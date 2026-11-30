@@ -1,0 +1,1363 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "restore.near_account.access_lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Wiederherstellungsphrase hat keinen Zugriff mehr auf dieses Konto. Er wurde möglicherweise in einer anderen Wallet entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery phrase no longer has access to this account. It may have been removed in another wallet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperación ya no tiene acceso a esta cuenta. Es posible que se haya eliminado en otra billetera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette phrase de récupération n'a plus accès à ce compte. L'accès a peut-être été retiré dans un autre portefeuille."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 복구 문구는 더 이상 이 계정에 액세스할 수 없습니다. 다른 지갑에서 제거되었을 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperação não tem mais acesso a esta conta. O acesso pode ter sido removido em outra carteira."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой фразы восстановления больше нет доступа к этому аккаунту. Возможно, его удалили в другом кошельке."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma ifadesinin artık bu hesaba erişimi yok. Erişim başka bir cüzdanda kaldırılmış olabilir."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此助记词已无法访问该账户。可能已在其他钱包中被移除。"
+          }
+        }
+      }
+    },
+    "restore.near_account.contract_warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Konto ist ein Smart Contract bereitgestellt. Je nach Code kann er das Guthaben des Kontos bewegen. Fahre nur fort, wenn du weißt, was er tut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A smart contract is deployed on this account. Depending on its code, it can move the account's funds. Continue only if you know what it does."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta tiene desplegado un contrato inteligente. Según su código, puede mover los fondos de la cuenta. Continúa solo si sabes lo que hace."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contrat intelligent est déployé sur ce compte. Selon son code, il peut déplacer les fonds du compte. Ne continuez que si vous savez ce qu'il fait."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정에는 스마트 컨트랙트가 배포되어 있습니다. 코드에 따라 계정의 자금을 옮길 수 있습니다. 동작을 알고 있는 경우에만 계속하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um contrato inteligente está implantado nesta conta. Dependendo do código, ele pode mover os fundos da conta. Continue apenas se souber o que ele faz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом аккаунте развёрнут смарт-контракт. В зависимости от кода он может выводить средства аккаунта. Продолжайте, только если знаете, что он делает."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesapta bir akıllı sözleşme dağıtılmış. Koduna bağlı olarak hesabın fonlarını taşıyabilir. Yalnızca ne yaptığını biliyorsanız devam edin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户部署了智能合约。根据其代码，它可能会转移账户资金。仅在你了解其作用时继续。"
+          }
+        }
+      }
+    },
+    "restore.near_account.default_account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardkonto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta predeterminada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte par défaut"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 계정"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт по умолчанию"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan hesap"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认账户"
+          }
+        }
+      }
+    },
+    "restore.near_account.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Wiederherstellungsphrase verwaltet mehr als ein NEAR-Konto. Wähle das Konto, das in dieser Wallet verwendet werden soll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery phrase controls more than one NEAR account. Choose the one to use in this wallet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperación controla más de una cuenta NEAR. Elige la que usarás en esta billetera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette phrase de récupération contrôle plusieurs comptes NEAR. Choisissez celui à utiliser dans ce portefeuille."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 복구 문구는 둘 이상의 NEAR 계정을 관리합니다. 이 지갑에서 사용할 계정을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperação controla mais de uma conta NEAR. Escolha a que será usada nesta carteira."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта фраза восстановления управляет несколькими аккаунтами NEAR. Выберите, какой использовать в этом кошельке."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma ifadesi birden fazla NEAR hesabını yönetiyor. Bu cüzdanda kullanılacak hesabı seçin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此助记词控制多个 NEAR 账户。请选择要在此钱包中使用的账户。"
+          }
+        }
+      }
+    },
+    "restore.near_account.enter_name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontonamen eingeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Account Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir nombre de cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir le nom du compte"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 이름 입력"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserir nome da conta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести имя аккаунта"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap Adını Gir"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入账户名称"
+          }
+        }
+      }
+    },
+    "restore.near_account.other_keys_warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch andere Schlüssel haben vollen Zugriff auf dieses Konto. Wer sie besitzt, kann das Guthaben bewegen oder den Zugriff deiner Wiederherstellungsphrase entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other keys also have full access to this account. Whoever holds them can move its funds or remove your recovery phrase's access."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras claves también tienen acceso completo a esta cuenta. Quien las tenga puede mover sus fondos o quitar el acceso de tu frase de recuperación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'autres clés ont aussi un accès complet à ce compte. Leurs détenteurs peuvent déplacer ses fonds ou retirer l'accès de votre phrase de récupération."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 키도 이 계정에 대한 전체 액세스 권한을 가지고 있습니다. 해당 키를 가진 사람은 자금을 옮기거나 복구 문구의 액세스 권한을 제거할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outras chaves também têm acesso total a esta conta. Quem as possui pode mover os fundos ou remover o acesso da sua frase de recuperação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этого аккаунта есть и другие ключи с полным доступом. Их владельцы могут вывести средства или отключить доступ вашей фразы восстановления."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka anahtarların da bu hesaba tam erişimi var. Bu anahtarlara sahip olanlar fonları taşıyabilir veya kurtarma ifadenizin erişimini kaldırabilir."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他密钥也拥有此账户的完全访问权限。持有这些密钥的人可以转移资金或移除你的助记词的访问权限。"
+          }
+        }
+      }
+    },
+    "restore.near_account.search_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche nach Konten dieser Wiederherstellungsphrase ist fehlgeschlagen. Versuche es erneut, gib den Kontonamen ein oder verwende das Standardkonto."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't search for accounts linked to this recovery phrase. Try again, enter the account name, or use the default account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron buscar las cuentas vinculadas a esta frase de recuperación. Inténtalo de nuevo, introduce el nombre de la cuenta o usa la cuenta predeterminada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de rechercher les comptes liés à cette phrase de récupération. Réessayez, saisissez le nom du compte ou utilisez le compte par défaut."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 복구 문구에 연결된 계정을 검색하지 못했습니다. 다시 시도하거나, 계정 이름을 입력하거나, 기본 계정을 사용하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível procurar as contas vinculadas a esta frase de recuperação. Tente novamente, insira o nome da conta ou use a conta padrão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось найти аккаунты, связанные с этой фразой восстановления. Повторите попытку, введите имя аккаунта или используйте аккаунт по умолчанию."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma ifadesine bağlı hesaplar aranamadı. Tekrar deneyin, hesap adını girin veya varsayılan hesabı kullanın."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法搜索与此助记词关联的账户。请重试、输入账户名称或使用默认账户。"
+          }
+        }
+      }
+    },
+    "restore.near_account.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR-Konto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta NEAR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte NEAR"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR 계정"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta NEAR"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт NEAR"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Hesabı"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR 账户"
+          }
+        }
+      }
+    },
+    "restore.near_account.use_default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardkonto verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Default Account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar cuenta predeterminada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le compte par défaut"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 계정 사용"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar conta padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать аккаунт по умолчанию"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan Hesabı Kullan"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用默认账户"
+          }
+        }
+      }
+    },
+    "restore.near_account_name.check_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Konto konnte nicht geprüft werden. Versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check the account. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar la cuenta. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier le compte. Réessayez."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 확인하지 못했습니다. 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar a conta. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить аккаунт. Повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap kontrol edilemedi. Tekrar deneyin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查该账户，请重试。"
+          }
+        }
+      }
+    },
+    "restore.near_account_name.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib ein NEAR-Konto ein, das diese Wiederherstellungsphrase verwaltet, z. B. alice.near."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a NEAR account this recovery phrase controls, such as alice.near."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce una cuenta NEAR que controle esta frase de recuperación, por ejemplo alice.near."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un compte NEAR contrôlé par cette phrase de récupération, par exemple alice.near."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 복구 문구가 관리하는 NEAR 계정을 입력하세요(예: alice.near)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insira uma conta NEAR controlada por esta frase de recuperação, por exemplo alice.near."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите аккаунт NEAR, которым управляет эта фраза восстановления, например alice.near."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma ifadesinin yönettiği bir NEAR hesabı girin, örneğin alice.near."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入此助记词控制的 NEAR 账户，例如 alice.near。"
+          }
+        }
+      }
+    },
+    "restore.near_account_name.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein gültiger NEAR-Kontoname"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a valid NEAR account name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es un nombre de cuenta NEAR válido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de compte NEAR invalide"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "올바른 NEAR 계정 이름이 아닙니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de conta NEAR inválido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недопустимое имя аккаунта NEAR"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçerli bir NEAR hesap adı değil"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无效的 NEAR 账户名称"
+          }
+        }
+      }
+    },
+    "restore.near_account_name.no_access" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Wiederherstellungsphrase hat keinen vollen Zugriff auf dieses Konto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery phrase has no full access to this account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperación no tiene acceso completo a esta cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette phrase de récupération n'a pas d'accès complet à ce compte"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 복구 문구는 이 계정에 대한 전체 액세스 권한이 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperação não tem acesso total a esta conta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой фразы восстановления нет полного доступа к этому аккаунту"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma ifadesinin bu hesaba tam erişimi yok"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此助记词对该账户没有完全访问权限"
+          }
+        }
+      }
+    },
+    "restore.near_account_name.not_found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Konto existiert nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account does not exist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta no existe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte n'existe pas"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "존재하지 않는 계정입니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta não existe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такого аккаунта не существует"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesap mevcut değil"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户不存在"
+          }
+        }
+      }
+    },
+    "restore.near_account_name.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontoname"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du compte"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 이름"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome da conta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя аккаунта"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap Adı"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户名称"
+          }
+        }
+      }
+    },
+    "send.near.not_full_access_key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Wiederherstellungsphrase hat nur eingeschränkten Zugriff auf dieses Konto und kann keine Gelder senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery phrase has only limited access to this account and can't send funds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperación solo tiene acceso limitado a esta cuenta y no puede enviar fondos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette phrase de récupération n'a qu'un accès limité à ce compte et ne peut pas envoyer de fonds."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 복구 문구는 이 계정에 대한 제한된 액세스 권한만 있어 자금을 보낼 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta frase de recuperação tem apenas acesso limitado a esta conta e não pode enviar fundos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой фразы восстановления только ограниченный доступ к этому аккаунту, отправлять средства она не может."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma ifadesinin bu hesaba yalnızca sınırlı erişimi var ve fon gönderemez."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此助记词对该账户只有受限访问权限，无法发送资金。"
+          }
+        }
+      }
+    },
+    "send.near.previous_transaction_pending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine vorherige Transaktion ist noch ausstehend. Prüfen Sie Ihren Transaktionsverlauf, bevor Sie erneut senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A previous transaction is still pending. Check your transaction history before sending again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una transacción anterior sigue pendiente. Revise su historial de transacciones antes de volver a enviar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une transaction précédente est toujours en attente. Vérifiez votre historique des transactions avant de renvoyer."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 트랜잭션이 아직 대기 중입니다. 다시 전송하기 전에 거래 내역을 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma transação anterior ainda está pendente. Confira seu histórico de transações antes de enviar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущая транзакция ещё в ожидании. Проверьте историю транзакций, прежде чем отправлять снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki bir işlem hâlâ beklemede. Tekrar göndermeden önce işlem geçmişinizi kontrol edin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的一笔交易仍在处理中。再次发送前请查看交易记录。"
+          }
+        }
+      }
+    },
+    "send.near.receiver_registration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrierung des Empfängers"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receiver Registration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro del destinatario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement du destinataire"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신자 등록"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro do destinatário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регистрация получателя"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alıcı Kaydı"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收方注册"
+          }
+        }
+      }
+    },
+    "send.near.receiver_registration.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Token-Vertrag erhebt eine einmalige Einzahlung, um einen Empfänger zu registrieren, der diesen Token noch nie besessen hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The token contract charges a one-time deposit to register a receiver that has never held this token."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El contrato del token cobra un depósito único para registrar a un destinatario que nunca ha tenido este token."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contrat du token prélève un dépôt unique pour enregistrer un destinataire qui n'a jamais détenu ce token."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰 컨트랙트는 이 토큰을 보유한 적이 없는 수신자를 등록하기 위해 일회성 예치금을 부과합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O contrato do token cobra um depósito único para registrar um destinatário que nunca teve este token."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контракт токена взимает разовый депозит за регистрацию получателя, у которого ещё не было этого токена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token sözleşmesi, bu tokena hiç sahip olmamış bir alıcıyı kaydetmek için tek seferlik bir depozito alır."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代币合约会收取一次性押金，用于注册从未持有过该代币的接收方。"
+          }
+        }
+      }
+    },
+    "send.near.rejected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Netzwerk hat diese Transaktion abgelehnt. Es wurde nichts gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network rejected this transaction. Nothing was sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La red rechazó esta transacción. No se envió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le réseau a rejeté cette transaction. Rien n'a été envoyé."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크가 이 트랜잭션을 거부했습니다. 아무것도 전송되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rede rejeitou esta transação. Nada foi enviado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеть отклонила эту транзакцию. Ничего не отправлено."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağ bu işlemi reddetti. Hiçbir şey gönderilmedi."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络拒绝了此交易，未发送任何内容。"
+          }
+        }
+      }
+    },
+    "send.near.storage_deposit_changed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Registrierungsgebühr für den Empfänger hat sich geändert. Prüfen Sie die neue Gebühr und senden Sie erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receiver registration fee has changed. Check the updated fee and send again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarifa de registro del destinatario ha cambiado. Revise la nueva tarifa y vuelva a enviar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les frais d'enregistrement du destinataire ont changé. Vérifiez les nouveaux frais et renvoyez."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신자 등록 수수료가 변경되었습니다. 변경된 수수료를 확인한 후 다시 전송하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A taxa de registro do destinatário mudou. Confira a nova taxa e envie novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комиссия за регистрацию получателя изменилась. Проверьте новую комиссию и отправьте снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alıcı kayıt ücreti değişti. Yeni ücreti kontrol edip tekrar gönderin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收方注册费已变更。请查看新的费用后重新发送。"
+          }
+        }
+      }
+    },
+    "send.near.storage_deposit_too_high" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Token verlangt eine ungewöhnlich hohe Einzahlung für die Registrierung des Empfängers und könnte Betrug sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This token asks for an unusually large deposit to register the receiver and may be a scam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token pide un depósito inusualmente alto para registrar al destinatario y podría ser una estafa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce token demande un dépôt anormalement élevé pour enregistrer le destinataire et pourrait être une arnaque."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 토큰은 수신자 등록에 비정상적으로 큰 예치금을 요구하며 사기일 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token pede um depósito excepcionalmente alto para registrar o destinatário e pode ser um golpe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот токен требует необычно большой депозит для регистрации получателя и может быть мошенническим."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu token, alıcıyı kaydetmek için alışılmadık derecede yüksek bir depozito istiyor ve dolandırıcılık olabilir."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该代币要求为注册接收方支付异常高的押金，可能是诈骗。"
+          }
+        }
+      }
+    },
+    "transaction.error.insufficient_balance %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Transaktion erfordert %@ zum Senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transaction requires %@ for sending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La transacción requiere %@ para enviar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La transaction nécessite %@ pour l'envoi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거래에서 전송하려면 %@가 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A transação requer %@ para enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для отправки транзакции требуется %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşlem, göndermek için %@ gerektirir."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交易需要%@才能发送。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

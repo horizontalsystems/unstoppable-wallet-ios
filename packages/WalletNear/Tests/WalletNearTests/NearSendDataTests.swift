@@ -18,11 +18,8 @@ struct NearSendDataTests {
         let requiredString = AppValue(token: Self.nearToken, value: required).formattedFull() ?? ""
 
         #expect(caution.title == "fee_settings.errors.insufficient_balance".localized)
-        #expect(caution.text == "transaction.error.insufficient_balance".localized(requiredString))
-        // a package test has no host app: `.localized` returns the key, which has no placeholder for the amount
-        if "transaction.error.insufficient_balance".localized != "transaction.error.insufficient_balance" {
-            #expect(caution.text.contains(requiredString))
-        }
+        #expect(caution.text == String(localized: "transaction.error.insufficient_balance \(requiredString)", bundle: walletNearBundle))
+        #expect(caution.text.contains(requiredString))
         #expect(caution.type == .error)
         #expect(!data.canSend)
     }
@@ -90,7 +87,7 @@ struct NearSendDataTests {
 
         let caution = try #require(data.cautions(baseToken: Self.nearToken, currency: Self.currency, rates: [:]).first)
 
-        #expect(caution.text == "send.near.storage_deposit_too_high".localized)
+        #expect(caution.text == String(localized: "send.near.storage_deposit_too_high", bundle: walletNearBundle))
         #expect(caution.type == .error)
         #expect(!data.canSend)
     }
@@ -103,7 +100,7 @@ struct NearSendDataTests {
 
         #expect(cautions.count == 1)
         #expect(cautions.first?.type == .warning)
-        #expect(cautions.first?.text == "send.near.previous_transaction_pending".localized)
+        #expect(cautions.first?.text == String(localized: "send.near.previous_transaction_pending", bundle: walletNearBundle))
         #expect(data.canSend)
     }
 

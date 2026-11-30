@@ -196,21 +196,6 @@
 "restore.cloud.password.placeholder" = "Backup Password";
 "restore.cloud.password.description" = "Enter the password for this backup file to restore your data.";
 
-"restore.near_account.title" = "NEAR Account";
-"restore.near_account.description" = "This recovery phrase controls more than one NEAR account. Choose the one to use in this wallet.";
-"restore.near_account.search_failed" = "Couldn't search for accounts linked to this recovery phrase. Try again, enter the account name, or use the default account.";
-"restore.near_account.default_account" = "Default account";
-"restore.near_account.use_default" = "Use Default Account";
-"restore.near_account.enter_name" = "Enter Account Name";
-"restore.near_account.other_keys_warning" = "Other keys also have full access to this account. Whoever holds them can move its funds or remove your recovery phrase's access.";
-"restore.near_account.contract_warning" = "A smart contract is deployed on this account. Depending on its code, it can move the account's funds. Continue only if you know what it does.";
-"restore.near_account.access_lost" = "This recovery phrase no longer has access to this account. It may have been removed in another wallet.";
-"restore.near_account_name.title" = "Account Name";
-"restore.near_account_name.description" = "Enter a NEAR account this recovery phrase controls, such as alice.near.";
-"restore.near_account_name.invalid" = "Not a valid NEAR account name";
-"restore.near_account_name.not_found" = "This account does not exist";
-"restore.near_account_name.no_access" = "This recovery phrase has no full access to this account";
-"restore.near_account_name.check_failed" = "Couldn't check the account. Try again.";
 
 // Coin Settings
 
@@ -544,13 +529,6 @@
 "send.xrp.address_error.network_mismatch" = "Invalid network: this address belongs to a different XRP network.";
 "send.xrp.activation.reserve_note" = "Activating locks %@ as a reserve in your wallet. It is released if the trust line is removed later.";
 "send.xrp.activation.insufficient_balance" = "You don't have enough spendable XRP to cover the trust line reserve and the network fee.";
-"send.near.receiver_registration" = "Receiver Registration";
-"send.near.receiver_registration.info" = "The token contract charges a one-time deposit to register a receiver that has never held this token.";
-"send.near.storage_deposit_too_high" = "This token asks for an unusually large deposit to register the receiver and may be a scam.";
-"send.near.storage_deposit_changed" = "The receiver registration fee has changed. Check the updated fee and send again.";
-"send.near.not_full_access_key" = "This recovery phrase has only limited access to this account and can't send funds.";
-"send.near.previous_transaction_pending" = "A previous transaction is still pending. Check your transaction history before sending again.";
-"send.near.rejected" = "The network rejected this transaction. Nothing was sent.";
 "send.confirmation.fee" = "Fee";
 "send.confirmation.fee_sponsored" = "Sponsored";
 "send.confirmation.fee_paid_in" = "Paid in %@";
@@ -2091,7 +2069,6 @@
 "wallet_connect.button_reconnect" = "Reconnect";
 "wallet_connect.button_disconnect" = "Disconnect";
 "ethereum_transaction.error.title" = "Error";
-"transaction.error.insufficient_balance" = "The transaction requires %@ for sending.";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "The current %@ balance is below the amount required to process this transaction, including the transaction fee.";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "The selected fee value is too low and will be rejected!";
 "ethereum_transaction.error.nonce_already_in_block" = "The transaction is already in block!";

@@ -65,7 +65,7 @@ class NearAccountPickerViewModel: ObservableObject {
                 subtitleParts.append(ValueFormatter.instance.formatFull(value: value, decimalCount: Self.balanceDecimals, symbol: "NEAR") ?? "")
             }
             if isImplicit {
-                subtitleParts.append("restore.near_account.default_account".localized)
+                subtitleParts.append(String(localized: "restore.near_account.default_account", bundle: .module))
             }
 
             return Row(
@@ -211,7 +211,7 @@ extension NearAccountPickerViewModel {
            let hasFullAccess = try? await NearKit.Kit.hasFullAccess(accountId: implicitAccountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey),
            !hasFullAccess
         {
-            HudHelper.instance.show(banner: .error(string: "restore.near_account.access_lost".localized))
+            HudHelper.instance.show(banner: .error(string: String(localized: "restore.near_account.access_lost", bundle: .module)))
             return
         }
 

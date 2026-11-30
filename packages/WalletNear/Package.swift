@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WalletNear",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
     ],
@@ -27,6 +28,9 @@ let package = Package(
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
                 .product(name: "NearKit", package: "NearKit.Swift"),
                 .product(name: "RxSwift", package: "RxSwift"),
+            ],
+            resources: [
+                .process("Resources/Localizable.xcstrings"),
             ]
         ),
         .testTarget(

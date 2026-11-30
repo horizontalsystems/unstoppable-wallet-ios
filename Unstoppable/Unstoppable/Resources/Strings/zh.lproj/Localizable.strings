@@ -196,21 +196,6 @@
 "restore.cloud.password.placeholder" = "备份密码";
 "restore.cloud.password.description" = "输入此备份文件的密码以恢复您的数据。";
 
-"restore.near_account.title" = "NEAR 账户";
-"restore.near_account.description" = "此助记词控制多个 NEAR 账户。请选择要在此钱包中使用的账户。";
-"restore.near_account.search_failed" = "无法搜索与此助记词关联的账户。请重试、输入账户名称或使用默认账户。";
-"restore.near_account.default_account" = "默认账户";
-"restore.near_account.use_default" = "使用默认账户";
-"restore.near_account.enter_name" = "输入账户名称";
-"restore.near_account.other_keys_warning" = "其他密钥也拥有此账户的完全访问权限。持有这些密钥的人可以转移资金或移除你的助记词的访问权限。";
-"restore.near_account.contract_warning" = "此账户部署了智能合约。根据其代码，它可能会转移账户资金。仅在你了解其作用时继续。";
-"restore.near_account.access_lost" = "此助记词已无法访问该账户。可能已在其他钱包中被移除。";
-"restore.near_account_name.title" = "账户名称";
-"restore.near_account_name.description" = "输入此助记词控制的 NEAR 账户，例如 alice.near。";
-"restore.near_account_name.invalid" = "无效的 NEAR 账户名称";
-"restore.near_account_name.not_found" = "此账户不存在";
-"restore.near_account_name.no_access" = "此助记词对该账户没有完全访问权限";
-"restore.near_account_name.check_failed" = "无法检查该账户，请重试。";
 
 // Coin Settings
 
@@ -544,13 +529,6 @@
 "send.xrp.address_error.network_mismatch" = "网络无效：此地址属于其他 XRP 网络。";
 "send.xrp.activation.reserve_note" = "激活会将 %@ 锁定为您钱包中的准备金。如果稍后删除信任线，将释放准备金。";
 "send.xrp.activation.insufficient_balance" = "您没有足够的可用 XRP 来支付信任线准备金和网络费用。";
-"send.near.receiver_registration" = "接收方注册";
-"send.near.receiver_registration.info" = "代币合约会收取一次性押金，用于注册从未持有过该代币的接收方。";
-"send.near.storage_deposit_too_high" = "该代币要求为注册接收方支付异常高的押金，可能是诈骗。";
-"send.near.storage_deposit_changed" = "接收方注册费已变更。请查看新的费用后重新发送。";
-"send.near.not_full_access_key" = "此助记词对该账户只有受限访问权限，无法发送资金。";
-"send.near.previous_transaction_pending" = "之前的一笔交易仍在处理中。再次发送前请查看交易记录。";
-"send.near.rejected" = "网络拒绝了此交易，未发送任何内容。";
 "send.confirmation.fee" = "费用";
 "send.confirmation.fee_sponsored" = "已赞助";
 "send.confirmation.fee_paid_in" = "以 %@ 支付";
@@ -2091,7 +2069,6 @@
 "wallet_connect.button_reconnect" = "重新连接";
 "wallet_connect.button_disconnect" = "断开连接";
 "ethereum_transaction.error.title" = "出错";
-"transaction.error.insufficient_balance" = "交易需要%@才能发送。";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "當前%@餘額低於處理此交易所需的金額，包括交易費用。";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "选定的费用值太低，将被拒绝！";
 "ethereum_transaction.error.nonce_already_in_block" = "交易已在区块中!";

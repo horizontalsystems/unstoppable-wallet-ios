@@ -51,7 +51,7 @@ extension NearAccountNameViewModel {
     var cautionState: CautionState {
         switch state {
         case let .failed(text): return .caution(Caution(text: text, type: .error))
-        case .checkFailed: return .caution(Caution(text: "restore.near_account_name.check_failed".localized, type: .error))
+        case .checkFailed: return .caution(Caution(text: String(localized: "restore.near_account_name.check_failed", bundle: .module), type: .error))
         default: return .none
         }
     }
@@ -60,7 +60,7 @@ extension NearAccountNameViewModel {
         let accountId = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
         guard NearKit.Kit.isValid(accountId: accountId) else {
-            state = .failed(text: "restore.near_account_name.invalid".localized)
+            state = .failed(text: String(localized: "restore.near_account_name.invalid", bundle: .module))
             return
         }
 
@@ -72,9 +72,9 @@ extension NearAccountNameViewModel {
             do {
                 let accountState = try await NearKit.Kit.accountState(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
                 if !accountState.exists {
-                    result = .failed(text: "restore.near_account_name.not_found".localized)
+                    result = .failed(text: String(localized: "restore.near_account_name.not_found", bundle: .module))
                 } else if try await !NearKit.Kit.hasFullAccess(accountId: accountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey) {
-                    result = .failed(text: "restore.near_account_name.no_access".localized)
+                    result = .failed(text: String(localized: "restore.near_account_name.no_access", bundle: .module))
                 } else {
                     result = .idle
                 }

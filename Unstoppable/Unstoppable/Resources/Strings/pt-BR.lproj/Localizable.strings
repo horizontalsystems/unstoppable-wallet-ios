@@ -196,21 +196,6 @@
 "restore.cloud.password.placeholder" = "Fazer Backup da Senha";
 "restore.cloud.password.description" = "Digite a senha deste arquivo de backup para restaurar seus dados.";
 
-"restore.near_account.title" = "Conta NEAR";
-"restore.near_account.description" = "Esta frase de recuperação controla mais de uma conta NEAR. Escolha a que será usada nesta carteira.";
-"restore.near_account.search_failed" = "Não foi possível procurar as contas vinculadas a esta frase de recuperação. Tente novamente, insira o nome da conta ou use a conta padrão.";
-"restore.near_account.default_account" = "Conta padrão";
-"restore.near_account.use_default" = "Usar conta padrão";
-"restore.near_account.enter_name" = "Inserir nome da conta";
-"restore.near_account.other_keys_warning" = "Outras chaves também têm acesso total a esta conta. Quem as possui pode mover os fundos ou remover o acesso da sua frase de recuperação.";
-"restore.near_account.contract_warning" = "Um contrato inteligente está implantado nesta conta. Dependendo do código, ele pode mover os fundos da conta. Continue apenas se souber o que ele faz.";
-"restore.near_account.access_lost" = "Esta frase de recuperação não tem mais acesso a esta conta. O acesso pode ter sido removido em outra carteira.";
-"restore.near_account_name.title" = "Nome da conta";
-"restore.near_account_name.description" = "Insira uma conta NEAR controlada por esta frase de recuperação, por exemplo alice.near.";
-"restore.near_account_name.invalid" = "Nome de conta NEAR inválido";
-"restore.near_account_name.not_found" = "Esta conta não existe";
-"restore.near_account_name.no_access" = "Esta frase de recuperação não tem acesso total a esta conta";
-"restore.near_account_name.check_failed" = "Não foi possível verificar a conta. Tente novamente.";
 
 // Coin Settings
 
@@ -544,13 +529,6 @@
 "send.xrp.address_error.network_mismatch" = "Rede inválida: este endereço pertence a outra rede XRP.";
 "send.xrp.activation.reserve_note" = "A ativação bloqueia %@ como uma reserva em sua carteira. É liberado se a linha de confiança for removida depois.";
 "send.xrp.activation.insufficient_balance" = "Você não tem XRP disponível suficiente para cobrir a reserva de linha de confiança e a taxa de rede.";
-"send.near.receiver_registration" = "Registro do destinatário";
-"send.near.receiver_registration.info" = "O contrato do token cobra um depósito único para registrar um destinatário que nunca teve este token.";
-"send.near.storage_deposit_too_high" = "Este token pede um depósito excepcionalmente alto para registrar o destinatário e pode ser um golpe.";
-"send.near.storage_deposit_changed" = "A taxa de registro do destinatário mudou. Confira a nova taxa e envie novamente.";
-"send.near.not_full_access_key" = "Esta frase de recuperação tem apenas acesso limitado a esta conta e não pode enviar fundos.";
-"send.near.previous_transaction_pending" = "Uma transação anterior ainda está pendente. Confira seu histórico de transações antes de enviar novamente.";
-"send.near.rejected" = "A rede rejeitou esta transação. Nada foi enviado.";
 "send.confirmation.fee" = "Taxa";
 "send.confirmation.fee_sponsored" = "Patrocinado";
 "send.confirmation.fee_paid_in" = "Pago em %@";
@@ -2091,7 +2069,6 @@
 "wallet_connect.button_reconnect" = "Reconectar";
 "wallet_connect.button_disconnect" = "Desconectar";
 "ethereum_transaction.error.title" = "Erro";
-"transaction.error.insufficient_balance" = "A transação requer %@ para enviar.";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "O saldo atual de %@ está abaixo do valor necessário para processar a transação, incluindo taxa de transação.";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "O valor da taxa selecionada é muito baixo e será rejeitado!";
 "ethereum_transaction.error.nonce_already_in_block" = "A transação já foi confirmada!";

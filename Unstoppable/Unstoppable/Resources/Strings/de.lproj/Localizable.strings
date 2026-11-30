@@ -196,21 +196,6 @@
 "restore.cloud.password.placeholder" = "Passwort sichern";
 "restore.cloud.password.description" = "Geben Sie das Passwort für diese Sicherungsdatei ein, um Ihre Daten wiederherzustellen.";
 
-"restore.near_account.title" = "NEAR-Konto";
-"restore.near_account.description" = "Diese Wiederherstellungsphrase verwaltet mehr als ein NEAR-Konto. Wähle das Konto, das in dieser Wallet verwendet werden soll.";
-"restore.near_account.search_failed" = "Die Suche nach Konten dieser Wiederherstellungsphrase ist fehlgeschlagen. Versuche es erneut, gib den Kontonamen ein oder verwende das Standardkonto.";
-"restore.near_account.default_account" = "Standardkonto";
-"restore.near_account.use_default" = "Standardkonto verwenden";
-"restore.near_account.enter_name" = "Kontonamen eingeben";
-"restore.near_account.other_keys_warning" = "Auch andere Schlüssel haben vollen Zugriff auf dieses Konto. Wer sie besitzt, kann das Guthaben bewegen oder den Zugriff deiner Wiederherstellungsphrase entfernen.";
-"restore.near_account.contract_warning" = "Auf diesem Konto ist ein Smart Contract bereitgestellt. Je nach Code kann er das Guthaben des Kontos bewegen. Fahre nur fort, wenn du weißt, was er tut.";
-"restore.near_account.access_lost" = "Diese Wiederherstellungsphrase hat keinen Zugriff mehr auf dieses Konto. Er wurde möglicherweise in einer anderen Wallet entfernt.";
-"restore.near_account_name.title" = "Kontoname";
-"restore.near_account_name.description" = "Gib ein NEAR-Konto ein, das diese Wiederherstellungsphrase verwaltet, z. B. alice.near.";
-"restore.near_account_name.invalid" = "Kein gültiger NEAR-Kontoname";
-"restore.near_account_name.not_found" = "Dieses Konto existiert nicht";
-"restore.near_account_name.no_access" = "Diese Wiederherstellungsphrase hat keinen vollen Zugriff auf dieses Konto";
-"restore.near_account_name.check_failed" = "Das Konto konnte nicht geprüft werden. Versuche es erneut.";
 
 // Coin Settings
 
@@ -544,13 +529,6 @@
 "send.xrp.address_error.network_mismatch" = "Ungültiges Netzwerk: Diese Adresse gehört zu einem anderen XRP-Netzwerk.";
 "send.xrp.activation.reserve_note" = "Die Aktivierung sperrt %@ als Reserve in Ihrem Wallet. Sie wird freigegeben, wenn die Vertrauenslinie später entfernt wird.";
 "send.xrp.activation.insufficient_balance" = "Sie haben nicht genug verfügbare XRP, um die Vertrauenslinie-Reserve und die Netzwerkgebühr zu decken.";
-"send.near.receiver_registration" = "Registrierung des Empfängers";
-"send.near.receiver_registration.info" = "Der Token-Vertrag erhebt eine einmalige Einzahlung, um einen Empfänger zu registrieren, der diesen Token noch nie besessen hat.";
-"send.near.storage_deposit_too_high" = "Dieser Token verlangt eine ungewöhnlich hohe Einzahlung für die Registrierung des Empfängers und könnte Betrug sein.";
-"send.near.storage_deposit_changed" = "Die Registrierungsgebühr für den Empfänger hat sich geändert. Prüfen Sie die neue Gebühr und senden Sie erneut.";
-"send.near.not_full_access_key" = "Diese Wiederherstellungsphrase hat nur eingeschränkten Zugriff auf dieses Konto und kann keine Gelder senden.";
-"send.near.previous_transaction_pending" = "Eine vorherige Transaktion ist noch ausstehend. Prüfen Sie Ihren Transaktionsverlauf, bevor Sie erneut senden.";
-"send.near.rejected" = "Das Netzwerk hat diese Transaktion abgelehnt. Es wurde nichts gesendet.";
 "send.confirmation.fee" = "Gebühr";
 "send.confirmation.fee_sponsored" = "Gesponsert";
 "send.confirmation.fee_paid_in" = "Bezahlt in %@";
@@ -2091,7 +2069,6 @@
 "wallet_connect.button_reconnect" = "Wiederverbinden";
 "wallet_connect.button_disconnect" = "Verbindung trennen";
 "ethereum_transaction.error.title" = "Fehler";
-"transaction.error.insufficient_balance" = "Die Transaktion erfordert %@ zum Senden.";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "Das aktuelle %@-Guthaben liegt unter dem für die Abwicklung dieser Transaktion erforderlichen Betrag einschließlich der Transaktionsgebühr.";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "Der gewählte Gebührenwert ist zu niedrig und wird abgelehnt!";
 "ethereum_transaction.error.nonce_already_in_block" = "Transaktion bereits im Block!";

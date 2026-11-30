@@ -53,13 +53,13 @@ enum NearSendHelper {
                 let requiredString = AppValue(token: feeToken, value: required).formattedFull()
 
                 title = "fee_settings.errors.insufficient_balance".localized
-                text = "transaction.error.insufficient_balance".localized(requiredString ?? "")
+                text = String(localized: "transaction.error.insufficient_balance \(requiredString ?? "")", bundle: .module)
             case .insufficientTokenBalance:
                 title = "fee_settings.errors.insufficient_balance".localized
                 text = "swap.insufficient_balance".localized
             case .storageDepositTooHigh:
                 title = "alert.warning".localized
-                text = "send.near.storage_deposit_too_high".localized
+                text = String(localized: "send.near.storage_deposit_too_high", bundle: .module)
             }
         } else {
             title = "ethereum_transaction.error.title".localized
@@ -72,7 +72,7 @@ enum NearSendHelper {
     /// The kit keeps a send whose outcome it could not learn as pending; another send now could
     /// pay twice. A warning only, as on Android.
     static func pendingCaution() -> CautionNew {
-        CautionNew(title: "alert.warning".localized, text: "send.near.previous_transaction_pending".localized, type: .warning)
+        CautionNew(title: "alert.warning".localized, text: String(localized: "send.near.previous_transaction_pending", bundle: .module), type: .warning)
     }
 
     static func feeFields(fee: Decimal?, storageDeposit: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?, identifier: String? = nil) -> [SendField] {
@@ -95,11 +95,11 @@ enum NearSendHelper {
         if let storageDeposit {
             let appValue = AppValue(token: feeToken, value: storageDeposit)
             let currencyValue = feeTokenRate.map { CurrencyValue(currency: currency, value: storageDeposit * $0) }
-            let info = InfoDescription(title: "send.near.receiver_registration".localized, description: "send.near.receiver_registration.info".localized)
+            let info = InfoDescription(title: String(localized: "send.near.receiver_registration", bundle: .module), description: String(localized: "send.near.receiver_registration.info", bundle: .module))
 
             fields.append(
                 .value(
-                    title: ComponentInformedTitle("send.near.receiver_registration".localized, info: info),
+                    title: ComponentInformedTitle(String(localized: "send.near.receiver_registration", bundle: .module), info: info),
                     appValue: appValue,
                     currencyValue: currencyValue,
                     formatFull: true
@@ -177,12 +177,12 @@ extension NearSendHelper {
 
         var errorDescription: String? {
             switch self {
-            case .storageDepositChanged: return "send.near.storage_deposit_changed".localized
-            case .storageDepositTooHigh: return "send.near.storage_deposit_too_high".localized
-            case .rejected: return "send.near.rejected".localized
+            case .storageDepositChanged: return String(localized: "send.near.storage_deposit_changed", bundle: .module)
+            case .storageDepositTooHigh: return String(localized: "send.near.storage_deposit_too_high", bundle: .module)
+            case .rejected: return String(localized: "send.near.rejected", bundle: .module)
             case .insufficientBalance: return "fee_settings.errors.insufficient_balance".localized
-            case .accessLost: return "restore.near_account.access_lost".localized
-            case .notFullAccessKey: return "send.near.not_full_access_key".localized
+            case .accessLost: return String(localized: "restore.near_account.access_lost", bundle: .module)
+            case .notFullAccessKey: return String(localized: "send.near.not_full_access_key", bundle: .module)
             }
         }
     }

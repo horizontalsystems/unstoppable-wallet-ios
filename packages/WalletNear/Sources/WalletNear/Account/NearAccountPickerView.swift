@@ -22,22 +22,22 @@ struct NearAccountPickerView: View {
                 case let .loaded(rows):
                     list(rows: rows)
                 case .failed:
-                    PlaceholderViewNew(icon: "warning_filled", subtitle: "restore.near_account.search_failed".localized) {
+                    PlaceholderViewNew(icon: "warning_filled", subtitle: String(localized: "restore.near_account.search_failed", bundle: .module)) {
                         VStack(spacing: .margin16) {
                             ThemeButton(text: "button.retry".localized, mode: .transparent, size: .small) {
                                 Task { await viewModel.load() }
                             }
-                            ThemeButton(text: "restore.near_account.enter_name".localized, mode: .transparent, size: .small) {
+                            ThemeButton(text: "restore.near_account.enter_name", bundle: .module, mode: .transparent, size: .small) {
                                 nameEntryPresented = true
                             }
-                            ThemeButton(text: "restore.near_account.use_default".localized, mode: .transparent, size: .small) {
+                            ThemeButton(text: "restore.near_account.use_default", bundle: .module, mode: .transparent, size: .small) {
                                 Task { await viewModel.useDefault() }
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("restore.near_account.title".localized)
+            .navigationTitle(String(localized: "restore.near_account.title", bundle: .module))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: {
@@ -67,7 +67,7 @@ struct NearAccountPickerView: View {
         BottomGradientWrapper {
             ScrollView {
                 VStack(spacing: .margin24) {
-                    ThemeText("restore.near_account.description".localized, style: .subhead)
+                    ThemeText("restore.near_account.description", bundle: .module, style: .subhead)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, .margin16)
 
@@ -100,7 +100,7 @@ struct NearAccountPickerView: View {
                     ListSection {
                         Cell(
                             middle: {
-                                MultiText(title: "restore.near_account.enter_name".localized)
+                                MultiText(title: String(localized: "restore.near_account.enter_name", bundle: .module))
                             },
                             right: {
                                 Image.disclosureIcon
@@ -126,9 +126,9 @@ struct NearAccountPickerView: View {
 private extension NearAccountPickerViewModel.Warning {
     var alertCardItem: AlertCardViewItem {
         switch self {
-        case .accessLost: return AlertCardViewItem(text: "restore.near_account.access_lost".localized, type: .critical)
-        case .otherFullAccessKeys: return AlertCardViewItem(text: "restore.near_account.other_keys_warning".localized, type: .critical)
-        case .contract: return AlertCardViewItem(text: "restore.near_account.contract_warning".localized, type: .caution)
+        case .accessLost: return AlertCardViewItem(text: String(localized: "restore.near_account.access_lost", bundle: .module), type: .critical)
+        case .otherFullAccessKeys: return AlertCardViewItem(text: String(localized: "restore.near_account.other_keys_warning", bundle: .module), type: .critical)
+        case .contract: return AlertCardViewItem(text: String(localized: "restore.near_account.contract_warning", bundle: .module), type: .caution)
         }
     }
 }
