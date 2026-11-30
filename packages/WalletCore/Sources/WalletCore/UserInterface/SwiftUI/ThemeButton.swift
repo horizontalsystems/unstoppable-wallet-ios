@@ -1,7 +1,7 @@
 import SwiftUI
 
 public struct ThemeButton: View {
-    let text: String
+    private let title: Title
     var icon: String?
     var iconColorStyle: ColorStyle?
     var spinner: Bool = false
@@ -25,7 +25,37 @@ public struct ThemeButton: View {
         size: ThemeButton.Size = .medium,
         action: @escaping () -> Void
     ) {
-        self.text = text
+        self.init(title: .verbatim(text), icon: icon, iconColorStyle: iconColorStyle, spinner: spinner, progress: progress, style: style, mode: mode, size: size, action: action)
+    }
+
+    /// A key looked up in `bundle`'s strings, such as a chain package's own `Localizable.xcstrings`.
+    public init(
+        text: LocalizedStringKey,
+        bundle: Bundle,
+        icon: String? = nil,
+        iconColorStyle: ColorStyle? = nil,
+        spinner: Bool = false,
+        progress: Double? = nil,
+        style: ThemeButton.Style = .primary,
+        mode: ThemeButton.Mode = .solid,
+        size: ThemeButton.Size = .medium,
+        action: @escaping () -> Void
+    ) {
+        self.init(title: .localized(text, bundle: bundle), icon: icon, iconColorStyle: iconColorStyle, spinner: spinner, progress: progress, style: style, mode: mode, size: size, action: action)
+    }
+
+    private init(
+        title: Title,
+        icon: String?,
+        iconColorStyle: ColorStyle?,
+        spinner: Bool,
+        progress: Double?,
+        style: ThemeButton.Style,
+        mode: ThemeButton.Mode,
+        size: ThemeButton.Size,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
         self.icon = icon
         self.iconColorStyle = iconColorStyle
         self.spinner = spinner
@@ -64,7 +94,7 @@ public struct ThemeButton: View {
                     Image(icon).buttonIcon(size: size.iconSize).foregroundColor(ifSet: iconColorStyle)
                 }
 
-                Text(text)
+                titleText
                     .font(size.textStyle.font)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -73,6 +103,13 @@ public struct ThemeButton: View {
             .offset(x: contentOffset)
         }
         .buttonStyle(ThemeButtonStyle(style: style, mode: mode, size: size))
+    }
+
+    private var titleText: Text {
+        switch title {
+        case let .verbatim(text): Text(text)
+        case let .localized(key, bundle): Text(key, bundle: bundle)
+        }
     }
 
     private struct ThemeButtonStyle: ButtonStyle {
@@ -98,6 +135,12 @@ public struct ThemeButton: View {
 }
 
 extension ThemeButton {
+    /// What the button's label shows: a string as is, or a key looked up in a bundle.
+    private enum Title {
+        case verbatim(String)
+        case localized(LocalizedStringKey, bundle: Bundle)
+    }
+
     public enum Style {
         case primary
         case secondary
