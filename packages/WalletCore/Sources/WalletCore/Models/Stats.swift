@@ -1,165 +1,170 @@
 import MarketKit
 
-public enum StatPage: String {
-    case aboutApp = "about_app"
-    case accountExtendedPrivateKey = "account_extended_private_key"
-    case accountExtendedPublicKey = "account_extended_public_key"
-    case addressChecker = "address_checker"
-    case addToken = "add_token"
-    case addWallet = "add_wallet"
-    case advancedSearch = "advanced_search"
-    case advancedSearchResults = "advanced_search_results"
-    case appStatus = "app_status"
-    case appearance
-    case backupManager = "backup_manager"
-    case backupRequired = "backup_required"
-    case balance
-    case baseCurrency = "base_currency"
-    case bip32RootKey = "bip32_root_key"
-    case birthdayInput = "birthday_input"
-    case blockchainSettings = "blockchain_settings"
-    case blockchainSettingsBtc = "blockchain_settings_btc"
-    case blockchainSettingsEvm = "blockchain_settings_evm"
-    case blockchainSettingsEvmAdd = "blockchain_settings_evm_add"
-    case blockchainSettingsMonero = "blockchain_settings_monero"
-    case blockchainSettingsMoneroAdd = "blockchain_settings_monero_add"
-    case blockchainSettingsZano = "blockchain_settings_zano"
-    case blockchainSettingsZanoAdd = "blockchain_settings_zano_add"
-    case blockchainSettingsZcash = "blockchain_settings_zcash"
-    case blockchainSettingsZcashAdd = "blockchain_settings_zcash_add"
-    case blockchainSettingsXrp = "blockchain_settings_xrp"
-    case blockchainSettingsNear = "blockchain_settings_near"
-    case blockchainSettingsTron = "blockchain_settings_tron"
-    case blockchainSettingsTronAdd = "blockchain_settings_tron_add"
-    case checkAddress = "check_address"
-    case cloudBackup = "cloud_backup"
-    case coinAnalytics = "coin_analytics"
-    case coinAnalyticsActiveAddresses = "coin_analytics_active_addresses"
-    case coinAnalyticsCexVolume = "coin_analytics_cex_volume"
-    case coinAnalyticsDexLiquidity = "coin_analytics_dex_liquidity"
-    case coinAnalyticsDexVolume = "coin_analytics_dex_volume"
-    case coinAnalyticsTvl = "coin_analytics_tvl"
-    case coinAnalyticsTxCount = "coin_analytics_tx_count"
-    case coinCategory = "coin_category"
-    case coinManager = "coin_manager"
-    case coinMarkets = "coin_markets"
-    case coinOverview = "coin_overview"
-    case coinPage = "coin_page"
-    case coinRankAddress = "coin_rank_address"
-    case coinRankCexVolume = "coin_rank_cex_volume"
-    case coinRankDexLiquidity = "coin_rank_dex_liquidity"
-    case coinRankDexVolume = "coin_rank_dex_volume"
-    case coinRankFee = "coin_rank_fee"
-    case coinRankHolders = "coin_rank_holders"
-    case coinRankRevenue = "coin_rank_revenue"
-    case coinRankTxCount = "coin_rank_tx_count"
-    case contactAddToExisting = "contact_add_to_existing"
-    case contactNew = "contact_new"
-    case contacts
-    case contactUs = "contact_us"
-    case deepLink = "deep_link"
-    case donate
-    case donateAddressList = "donate_address_list"
-    case doubleSpend = "double_spend"
-    case evmAddress = "evm_address"
-    case evmPrivateKey = "evm_private_key"
-    case tronPrivateKey = "tron_private_key"
-    case exportFull = "export_full"
-    case exportFullToCloud = "export_full_to_cloud"
-    case exportFullToFiles = "export_full_to_files"
-    case externalBlockExplorer = "external_block_explorer"
-    case externalCoinWebsite = "external_coin_website"
-    case externalCoinWhitePaper = "external_coin_white_paper"
-    case externalCompanyWebsite = "external_company_website"
-    case externalDapp = "external_dapp"
-    case externalGithub = "external_github"
-    case externalMarketPair = "external_market_pair"
-    case externalNews = "external_news"
-    case externalReddit = "external_reddit"
-    case externalTelegram = "external_telegram"
-    case externalTwitter = "external_twitter"
-    case externalWebsite = "external_website"
-    case faq
-    case globalMetricsDefiCap = "global_metrics_defi_cap"
-    case globalMetricsMarketCap = "global_metrics_market_cap"
-    case globalMetricsTvlInDefi = "global_metrics_tvl_in_defi"
-    case globalMetricsEtf = "global_metrics_etf"
-    case globalMetricsVolume = "global_metrics_volume"
-    case guide
-    case importFull = "import_full"
-    case importFullFromCloud = "import_full_from_cloud"
-    case importFullFromFiles = "import_full_from_files"
-    case importWallet = "import_wallet"
-    case importWalletFromCloud = "import_wallet_from_cloud"
-    case importWalletFromExchangeWallet = "import_wallet_from_exchange_wallet"
-    case importWalletFromFiles = "import_wallet_from_files"
-    case importWalletFromKey = "import_wallet_from_key"
-    case importWalletFromKeyAdvanced = "import_wallet_from_key_advanced"
-    case importWalletNonStandard = "import_wallet_non_standard"
-    case importWalletPasskey = "import_wallet_passkey"
-    case indicators
-    case info
-    case language
-    case main
-    case manageWallet = "manage_wallet"
-    case manageWallets = "manage_wallets"
-    case manualBackup = "manual_backup"
-    case marketOverview = "market_overview"
-    case markets
-    case marketSearch = "market_search"
-    case marketSector = "market_sector"
-    case marketTvl = "market_tvl"
-    case moneroPrivateKeys = "monero_private_keys"
-    case moneroPublicKeys = "monero_public_keys"
-    case news
-    case newWallet = "new_wallet"
-    case newWalletAdvanced = "new_wallet_advanced"
-    case newWalletPasskey = "new_wallet_passkey"
-    case performance = "performance_selector"
-    case privacy
-    case privateKeys = "private_keys"
-    case publicKeys = "public_keys"
-    case purchaseList = "purchase_list"
-    case purchaseSelector = "purchase_selector"
-    case rateUs = "rate_us"
-    case receive
-    case receiveTokenList = "receive_token_list"
-    case recoveryPhrase = "recovery_phrase"
-    case resend
-    case restoreSelect = "restore_select"
-    case scanQrCode = "scan_qr_code"
-    case sector
-    case security
-    case send
-    case sendConfirmation = "send_confirmation"
-    case sendTokenList = "send_token_list"
-    case settings
-    case stellarSecretKey = "stellar_secret_key"
-    case subscription
-    case swap
-    case switchWallet = "switch_wallet"
-    case tellFriends = "tell_friends"
-    case terms
-    case tokenPage = "token_page"
-    case topCoins = "top_coins"
-    case topMarketPairs = "top_market_pairs"
-    case topPlatform = "top_platform"
-    case topPlatforms = "top_platforms"
-    case transactionFilter = "transaction_filter"
-    case transactionInfo = "transaction_info"
-    case transactions
-    case unlinkWallet = "unlink_wallet"
-    case vault
-    case vaults
-    case vipSupport = "vip_support"
-    case walletConnect = "wallet_connect"
-    case walletConnectRequest = "wallet_connect_request"
-    case walletConnectSession = "wallet_connect_session"
-    case watchlist
-    case watchWallet = "watch_wallet"
-    case whatsNews = "whats_news"
-    case widget
-    case zcashViewingKey = "zcash_viewing_key"
+public struct StatPage: RawRepresentable, Hashable, Sendable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public static let aboutApp = StatPage(rawValue: "about_app")
+    public static let accountExtendedPrivateKey = StatPage(rawValue: "account_extended_private_key")
+    public static let accountExtendedPublicKey = StatPage(rawValue: "account_extended_public_key")
+    public static let addressChecker = StatPage(rawValue: "address_checker")
+    public static let addToken = StatPage(rawValue: "add_token")
+    public static let addWallet = StatPage(rawValue: "add_wallet")
+    public static let advancedSearch = StatPage(rawValue: "advanced_search")
+    public static let advancedSearchResults = StatPage(rawValue: "advanced_search_results")
+    public static let appStatus = StatPage(rawValue: "app_status")
+    public static let appearance = StatPage(rawValue: "appearance")
+    public static let backupManager = StatPage(rawValue: "backup_manager")
+    public static let backupRequired = StatPage(rawValue: "backup_required")
+    public static let balance = StatPage(rawValue: "balance")
+    public static let baseCurrency = StatPage(rawValue: "base_currency")
+    public static let bip32RootKey = StatPage(rawValue: "bip32_root_key")
+    public static let birthdayInput = StatPage(rawValue: "birthday_input")
+    public static let blockchainSettings = StatPage(rawValue: "blockchain_settings")
+    public static let blockchainSettingsBtc = StatPage(rawValue: "blockchain_settings_btc")
+    public static let blockchainSettingsEvm = StatPage(rawValue: "blockchain_settings_evm")
+    public static let blockchainSettingsEvmAdd = StatPage(rawValue: "blockchain_settings_evm_add")
+    public static let blockchainSettingsMonero = StatPage(rawValue: "blockchain_settings_monero")
+    public static let blockchainSettingsMoneroAdd = StatPage(rawValue: "blockchain_settings_monero_add")
+    public static let blockchainSettingsZano = StatPage(rawValue: "blockchain_settings_zano")
+    public static let blockchainSettingsZanoAdd = StatPage(rawValue: "blockchain_settings_zano_add")
+    public static let blockchainSettingsZcash = StatPage(rawValue: "blockchain_settings_zcash")
+    public static let blockchainSettingsZcashAdd = StatPage(rawValue: "blockchain_settings_zcash_add")
+    public static let blockchainSettingsXrp = StatPage(rawValue: "blockchain_settings_xrp")
+    public static let blockchainSettingsTron = StatPage(rawValue: "blockchain_settings_tron")
+    public static let blockchainSettingsTronAdd = StatPage(rawValue: "blockchain_settings_tron_add")
+    public static let checkAddress = StatPage(rawValue: "check_address")
+    public static let cloudBackup = StatPage(rawValue: "cloud_backup")
+    public static let coinAnalytics = StatPage(rawValue: "coin_analytics")
+    public static let coinAnalyticsActiveAddresses = StatPage(rawValue: "coin_analytics_active_addresses")
+    public static let coinAnalyticsCexVolume = StatPage(rawValue: "coin_analytics_cex_volume")
+    public static let coinAnalyticsDexLiquidity = StatPage(rawValue: "coin_analytics_dex_liquidity")
+    public static let coinAnalyticsDexVolume = StatPage(rawValue: "coin_analytics_dex_volume")
+    public static let coinAnalyticsTvl = StatPage(rawValue: "coin_analytics_tvl")
+    public static let coinAnalyticsTxCount = StatPage(rawValue: "coin_analytics_tx_count")
+    public static let coinCategory = StatPage(rawValue: "coin_category")
+    public static let coinManager = StatPage(rawValue: "coin_manager")
+    public static let coinMarkets = StatPage(rawValue: "coin_markets")
+    public static let coinOverview = StatPage(rawValue: "coin_overview")
+    public static let coinPage = StatPage(rawValue: "coin_page")
+    public static let coinRankAddress = StatPage(rawValue: "coin_rank_address")
+    public static let coinRankCexVolume = StatPage(rawValue: "coin_rank_cex_volume")
+    public static let coinRankDexLiquidity = StatPage(rawValue: "coin_rank_dex_liquidity")
+    public static let coinRankDexVolume = StatPage(rawValue: "coin_rank_dex_volume")
+    public static let coinRankFee = StatPage(rawValue: "coin_rank_fee")
+    public static let coinRankHolders = StatPage(rawValue: "coin_rank_holders")
+    public static let coinRankRevenue = StatPage(rawValue: "coin_rank_revenue")
+    public static let coinRankTxCount = StatPage(rawValue: "coin_rank_tx_count")
+    public static let contactAddToExisting = StatPage(rawValue: "contact_add_to_existing")
+    public static let contactNew = StatPage(rawValue: "contact_new")
+    public static let contacts = StatPage(rawValue: "contacts")
+    public static let contactUs = StatPage(rawValue: "contact_us")
+    public static let deepLink = StatPage(rawValue: "deep_link")
+    public static let donate = StatPage(rawValue: "donate")
+    public static let donateAddressList = StatPage(rawValue: "donate_address_list")
+    public static let doubleSpend = StatPage(rawValue: "double_spend")
+    public static let evmAddress = StatPage(rawValue: "evm_address")
+    public static let evmPrivateKey = StatPage(rawValue: "evm_private_key")
+    public static let tronPrivateKey = StatPage(rawValue: "tron_private_key")
+    public static let exportFull = StatPage(rawValue: "export_full")
+    public static let exportFullToCloud = StatPage(rawValue: "export_full_to_cloud")
+    public static let exportFullToFiles = StatPage(rawValue: "export_full_to_files")
+    public static let externalBlockExplorer = StatPage(rawValue: "external_block_explorer")
+    public static let externalCoinWebsite = StatPage(rawValue: "external_coin_website")
+    public static let externalCoinWhitePaper = StatPage(rawValue: "external_coin_white_paper")
+    public static let externalCompanyWebsite = StatPage(rawValue: "external_company_website")
+    public static let externalDapp = StatPage(rawValue: "external_dapp")
+    public static let externalGithub = StatPage(rawValue: "external_github")
+    public static let externalMarketPair = StatPage(rawValue: "external_market_pair")
+    public static let externalNews = StatPage(rawValue: "external_news")
+    public static let externalReddit = StatPage(rawValue: "external_reddit")
+    public static let externalTelegram = StatPage(rawValue: "external_telegram")
+    public static let externalTwitter = StatPage(rawValue: "external_twitter")
+    public static let externalWebsite = StatPage(rawValue: "external_website")
+    public static let faq = StatPage(rawValue: "faq")
+    public static let globalMetricsDefiCap = StatPage(rawValue: "global_metrics_defi_cap")
+    public static let globalMetricsMarketCap = StatPage(rawValue: "global_metrics_market_cap")
+    public static let globalMetricsTvlInDefi = StatPage(rawValue: "global_metrics_tvl_in_defi")
+    public static let globalMetricsEtf = StatPage(rawValue: "global_metrics_etf")
+    public static let globalMetricsVolume = StatPage(rawValue: "global_metrics_volume")
+    public static let guide = StatPage(rawValue: "guide")
+    public static let importFull = StatPage(rawValue: "import_full")
+    public static let importFullFromCloud = StatPage(rawValue: "import_full_from_cloud")
+    public static let importFullFromFiles = StatPage(rawValue: "import_full_from_files")
+    public static let importWallet = StatPage(rawValue: "import_wallet")
+    public static let importWalletFromCloud = StatPage(rawValue: "import_wallet_from_cloud")
+    public static let importWalletFromExchangeWallet = StatPage(rawValue: "import_wallet_from_exchange_wallet")
+    public static let importWalletFromFiles = StatPage(rawValue: "import_wallet_from_files")
+    public static let importWalletFromKey = StatPage(rawValue: "import_wallet_from_key")
+    public static let importWalletFromKeyAdvanced = StatPage(rawValue: "import_wallet_from_key_advanced")
+    public static let importWalletNonStandard = StatPage(rawValue: "import_wallet_non_standard")
+    public static let importWalletPasskey = StatPage(rawValue: "import_wallet_passkey")
+    public static let indicators = StatPage(rawValue: "indicators")
+    public static let info = StatPage(rawValue: "info")
+    public static let language = StatPage(rawValue: "language")
+    public static let main = StatPage(rawValue: "main")
+    public static let manageWallet = StatPage(rawValue: "manage_wallet")
+    public static let manageWallets = StatPage(rawValue: "manage_wallets")
+    public static let manualBackup = StatPage(rawValue: "manual_backup")
+    public static let marketOverview = StatPage(rawValue: "market_overview")
+    public static let markets = StatPage(rawValue: "markets")
+    public static let marketSearch = StatPage(rawValue: "market_search")
+    public static let marketSector = StatPage(rawValue: "market_sector")
+    public static let marketTvl = StatPage(rawValue: "market_tvl")
+    public static let moneroPrivateKeys = StatPage(rawValue: "monero_private_keys")
+    public static let moneroPublicKeys = StatPage(rawValue: "monero_public_keys")
+    public static let news = StatPage(rawValue: "news")
+    public static let newWallet = StatPage(rawValue: "new_wallet")
+    public static let newWalletAdvanced = StatPage(rawValue: "new_wallet_advanced")
+    public static let newWalletPasskey = StatPage(rawValue: "new_wallet_passkey")
+    public static let performance = StatPage(rawValue: "performance_selector")
+    public static let privacy = StatPage(rawValue: "privacy")
+    public static let privateKeys = StatPage(rawValue: "private_keys")
+    public static let publicKeys = StatPage(rawValue: "public_keys")
+    public static let purchaseList = StatPage(rawValue: "purchase_list")
+    public static let purchaseSelector = StatPage(rawValue: "purchase_selector")
+    public static let rateUs = StatPage(rawValue: "rate_us")
+    public static let receive = StatPage(rawValue: "receive")
+    public static let receiveTokenList = StatPage(rawValue: "receive_token_list")
+    public static let recoveryPhrase = StatPage(rawValue: "recovery_phrase")
+    public static let resend = StatPage(rawValue: "resend")
+    public static let restoreSelect = StatPage(rawValue: "restore_select")
+    public static let scanQrCode = StatPage(rawValue: "scan_qr_code")
+    public static let sector = StatPage(rawValue: "sector")
+    public static let security = StatPage(rawValue: "security")
+    public static let send = StatPage(rawValue: "send")
+    public static let sendConfirmation = StatPage(rawValue: "send_confirmation")
+    public static let sendTokenList = StatPage(rawValue: "send_token_list")
+    public static let settings = StatPage(rawValue: "settings")
+    public static let stellarSecretKey = StatPage(rawValue: "stellar_secret_key")
+    public static let subscription = StatPage(rawValue: "subscription")
+    public static let swap = StatPage(rawValue: "swap")
+    public static let switchWallet = StatPage(rawValue: "switch_wallet")
+    public static let tellFriends = StatPage(rawValue: "tell_friends")
+    public static let terms = StatPage(rawValue: "terms")
+    public static let tokenPage = StatPage(rawValue: "token_page")
+    public static let topCoins = StatPage(rawValue: "top_coins")
+    public static let topMarketPairs = StatPage(rawValue: "top_market_pairs")
+    public static let topPlatform = StatPage(rawValue: "top_platform")
+    public static let topPlatforms = StatPage(rawValue: "top_platforms")
+    public static let transactionFilter = StatPage(rawValue: "transaction_filter")
+    public static let transactionInfo = StatPage(rawValue: "transaction_info")
+    public static let transactions = StatPage(rawValue: "transactions")
+    public static let unlinkWallet = StatPage(rawValue: "unlink_wallet")
+    public static let vault = StatPage(rawValue: "vault")
+    public static let vaults = StatPage(rawValue: "vaults")
+    public static let vipSupport = StatPage(rawValue: "vip_support")
+    public static let walletConnect = StatPage(rawValue: "wallet_connect")
+    public static let walletConnectRequest = StatPage(rawValue: "wallet_connect_request")
+    public static let walletConnectSession = StatPage(rawValue: "wallet_connect_session")
+    public static let watchlist = StatPage(rawValue: "watchlist")
+    public static let watchWallet = StatPage(rawValue: "watch_wallet")
+    public static let whatsNews = StatPage(rawValue: "whats_news")
+    public static let widget = StatPage(rawValue: "widget")
+    public static let zcashViewingKey = StatPage(rawValue: "zcash_viewing_key")
 }
 
 public enum StatSection: String {
@@ -227,7 +232,6 @@ public enum StatEvent {
     case openBlockchainSettingsZano
     case openBlockchainSettingsZcash
     case openBlockchainSettingsXrp
-    case openBlockchainSettingsNear
     case openBlockchainSettingsTron
     case openBlockchainSettingsEvmAdd(chainUid: String)
     case openBlockchainSettingsMoneroAdd(chainUid: String)
@@ -275,7 +279,6 @@ public enum StatEvent {
     case switchZanoNode(chainUid: String, name: String)
     case switchZcashNode(chainUid: String, name: String)
     case switchXrpNode(chainUid: String, name: String)
-    case switchNearNode(chainUid: String, name: String)
     case switchTronRpcSource(chainUid: String, name: String)
     case switchMarketTypeFilter(type: String)
     case switchFilterType(type: String)
@@ -295,6 +298,8 @@ public enum StatEvent {
     case toggleTvlField(field: String)
     case walletConnectPair
     case watchWallet(walletType: String)
+    /// An event a chain package defines; its name and params are sent as given.
+    case custom(name: String, params: [StatParam: Any]?)
 
     var name: String {
         switch self {
@@ -329,7 +334,7 @@ public enum StatEvent {
         case .importFull: return "import_full"
         case .importWallet: return "import_wallet"
         case .open, .openCategory, .openCoin, .openPlatform, .openReceive, .openResend, .openSector, .openSend, .openSendTokenList, .openTokenPage,
-             .openBlockchainSettingsBtc, .openBlockchainSettingsEvm, .openBlockchainSettingsMonero, .openBlockchainSettingsZano, .openBlockchainSettingsZcash, .openBlockchainSettingsXrp, .openBlockchainSettingsNear, .openBlockchainSettingsTron,
+             .openBlockchainSettingsBtc, .openBlockchainSettingsEvm, .openBlockchainSettingsMonero, .openBlockchainSettingsZano, .openBlockchainSettingsZcash, .openBlockchainSettingsXrp, .openBlockchainSettingsTron,
              .openBlockchainSettingsEvmAdd, .openBlockchainSettingsMoneroAdd, .openBlockchainSettingsZanoAdd, .openBlockchainSettingsZcashAdd, .openBlockchainSettingsTronAdd: return "open_page"
         case .openPremium: return "open_premium_from"
         case .openTokenInfo: return "open_token_info"
@@ -365,7 +370,6 @@ public enum StatEvent {
         case .switchZanoNode: return "switch_zano_node"
         case .switchZcashNode: return "switch_zcash_node"
         case .switchXrpNode: return "switch_xrp_node"
-        case .switchNearNode: return "switch_near_node"
         case .switchTronRpcSource: return "switch_tron_rpc_source"
         case .switchField: return "switch_field"
         case .switchFilterType: return "switch_filter_type"
@@ -386,6 +390,7 @@ public enum StatEvent {
         case .toggleTvlField: return "toggle_tvl_field"
         case .walletConnectPair: return "wallet_connect_pair"
         case .watchWallet: return "watch_wallet"
+        case let .custom(name, _): return name
         }
     }
 
@@ -416,7 +421,6 @@ public enum StatEvent {
         case .openBlockchainSettingsZano: return [.page: StatPage.blockchainSettingsZano.rawValue]
         case .openBlockchainSettingsZcash: return [.page: StatPage.blockchainSettingsZcash.rawValue]
         case .openBlockchainSettingsXrp: return [.page: StatPage.blockchainSettingsXrp.rawValue]
-        case .openBlockchainSettingsNear: return [.page: StatPage.blockchainSettingsNear.rawValue]
         case .openBlockchainSettingsTron: return [.page: StatPage.blockchainSettingsTron.rawValue]
         case let .openBlockchainSettingsEvmAdd(chainUid: chainUid): return [.page: StatPage.blockchainSettingsEvmAdd.rawValue, .chainUid: chainUid]
         case let .openCategory(categoryUid): return [.page: StatPage.coinCategory.rawValue, .categoryUid: categoryUid]
@@ -471,6 +475,7 @@ public enum StatEvent {
         case let .toggleIndicators(shown): return [.shown: shown]
         case let .toggleTvlField(field): return [.field: field]
         case let .watchWallet(walletType): return [.walletType: walletType]
+        case let .custom(_, params): return params
         default: return nil
         }
     }
@@ -491,7 +496,7 @@ public enum StatEvent {
     }
 }
 
-enum StatParam: String {
+public enum StatParam: String {
     case assetId = "asset_id"
     case bitcoinCashCoinType = "bitcoin_cash_coin_type"
     case categoryUid = "category_uid"
