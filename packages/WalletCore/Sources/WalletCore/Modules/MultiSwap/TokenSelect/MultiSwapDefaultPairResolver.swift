@@ -49,8 +49,17 @@ enum MultiSwapDefaultPairResolver {
             return token
         }
 
-        let fallbackInBlockchainType = input.fallbackIn?.blockchainType ?? input.fallbackInBlockchainType
-        return source.blockchainType == fallbackInBlockchainType ? input.fallbackOut : input.fallbackIn
+        let fallbackInChain = input.fallbackIn?.blockchainType ?? input.fallbackInBlockchainType
+        let (chosen, other) = source.blockchainType == fallbackInChain
+            ? (input.fallbackOut, input.fallbackIn)
+            : (input.fallbackIn, input.fallbackOut)
+
+        // never pair a token with itself, which can happen when both fallbacks share a chain
+        if chosen != source {
+            return chosen
+        }
+
+        return other != source ? other : nil
     }
 }
 

@@ -21,7 +21,7 @@ enum MultiSwapPopularTokenResolver {
             nativeTokens.first { $0.tokenQuery.id == type.defaultTokenQuery.id }
         }
 
-        let usdtPriority = Dictionary(uniqueKeysWithValues: usdtUids.enumerated().map { ($1, $0) })
+        let usdtPriority = Dictionary(usdtUids.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
         let stableCoins = (try? marketKit.fullCoins(coinUids: usdtUids + [usdcUid])) ?? []
 
         let usdt = Dictionary(
