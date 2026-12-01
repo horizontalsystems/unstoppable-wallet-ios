@@ -4,10 +4,22 @@ import RxSwift
 public class WalletStorage {
     private let marketKit: MarketKit.Kit
     private let storage: EnabledWalletStorage
+    private let registry: BlockchainRegistry?
 
-    public init(marketKit: MarketKit.Kit, storage: EnabledWalletStorage) {
+    /// With a `registry`, an enabled wallet of a blockchain it does not describe is skipped (its row is kept);
+    /// with nil, every wallet loads.
+    public init(marketKit: MarketKit.Kit, storage: EnabledWalletStorage, registry: BlockchainRegistry? = nil) {
         self.marketKit = marketKit
         self.storage = storage
+        self.registry = registry
+    }
+
+    static func isRegistered(_ tokenQuery: TokenQuery, registry: BlockchainRegistry?) -> Bool {
+        guard let registry else {
+            return true
+        }
+
+        return registry.descriptor(for: tokenQuery.blockchainType) != nil
     }
 
     private func enabledWallet(wallet: Wallet) -> EnabledWallet {
@@ -24,7 +36,9 @@ public class WalletStorage {
 
 extension WalletStorage {
     func wallets(account: Account) throws -> [Wallet] {
-        let enabledWallets = try storage.enabledWallets(accountId: account.id)
+        let enabledWallets = try storage.enabledWallets(accountId: account.id).filter { enabledWallet in
+            TokenQuery(id: enabledWallet.tokenQueryId).map { Self.isRegistered($0, registry: registry) } ?? true
+        }
 
         let queries = enabledWallets.compactMap { TokenQuery(id: $0.tokenQueryId) }
         let tokens = try marketKit.tokens(queries: queries)

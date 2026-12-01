@@ -13,7 +13,9 @@ public final class PrivateSendHandlerProvider: SendHandler {
 public extension PrivateSendHandlerProvider {
     /// The provider delivers no destination tag or memo with the payout, and recipients on these chains
     /// are mostly exchanges that need one.
-    static let unsupportedBlockchainTypes: Set<BlockchainType> = [.xrp, .stellar]
+    static var unsupportedBlockchainTypes: Set<BlockchainType> {
+        Set(BlockchainType.supported.filter { !$0.supportsPrivateSend })
+    }
 
     /// Shared resolution, exposed so an app that only needs different field rendering can supply its
     /// own data builder without copying any of this.
@@ -21,7 +23,7 @@ public extension PrivateSendHandlerProvider {
         sendData: SendData,
         dataBuilder: @escaping (PrivateSendPreview, ISendData, TransactionSettings?) -> PrivateSendData
     ) -> ISendHandler? {
-        guard case let .privateSend(request) = sendData, !unsupportedBlockchainTypes.contains(request.token.blockchainType), let service = Core.privateSendService, let account = Core.shared.accountManager.activeAccount, let baseToken = baseToken(token: request.token) else { return nil }
+        guard case let .privateSend(request) = sendData, request.token.blockchainType.supportsPrivateSend, let service = Core.privateSendService, let account = Core.shared.accountManager.activeAccount, let baseToken = baseToken(token: request.token) else { return nil }
 
         let wallet = Wallet(token: request.token, account: account)
 

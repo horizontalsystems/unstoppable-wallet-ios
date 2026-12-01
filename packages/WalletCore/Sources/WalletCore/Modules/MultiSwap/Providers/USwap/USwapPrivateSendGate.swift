@@ -6,13 +6,11 @@ import MarketKit
 /// and are not suspended (`MultiSwapProviderManager.privateProviderIds`; the catalog itself does not apply
 /// suspensions).
 enum USwapPrivateSendGate {
-    /// Chains that are already privacy-native: routing them through a confidential intermediary adds
-    /// cost without adding unlinkability, so private send is not offered even when a provider lists them.
-    static let excludedBlockchainTypes: Set<BlockchainType> = [.monero, .zcash, .zano]
-
-    /// In catalog order.
+    /// In catalog order. Privacy-native chains (`excludedFromSwapPrivateSend`) get none: routing them through
+    /// a confidential intermediary adds cost without adding unlinkability, so private send is not offered
+    /// even when a provider lists them.
     static func privateVenueIds(entry: USwapCatalogEntry?, blockchainType: BlockchainType, privateProviderIds: Set<String>) -> [String] {
-        guard !excludedBlockchainTypes.contains(blockchainType), let entry else {
+        guard !blockchainType.excludedFromSwapPrivateSend, let entry else {
             return []
         }
 

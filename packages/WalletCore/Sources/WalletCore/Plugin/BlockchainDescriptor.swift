@@ -18,8 +18,33 @@ public struct MemoPolicy {
 }
 
 /// Static facts about one blockchain a plugin supports. Pure data: `BlockchainType` and `Token` members read
-/// these first and fall back to their legacy tables for a chain no plugin describes.
+/// them, with a neutral answer for a chain no plugin describes.
 public struct BlockchainDescriptor {
+    /// Per-chain feature gates read by generic code.
+    public struct Flags: OptionSet, Sendable {
+        public let rawValue: Int
+
+        public init(rawValue: Int) {
+            self.rawValue = rawValue
+        }
+
+        /// Transactions come from one account-wide source rather than one per token.
+        public static let singleTransactionSource = Flags(rawValue: 1 << 0)
+        /// The transaction list can be filtered by a contact's address.
+        public static let transactionContactFilter = Flags(rawValue: 1 << 1)
+        /// The send form offers the phishing check.
+        public static let phishingCheck = Flags(rawValue: 1 << 2)
+        /// HashDit can screen an address.
+        public static let hashDitCheck = Flags(rawValue: 1 << 3)
+        /// Private send cannot pay out on this chain.
+        public static let privateSendUnsupported = Flags(rawValue: 1 << 4)
+        /// The chain is privacy-native, so swap private send is not offered.
+        public static let swapPrivateSendExcluded = Flags(rawValue: 1 << 5)
+    }
+
+    /// The `family` of every EVM chain; `BlockchainType.isEvm` tests for it.
+    public static let evmFamily = "evm"
+
     public let type: BlockchainType
     public let family: String
     /// Position in blockchain lists; lower first.
@@ -34,6 +59,11 @@ public struct BlockchainDescriptor {
     let blockTime: TimeInterval?
     let description: String
     let sendToSelfAllowed: Bool
+    /// Send to self for a non-native token of the chain.
+    let tokenSendToSelfAllowed: Bool
+    /// A payment URI's scheme is stripped from the address; false where the scheme is part of the canonical form.
+    let removesUriScheme: Bool
+    let flags: Flags
 
     public init(type: BlockchainType, family: String) {
         self.init(type: type, family: family, order: .max)
@@ -52,7 +82,10 @@ public struct BlockchainDescriptor {
         resendable: Bool = true,
         blockTime: TimeInterval? = nil,
         description: String = "",
-        sendToSelfAllowed: Bool = true
+        sendToSelfAllowed: Bool = true,
+        tokenSendToSelfAllowed: Bool? = nil,
+        removesUriScheme: Bool = false,
+        flags: Flags = []
     ) {
         let nativeTokenQuery = TokenQuery(blockchainType: type, tokenType: .native)
 
@@ -69,5 +102,8 @@ public struct BlockchainDescriptor {
         self.blockTime = blockTime
         self.description = description
         self.sendToSelfAllowed = sendToSelfAllowed
+        self.tokenSendToSelfAllowed = tokenSendToSelfAllowed ?? sendToSelfAllowed
+        self.removesUriScheme = removesUriScheme
+        self.flags = flags
     }
 }

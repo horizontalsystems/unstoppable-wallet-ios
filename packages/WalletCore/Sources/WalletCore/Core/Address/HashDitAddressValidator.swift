@@ -6,7 +6,11 @@ import ObjectMapper
 import RxSwift
 
 class HashDitAddressValidator {
-    static let supportedBlockchainTypes: [BlockchainType] = [.ethereum, .binanceSmartChain, .polygon]
+    /// In display order.
+    static var supportedBlockchainTypes: [BlockchainType] {
+        BlockchainType.supported.filter(\.supportsHashDitCheck).ordered()
+    }
+
     private let url = "https://service.hashdit.io/v2/hashdit/address-security-v2"
     private let networkManager = Core.shared.networkManager
     private let evmBlockchainManager = Core.shared.evmBlockchainManager
@@ -23,7 +27,7 @@ class HashDitAddressValidator {
 
 extension HashDitAddressValidator {
     func isClear(address: Address, blockchainType: BlockchainType) async throws -> Bool {
-        guard HashDitAddressValidator.supportedBlockchainTypes.contains(blockchainType) else {
+        guard blockchainType.supportsHashDitCheck else {
             throw CheckError.unsupportedBlockchainType
         }
 

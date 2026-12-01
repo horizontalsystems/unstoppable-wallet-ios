@@ -23,7 +23,8 @@ public final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettings
             blockTime: 1,
             description: "NEAR, NEP-141 tokens",
             // Android NearAddressValidator refuses the account's own id as the receiver
-            sendToSelfAllowed: false
+            sendToSelfAllowed: false,
+            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck]
         ),
     ]
 

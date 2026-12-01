@@ -2,14 +2,10 @@ import Combine
 import MarketKit
 
 class TransactionContactSelectViewModel: ObservableObject {
-    static let allowedBlockchainUids = EvmBlockchainManager.blockchainTypes.map(\.uid) + [
-        BlockchainType.tron.uid,
-        BlockchainType.ton.uid,
-        BlockchainType.stellar.uid,
-        BlockchainType.xrp.uid,
-        BlockchainType.near.uid,
-        BlockchainType.zcash.uid,
-    ]
+    static var allowedBlockchainUids: [String] {
+        BlockchainType.supported.filter(\.supportsTransactionContactFilter).map(\.uid)
+    }
+
     private var cancellables = Set<AnyCancellable>()
 
     private let transactionFilterViewModel: TransactionFilterViewModel

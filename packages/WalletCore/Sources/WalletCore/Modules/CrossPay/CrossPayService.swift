@@ -51,7 +51,7 @@ public final class CrossPayService {
     /// Cross Pay pays out on the recipient's chain, and some chains are never a supported recipient: the
     /// pair is refused before the catalog is read.
     static func supportsRecipientChain(_ blockchainType: BlockchainType) -> Bool {
-        !PrivateSendHandlerProvider.unsupportedBlockchainTypes.contains(blockchainType)
+        blockchainType.supportsPrivateSend
     }
 
     public func supports(token: Token) -> Bool {

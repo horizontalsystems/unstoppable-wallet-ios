@@ -66,7 +66,7 @@ final class CrossPayPreSendViewModel: BasePreSendViewModel {
         // its chain's native coin). One the provider cannot route shows "not supported" once selected;
         // a chain that is never a supported recipient is skipped, so the tab does not open on that error.
         if let defaultTokenOut = MultiSwapPopularTokenResolver.tokens(for: wallet.token)
-            .first(where: { !PrivateSendHandlerProvider.unsupportedBlockchainTypes.contains($0.blockchainType) })
+            .first(where: { $0.blockchainType.supportsPrivateSend })
         {
             // didSet does not fire from the class's own init, so the selection is applied directly
             selectedTokenOut = defaultTokenOut

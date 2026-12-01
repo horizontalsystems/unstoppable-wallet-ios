@@ -63,22 +63,15 @@ extension Token {
     }
 
     var sendToSelfAllowed: Bool {
-        if let descriptor = blockchainType.descriptor {
+        guard let descriptor = blockchainType.descriptor else {
+            return true
+        }
+
+        if case .native = type {
             return descriptor.sendToSelfAllowed
         }
 
-        if case .native = type, blockchainType == .zcash {
-            return false
-        }
-        if blockchainType == .tron {
-            return false
-        }
-        // the ledger rejects a payment to the sending account itself (temREDUNDANT)
-        if blockchainType == .xrp {
-            return false
-        }
-
-        return true
+        return descriptor.tokenSendToSelfAllowed
     }
 }
 

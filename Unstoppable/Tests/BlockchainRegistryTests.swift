@@ -61,6 +61,26 @@ struct BlockchainRegistryTests {
         #expect(registry.plugin(FakeLifecyclePlugin.self) == nil)
     }
 
+    @Test func supportedTypesFollowPluginThenDescriptorOrder() {
+        let registry = BlockchainRegistry(plugins: [
+            FakePlugin(id: "b", types: [.ton, .solana]),
+            FakePlugin(id: "a", types: [.xrp]),
+            FakePlugin(id: "c", types: [.near, .stellar]),
+        ])
+
+        #expect(registry.supportedTypes == [.ton, .solana, .xrp, .near, .stellar])
+    }
+
+    @Test func walletStorageSkipsUnregisteredBlockchains() {
+        let registry = BlockchainRegistry(plugins: [FakePlugin(id: "near", types: [.near])])
+        let near = TokenQuery(blockchainType: .near, tokenType: .native)
+        let bitcoin = TokenQuery(blockchainType: .bitcoin, tokenType: .derived(derivation: .bip84))
+
+        #expect(WalletStorage.isRegistered(near, registry: registry))
+        #expect(!WalletStorage.isRegistered(bitcoin, registry: registry))
+        #expect(WalletStorage.isRegistered(bitcoin, registry: nil))
+    }
+
     @Test func capabilityListsFollowRegistrationOrder() {
         let lifecycle = FakeLifecyclePlugin(id: "lifecycle", types: [.xrp])
         let plain = FakePlugin(id: "plain", types: [.solana])

@@ -1,7 +1,5 @@
 import MarketKit
 
-private let fishingBlockchainSupports = EvmBlockchainManager.blockchainTypes + [.stellar, .tron, .xrp, .near]
-
 public enum AddressSecurityIssueType: CaseIterable, Identifiable {
     case phishing
     case blacklisted
@@ -61,8 +59,8 @@ public enum AddressSecurityIssueType: CaseIterable, Identifiable {
 
     func supports(token: Token) -> Bool {
         switch self {
-        case .phishing: return fishingBlockchainSupports.contains(token.blockchainType)
-        case .blacklisted: return HashDitAddressValidator.supportedBlockchainTypes.contains(token.blockchainType) || Core.shared.contractAddressValidator.supports(token: token)
+        case .phishing: return token.blockchainType.supportsPhishingCheck
+        case .blacklisted: return token.blockchainType.supportsHashDitCheck || Core.shared.contractAddressValidator.supports(token: token)
         case .sanctioned: return true
         }
     }

@@ -6,7 +6,7 @@ public final class CrossPayHandlerProvider: SendHandler {
     override public class func instance(sendData: SendData) -> ISendHandler? {
         guard case let .crossPay(request) = sendData else { return nil }
         // the tab refuses these recipients too; this keeps any other entry point from previewing one
-        guard !PrivateSendHandlerProvider.unsupportedBlockchainTypes.contains(request.tokenOut.blockchainType), let service = Core.crossPayService, let account = Core.shared.accountManager.activeAccount, let baseToken = PrivateSendHandlerProvider.baseToken(token: request.tokenIn) else { return nil }
+        guard request.tokenOut.blockchainType.supportsPrivateSend, let service = Core.crossPayService, let account = Core.shared.accountManager.activeAccount, let baseToken = PrivateSendHandlerProvider.baseToken(token: request.tokenIn) else { return nil }
 
         let wallet = Wallet(token: request.tokenIn, account: account)
 

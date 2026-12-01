@@ -1,39 +1,12 @@
 import EvmKit
 import MarketKit
-import SwiftUI
 import UIKit
 
 extension BlockchainType {
-    static let supported: [BlockchainType] = [
-        .bitcoin,
-        .bitcoinCash,
-        .ecash,
-        .litecoin,
-        .dash,
-        .zcash,
-        .monero,
-        .zano,
-        .ethereum,
-        .polygon,
-        .avalanche,
-        .optimism,
-        .arbitrumOne,
-        .gnosis,
-        .fantom,
-        .base,
-        .zkSync,
-        .robinhood,
-        .arc,
-        .binanceSmartChain,
-        .tron,
-        .thorChain,
-        .mayaChain,
-        .ton,
-        .stellar,
-        .xrp,
-        .near,
-        .solana,
-    ]
+    /// The registered blockchains in registry order; the built-in ones before `Core.instance` is set.
+    static var supported: [BlockchainType] {
+        Core.instance?.registry.supportedTypes ?? BuiltInDescriptors.supportedTypes
+    }
 
     var imageUrl: String {
         let scale = Int(UIScreen.main.scale)
@@ -41,67 +14,15 @@ extension BlockchainType {
     }
 
     var restoreSettingTypes: [RestoreSettingType] {
-        if let descriptor {
-            return descriptor.restoreSettingTypes
-        }
-
-        switch self {
-        case .zcash, .monero, .zano: return [.birthdayHeight]
-        default: return []
-        }
+        descriptor?.restoreSettingTypes ?? []
     }
 
     var order: Int {
-        if let descriptor {
-            return descriptor.order
-        }
-
-        let blockchainTypes: [BlockchainType] = [
-            .bitcoin,
-            .ethereum,
-            .monero,
-            .zcash,
-            .zano,
-            .binanceSmartChain,
-            .solana,
-            .tron,
-            .thorChain,
-            .mayaChain,
-            .base,
-            .polygon,
-            .arbitrumOne,
-            .optimism,
-            .stellar,
-            .xrp,
-            // the slot keeps the other chains' indices; NEAR's value comes from its descriptor
-            .near,
-            .dash,
-            .litecoin,
-            .bitcoinCash,
-            .avalanche,
-            .ton,
-            .ecash,
-            .zkSync,
-            .robinhood,
-            .arc,
-            .gnosis,
-            .fantom,
-        ]
-
-        return blockchainTypes.firstIndex(of: self) ?? Int.max
+        descriptor?.order ?? Int.max
     }
 
     var resendable: Bool {
-        if let descriptor {
-            return descriptor.resendable
-        }
-
-        switch self {
-        // sequencer-run chains where replacing a pending transaction by nonce does not apply,
-        // the same set Android refuses speed-up and cancel on
-        case .optimism, .arbitrumOne, .base, .zkSync, .robinhood, .arc: return false
-        default: return true
-        }
+        descriptor?.resendable ?? true
     }
 
     var rollupFeeContractAddress: EvmKit.Address? {
@@ -114,15 +35,7 @@ extension BlockchainType {
 
     /// used for EVM blockchains only
     var feePriceScale: FeePriceScale {
-        if let descriptor {
-            return descriptor.feePriceScale
-        }
-
-        switch self {
-        case .bitcoin, .bitcoinCash, .dash, .litecoin, .ecash: return .satoshi
-        case .avalanche: return .nAvax
-        default: return .gwei
-        }
+        descriptor?.feePriceScale ?? .gwei
     }
 
     // TODO: remove this method
@@ -216,10 +129,7 @@ extension BlockchainType {
     }
 
     public var isEvm: Bool {
-        switch self {
-        case .arbitrumOne, .avalanche, .base, .binanceSmartChain, .ethereum, .fantom, .gnosis, .optimism, .polygon, .zkSync, .robinhood, .arc: return true
-        default: return false
-        }
+        descriptor?.family == BlockchainDescriptor.evmFamily
     }
 
     var isUnsupported: Bool {
@@ -230,110 +140,15 @@ extension BlockchainType {
     }
 
     var description: String {
-        if let descriptor {
-            return descriptor.description
-        }
-
-        switch self {
-        case .bitcoin: return "BTC (BIP44, BIP49, BIP84, BIP86)"
-        case .ethereum: return "ETH, ERC20 tokens"
-        case .binanceSmartChain: return "BNB, BEP20 tokens"
-        case .polygon: return "MATIC, ERC20 tokens"
-        case .avalanche: return "AVAX, ERC20 tokens"
-        case .gnosis: return "xDAI, ERC20 tokens"
-        case .fantom: return "FTM, ERC20 tokens"
-        case .optimism: return "L2 chain"
-        case .base: return "L2 chain"
-        case .zkSync: return "L2 chain"
-        case .robinhood: return "L2 chain"
-        case .arc: return "USDC, ERC20 tokens"
-        case .arbitrumOne: return "L2 chain"
-        case .zcash: return "ZEC"
-        case .monero: return "XMR"
-        case .zano: return "ZANO, confidential assets"
-        case .dash: return "DASH"
-        case .bitcoinCash: return "BCH (Legacy, CashAddress)"
-        case .ecash: return "XEC"
-        case .litecoin: return "LTC (BIP44, BIP49, BIP84, BIP86)"
-        case .tron: return "TRX, TRC20 tokens"
-        case .ton: return "TON"
-        case .stellar: return "Stellar"
-        case .xrp: return "XRP, XRPL tokens"
-        case .thorChain: return "RUNE, THORChain assets"
-        case .mayaChain: return "CACAO"
-        case .solana: return "SOL, SPL tokens"
-        default: return ""
-        }
-    }
-
-    var brandColor: UIColor? {
-        switch self {
-        case .ethereum: return UIColor(hex: 0x6B7196)
-        case .binanceSmartChain: return UIColor(hex: 0xF3BA2F)
-        case .polygon: return UIColor(hex: 0x8247E5)
-        case .avalanche: return UIColor(hex: 0xD74F49)
-        case .optimism: return UIColor(hex: 0xEB3431)
-        case .base: return UIColor(hex: 0x2759F6)
-        case .arbitrumOne: return UIColor(hex: 0x96BEDC)
-        case .arc: return UIColor(hex: 0x4A7BB7)
-        default: return nil
-        }
-    }
-
-    var brandColorNew: Color? {
-        switch self {
-        case .ethereum: return Color(hex: 0x6B7196)
-        case .binanceSmartChain: return Color(hex: 0xF3BA2F)
-        case .polygon: return Color(hex: 0x8247E5)
-        case .avalanche: return Color(hex: 0xD74F49)
-        case .optimism: return Color(hex: 0xEB3431)
-        case .base: return Color(hex: 0x2759F6)
-        case .arbitrumOne: return Color(hex: 0x96BEDC)
-        case .arc: return Color(hex: 0x4A7BB7)
-        default: return nil
-        }
+        descriptor?.description ?? ""
     }
 
     var defaultTokenQuery: TokenQuery {
-        if let descriptor {
-            return descriptor.defaultTokenQuery
-        }
-
-        switch self {
-        case .bitcoin, .litecoin:
-            return TokenQuery(
-                blockchainType: self,
-                tokenType: .derived(derivation: MnemonicDerivation.default.derivation)
-            )
-        case .bitcoinCash:
-            return TokenQuery(
-                blockchainType: self,
-                tokenType: .addressType(type: BitcoinCashCoinType.default.addressType)
-            )
-        default:
-            return TokenQuery(blockchainType: self, tokenType: .native)
-        }
+        descriptor?.defaultTokenQuery ?? TokenQuery(blockchainType: self, tokenType: .native)
     }
 
     var nativeTokenQueries: [TokenQuery] {
-        if let descriptor {
-            return descriptor.nativeTokenQueries
-        }
-
-        switch self {
-        case .bitcoin, .litecoin:
-            return TokenType.Derivation.allCases.map {
-                TokenQuery(blockchainType: self, tokenType: .derived(derivation: $0))
-            }
-        case .bitcoinCash:
-            return TokenType.AddressType.allCases.map {
-                TokenQuery(blockchainType: self, tokenType: .addressType(type: $0))
-            }
-        default:
-            return [
-                TokenQuery(blockchainType: self, tokenType: .native),
-            ]
-        }
+        descriptor?.nativeTokenQueries ?? [TokenQuery(blockchainType: self, tokenType: .native)]
     }
 
     func supports(restoreMode: BtcRestoreMode) -> Bool {
@@ -348,25 +163,7 @@ extension BlockchainType {
     }
 
     public var blockTime: TimeInterval? {
-        if let descriptor {
-            return descriptor.blockTime
-        }
-
-        switch self {
-        case .ethereum: return 12
-        case .tron: return 3
-        case .polygon, .avalanche, .optimism, .fantom, .base, .zkSync, .robinhood: return 2
-        case .gnosis, .stellar, .ton: return 5
-        case .bitcoin, .bitcoinCash, .ecash: return 600
-        case .dash, .litecoin: return 150
-        case .zcash: return 75
-        case .monero: return 120
-        case .zano: return 60
-        case .binanceSmartChain, .arbitrumOne, .arc: return 1
-        case .thorChain, .mayaChain: return nil
-        case .xrp: return 4
-        case .solana, .near, .unsupported: return nil
-        }
+        descriptor?.blockTime
     }
 }
 

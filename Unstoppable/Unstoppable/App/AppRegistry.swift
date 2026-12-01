@@ -5,7 +5,17 @@ import WalletNear
 /// The one file of the app that names blockchain plugins and gives each its chain-specific configuration.
 enum AppRegistry {
     static func plugins() -> [BlockchainPlugin] {
-        BuiltInPlugins.all() + [NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey"))]
+        var plugins = BuiltInPlugins.all()
+        let near = NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey"))
+
+        // NEAR sits between XRP and Solana in the supported order, as it did before it was a plugin
+        if let solanaIndex = plugins.firstIndex(where: { $0.id == "solana" }) {
+            plugins.insert(near, at: solanaIndex)
+        } else {
+            plugins.append(near)
+        }
+
+        return plugins
     }
 
     static func initCore(widgetRefresher: IWidgetRefresher) throws {

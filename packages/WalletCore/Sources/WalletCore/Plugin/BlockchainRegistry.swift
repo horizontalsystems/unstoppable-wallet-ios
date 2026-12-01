@@ -3,6 +3,8 @@ import MarketKit
 /// The plugins `Core` was started with, indexed once at init. Immutable, safe to read from any thread.
 public final class BlockchainRegistry {
     public let plugins: [BlockchainPlugin]
+    /// Every described blockchain: registry order, then each plugin's descriptor order.
+    public let supportedTypes: [BlockchainType]
 
     let adapterCapabilities: [AdapterCapability]
     let lifecycleCapabilities: [LifecycleCapability]
@@ -32,6 +34,7 @@ public final class BlockchainRegistry {
         }
 
         self.plugins = accepted
+        supportedTypes = accepted.flatMap { $0.descriptors.map(\.type) }
         self.descriptorsByType = descriptorsByType
         self.pluginsByType = pluginsByType
         adapterCapabilities = accepted.compactMap { $0 as? AdapterCapability }

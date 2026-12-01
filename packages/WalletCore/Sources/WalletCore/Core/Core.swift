@@ -257,8 +257,11 @@ public class Core {
         let enabledWalletCacheStorage = EnabledWalletCacheStorage(dbPool: dbPool)
         enabledWalletCacheManager = EnabledWalletCacheManager(storage: enabledWalletCacheStorage, accountManager: accountManager)
 
+        // no dependencies: built before the managers that need it, bootstrapped below once its context exists
+        let registry = BlockchainRegistry(plugins: plugins)
+
         let enabledWalletStorage = EnabledWalletStorage(dbPool: dbPool)
-        let walletStorage = WalletStorage(marketKit: marketKit, storage: enabledWalletStorage)
+        let walletStorage = WalletStorage(marketKit: marketKit, storage: enabledWalletStorage, registry: registry)
         walletManager = WalletManager(accountManager: accountManager, storage: walletStorage)
         coinManager = CoinManager(marketKit: marketKit, walletManager: walletManager)
         passcodeLockManager = PasscodeLockManager(accountManager: accountManager, walletManager: walletManager)
@@ -357,7 +360,6 @@ public class Core {
             autoEnableTokensOnReceive: config.autoEnableTokensOnReceive,
             appLabel: AppConfig.label
         )
-        let registry = BlockchainRegistry(plugins: plugins)
         try registry.bootstrap(context: pluginContext)
         self.registry = registry
 
