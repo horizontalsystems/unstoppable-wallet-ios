@@ -194,6 +194,7 @@ public enum TestTags {
     static let sendMax = "send_max"
     static let sendClear = "send_clear"
     static let sendFiatInput = "send_fiat_input"
+    static let sendCaution = "send_caution"
 
     static let enterAddressInput = "enter_address_input"
     static let enterAddressSubmit = "enter_address_submit"
@@ -276,6 +277,7 @@ public enum TestTags {
     static let swapRoute = "swap_route"
     static let swapPrice = "swap_price"
     static let swapSuggestedPath = "swap_suggested_path"
+    static let swapCaution = "swap_caution"
     static let swapTabStandard = "swap_tab_standard"
     static let swapTabSplit = "swap_tab_split"
     static let slippageInput = "slippage_input"

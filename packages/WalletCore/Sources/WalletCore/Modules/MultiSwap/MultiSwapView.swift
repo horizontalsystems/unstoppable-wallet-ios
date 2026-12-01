@@ -70,40 +70,42 @@ struct MultiSwapView: View {
         }
     }
 
-    /// Both tabs share the layout; the Split tab only adds the "Split Swap" alert card
+    /// Both tabs share the layout; the Split tab only adds the "Split Swap" alert card. The quote's cautions and that
+    /// card form the block at the bottom of the form area, above the button; the suggested-path banner stays under the form
     private func tabView(vm: MultiSwapViewModel, privateSwap: Bool) -> some View {
-        BottomFloatingWrapper {
+        let cautions = vm.currentQuote?.quote.cautions() ?? []
+
+        return BottomFloatingWrapper {
             ScrollView {
-                VStack(spacing: 16) {
-                    VStack(spacing: 0) {
-                        MultiSwapInputSection(viewModel: vm, focusedField: $focusedField, allowExternalReceive: true)
+                BottomAnchoredScrollContent(hasCards: !cautions.isEmpty || privateSwap) {
+                    VStack(spacing: 16) {
+                        VStack(spacing: 0) {
+                            MultiSwapInputSection(viewModel: vm, focusedField: $focusedField, allowExternalReceive: true)
 
-                        if let currentQuote = vm.currentQuote {
-                            quoteList(quote: currentQuote, vm: vm)
+                            if let currentQuote = vm.currentQuote {
+                                quoteList(quote: currentQuote, vm: vm)
+                            }
+                        }
+
+                        if let path = vm.suggestedPath {
+                            MultiSwapSuggestedPathView(path: path) { token in
+                                vm.tokenOut = token
+                            }
+                            .padding(.horizontal, 16)
                         }
                     }
-
-                    if let path = vm.suggestedPath {
-                        MultiSwapSuggestedPathView(path: path) { token in
-                            vm.tokenOut = token
-                        }
-                        .padding(.horizontal, 16)
-                    }
-
-                    if let currentQuote = vm.currentQuote {
-                        quoteCautionsView(quote: currentQuote)
-                    }
+                } cards: {
+                    CautionCardsView(cautions: cautions, identifier: TestTags.swapCaution)
 
                     if privateSwap {
                         AlertCardView(.init(icon: "info_filled", title: "swap.private.caution.title".localized, text: "swap.private.caution.text".localized, type: .regular))
-                            .padding(.horizontal, 16)
                     }
                 }
-                .padding(.bottom, 32)
             }
             .onTapGesture {
                 focusedField = nil
             }
+            .animation(.easeOut(duration: 0.25), value: cautions.count)
         } bottomContent: {
             buttonView(vm: vm)
         }
@@ -246,16 +248,6 @@ struct MultiSwapView: View {
         .padding(.vertical, 8)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(TestTags.swapProvider)
-    }
-
-    @ViewBuilder private func quoteCautionsView(quote: MultiSwapViewModel.Quote) -> some View {
-        let cautions = quote.quote.cautions()
-
-        if !cautions.isEmpty {
-            ForEach(cautions.indices, id: \.self) { index in
-                AlertCardView(caution: cautions[index])
-            }
-        }
     }
 
     /// `quote` is the quote the AML precheck validated: the confirmation opens on exactly that route, even

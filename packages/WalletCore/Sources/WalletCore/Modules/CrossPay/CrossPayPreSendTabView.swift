@@ -35,8 +35,6 @@ struct CrossPayPreSendTabView: View {
 
     private func infoCard() -> some View {
         AlertCardView(.init(icon: "info_filled", title: "cross_pay.info.title".localized, text: "cross_pay.info.text %@".localized(viewModel.tokenIn.coin.code), type: .regular))
-            .padding(.top, 16)
-            .padding(.horizontal, 16)
     }
 
     /// Zero with no quote or on a quote error.
