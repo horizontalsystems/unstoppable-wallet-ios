@@ -2,10 +2,7 @@ import HsExtensions
 import MarketKit
 
 class BalanceConversionManager {
-    private let tokenQueries = [
-        TokenQuery(blockchainType: .bitcoin, tokenType: .derived(derivation: .bip84)),
-        TokenQuery(blockchainType: .ethereum, tokenType: .native),
-    ]
+    private let tokenQueries: [TokenQuery]
     private let keyBlockchainUid = "conversion-blockchain-uid"
 
     private let marketKit: MarketKit.Kit
@@ -19,7 +16,8 @@ class BalanceConversionManager {
         }
     }
 
-    init(marketKit: MarketKit.Kit, userDefaultsStorage: UserDefaultsStorage) {
+    init(marketKit: MarketKit.Kit, userDefaultsStorage: UserDefaultsStorage, tokenQueries: [TokenQuery]) {
+        self.tokenQueries = tokenQueries
         self.userDefaultsStorage = userDefaultsStorage
         self.marketKit = marketKit
 

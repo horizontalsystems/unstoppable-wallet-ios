@@ -20,6 +20,8 @@ class EnabledSortContext: SortContext {
 class TokenSortContext: EnabledSortContext {
     var referenceToken: Token?
     var balances: [Token: Decimal] = [:]
+    /// Read once per context, so a sort's comparator does not re-read `ProductDefaults.current`.
+    let swapNetworkPriority: [BlockchainType] = ProductDefaults.current.swapNetworkPriority
 
     override init() {
         super.init()

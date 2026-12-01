@@ -33,13 +33,11 @@ class CreateAccountViewModel: ObservableObject {
         name = accountFactory.nextAccountName
     }
 
+    // TODO: make the bitcoin derivation follow the account type
     /// Wallets a newly created account starts with, by phrase or by passkey; the same list as Android
-    static let defaultTokenQueries = [
-        TokenQuery(blockchainType: .bitcoin, tokenType: .derived(derivation: .bip84)), // TODO: make derivation supports accountType
-        TokenQuery(blockchainType: .ethereum, tokenType: .native),
-        TokenQuery(blockchainType: .zcash, tokenType: .native),
-        TokenQuery(blockchainType: .monero, tokenType: .native),
-    ]
+    static var defaultTokenQueries: [TokenQuery] {
+        ProductDefaults.current.newAccountTokenQueries
+    }
 
     private func activateDefaultWallets(account: Account) throws {
         var wallets = [Wallet]()

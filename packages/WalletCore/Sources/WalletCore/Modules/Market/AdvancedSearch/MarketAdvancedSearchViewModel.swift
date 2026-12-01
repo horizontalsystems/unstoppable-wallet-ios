@@ -4,30 +4,7 @@ import HsExtensions
 import MarketKit
 
 class MarketAdvancedSearchViewModel: ObservableObject {
-    private let blockchainTypes: [BlockchainType] = [
-        .arbitrumOne,
-        .avalanche,
-        .base,
-        .binanceSmartChain,
-        .ethereum,
-        .fantom,
-        .gnosis,
-        .unsupported(uid: "harmony"),
-        .unsupported(uid: "huobi-token"),
-        .unsupported(uid: "iotex"),
-        .unsupported(uid: "moonriver"),
-        .unsupported(uid: "okex-chain"),
-        .optimism,
-        .polygon,
-        .unsupported(uid: "solana"),
-        .unsupported(uid: "sora"),
-        .stellar,
-        .unsupported(uid: "tomochain"),
-        .unsupported(uid: "xdai"),
-        .zkSync,
-        .robinhood,
-        .arc,
-    ]
+    private let blockchainTypes = ProductDefaults.current.marketSearchBlockchainTypes
     private let allTimeDeltaPercent: Decimal = 10
 
     private let marketKit = Core.shared.marketKit

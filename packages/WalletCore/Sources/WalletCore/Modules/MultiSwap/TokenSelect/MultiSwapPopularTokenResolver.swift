@@ -1,24 +1,21 @@
 import MarketKit
 
 enum MultiSwapPopularTokenResolver {
-    private static let baseNativeTypes: [BlockchainType] = [.bitcoin, .ethereum, .monero, .zcash, .tron]
-
-    /// priority order: first uid that has a token on a chain becomes that chain's USDT
-    private static let usdtUids = [
-        "tether",
-        "polygon-bridged-usdt-polygon",
-        "binance-bridged-usdt-bnb-smart-chain",
-        "l2-standard-bridged-usdt-base",
-        "arbitrum-bridged-usdt-arbitrum",
-    ]
-
-    private static let usdcUid = "usd-coin"
-
     static func tokens(for context: Token?) -> [Token] {
         tokens(marketKit: Core.shared.marketKit, for: context)
     }
 
     static func tokens(marketKit: IMarketKit, for context: Token?) -> [Token] {
+        tokens(marketKit: marketKit, defaults: ProductDefaults.current.swapPopularTokens, for: context)
+    }
+
+    static func tokens(marketKit: IMarketKit, defaults: ProductDefaults.SwapPopularTokens, for context: Token?) -> [Token] {
+        let baseNativeTypes = defaults.nativeBlockchainTypes
+        // priority order: first uid that has a token on a chain becomes that chain's USDT
+        let usdtUids = defaults.usdtCoinUids
+        let usdcUid = defaults.usdcCoinUid
+        let primaryType = defaults.primaryStableBlockchainType
+
         let nativeTokens = (try? marketKit.tokens(queries: baseNativeTypes.map(\.defaultTokenQuery))) ?? []
         let baseNatives: [Token?] = baseNativeTypes.map { type in
             nativeTokens.first { $0.tokenQuery.id == type.defaultTokenQuery.id }
@@ -40,24 +37,24 @@ enum MultiSwapPopularTokenResolver {
             by: \.blockchainType
         ).compactMapValues(\.first)
 
-        let usdtEth = usdt[.ethereum]
-        let usdcEth = usdc[.ethereum]
-        let tailStables = [usdtEth, usdt[.tron], usdt[.binanceSmartChain], usdt[.base]]
+        let primaryUsdt = usdt[primaryType]
+        let primaryUsdc = usdc[primaryType]
+        let tailStables = [primaryUsdt] + defaults.tailStableBlockchainTypes.map { usdt[$0] }
 
         let ordered: [Token?]
         switch context {
         case nil:
-            ordered = baseNatives + [usdtEth, usdcEth] + tailStables
+            ordered = baseNatives + [primaryUsdt, primaryUsdc] + tailStables
         case let context? where context.type.isNative:
-            let usdtSame = usdt[context.blockchainType] ?? usdtEth
-            let usdcSame = usdc[context.blockchainType] ?? usdcEth
+            let usdtSame = usdt[context.blockchainType] ?? primaryUsdt
+            let usdcSame = usdc[context.blockchainType] ?? primaryUsdc
             ordered = [usdtSame, usdcSame] + tailStables + baseNatives
         case let context?:
             // doc rule 1: a base-list native (e.g. ETH for L2 chains) moves to front as a single entry
             let nativeRaw = (try? marketKit.token(query: context.blockchainType.defaultTokenQuery)) ?? nil
             let nativeSame = baseNatives.compactMap { $0 }.first { $0.coin.uid == nativeRaw?.coin.uid } ?? nativeRaw
-            let usdtSame = usdt[context.blockchainType] ?? usdtEth
-            let usdcSame = usdc[context.blockchainType] ?? usdcEth
+            let usdtSame = usdt[context.blockchainType] ?? primaryUsdt
+            let usdcSame = usdc[context.blockchainType] ?? primaryUsdc
             ordered = [nativeSame] + baseNatives + [usdtSame, usdcSame] + tailStables
         }
 

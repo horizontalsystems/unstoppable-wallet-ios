@@ -12,7 +12,7 @@ enum MultiSwapDefaultPairResolver {
         }
 
         guard input.hasWallets, !input.items.isEmpty else {
-            return (input.bitcoin, input.monero)
+            return (input.fallbackIn, input.fallbackOut)
         }
 
         let context = TokenSortContext(
@@ -29,7 +29,7 @@ enum MultiSwapDefaultPairResolver {
         guard !funded.isEmpty else {
             let tokens = input.items.map(\.token).sorted(by: SortCriterion.swapDefaultTopWallet, context: context)
             guard let source = tokens.first else {
-                return (input.bitcoin, input.monero)
+                return (input.fallbackIn, input.fallbackOut)
             }
 
             return (source, destination(for: source, input: input))
@@ -38,14 +38,19 @@ enum MultiSwapDefaultPairResolver {
         let priced = funded.filter { ($0.price ?? 0) > 0 }
 
         guard let source = priced.map(\.token).sorted(by: SortCriterion.swapDefaultSource, context: context).first else {
-            return (input.bitcoin, input.monero)
+            return (input.fallbackIn, input.fallbackOut)
         }
 
         return (source, destination(for: source, input: input))
     }
 
     private static func destination(for source: Token, input: Input) -> Token? {
-        input.popularTokens(source).first ?? (source.blockchainType == .bitcoin ? input.monero : input.bitcoin)
+        if let token = input.popularTokens(source).first {
+            return token
+        }
+
+        let fallbackInBlockchainType = input.fallbackIn?.blockchainType ?? input.fallbackInBlockchainType
+        return source.blockchainType == fallbackInBlockchainType ? input.fallbackOut : input.fallbackIn
     }
 }
 
@@ -63,7 +68,8 @@ extension MultiSwapDefaultPairResolver {
         let hasWallets: Bool
         let items: [Item]
         let popularTokens: (Token?) -> [Token]
-        let bitcoin: Token?
-        let monero: Token?
+        let fallbackIn: Token?
+        let fallbackOut: Token?
+        var fallbackInBlockchainType: BlockchainType?
     }
 }

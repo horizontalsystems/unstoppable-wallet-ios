@@ -136,19 +136,17 @@ extension Token: IComposableSortable {
                 context.fiatValues[rhs.tokenQuery.id] != nil
             )
 
-        // spec tie-break for the default swap source: ETH -> TRON -> BSC, others fall through to .blockchainOrder
+        // spec tie-break for the default swap source: the order of ProductDefaults.swapNetworkPriority, others fall through to .blockchainOrder
         case .swapNetworkPriority:
             return Comparators.intAscending(
-                swapNetworkRank(lhs.blockchainType),
-                swapNetworkRank(rhs.blockchainType)
+                swapNetworkRank(lhs.blockchainType, priority: context.swapNetworkPriority),
+                swapNetworkRank(rhs.blockchainType, priority: context.swapNetworkPriority)
             )
         }
     }
 
-    private static let swapPriorityTypes: [BlockchainType] = [.ethereum, .tron, .binanceSmartChain]
-
-    private static func swapNetworkRank(_ blockchainType: BlockchainType) -> Int {
-        swapPriorityTypes.firstIndex(of: blockchainType) ?? Int.max
+    private static func swapNetworkRank(_ blockchainType: BlockchainType, priority: [BlockchainType]) -> Int {
+        priority.firstIndex(of: blockchainType) ?? Int.max
     }
 }
 

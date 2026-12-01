@@ -12,7 +12,7 @@ class DonateAddressViewModel: ObservableObject {
         }
 
         var viewItems = [ViewItem]()
-        for (type, address) in AppConfig.donationAddresses {
+        for (type, address) in ProductDefaults.current.donationAddresses {
             if let blockchain = blockchains.first(where: { $0.type == type }) {
                 viewItems.append(.init(name: blockchain.name, type: type, address: address))
             }

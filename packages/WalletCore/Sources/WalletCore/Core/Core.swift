@@ -230,7 +230,7 @@ public class Core {
         appSettingManager = AppSettingManager(userDefaultsStorage: userDefaultsStorage)
         securityManager = SecurityManager(localStorage: localStorage)
         balanceHiddenManager = BalanceHiddenManager(userDefaultsStorage: userDefaultsStorage)
-        balanceConversionManager = BalanceConversionManager(marketKit: marketKit, userDefaultsStorage: userDefaultsStorage)
+        balanceConversionManager = BalanceConversionManager(marketKit: marketKit, userDefaultsStorage: userDefaultsStorage, tokenQueries: config.productDefaults.balanceConversionTokenQueries)
         walletButtonHiddenManager = WalletButtonHiddenManager(userDefaultsStorage: userDefaultsStorage)
         priceChangeModeManager = PriceChangeModeManager(storage: sharedLocalStorage)
 
@@ -600,10 +600,12 @@ public extension Core {
     struct Config {
         let autoEnableTokensOnReceive: Bool
         let autoEnableStats: Bool
+        let productDefaults: ProductDefaults
 
-        public init(autoEnableTokensOnReceive: Bool = true, autoEnableStats: Bool = false) {
+        public init(autoEnableTokensOnReceive: Bool = true, autoEnableStats: Bool = false, productDefaults: ProductDefaults = ProductDefaults()) {
             self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
             self.autoEnableStats = autoEnableStats
+            self.productDefaults = productDefaults
         }
     }
 }

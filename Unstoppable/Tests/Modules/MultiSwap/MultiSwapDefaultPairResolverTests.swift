@@ -212,8 +212,8 @@ struct MultiSwapDefaultPairResolverTests {
             hasWallets: false,
             items: [],
             popularTokens: { _ in [] },
-            bitcoin: nil,
-            monero: nil
+            fallbackIn: nil,
+            fallbackOut: nil
         ))
 
         #expect(pair.tokenIn == nil)
@@ -243,8 +243,8 @@ extension MultiSwapDefaultPairResolverTests {
             hasWallets: hasWallets,
             items: items,
             popularTokens: popularTokens,
-            bitcoin: btc,
-            monero: xmr
+            fallbackIn: btc,
+            fallbackOut: xmr
         )
     }
 

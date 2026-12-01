@@ -540,8 +540,9 @@ public class MultiSwapViewModel: ObservableObject {
                 return
             }
 
-            let bitcoin = try? marketKit.token(query: BlockchainType.bitcoin.defaultTokenQuery)
-            let monero = try? marketKit.token(query: BlockchainType.monero.defaultTokenQuery)
+            let productDefaults = ProductDefaults.current
+            let fallbackIn = try? marketKit.token(query: productDefaults.swapFallbackTokenInQuery)
+            let fallbackOut = try? marketKit.token(query: productDefaults.swapFallbackTokenOutQuery)
 
             let wallets = walletManager.activeWallets
             let coinPriceMap = marketKit.coinPriceMap(coinUids: wallets.map(\.coin.uid).removeDuplicates(), currencyCode: currencyCode)
@@ -562,8 +563,9 @@ public class MultiSwapViewModel: ObservableObject {
                     hasWallets: accountManager.activeAccount != nil && !wallets.isEmpty,
                     items: items,
                     popularTokens: { [marketKit] in MultiSwapPopularTokenResolver.tokens(marketKit: marketKit, for: $0) },
-                    bitcoin: bitcoin,
-                    monero: monero
+                    fallbackIn: fallbackIn,
+                    fallbackOut: fallbackOut,
+                    fallbackInBlockchainType: productDefaults.swapFallbackTokenInQuery.blockchainType
                 )
             )
 
