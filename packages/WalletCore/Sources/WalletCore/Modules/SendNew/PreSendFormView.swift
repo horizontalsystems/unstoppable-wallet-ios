@@ -51,7 +51,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                             balance: viewModel.availableBalance,
                             token: viewModel.token,
                             maxEnabled: viewModel.maxAmountEnabled,
-                            amountEntered: viewModel.amount != nil || !viewModel.fiatAmountString.isEmpty,
+                            amountEntered: viewModel.amount != nil || !viewModel.amountString.isEmpty || !viewModel.fiatAmountString.isEmpty,
                             onSelect: { percent in
                                 viewModel.setAmountIn(percent: percent)
                                 focusField = nil

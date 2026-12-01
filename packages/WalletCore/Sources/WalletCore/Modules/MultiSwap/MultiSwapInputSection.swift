@@ -16,7 +16,7 @@ struct MultiSwapInputSection: View {
                 token: viewModel.tokenIn,
                 // MAX fills the whole balance: not offered for a token paying its own fee, which the swap does not reserve
                 maxEnabled: viewModel.tokenInWalletState == .ready && viewModel.percentAllAvailable,
-                amountEntered: viewModel.amountIn != nil || !viewModel.fiatAmountString.isEmpty,
+                amountEntered: viewModel.amountIn != nil || !viewModel.amountString.isEmpty || !viewModel.fiatAmountString.isEmpty,
                 onSelect: { percent in
                     viewModel.setAmountIn(percent: percent)
                     focusedField.wrappedValue = nil
