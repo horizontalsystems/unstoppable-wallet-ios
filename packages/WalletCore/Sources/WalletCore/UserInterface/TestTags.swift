@@ -371,6 +371,9 @@ public enum TestTags {
     static let contactAddressPaste = "contact_address_paste"
     static let contactAddressClear = "contact_address_clear"
 
+    static let contactsAdd = "contacts_add"
+    static let contactsSettings = "contacts_settings"
+
     static let checkAddressInput = "check_address_input"
     static let checkAddressScan = "check_address_scan"
     static let checkAddressPaste = "check_address_paste"

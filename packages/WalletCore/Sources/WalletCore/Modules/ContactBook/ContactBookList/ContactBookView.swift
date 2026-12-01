@@ -58,6 +58,7 @@ struct ContactBookView: View {
                         }) {
                             Image("plus").themeIcon(color: .themeGray)
                         }
+                        .accessibilityIdentifier(TestTags.contactsAdd)
                     }
 
                     ToolbarItem(placement: .primaryAction) {
@@ -75,6 +76,7 @@ struct ContactBookView: View {
                                     }
                                 }
                         }
+                        .accessibilityIdentifier(TestTags.contactsSettings)
                     }
                 }
             }
