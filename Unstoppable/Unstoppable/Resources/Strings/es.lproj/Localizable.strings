@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "Existe un estándar comúnmente acordado para ordenar las salidas de las transacciones (conocido como BIP69). En carteras de código abierto, ese estándar asegura que los usuarios de la cartera no necesiten confiar en cómo los desarrolladores de la aplicación implementan el orden de las salidas. Dado que este estándar es nuevo, todavía no muchos monederos lo han implementado. Como resultado, es algo posible ver en la cadena de bloques si una transacción fue enviada desde una cartera que utiliza ese estándar o no.";
 "send.select_all" = "Seleccionar Todo";
 "send.unselect_all" = "Deseleccionar Todo";
-"send.balance.available" = "Disponible: %@";
 "send.balance.clear" = "Borrar";
+"send.balance.max" = "MÁX";
 
 "send.confirmation.title" = "Confirmar envío";
 "send.confirmation.you_send" = "Usted envía";
@@ -683,9 +683,10 @@
 
 "swap.title" = "Permutar";
 "swap.tab.standard" = "Estándar";
-"swap.tab.private" = "Privado";
-"swap.private.caution.title" = "Intercambio Privado";
-"swap.private.caution.text" = "El Intercambio Privado divide el monto recibido entre varias direcciones, lo que dificulta el rastreo del flujo de transacciones.";
+"swap.tab.private" = "Dividido";
+"swap.private.caution.title" = "Intercambio Dividido";
+"swap.private.caution.text" = "El Intercambio Dividido divide el monto recibido entre varias direcciones, lo que dificulta el rastreo del flujo de transacciones y mejora la privacidad.";
+"swap.rate_unavailable" = "tasa no disponible";
 "swap.private.recipients.title" = "Destinatarios";
 "swap.private.recipients.description" = "Añada las direcciones de los destinatarios y elija cómo se reparte entre ellas el monto recibido.";
 "swap.private.duplicate_addresses.title" = "Direcciones duplicadas";
@@ -725,7 +726,7 @@
 "swap.select_token_in" = "Seleccionar Token de Entrada";
 "swap.select_token_out" = "Seleccionar Token de Salida";
 "swap.no_providers" = "Sin rutas";
-"swap.suggested_path.no_quotes_available" = "No hay ofertas disponibles";
+"swap.suggested_path.no_quotes_available" = "No hay oferta disponible";
 "swap.suggested_path.text" = "Puedes %@ primero y luego %@ a %@.";
 "swap.suggested_path.text.part" = "cambiar %@ a %@";
 "swap.enter_amount" = "Introducir cantidad";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "Las transacciones se verifican automáticamente antes de completarse. Si se detecta un problema, el swap se rechaza y los fondos se reembolsan.";
 "swap.quotes.providers.risk_levels.fair.description" = "Algunas transacciones pueden requerir verificación adicional. Si se detecta un problema, los fondos generalmente se reembolsan automáticamente.";
 
-"swap.provider.score" = "Puntuación de ruta";
 "swap.provider.swap_time" = "Tiempo de swap";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "La cantidad que un intercambio puede gastar en nombre de un usuario al ejecutar intercambios de tokens. Se requiere una transacción previa que establezca una autorización suficiente antes de que pueda tener lugar una transacción de intercambio real.";
 "swap.pending_allowance" = "Asignación pendiente";
 "swap.approve" = "Aprobar";
+"swap.approve_to_swap" = "Aprobar para intercambiar";
 "swap.approving" = "Aprobando";
 "swap.activate_asset" = "Activar %@ en Stellar";
 "swap.allowance_error" = "Error de asignación";

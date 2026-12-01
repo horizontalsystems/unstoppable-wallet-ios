@@ -85,12 +85,12 @@ class SwapInfoViewModel: ObservableObject {
         )
 
         if [.swap, .splitSwap].contains(swap.operation) {
-            // The estimate captured when the swap was sent; single route, so no baseline.
+            // The estimate captured when the swap was sent; single route, so no baseline. Always in Jacob.
             if let timeState = MultiSwapViewModel.timeState(for: swap.estimatedTime, baseline: nil) {
                 fields.append(
                     .simpleValue(
                         title: ComponentInformedTitle("swap.swapped_time".localized, info: .swapTime),
-                        value: ComponentText(text: MultiSwapQuotesView.string(time: timeState.value), colorStyle: timeState.colorStyle)
+                        value: ComponentText(text: MultiSwapQuotesView.string(time: timeState.value), colorStyle: .warning)
                     )
                 )
             }

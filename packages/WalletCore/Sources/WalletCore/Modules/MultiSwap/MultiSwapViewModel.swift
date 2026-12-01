@@ -224,7 +224,19 @@ public class MultiSwapViewModel: ObservableObject {
 
     @Published var coinPriceIn: CoinPrice? {
         didSet {
+            // the rate is gone while the fiat amount is typed: switch to the token amount and keep its last value;
+            // the sync below then empties the fiat amount without touching the token amount
+            if coinPriceIn == nil, enteringFiat {
+                enteringFiat = false
+            }
+
             syncFiatAmountIn()
+
+            // a lone decimal separator parses to nil, so the sync leaves it behind: no rate, no fiat text.
+            // `fiatAmountIn` is nil here, so the string's `didSet` stops at its guard. The token field is left alone.
+            if coinPriceIn == nil, !fiatAmountString.isEmpty {
+                fiatAmountString = ""
+            }
         }
     }
 
@@ -998,9 +1010,27 @@ public extension MultiSwapViewModel {
         amountIn = (availableBalance * Decimal(percent) / 100).roundedDown(decimal: customDecimals ?? tokenIn.decimals)
     }
 
+    /// Clears the field being typed in: the fiat amount in fiat mode (which clears the token amount through the sync), the token amount otherwise.
     func clearAmountIn() {
-        enteringFiat = false
-        amountIn = nil
+        if enteringFiat {
+            fiatAmountIn = nil
+        } else {
+            amountIn = nil
+        }
+
+        clearUnparsedStrings()
+    }
+
+    /// Empties a field whose text holds no value, such as a lone decimal separator, which the syncs never rewrite.
+    /// With the value already nil the string's own `didSet` stops at its guard: no mode switch, no other amount touched.
+    private func clearUnparsedStrings() {
+        if amountIn == nil, !amountString.isEmpty {
+            amountString = ""
+        }
+
+        if fiatAmountIn == nil, !fiatAmountString.isEmpty {
+            fiatAmountString = ""
+        }
     }
 
     func stopAutoQuoting() {

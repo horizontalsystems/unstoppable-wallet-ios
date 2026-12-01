@@ -290,7 +290,7 @@ private extension CrossPayPreSendViewModel {
         quoteState = nil
 
         // The amount belongs to the previous token, and the recipient to its chain — never carried over.
-        clearAmountIn()
+        resetAmountInput()
 
         if blockchainChanged {
             set(address: nil)

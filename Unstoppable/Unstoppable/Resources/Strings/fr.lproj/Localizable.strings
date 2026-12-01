@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "Il existe une norme communément acceptée pour l'ordonnancement des sorties de transaction, connue sous le nom de BIP69 (Bitcoin Improvement Proposal 69). Dans les portefeuilles open source, cette norme garantit que les utilisateurs de portefeuille n'ont pas besoin de faire confiance à la manière dont les développeurs de l'application implémentent l'ordonnancement des sorties. Comme cette norme est relativement récente, peu de portefeuilles l'ont encore mise en œuvre. Par conséquent, il est quelque peu possible de déterminer sur la blockchain si une transaction a été envoyée depuis un portefeuille qui utilise cette norme ou non.";
 "send.select_all" = "Tout sélectionner";
 "send.unselect_all" = "Désélectionner tout";
-"send.balance.available" = "Disponible : %@";
 "send.balance.clear" = "Effacer";
+"send.balance.max" = "MAX";
 
 "send.confirmation.title" = "Confirmer l’envoi";
 "send.confirmation.you_send" = "Vous envoyez";
@@ -683,9 +683,10 @@
 
 "swap.title" = "Echanger";
 "swap.tab.standard" = "Standard";
-"swap.tab.private" = "Privé";
-"swap.private.caution.title" = "Échange Privé";
-"swap.private.caution.text" = "L'Échange Privé répartit le montant reçu entre plusieurs adresses, ce qui rend le flux de transactions plus difficile à tracer.";
+"swap.tab.private" = "Fractionné";
+"swap.private.caution.title" = "Échange Fractionné";
+"swap.private.caution.text" = "L'Échange Fractionné répartit le montant reçu entre plusieurs adresses, ce qui rend le flux de transactions plus difficile à tracer et améliore la confidentialité.";
+"swap.rate_unavailable" = "taux indisponible";
 "swap.private.recipients.title" = "Destinataires";
 "swap.private.recipients.description" = "Ajoutez les adresses des destinataires et choisissez comment le montant reçu est réparti entre elles.";
 "swap.private.duplicate_addresses.title" = "Adresses en double";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "Les transactions sont vérifiées automatiquement avant leur finalisation. Si un problème est détecté, le swap est rejeté et les fonds sont remboursés.";
 "swap.quotes.providers.risk_levels.fair.description" = "Certaines transactions peuvent nécessiter une vérification supplémentaire. Si un problème est détecté, les fonds sont généralement remboursés automatiquement.";
 
-"swap.provider.score" = "Score de route";
 "swap.provider.swap_time" = "Temps de swap";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "La somme qu'une bourse peut dépenser au nom d'un utilisateur lors de l'exécution d'échanges de jetons. Une transaction de procédure établissant une autorisation suffisante est nécessaire avant qu'une transaction d'échange réelle puisse avoir lieu.";
 "swap.pending_allowance" = "Autorisation en attente";
 "swap.approve" = "Approuver";
+"swap.approve_to_swap" = "Approuver pour échanger";
 "swap.approving" = "En cours d'approbation";
 "swap.activate_asset" = "Activer %@ sur Stellar";
 "swap.allowance_error" = "Erreur d'autorisation";

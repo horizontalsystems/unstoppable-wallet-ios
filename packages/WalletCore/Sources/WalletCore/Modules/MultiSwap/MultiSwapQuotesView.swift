@@ -193,8 +193,9 @@ extension MultiSwapQuotesView {
         Duration.seconds(time).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
     }
 
-    static func view(type: SwapProviderType, style: Style = .subheadSB, iconFirst: Bool = false) -> some View {
-        HStack(spacing: style.hMargin) {
+    /// `spacing` overrides the style's gap between the icon and the title.
+    static func view(type: SwapProviderType, style: Style = .subheadSB, iconFirst: Bool = false, spacing: CGFloat? = nil) -> some View {
+        HStack(spacing: spacing ?? style.hMargin) {
             if iconFirst {
                 ThemeImage(type.icon, size: style.iconSize, colorStyle: type.colorStyle)
                 ThemeText(type.title, style: style.textStyle, colorStyle: type.colorStyle)

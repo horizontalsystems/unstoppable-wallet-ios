@@ -87,7 +87,11 @@ public struct ThemeButton: View {
                         .frame(size: size.iconSize)
                         .spinning()
                 } else if spinner {
-                    ProgressView()
+                    // the design system's "icon / 24 / animated / loader": the pending ring of the transaction list,
+                    // its ring drawn inside the icon box as the Figma glyph is
+                    PendingLoaderRing()
+                        .frame(size: size.spinnerSize)
+                        .frame(size: size.iconSize)
                 }
 
                 if let icon {
@@ -188,6 +192,14 @@ extension ThemeButton {
             switch self {
             case .medium: return .iconSize24
             case .small: return .iconSize20
+            }
+        }
+
+        /// the outer diameter of the loader ring inside the icon box: 20 of 24 in the Figma loader, scaled for small
+        var spinnerSize: CGFloat {
+            switch self {
+            case .medium: return .iconSize20
+            case .small: return .iconSize16
             }
         }
 

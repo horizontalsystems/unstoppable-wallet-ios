@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "İşlem çıktılarını sipariş etmek için yaygın olarak kabul edilen bir standart vardır (BIP69 olarak bilinir). Açık kaynaklı (open-source) cüzdanlarda, bu standart, cüzdan kullanıcılarının uygulamanın geliştiricilerinin çıktıların sıralanmasını nasıl uyguladıklarına güvenmelerine gerek kalmamasını sağlar. Bu standart yeni olduğundan, henüz pek çok cüzdan bunu uygulamamıştır. Sonuç olarak, bir işlemin bu standardı kullanan bir cüzdandan gönderilip gönderilmediğini blok zincirinde görmek mümkündür.";
 "send.select_all" = "Hepsini Seç";
 "send.unselect_all" = "Tüm Seçimleri Kaldır";
-"send.balance.available" = "Mevcut: %@";
 "send.balance.clear" = "Temizle";
+"send.balance.max" = "MAKS";
 
 "send.confirmation.title" = "Gönderimi Onayla";
 "send.confirmation.you_send" = "Gönderdiğiniz";
@@ -683,9 +683,10 @@
 
 "swap.title" = "Takas";
 "swap.tab.standard" = "Standart";
-"swap.tab.private" = "Gizli";
-"swap.private.caution.title" = "Gizli Takas";
-"swap.private.caution.text" = "Gizli Takas, alınan tutarı birden fazla adrese bölerek işlem akışının izlenmesini zorlaştırır.";
+"swap.tab.private" = "Bölünmüş";
+"swap.private.caution.title" = "Bölünmüş Takas";
+"swap.private.caution.text" = "Bölünmüş Takas, alınan tutarı birden fazla adrese bölerek işlem akışının izlenmesini zorlaştırır ve gizliliği artırır.";
+"swap.rate_unavailable" = "kur mevcut değil";
 "swap.private.recipients.title" = "Alıcılar";
 "swap.private.recipients.description" = "Alıcı adreslerini ekleyin ve alınan tutarın aralarında nasıl bölüneceğini seçin.";
 "swap.private.duplicate_addresses.title" = "Yinelenen Adresler";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "İşlemler tamamlanmadan önce otomatik olarak kontrol edilir. Bir sorun tespit edilirse takas reddedilir ve fonlar iade edilir.";
 "swap.quotes.providers.risk_levels.fair.description" = "Bazı işlemler ek doğrulama gerektirebilir. Bir sorun tespit edilirse fonlar genellikle otomatik olarak iade edilir.";
 
-"swap.provider.score" = "Rota Puanı";
 "swap.provider.swap_time" = "Swap süresi";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "İzin, borsanın takas işlemleri için sizin adınıza kullanmasına izin verdiğiniz miktardır. Takas yapmadan önce, öncelikle bir izin işlemini onaylamanız gerekir.";
 "swap.pending_allowance" = "Bekleyen İzin";
 "swap.approve" = "Onayla";
+"swap.approve_to_swap" = "Takas için onayla";
 "swap.approving" = "Onaylayan";
 "swap.activate_asset" = "%@ varlığını Stellar'da etkinleştir";
 "swap.allowance_error" = "İzin Hatası";

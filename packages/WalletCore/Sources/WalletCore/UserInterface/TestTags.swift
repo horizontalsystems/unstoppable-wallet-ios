@@ -186,6 +186,14 @@ public enum TestTags {
     static let sendRecipientRow = "send_recipient_row"
     static let sendNext = "send_next"
     static let sendAction = "send_action"
+    static let sendBalance = "send_balance"
+    static func sendPercent(_ percent: Int) -> String {
+        "send_percent_\(percent)"
+    }
+
+    static let sendMax = "send_max"
+    static let sendClear = "send_clear"
+    static let sendFiatInput = "send_fiat_input"
 
     static let enterAddressInput = "enter_address_input"
     static let enterAddressSubmit = "enter_address_submit"
@@ -256,6 +264,20 @@ public enum TestTags {
     static let swapNext = "swap_next"
     static let swapError = "swap_error"
     static let swapProvider = "swap_provider"
+    static let swapBalance = "swap_balance"
+    static func swapPercent(_ percent: Int) -> String {
+        "swap_percent_\(percent)"
+    }
+
+    static let swapMax = "swap_max"
+    static let swapClear = "swap_clear"
+    static let swapFiatIn = "swap_fiat_in"
+    static let swapFiatOut = "swap_fiat_out"
+    static let swapRoute = "swap_route"
+    static let swapPrice = "swap_price"
+    static let swapSuggestedPath = "swap_suggested_path"
+    static let swapTabStandard = "swap_tab_standard"
+    static let swapTabSplit = "swap_tab_split"
     static let slippageInput = "slippage_input"
     static let slippageMinus = "slippage_minus"
     static let slippagePlus = "slippage_plus"

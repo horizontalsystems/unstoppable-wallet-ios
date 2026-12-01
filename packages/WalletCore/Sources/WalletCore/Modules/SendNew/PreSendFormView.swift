@@ -36,15 +36,15 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
     }
 
     var body: some View {
-        BottomGradientWrapper(gradientColor: .themeLawrence) {
+        BottomFloatingWrapper {
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 0) {
                         AvailableBalanceView(
                             balance: viewModel.availableBalance,
                             token: viewModel.token,
-                            allAvailable: viewModel.maxAmountEnabled,
-                            currentValue: viewModel.amount,
+                            maxEnabled: viewModel.maxAmountEnabled,
+                            amountEntered: viewModel.amount != nil || !viewModel.fiatAmountString.isEmpty,
                             onSelect: { percent in
                                 viewModel.setAmountIn(percent: percent)
                                 focusField = nil
@@ -52,7 +52,10 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                             onClear: {
                                 viewModel.clearAmountIn()
                             },
-                            percents: viewModel.balancePercents
+                            percents: viewModel.balancePercents,
+                            // Cross Pay has neither percents nor MAX: only the balance and, after input, Clear
+                            showsMax: viewModel.maxAmountEnabled || !viewModel.balancePercents.isEmpty,
+                            identifiers: .init(balance: TestTags.sendBalance, percent: TestTags.sendPercent, max: TestTags.sendMax, clear: TestTags.sendClear)
                         )
                         .padding(.top, 16)
                         .padding(.horizontal, 16)
@@ -95,6 +98,12 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
             buttonView()
         }
         .animation(.easeOut(duration: 0.25), value: focusField != nil)
+        .onChange(of: viewModel.coinPrice == nil) { _, unavailable in
+            // the rate is gone while the fiat amount is typed: the token amount takes the focus
+            if unavailable, focusField == .fiatAmount {
+                focusField = .amount
+            }
+        }
     }
 
     private func inputView() -> some View {
@@ -109,6 +118,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
             amountField: .amount,
             fiatField: .fiatAmount,
             amountIdentifier: TestTags.sendAmountInput,
+            fiatIdentifier: TestTags.sendFiatInput,
             onSelectToken: onSelectToken
         )
     }

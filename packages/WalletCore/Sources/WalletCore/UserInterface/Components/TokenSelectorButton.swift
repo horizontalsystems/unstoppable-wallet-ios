@@ -22,15 +22,22 @@ struct TokenSelectorButton: View {
             HStack(spacing: 8) {
                 if let token {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(token.coin.code).textHeadline1()
+                        // shrinks no further than the amount beside it (the shared 16 / 20 lower bound), then truncates
+                        ThemeText(token.coin.code, style: .headline1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(AmountInputStyle.minimumScaleFactor)
+                            .truncationMode(.tail)
+
                         BadgeViewNew(token.fullBadge)
+                            .lineLimit(1)
                     }
                 } else {
-                    Text("token_selector.select".localized).textHeadline2(color: .themeBrand)
+                    ThemeText("token_selector.select".localized, style: .headline2, colorStyle: .brand)
+                        .lineLimit(1)
                 }
 
                 if action != nil {
-                    ThemeImage("arrow_s_down", size: 20, colorStyle: .primary)
+                    ThemeImage("arrow_s_down", size: .iconSize20, colorStyle: .primary)
                 }
             }
         }

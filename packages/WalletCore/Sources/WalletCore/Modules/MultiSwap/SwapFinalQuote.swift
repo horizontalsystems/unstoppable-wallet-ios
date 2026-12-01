@@ -127,11 +127,11 @@ open class SwapFinalQuote {
             fields.append(.hex(title: "swap.deposit_memo".localized, value: depositMemo))
         }
 
-        // Single route on the confirm screen: no baseline, absolute threshold only.
+        // Single route on the confirm screen: no baseline. Shown only with an estimate, always in Jacob.
         if let timeState = MultiSwapViewModel.timeState(for: estimatedTime, baseline: nil) {
             fields.append(.simpleValue(
                 title: ComponentInformedTitle("swap.swapped_time".localized, info: .swapTime),
-                value: ComponentText(text: MultiSwapQuotesView.string(time: timeState.value), colorStyle: timeState.colorStyle)
+                value: ComponentText(text: MultiSwapQuotesView.string(time: timeState.value), colorStyle: .warning)
             ))
         }
 

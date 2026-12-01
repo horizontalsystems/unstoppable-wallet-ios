@@ -29,6 +29,14 @@ struct MultiSwapSuggestedPathView: View {
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.themeTyler))
+        // the whole card does what the link does; a link tap may reach both, and setting the same token twice is a no-op
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onTapGesture {
+            onSwapFirstHop(path.intermediateToken)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(TestTags.swapSuggestedPath)
     }
 
     private func hopView(token: Token) -> some View {
@@ -73,7 +81,7 @@ struct MultiSwapSuggestedPathView: View {
 
         part.link = URL(string: Self.swapFirstHopUrl)
         part.font = TextStyle.captionSB.font
-        part.foregroundColor = ColorStyle.brand.color
+        part.foregroundColor = ColorStyle.warning.color
         part.underlineStyle = .single
 
         return part

@@ -91,7 +91,19 @@ public class BasePreSendViewModel: ObservableObject {
 
     @Published var coinPrice: CoinPrice? {
         didSet {
+            // the rate is gone while the fiat amount is typed: switch to the token amount and keep its last value;
+            // the sync below then empties the fiat amount without touching the amount
+            if coinPrice == nil, enteringFiat {
+                enteringFiat = false
+            }
+
             syncFiatAmount()
+
+            // a lone decimal separator parses to nil, so the sync leaves it behind: no rate, no fiat text.
+            // `fiatAmount` is nil here, so the string's `didSet` stops at its guard. The token field is left alone.
+            if coinPrice == nil, !fiatAmountString.isEmpty {
+                fiatAmountString = ""
+            }
         }
     }
 
@@ -318,9 +330,36 @@ public class BasePreSendViewModel: ObservableObject {
         }
     }
 
+    /// Clears the field being typed in: the fiat amount in fiat mode (which clears the amount through the sync), the amount otherwise.
     public func clearAmountIn() {
+        if enteringFiat {
+            fiatAmountString = ""
+        } else {
+            amountString = ""
+        }
+
+        clearUnparsedStrings()
+    }
+
+    /// Back to token mode with both amounts empty, for a change of the input token: unlike `clearAmountIn()`,
+    /// fiat mode is never carried over to the new token.
+    func resetAmountInput() {
         enteringFiat = false
         amountString = ""
+        fiatAmount = nil
+        fiatAmountString = ""
+    }
+
+    /// Empties a field whose text holds no value, such as a lone decimal separator, which the syncs never rewrite.
+    /// With the value already nil the string's own `didSet` stops at its guard: no mode switch, no other amount touched.
+    private func clearUnparsedStrings() {
+        if amount == nil, !amountString.isEmpty {
+            amountString = ""
+        }
+
+        if fiatAmount == nil, !fiatAmountString.isEmpty {
+            fiatAmountString = ""
+        }
     }
 
     private func syncAmount() {

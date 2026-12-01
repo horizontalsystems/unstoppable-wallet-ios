@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "거래 출력을 정렬하는 데에는 일반적으로 합의된 표준이 있습니다(이것은 BIP69로 알려져 있습니다). 오픈 소스 지갑에서는 이 표준이 지갑 사용자가 앱 개발자가 출력 순서를 어떻게 구현하는지 신뢰할 필요가 없도록 보장합니다. 이 표준은 새로운 것이기 때문에 아직 많은 지갑이 이를 구현하지 않았습니다. 그 결과, 블록체인에서 특정 거래가 이 표준을 사용하는 지갑에서 보내졌는지 여부를 어느 정도 파악할 수 있습니다.";
 "send.select_all" = "전체 선택";
 "send.unselect_all" = "전체 선택 해제";
-"send.balance.available" = "사용 가능: %@";
 "send.balance.clear" = "지우기";
+"send.balance.max" = "최대";
 
 "send.confirmation.title" = "전송 확인";
 "send.confirmation.you_send" = "보냅니다";
@@ -683,9 +683,10 @@
 
 "swap.title" = "스왑";
 "swap.tab.standard" = "일반";
-"swap.tab.private" = "프라이빗";
-"swap.private.caution.title" = "프라이빗 스왑";
-"swap.private.caution.text" = "프라이빗 스왑은 받는 금액을 여러 주소로 나누어 거래 흐름을 추적하기 어렵게 만듭니다.";
+"swap.tab.private" = "분할";
+"swap.private.caution.title" = "분할 스왑";
+"swap.private.caution.text" = "분할 스왑은 받는 금액을 여러 주소로 나누어 거래 흐름을 추적하기 어렵게 만들고 프라이버시를 강화합니다.";
+"swap.rate_unavailable" = "시세 정보 없음";
 "swap.private.recipients.title" = "수신자";
 "swap.private.recipients.description" = "수신자 주소를 추가하고 받는 금액을 어떻게 나눌지 선택하세요.";
 "swap.private.duplicate_addresses.title" = "중복된 주소";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "거래 완료 전에 자동으로 검사됩니다. 문제가 발견되면 스왑이 거부되고 자금이 환불됩니다.";
 "swap.quotes.providers.risk_levels.fair.description" = "일부 거래는 추가 인증이 필요할 수 있습니다. 문제가 발견되면 일반적으로 자금이 자동으로 환불됩니다.";
 
-"swap.provider.score" = "경로 점수";
 "swap.provider.swap_time" = "스왑 시간";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "토큰 스왑을 실행할 때 거래소가 사용자 대신 소비할 수 있는 금액입니다. 실제 스왑 거래가 발생하기 전에 충분한 할당을 설정하는 이전 거래가 필요합니다.";
 "swap.pending_allowance" = "보류 중인 허용량";
 "swap.approve" = "승인";
+"swap.approve_to_swap" = "스왑하려면 승인";
 "swap.approving" = "승인 중";
 "swap.activate_asset" = "Stellar에서 %@ 활성화";
 "swap.allowance_error" = "허용량 오류";

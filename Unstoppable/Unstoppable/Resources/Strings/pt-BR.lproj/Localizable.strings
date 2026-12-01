@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "Existe um padrão comumente aceitado para ordenar saídas de transações (conhecido como BIP69). Em carteiras de código aberto, esse padrão garante que os usuários de carteiras não precisem confiar em como os desenvolvedores do aplicativo implementam a ordem das saídas. Como esse padrão é novo, poucas carteiras o implementaram ainda. Como resultado, é possível ver no blockchain se uma transação foi enviada de uma carteira que usa esse padrão ou não.";
 "send.select_all" = "Selecionar Tudo";
 "send.unselect_all" = "Desmarcar Tudo";
-"send.balance.available" = "Disponível: %@";
 "send.balance.clear" = "Limpar";
+"send.balance.max" = "MÁX";
 
 "send.confirmation.title" = "Confirmar Envio";
 "send.confirmation.you_send" = "Enviar";
@@ -683,9 +683,10 @@
 
 "swap.title" = "Trocar";
 "swap.tab.standard" = "Padrão";
-"swap.tab.private" = "Privado";
-"swap.private.caution.title" = "Troca Privada";
-"swap.private.caution.text" = "A Troca Privada divide o valor recebido entre vários endereços, tornando o fluxo da transação mais difícil de rastrear.";
+"swap.tab.private" = "Dividido";
+"swap.private.caution.title" = "Troca Dividida";
+"swap.private.caution.text" = "A Troca Dividida divide o valor recebido entre vários endereços, tornando o fluxo da transação mais difícil de rastrear e melhorando a privacidade.";
+"swap.rate_unavailable" = "taxa indisponível";
 "swap.private.recipients.title" = "Destinatários";
 "swap.private.recipients.description" = "Adicione os endereços dos destinatários e escolha como o valor recebido será dividido entre eles.";
 "swap.private.duplicate_addresses.title" = "Endereços duplicados";
@@ -725,7 +726,7 @@
 "swap.select_token_in" = "Selecionar Token em";
 "swap.select_token_out" = "Selecionar Token de Saída";
 "swap.no_providers" = "Sem rotas";
-"swap.suggested_path.no_quotes_available" = "Sem ofertas disponíveis";
+"swap.suggested_path.no_quotes_available" = "Nenhuma oferta disponível";
 "swap.suggested_path.text" = "Você pode %@ primeiro e depois %@ por %@.";
 "swap.suggested_path.text.part" = "trocar %@ por %@";
 "swap.enter_amount" = "Inserir Quantidade";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "As transações são verificadas automaticamente antes da conclusão. Se um problema for encontrado, o swap é rejeitado e os fundos são reembolsados.";
 "swap.quotes.providers.risk_levels.fair.description" = "Algumas transações podem precisar de verificação adicional. Se um problema for encontrado, os fundos geralmente são reembolsados automaticamente.";
 
-"swap.provider.score" = "Pontuação da rota";
 "swap.provider.swap_time" = "Tempo de swap";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "O montante que uma exchange pode gastar em nome do usuário na execução de trocas simbólicas. É necessária uma margem suficiente para que uma transação de troca efetiva possa ocorrer.";
 "swap.pending_allowance" = "Pendente de Autorização";
 "swap.approve" = "Aprovar";
+"swap.approve_to_swap" = "Aprovar para trocar";
 "swap.approving" = "Aprovando";
 "swap.activate_asset" = "Ativar %@ na Stellar";
 "swap.allowance_error" = "Erro de dedução";

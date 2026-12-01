@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "There is a commonly agreed standard for ordering transaction outputs (known as BIP69). In open-source wallets, that standard ensures wallet users do not need to trust how developers of the app implement the ordering of the outputs. As this standard is new, not many wallets have implemented it yet. As a result, it's somewhat possible to see on the blockchain whether a transaction was sent from a wallet that uses that standard or not.";
 "send.select_all" = "Select All";
 "send.unselect_all" = "Unselect All";
-"send.balance.available" = "Available: %@";
 "send.balance.clear" = "Clear";
+"send.balance.max" = "MAX";
 
 "send.confirmation.title" = "Confirm Send";
 "send.confirmation.you_send" = "You Send";
@@ -683,9 +683,10 @@
 
 "swap.title" = "Swap";
 "swap.tab.standard" = "Standard";
-"swap.tab.private" = "Private";
-"swap.private.caution.title" = "Private Swap";
-"swap.private.caution.text" = "Private Swap splits the received amount across multiple addresses, making the transaction flow harder to trace.";
+"swap.tab.private" = "Split";
+"swap.private.caution.title" = "Split Swap";
+"swap.private.caution.text" = "Split Swap splits the received amount across multiple addresses, making the transaction flow harder to trace and improving privacy.";
+"swap.rate_unavailable" = "rate unavailable";
 "swap.private.recipients.title" = "Recipients";
 "swap.private.recipients.description" = "Add recipient addresses and choose how the received amount is split between them.";
 "swap.private.duplicate_addresses.title" = "Duplicate Addresses";
@@ -725,9 +726,9 @@
 "swap.select_token_in" = "Select Token In";
 "swap.select_token_out" = "Select Token Out";
 "swap.no_providers" = "No Routes";
-"swap.suggested_path.no_quotes_available" = "No quotes available";
-"swap.suggested_path.text" = "You may try %@ first, then %@ to %@.";
-"swap.suggested_path.text.part" = "swapping %@ to %@";
+"swap.suggested_path.no_quotes_available" = "No quote available";
+"swap.suggested_path.text" = "You can %@ first, then %@ to %@.";
+"swap.suggested_path.text.part" = "swap %@ to %@";
 "swap.enter_amount" = "Enter Amount";
 "swap.no_quotes" = "No Quotes";
 "swap.deposit_address" = "Deposit Address";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "Transactions are checked automatically before completion. If an issue is found, the swap is rejected and funds are refunded.";
 "swap.quotes.providers.risk_levels.fair.description" = "Some transactions may need extra verification. If an issue is found, funds are usually refunded automatically.";
 
-"swap.provider.score" = "Route Score";
 "swap.provider.swap_time" = "Swap time";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "Allowance is the amount you let the exchange use on your behalf for swaps. Before making a swap, you first need to approve an allowance transaction.";
 "swap.pending_allowance" = "Pending Allowance";
 "swap.approve" = "Approve";
+"swap.approve_to_swap" = "Approve to Swap";
 "swap.approving" = "Approving";
 "swap.activate_asset" = "Activate %@ on Stellar";
 "swap.allowance_error" = "Allowance Error";

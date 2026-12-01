@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "存在一个公认的交易输出排序标准（称为BIP69）。在开源钱包中，该标准确保钱包用户不需要信任应用开发者如何实现输出的排序。由于这个标准是新的，目前还没有多少钱包实施它。因此，在区块链上有可能某种程度上看出交易是否来自使用该标准的钱包。";
 "send.select_all" = "选择所有";
 "send.unselect_all" = "取消选择所有";
-"send.balance.available" = "可用：%@";
 "send.balance.clear" = "清除";
+"send.balance.max" = "最大";
 
 "send.confirmation.title" = "确认发送";
 "send.confirmation.you_send" = "您发送";
@@ -683,9 +683,10 @@
 
 "swap.title" = "掉期交易";
 "swap.tab.standard" = "标准";
-"swap.tab.private" = "隐私";
-"swap.private.caution.title" = "隐私兑换";
-"swap.private.caution.text" = "隐私兑换会将收到的金额分配到多个地址，使交易流向更难被追踪。";
+"swap.tab.private" = "拆分";
+"swap.private.caution.title" = "拆分兑换";
+"swap.private.caution.text" = "拆分兑换会将收到的金额分配到多个地址，使交易流向更难被追踪，并提升隐私性。";
+"swap.rate_unavailable" = "汇率不可用";
 "swap.private.recipients.title" = "收款人";
 "swap.private.recipients.description" = "添加收款人地址，并选择收到的金额在他们之间如何分配。";
 "swap.private.duplicate_addresses.title" = "地址重复";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "交易在完成前会自动检查。如发现问题，兑换将被拒绝并退还资金。";
 "swap.quotes.providers.risk_levels.fair.description" = "部分交易可能需要额外验证。如发现问题，资金通常会自动退还。";
 
-"swap.provider.score" = "路由评分";
 "swap.provider.swap_time" = "兑换时间";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "当执行令牌交换时，交易所可以代表用户花费的金额。 在进行实际互换交易之前，需要先确定足够的备抵。";
 "swap.pending_allowance" = "待批准的额度";
 "swap.approve" = "批准";
+"swap.approve_to_swap" = "批准以兑换";
 "swap.approving" = "审批中";
 "swap.activate_asset" = "在 Stellar 上激活 %@";
 "swap.allowance_error" = "授权错误";

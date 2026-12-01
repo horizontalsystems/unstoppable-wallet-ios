@@ -504,8 +504,8 @@
 "send.transaction_inputs_outputs_info.deterministic.description" = "Es gibt einen allgemein vereinbarten Standard für die Bestellung von Transaktionsausgängen (bekannt als BIP69). In Open-Source-Brieftaschen stellt dieser Standard sicher, dass Wallet-Benutzer nicht darauf vertrauen müssen, wie Entwickler der App die Reihenfolge der Ausgaben implementieren. Da dieser Standard neu ist, haben noch nicht viele Brieftaschen ihn implementiert. Infolgedessen ist es einigermaßen möglich, auf der Blockchain zu sehen, ob eine Transaktion von einer Brieftasche gesendet wurde, die diesen Standard verwendet hat oder nicht.";
 "send.select_all" = "Alles Auswählen";
 "send.unselect_all" = "Alle abwählen";
-"send.balance.available" = "Verfügbar: %@";
 "send.balance.clear" = "Löschen";
+"send.balance.max" = "MAX";
 
 "send.confirmation.title" = "Senden bestätigen";
 "send.confirmation.you_send" = "Sie Senden";
@@ -683,9 +683,10 @@
 
 "swap.title" = "Swap";
 "swap.tab.standard" = "Standard";
-"swap.tab.private" = "Privat";
-"swap.private.caution.title" = "Privater Swap";
-"swap.private.caution.text" = "Der private Swap teilt den erhaltenen Betrag auf mehrere Adressen auf und erschwert so die Nachverfolgung des Transaktionsflusses.";
+"swap.tab.private" = "Split";
+"swap.private.caution.title" = "Split-Swap";
+"swap.private.caution.text" = "Der Split-Swap teilt den erhaltenen Betrag auf mehrere Adressen auf, erschwert so die Nachverfolgung des Transaktionsflusses und verbessert die Privatsphäre.";
+"swap.rate_unavailable" = "Kurs nicht verfügbar";
 "swap.private.recipients.title" = "Empfänger";
 "swap.private.recipients.description" = "Fügen Sie Empfängeradressen hinzu und legen Sie fest, wie der erhaltene Betrag zwischen ihnen aufgeteilt wird.";
 "swap.private.duplicate_addresses.title" = "Doppelte Adressen";
@@ -725,7 +726,7 @@
 "swap.select_token_in" = "Token auswählen";
 "swap.select_token_out" = "Token auswählen";
 "swap.no_providers" = "Keine Routen";
-"swap.suggested_path.no_quotes_available" = "Keine Angebote verfügbar";
+"swap.suggested_path.no_quotes_available" = "Kein Angebot verfügbar";
 "swap.suggested_path.text" = "Sie können zuerst %@ und dann %@ in %@ tauschen.";
 "swap.suggested_path.text.part" = "%@ in %@ tauschen";
 "swap.enter_amount" = "Betrag eingeben";
@@ -755,7 +756,6 @@
 "swap.quotes.providers.risk_levels.good.description" = "Transaktionen werden vor Abschluss automatisch geprüft. Wird ein Problem festgestellt, wird der Swap abgelehnt und die Mittel zurückerstattet.";
 "swap.quotes.providers.risk_levels.fair.description" = "Einige Transaktionen erfordern möglicherweise eine zusätzliche Verifizierung. Wird ein Problem festgestellt, werden die Mittel in der Regel automatisch zurückerstattet.";
 
-"swap.provider.score" = "Routenbewertung";
 "swap.provider.swap_time" = "Swap-Zeit";
 
 
@@ -763,6 +763,7 @@
 "swap.allowance.description" = "Die Menge, die eine Börse im Namen eines Benutzers für Token-Austausche ausgeben kann. Eine vorhergehende Transaktion, die eine ausreichende Zulage festlegt, ist erforderlich, bevor eine tatsächliche Austauschtransaktion stattfinden kann.";
 "swap.pending_allowance" = "Ausstehendes Guthaben";
 "swap.approve" = "Genehmigen";
+"swap.approve_to_swap" = "Für Swap genehmigen";
 "swap.approving" = "Wird bestätigt";
 "swap.activate_asset" = "%@ auf Stellar aktivieren";
 "swap.allowance_error" = "Zulagenfehler";
