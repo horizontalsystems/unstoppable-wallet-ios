@@ -46,6 +46,13 @@ class TransactionInfoService {
                 tokens.append(value.token)
             case .unsupported:
                 ()
+            case let .incomingTransfer(value, _), let .outgoingTransfer(value, _, _):
+                tokens.append(value.token)
+            case let .swap(_, valueIn, valueOut):
+                tokens.append(valueIn?.token)
+                tokens.append(valueOut?.token)
+            case let .unknown(incoming, outgoing):
+                tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
             }
         } else {
             switch transactionRecord {

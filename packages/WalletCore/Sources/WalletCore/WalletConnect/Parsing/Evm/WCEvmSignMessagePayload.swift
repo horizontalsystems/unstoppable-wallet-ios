@@ -28,7 +28,7 @@ class WCEvmSignMessagePayload: WCRequestPayload, IWCTypedDataRequest {
     }
 
     /// what the user is asked to sign, rendered for the confirmation screen
-    var readableMessage: String {
+    override var readableMessage: String {
         if let typedData {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

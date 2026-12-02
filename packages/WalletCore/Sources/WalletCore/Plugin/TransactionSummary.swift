@@ -14,6 +14,26 @@ public struct TransactionSummary {
         /// A transaction the app does not interpret: `type` is the chain's name for it, `chainTitle` the label the
         /// list shows in place of a token.
         case unsupported(type: String, chainTitle: String, memo: String?)
+        /// A payment the account received from a sender the chain may not report (`from` nil, read as "from unknown").
+        case incomingTransfer(value: AppValue, from: String?)
+        /// A payment the account sent to a recipient the chain may not report (`to` nil). Rendered as most chains
+        /// render a send: an NFT's name in place of its fiat value, the sent-to-self note in a section of its own.
+        case outgoingTransfer(value: AppValue, to: String?, sentToSelf: Bool)
+        /// A swap through `exchange`. A side is nil until the chain reports it, as while the swap is pending.
+        case swap(exchange: String, valueIn: AppValue?, valueOut: AppValue?)
+        /// A transaction the app does not classify, with what it moved to and from the account.
+        case unknown(incoming: [Transfer], outgoing: [Transfer])
+    }
+
+    /// One movement of an unclassified transaction; `address` is nil when the chain does not report the counterparty.
+    public struct Transfer {
+        public let address: String?
+        public let value: AppValue
+
+        public init(address: String?, value: AppValue) {
+            self.address = address
+            self.value = value
+        }
     }
 
     /// A row of the info screen that no kind covers, such as a payment's destination tag.

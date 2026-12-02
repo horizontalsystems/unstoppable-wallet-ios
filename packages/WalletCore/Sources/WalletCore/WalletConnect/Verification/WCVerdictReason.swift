@@ -15,6 +15,8 @@ enum WCVerdictReason: Equatable {
     case solanaMessageIsTransaction
     case solanaMessageUnreadable
     case permitUnlimitedAllowance(spender: String)
+    /// A plugin verifier's reason: `id` names it where it is compared or logged, `message` is its localized text.
+    case plugin(id: String, message: String)
 
     var text: String {
         switch self {
@@ -34,6 +36,7 @@ enum WCVerdictReason: Equatable {
         case .solanaMessageIsTransaction: return "wallet_connect.verdict.solana_message_is_transaction".localized
         case .solanaMessageUnreadable: return "wallet_connect.verdict.solana_message_unreadable".localized
         case let .permitUnlimitedAllowance(spender): return "wallet_connect.verdict.permit_unlimited".localized(spender)
+        case let .plugin(_, message): return message
         }
     }
 }

@@ -6,13 +6,18 @@ final class OpenCryptoPayModule {
     let paymentManager: OpenCryptoPayPaymentManager
     let proofWorkerProvider: OpenCryptoPayProofWorkerProvider
 
-    init(dbPool: DatabasePool, networkManager: NetworkManager, walletManager: WalletManager, accountManager: AccountManager, logger: Logger?) {
+    init(
+        dbPool: DatabasePool, networkManager: NetworkManager, walletManager: WalletManager, accountManager: AccountManager,
+        broadcasterTypes: [IOpenCryptoPayBroadcasterType.Type], logger: Logger?
+    ) {
         let provider = OpenCryptoPayProvider(networkManager: networkManager)
+        let broadcasterFactory = OpenCryptoPayBroadcasterFactory()
+        broadcasterFactory.register(broadcasterTypes)
         manager = OpenCryptoPayManager(
             provider: provider,
             walletManager: walletManager,
             accountManager: accountManager,
-            broadcasterFactory: OpenCryptoPayBroadcasterFactory.unstoppable
+            broadcasterFactory: broadcasterFactory
         )
 
         let storage = OpenCryptoPayPaymentStorage(dbPool: dbPool)

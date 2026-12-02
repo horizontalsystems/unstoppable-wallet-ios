@@ -96,7 +96,7 @@ class WCManager {
 }
 
 extension WCManager {
-    static func instance(dbPool: DatabasePool, evmBlockchainManager: EvmBlockchainManager, stellarKitManager: StellarKitManager, solanaKitManager: SolanaKitManager, accountManager: AccountManager, coinManager: CoinManager, lockManager: LockManager, appManager: AppManager, securityManager: SecurityManager, networkManager: NetworkManager, logger: Logger) throws -> WCManager {
+    static func instance(dbPool: DatabasePool, evmBlockchainManager: EvmBlockchainManager, stellarKitManager: StellarKitManager, solanaKitManager: SolanaKitManager, registry: BlockchainRegistry, accountManager: AccountManager, coinManager: CoinManager, lockManager: LockManager, appManager: AppManager, securityManager: SecurityManager, networkManager: NetworkManager, logger: Logger) throws -> WCManager {
         let logger = logger.scoped(with: "WC")
         let storage = try WCSessionStorage(dbPool: dbPool)
         let signClient = WCSignClient()
@@ -137,6 +137,17 @@ extension WCManager {
         let signMessageHandlers = WCSignMessageHandlerRegistry()
         signMessageHandlers.register(WCEvmSignMessageHandler(signerProvider: WCEvmSignerProvider(evmBlockchainManager: evmBlockchainManager, accountManager: accountManager), responder: responder))
         signMessageHandlers.register(WCSolanaSignMessageHandler(signerProvider: WCSolanaSignerProvider(accountManager: accountManager), responder: responder))
+
+        // after the built-in pieces of each kind, in registry order: a plugin's parser or handler claims only its own namespace
+        let dependencies = WalletConnectDependencies(accountManager: accountManager, coinManager: coinManager, responder: responder)
+        for capability in registry.walletConnectCapabilities {
+            let contribution = capability.walletConnectContribution(dependencies: dependencies)
+            contribution.parsers.forEach { parsers.register($0) }
+            contribution.verifiers.forEach { verifiers.register($0) }
+            contribution.chainSupports.forEach { chainSupports.register($0) }
+            contribution.sendHandlerFactories.forEach { sendHandlers.register($0) }
+            contribution.signMessageHandlers.forEach { signMessageHandlers.register($0) }
+        }
 
         let kitFactory = WCKitFactory(
             signClient: signClient,

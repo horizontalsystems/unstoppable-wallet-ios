@@ -15,7 +15,7 @@ class WCSolanaSignMessagePayload: WCRequestPayload {
         messageData
     }
 
-    var readableMessage: String {
+    override var readableMessage: String {
         String(data: messageData, encoding: .utf8) ?? messageData.hs.hexString
     }
 }

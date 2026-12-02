@@ -111,10 +111,11 @@ class OutputTransactionFactory {
 
         switch summary.kind {
         case let .send(_, to, sentToSelf, _): return sentToSelf ? [] : [to]
+        case let .outgoingTransfer(_, to, sentToSelf): return sentToSelf ? [] : (to.map { [$0] } ?? [])
         case let .contractCall(_, _, _, outgoing): return outgoing.map(\.address)
-        case .receive: return []
+        case .receive, .incomingTransfer: return []
         // no counterparty paid: nothing for the cache, and the record is scored like any other
-        case .trustLine, .unsupported: return nil
+        case .trustLine, .unsupported, .swap, .unknown: return nil
         }
     }
 
@@ -122,8 +123,13 @@ class OutputTransactionFactory {
     static func counterpartyAddresses(summary: TransactionSummary) -> [String] {
         switch summary.kind {
         case let .receive(_, from, _): return [from]
+        case let .incomingTransfer(_, from): return from.map { [$0] } ?? []
         case let .contractCall(_, _, incoming, outgoing): return sentElseReceived(outgoing: filterZeroPoisoningEvents(outgoing), incoming: incoming)
-        case .send, .trustLine, .unsupported: return []
+        // the senders, else the recipients, each as reported
+        case let .unknown(incoming, outgoing):
+            let senders = incoming.compactMap(\.address)
+            return senders.isEmpty ? outgoing.compactMap(\.address) : senders
+        case .send, .outgoingTransfer, .trustLine, .unsupported, .swap: return []
         }
     }
 

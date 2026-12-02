@@ -370,6 +370,65 @@ class TransactionInfoViewItemFactory {
                 let viewItems: [TransactionInfoModule.ViewItem] = [.value(title: "tx_info.operation_type".localized, value: type)]
 
                 sections.append(.init(viewItems + closing(memo: memo)))
+
+            case let .incomingTransfer(value, from):
+                let viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
+
+                sections.append(.init(viewItems + closing(memo: nil)))
+
+            case let .outgoingTransfer(value, to, sentToSelf):
+                let viewItems = sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)
+
+                sections.append(.init(viewItems + closing(memo: nil)))
+
+                if sentToSelf {
+                    sections.append(.init([.sentToSelf]))
+                }
+
+            case let .swap(exchange, valueIn, valueOut):
+                var amountViewItems = [TransactionInfoModule.ViewItem]()
+
+                if let valueIn {
+                    amountViewItems.append(amount(title: youPayString(status: status), subtitle: fullBadge(appValue: valueIn), appValue: valueIn, rate: _rate(valueIn.coin), type: type(appValue: valueIn, .outgoing), balanceHidden: balanceHidden))
+                }
+
+                if let valueOut {
+                    amountViewItems.append(amount(title: youGetString(status: status), subtitle: fullBadge(appValue: valueOut), appValue: valueOut, rate: _rate(valueOut.coin), type: type(appValue: valueOut, .incoming), balanceHidden: balanceHidden))
+                }
+
+                if !amountViewItems.isEmpty {
+                    sections.append(.init(amountViewItems))
+                }
+
+                var serviceViewItems: [TransactionInfoModule.ViewItem] = [
+                    .service(value: exchange),
+                ]
+
+                if let valueIn, let valueOut {
+                    switch status {
+                    case .pending, .processing, .completed:
+                        if let priceString = priceString(valueIn: valueIn, valueOut: valueOut, coinPriceIn: _rate(valueIn.coin)) {
+                            serviceViewItems.append(.price(price: priceString))
+                        }
+                    default: ()
+                    }
+                }
+
+                sections.append(.init(serviceViewItems + closing(memo: nil)))
+
+            case let .unknown(incoming, outgoing):
+                for transfer in outgoing {
+                    sections.append(.init(sendSection(appValue: transfer.value, to: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
+                }
+
+                for transfer in incoming {
+                    sections.append(.init(receiveSection(appValue: transfer.value, from: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
+                }
+
+                let closingItems = closing(memo: nil)
+                if !closingItems.isEmpty {
+                    sections.append(.init(closingItems))
+                }
             }
 
             // only when the account signed it: someone else paid for a transaction that only touched it

@@ -199,6 +199,36 @@ class TransactionsViewItemFactory {
                 kind = .contract(direction: nil)
                 tokens = [chainToken(source: item.record.source, text: chainTitle)]
                 completedSubtitle = type
+            case let .incomingTransfer(value, from):
+                kind = .receive
+                tokens = [token(value: value)]
+                completedSubtitle = from.flatMap { "transactions.from".localized(mapped(address: $0, blockchainType: blockchainType)) } ?? "transactions.from_unknown".localized
+                primaryValue = incomingValue(value)
+                secondaryValue = fiatValue
+            case let .outgoingTransfer(value, to, sentToSelf):
+                kind = sendKind(sentToSelf: sentToSelf)
+                tokens = [token(value: value)]
+                completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
+                primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
+                secondaryValue = singleValueSecondaryValue(value: value, currencyValue: item.currencyValue)
+            case let .swap(_, valueIn, valueOut):
+                kind = .swap
+                tokens = swapTokens(valueIn: valueIn, valueOut: valueOut)
+                completedSubtitle = "transactions.swap".localized
+                (primaryValue, secondaryValue) = swapValues(valueIn: valueIn, valueOut: valueOut)
+            case let .unknown(incoming, outgoing):
+                let moved = transfers(
+                    source: item.record.source,
+                    incomingValues: incoming.map(\.value),
+                    outgoingValues: outgoing.map(\.value),
+                    currencyValue: item.currencyValue,
+                    noTransferTitle: "transactions.unknown_transaction.title".localized
+                )
+
+                kind = .unknown
+                tokens = moved.tokens
+                completedSubtitle = "transactions.unknown_transaction.description".localized()
+                (primaryValue, secondaryValue) = (moved.primaryValue, moved.secondaryValue)
             }
         } else {
             switch item.record {

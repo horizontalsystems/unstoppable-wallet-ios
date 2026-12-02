@@ -64,11 +64,7 @@ class WCSignMessageViewModel: ObservableObject {
         }
         self.contextRows = contextRows
 
-        switch payload {
-        case let evm as WCEvmSignMessagePayload: message = evm.readableMessage
-        case let solana as WCSolanaSignMessagePayload: message = solana.readableMessage
-        default: message = ""
-        }
+        message = payload?.readableMessage ?? ""
 
         switch request?.verdict {
         case let .caution(reason): cautions = [CautionNew(text: reason.text, type: .warning)]

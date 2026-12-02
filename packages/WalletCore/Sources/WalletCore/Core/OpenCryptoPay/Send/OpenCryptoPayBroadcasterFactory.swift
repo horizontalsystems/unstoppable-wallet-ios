@@ -28,16 +28,13 @@ class OpenCryptoPayBroadcasterFactory {
 }
 
 extension OpenCryptoPayBroadcasterFactory {
-    static var unstoppable: OpenCryptoPayBroadcasterFactory {
-        let factory = OpenCryptoPayBroadcasterFactory()
-        factory.register([
-            EvmHexBroadcaster.self,
-            TronHashBroadcaster.self,
-            BitcoinHexBroadcaster.self,
-            SolanaHashBroadcaster.self,
-            ZanoHashBroadcaster.self,
-            MoneroHashBroadcaster.self,
-        ])
-        return factory
-    }
+    /// The broadcasters of the chains still inside `WalletCore`; `HandlerRegistrations` appends the plugins' ones.
+    static let unstoppableBroadcasters: [IOpenCryptoPayBroadcasterType.Type] = [
+        EvmHexBroadcaster.self,
+        TronHashBroadcaster.self,
+        BitcoinHexBroadcaster.self,
+        SolanaHashBroadcaster.self,
+        ZanoHashBroadcaster.self,
+        MoneroHashBroadcaster.self,
+    ]
 }

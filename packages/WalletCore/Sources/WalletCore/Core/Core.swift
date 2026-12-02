@@ -16,7 +16,7 @@ public class Core {
         let core = try Core(config: config, plugins: plugins, widgetRefresher: widgetRefresher)
         instance = core
 
-        HandlerRegistrations.builtIn(plugins: core.registry.plugins).install()
+        core.handlerRegistrations.install()
         if let walletConnect = core.walletConnect {
             WCSendHandlerProvider.registry = walletConnect.sendHandlerRegistry
             SendHandlerFactory.register(WCSendHandlerProvider.self)
@@ -135,6 +135,7 @@ public class Core {
     let walletConnect: WCManager?
 
     public let registry: BlockchainRegistry
+    let handlerRegistrations: HandlerRegistrations
     public let adapterManager: AdapterManager
     public let transactionAdapterManager: TransactionAdapterManager
     let rateAppManager: RateAppManager
@@ -362,6 +363,7 @@ public class Core {
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry
+        handlerRegistrations = HandlerRegistrations.builtIn(plugins: registry.plugins)
 
         let adapterFactory = AdapterFactory(
             evmBlockchainManager: evmBlockchainManager,
@@ -484,6 +486,7 @@ public class Core {
             networkManager: networkManager,
             walletManager: walletManager,
             accountManager: accountManager,
+            broadcasterTypes: handlerRegistrations.openCryptoPayBroadcasters,
             logger: logger
         )
 
@@ -534,6 +537,7 @@ public class Core {
                 evmBlockchainManager: evmBlockchainManager,
                 stellarKitManager: stellarKitManager,
                 solanaKitManager: solanaKitManager,
+                registry: registry,
                 accountManager: accountManager,
                 coinManager: coinManager,
                 lockManager: lockManager,

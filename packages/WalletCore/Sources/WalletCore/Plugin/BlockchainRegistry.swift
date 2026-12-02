@@ -12,6 +12,8 @@ public final class BlockchainRegistry {
     let swapCapabilities: [SwapCapability]
     let tokenCapabilities: [TokenCapability]
     let accountCapabilities: [AccountCapability]
+    let walletConnectCapabilities: [WalletConnectCapability]
+    let paymentCapabilities: [PaymentCapability]
 
     private let descriptorsByType: [BlockchainType: BlockchainDescriptor]
     private let pluginsByType: [BlockchainType: BlockchainPlugin]
@@ -43,6 +45,8 @@ public final class BlockchainRegistry {
         swapCapabilities = accepted.compactMap { $0 as? SwapCapability }
         tokenCapabilities = accepted.compactMap { $0 as? TokenCapability }
         accountCapabilities = accepted.compactMap { $0 as? AccountCapability }
+        walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
+        paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
     }
 
     public func descriptor(for type: BlockchainType) -> BlockchainDescriptor? {

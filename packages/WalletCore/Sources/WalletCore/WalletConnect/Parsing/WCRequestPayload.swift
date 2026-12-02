@@ -48,6 +48,11 @@ class WCRequestPayload {
         nil
     }
 
+    /// The message as the sign screen shows it; nil when the payload is not a message to sign.
+    var readableMessage: String? {
+        nil
+    }
+
     var decodedSwapInfo: WCSwapInfo? {
         nil
     }
