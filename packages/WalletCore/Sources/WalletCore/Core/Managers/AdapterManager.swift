@@ -257,6 +257,8 @@ extension AdapterManager {
                 self.zanoKitManager.recreateKit()
             }
 
+            self.registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
+
             let wallets = queue.sync { _adapterData.adapterMap.keys }
 
             refreshAdapters(wallets: wallets.filter {
@@ -305,12 +307,18 @@ extension AdapterManager {
             self.stellarKitManager.stellarKit?.sync()
             self.zanoKitManager.kit?.refresh()
             self.solanaKitManager.solanaKit?.refresh()
+
+            for capability in self.registry.adapterCapabilities {
+                capability.refreshAll()
+            }
         }
     }
 
     func refresh(wallet: Wallet) {
         DispatchQueue.global(qos: .background).async {
-            if let blockchainType = self.evmBlockchainManager.blockchain(token: wallet.token)?.type {
+            if let capability = self.registry.adapterCapability(for: wallet.token.blockchainType) {
+                capability.refresh(wallet: wallet, adapter: self._adapterData.adapterMap[wallet])
+            } else if let blockchainType = self.evmBlockchainManager.blockchain(token: wallet.token)?.type {
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchainType).evmKitWrapper?.evmKit.refresh()
             } else if wallet.token.blockchainType == .tron {
                 self.tronKitManager.tronKitWrapper?.tronKit.refresh()

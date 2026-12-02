@@ -317,6 +317,11 @@ class TransactionInfoViewItemFactory {
         }
 
         if let summary {
+            /// the kind's own rows, then the extra fields, then the memo
+            func closing(memo: String?) -> [TransactionInfoModule.ViewItem] {
+                summary.extraFields.map { .value(title: $0.title, value: $0.value) } + (memo.map { [.memo(text: $0)] } ?? [])
+            }
+
             switch summary.kind {
             case let .send(value, to, sentToSelf, memo):
                 var viewItems = sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)
@@ -325,20 +330,12 @@ class TransactionInfoViewItemFactory {
                     viewItems.append(.sentToSelf)
                 }
 
-                if let memo {
-                    viewItems.append(.memo(text: memo))
-                }
-
-                sections.append(.init(viewItems))
+                sections.append(.init(viewItems + closing(memo: memo)))
 
             case let .receive(value, from, memo):
-                var viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
+                let viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
 
-                if let memo {
-                    viewItems.append(.memo(text: memo))
-                }
-
-                sections.append(.init(viewItems))
+                sections.append(.init(viewItems + closing(memo: memo)))
 
             case let .contractCall(contract, method, incoming, outgoing):
                 sections.append(.init([
@@ -353,6 +350,26 @@ class TransactionInfoViewItemFactory {
                 for event in incoming {
                     sections.append(.init(receiveSection(appValue: event.value, from: event.address, rates: item.rates, balanceHidden: balanceHidden)))
                 }
+
+                let closingItems = closing(memo: nil)
+                if !closingItems.isEmpty {
+                    sections.append(.init(closingItems))
+                }
+
+            case let .trustLine(value, _, title, memo):
+                let rate = _rate(value.coin)
+
+                let viewItems: [TransactionInfoModule.ViewItem] = [
+                    amount(title: title, subtitle: nil, appValue: value, rate: rate, type: .neutral, balanceHidden: balanceHidden),
+                    .rate(value: rateString(currencyValue: rate, coinCode: value.coin?.code)),
+                ]
+
+                sections.append(.init(viewItems + closing(memo: memo)))
+
+            case let .unsupported(type, _, memo):
+                let viewItems: [TransactionInfoModule.ViewItem] = [.value(title: "tx_info.operation_type".localized, value: type)]
+
+                sections.append(.init(viewItems + closing(memo: memo)))
             }
 
             // only when the account signed it: someone else paid for a transaction that only touched it

@@ -79,6 +79,14 @@ public final class BlockchainRegistry {
         pluginsByType[type] as? AccountCapability
     }
 
+    func receiveCapability(for type: BlockchainType) -> ReceiveCapability? {
+        pluginsByType[type] as? ReceiveCapability
+    }
+
+    func tokenPageCapability(for type: BlockchainType) -> TokenPageCapability? {
+        pluginsByType[type] as? TokenPageCapability
+    }
+
     func transactionSummary(record: TransactionRecord) -> TransactionSummary? {
         (pluginsByType[record.source.blockchainType] as? TransactionPresentationCapability)?.summary(record: record)
     }

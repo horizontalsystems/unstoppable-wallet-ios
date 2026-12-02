@@ -1,5 +1,6 @@
 import Foundation
 import MarketKit
+import XrpKit
 
 /// The descriptors of the chains still inside `WalletCore`, one list per family. `families` is in the order
 /// of `BlockchainType.supported` before any chain moved out, so registering them in this order keeps it.
@@ -52,7 +53,8 @@ enum BuiltInDescriptors {
                 feePriceScale: .satoshi,
                 blockTime: 600,
                 description: "BTC (BIP44, BIP49, BIP84, BIP86)",
-                removesUriScheme: true
+                removesUriScheme: true,
+                flags: [.appStatusVisible]
             ),
             // BCH and eCash keep the scheme prefix as part of the canonical address form
             BlockchainDescriptor(
@@ -68,7 +70,8 @@ enum BuiltInDescriptors {
                 feePriceScale: .satoshi,
                 blockTime: 600,
                 description: "BCH (Legacy, CashAddress)",
-                removesUriScheme: false
+                removesUriScheme: false,
+                flags: [.appStatusVisible]
             ),
             BlockchainDescriptor(
                 type: .ecash,
@@ -79,7 +82,8 @@ enum BuiltInDescriptors {
                 feePriceScale: .satoshi,
                 blockTime: 600,
                 description: "XEC",
-                removesUriScheme: false
+                removesUriScheme: false,
+                flags: [.appStatusVisible]
             ),
             BlockchainDescriptor(
                 type: .litecoin,
@@ -92,7 +96,8 @@ enum BuiltInDescriptors {
                 feePriceScale: .satoshi,
                 blockTime: 150,
                 description: "LTC (BIP44, BIP49, BIP84, BIP86)",
-                removesUriScheme: true
+                removesUriScheme: true,
+                flags: [.appStatusVisible]
             ),
             BlockchainDescriptor(
                 type: .dash,
@@ -103,7 +108,8 @@ enum BuiltInDescriptors {
                 feePriceScale: .satoshi,
                 blockTime: 150,
                 description: "DASH",
-                removesUriScheme: true
+                removesUriScheme: true,
+                flags: [.appStatusVisible]
             ),
         ]
     }()
@@ -123,7 +129,7 @@ enum BuiltInDescriptors {
             sendToSelfAllowed: false,
             tokenSendToSelfAllowed: true,
             removesUriScheme: true,
-            flags: [.transactionContactFilter, .swapPrivateSendExcluded]
+            flags: [.transactionContactFilter, .swapPrivateSendExcluded, .appStatusVisible]
         ),
     ]
 
@@ -139,7 +145,7 @@ enum BuiltInDescriptors {
             blockTime: 120,
             description: "XMR",
             removesUriScheme: true,
-            flags: [.swapPrivateSendExcluded]
+            flags: [.swapPrivateSendExcluded, .appStatusVisible]
         ),
     ]
 
@@ -246,7 +252,7 @@ enum BuiltInDescriptors {
             blockTime: 5,
             description: "TON",
             removesUriScheme: true,
-            flags: [.singleTransactionSource, .transactionContactFilter]
+            flags: [.singleTransactionSource, .transactionContactFilter, .appStatusVisible]
         ),
     ]
 
@@ -262,7 +268,9 @@ enum BuiltInDescriptors {
             description: "Stellar",
             removesUriScheme: true,
             // the private send provider delivers no memo with the payout, which exchanges here mostly need
-            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported]
+            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported],
+            // the largest amount the network holds: a trust line with this limit has no cap
+            unlimitedTokenValue: StellarAdapter.maxValue
         ),
     ]
 
@@ -281,7 +289,9 @@ enum BuiltInDescriptors {
             sendToSelfAllowed: false,
             removesUriScheme: true,
             // the private send provider delivers no destination tag with the payout
-            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported]
+            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported, .destinationTag],
+            // the kit's default TrustSet limit stands for "no cap"
+            unlimitedTokenValue: XrpKit.Kit.defaultTrustLimit
         ),
     ]
 

@@ -8,8 +8,28 @@ import MarketKit
 /// - A `nil` result is final for that wallet or source: the caller does not fall back to its legacy switch.
 /// - `adaptersInvalidated` emits the blockchain type whose adapters must be recreated, and may emit on any thread,
 ///   but never from inside the plugin's own serial queues or locks.
+/// - The refresh members are called on a background queue by `AdapterManager`.
 public protocol AdapterCapability: BlockchainPlugin {
     func adapter(wallet: Wallet) -> IAdapter?
     func transactionsAdapter(source: TransactionSource, walletAdapter: IAdapter) -> ITransactionsAdapter?
     var adaptersInvalidated: AnyPublisher<BlockchainType, Never> { get }
+
+    /// Refreshes the plugin's kits when the app refreshes everything (on foreground, on pull to refresh),
+    /// after every adapter's own `refresh()`.
+    func refreshAll()
+    /// Refreshes one wallet when the user asks for it. `adapter` is the wallet's adapter, nil when it has none.
+    func refresh(wallet: Wallet, adapter: IAdapter?)
+    /// Called before the adapters of `blockchainType` are recreated, so a kit shared by them can be rebuilt first.
+    func prepareAdapterRecreation(blockchainType: BlockchainType)
+}
+
+public extension AdapterCapability {
+    func refreshAll() {}
+
+    /// Refreshes the wallet's adapter, as for a chain without a plugin.
+    func refresh(wallet _: Wallet, adapter: IAdapter?) {
+        adapter?.refresh()
+    }
+
+    func prepareAdapterRecreation(blockchainType _: BlockchainType) {}
 }

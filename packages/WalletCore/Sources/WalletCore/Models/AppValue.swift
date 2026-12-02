@@ -2,7 +2,6 @@ import Foundation
 import MarketKit
 import StellarKit
 import TonKit
-import XrpKit
 
 public struct AppValue {
     let kind: Kind
@@ -90,11 +89,9 @@ public struct AppValue {
     var isMaxValue: Bool {
         switch kind {
         case let .token(token):
-            switch token.blockchain.type {
-            case .stellar: return value == StellarAdapter.maxValue
-            // the kit's default TrustSet limit stands for "no cap"
-            case .xrp: return value == XrpKit.Kit.defaultTrustLimit
-            default: ()
+            // a chain's own "no cap" value (a trust line limit) replaces the 256-bit maximum
+            if let unlimitedValue = token.blockchainType.descriptor?.unlimitedTokenValue {
+                return value == unlimitedValue
             }
         case .stellar: return value == StellarAdapter.maxValue
         default: ()

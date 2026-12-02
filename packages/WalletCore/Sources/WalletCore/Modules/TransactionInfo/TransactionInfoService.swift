@@ -42,6 +42,10 @@ class TransactionInfoService {
                 tokens.append(value.token)
             case let .contractCall(_, _, incoming, outgoing):
                 tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
+            case let .trustLine(value, _, _, _):
+                tokens.append(value.token)
+            case .unsupported:
+                ()
             }
         } else {
             switch transactionRecord {

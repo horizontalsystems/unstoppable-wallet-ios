@@ -189,6 +189,16 @@ class TransactionsViewItemFactory {
                 tokens = moved.tokens
                 completedSubtitle = contractCallSubtitle(transfers: moved, typeTitle: "transactions.contract_call".localized)
                 (primaryValue, secondaryValue) = (moved.primaryValue, moved.secondaryValue)
+            case let .trustLine(value, issuer, _, _):
+                kind = .contract(direction: nil)
+                tokens = [token(value: value)]
+                completedSubtitle = mapped(address: issuer, blockchainType: blockchainType)
+                // the chain's unlimited value reads as "no cap"
+                (primaryValue, secondaryValue) = allowanceValues(value: value, currencyValue: item.currencyValue)
+            case let .unsupported(type, chainTitle, _):
+                kind = .contract(direction: nil)
+                tokens = [chainToken(source: item.record.source, text: chainTitle)]
+                completedSubtitle = type
             }
         } else {
             switch item.record {

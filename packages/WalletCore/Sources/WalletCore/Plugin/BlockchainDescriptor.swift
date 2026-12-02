@@ -40,6 +40,11 @@ public struct BlockchainDescriptor {
         public static let privateSendUnsupported = Flags(rawValue: 1 << 4)
         /// The chain is privacy-native, so swap private send is not offered.
         public static let swapPrivateSendExcluded = Flags(rawValue: 1 << 5)
+        /// A payment carries a destination tag (a field of the transaction) instead of a memo: the send form
+        /// offers it and a swap deposit's attachment rides in it.
+        public static let destinationTag = Flags(rawValue: 1 << 6)
+        /// The app status screen lists the chain's adapter status.
+        public static let appStatusVisible = Flags(rawValue: 1 << 7)
     }
 
     /// The `family` of every EVM chain; `BlockchainType.isEvm` tests for it.
@@ -64,6 +69,9 @@ public struct BlockchainDescriptor {
     /// A payment URI's scheme is stripped from the address; false where the scheme is part of the canonical form.
     let removesUriScheme: Bool
     let flags: Flags
+    /// The amount that stands for "no cap" in a token limit (a trust line's), shown as unlimited; nil when the
+    /// chain uses the 256-bit maximum.
+    let unlimitedTokenValue: Decimal?
 
     public init(type: BlockchainType, family: String) {
         self.init(type: type, family: family, order: .max)
@@ -85,7 +93,8 @@ public struct BlockchainDescriptor {
         sendToSelfAllowed: Bool = true,
         tokenSendToSelfAllowed: Bool? = nil,
         removesUriScheme: Bool = false,
-        flags: Flags = []
+        flags: Flags = [],
+        unlimitedTokenValue: Decimal? = nil
     ) {
         let nativeTokenQuery = TokenQuery(blockchainType: type, tokenType: .native)
 
@@ -105,5 +114,6 @@ public struct BlockchainDescriptor {
         self.tokenSendToSelfAllowed = tokenSendToSelfAllowed ?? sendToSelfAllowed
         self.removesUriScheme = removesUriScheme
         self.flags = flags
+        self.unlimitedTokenValue = unlimitedTokenValue
     }
 }

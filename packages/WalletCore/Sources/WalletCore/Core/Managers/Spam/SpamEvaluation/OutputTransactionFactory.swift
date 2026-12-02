@@ -125,6 +125,8 @@ class OutputTransactionFactory {
         case let .send(_, to, sentToSelf, _): return sentToSelf ? [] : [to]
         case let .contractCall(_, _, _, outgoing): return outgoing.map(\.address)
         case .receive: return []
+        // no counterparty paid: nothing for the cache, and the record is scored like any other
+        case .trustLine, .unsupported: return nil
         }
     }
 
@@ -133,7 +135,7 @@ class OutputTransactionFactory {
         switch summary.kind {
         case let .receive(_, from, _): return [from]
         case let .contractCall(_, _, incoming, outgoing): return sentElseReceived(outgoing: filterZeroPoisoningEvents(outgoing), incoming: incoming)
-        case .send: return []
+        case .send, .trustLine, .unsupported: return []
         }
     }
 

@@ -30,4 +30,14 @@ extension BlockchainType {
     var excludedFromSwapPrivateSend: Bool {
         descriptor?.flags.contains(.swapPrivateSendExcluded) ?? false
     }
+
+    /// A payment on this chain carries a destination tag instead of a memo.
+    var carriesDestinationTag: Bool {
+        descriptor?.flags.contains(.destinationTag) ?? false
+    }
+
+    /// The app status screen lists this chain's adapter status.
+    var appStatusVisible: Bool {
+        descriptor?.flags.contains(.appStatusVisible) ?? false
+    }
 }

@@ -58,9 +58,9 @@ public extension BlockchainType {
 
 public extension USwapMultiSwapApi.Attachment {
     /// Whether a deposit on this chain can carry the attachment at all, before anything is built:
-    /// XRP by its DestinationTag, every other chain by a memo the chain delivers.
+    /// A destination-tag chain (XRP) by its tag, every other chain by a memo the chain delivers.
     static func validate(_ attachment: USwapMultiSwapApi.Attachment?, blockchainType: BlockchainType) throws {
-        if blockchainType == .xrp {
+        if blockchainType.carriesDestinationTag {
             _ = try destinationTag(attachment)
         } else {
             _ = try memo(attachment, memoType: blockchainType.memoType)
