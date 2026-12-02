@@ -21,7 +21,10 @@ public final class PluginContext {
     /// The app database. A plugin reads and writes only the tables it owns (created by its own storage types).
     public let dbPool: DatabasePool
     public let networkManager: NetworkManager
+    /// The app-wide user defaults key space. A plugin's keys must carry its plugin id as a prefix.
     public let userDefaultsStorage: UserDefaultsStorage
+    /// Records are persisted in the app database. A plugin must never log account secrets, signer or key material,
+    /// or raw transaction payloads.
     public let logger: Logger
     public let reachabilityManager: ReachabilityManager
 
