@@ -1,5 +1,5 @@
 /// Only Solana NFT transfers produce NFT values; EVM producers were removed together with NftKit.
-enum NftUid: Hashable {
+public enum NftUid: Hashable {
     case solana(contractAddress: String, tokenId: String)
 
     var tokenId: String {

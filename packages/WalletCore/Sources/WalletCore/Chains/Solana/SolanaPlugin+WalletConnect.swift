@@ -1,5 +1,5 @@
 extension SolanaPlugin: WalletConnectCapability {
-    func walletConnectContribution(dependencies: WalletConnectDependencies) -> WalletConnectContribution {
+    public func walletConnectContribution(dependencies: WalletConnectDependencies) -> WalletConnectContribution {
         let accountManager = dependencies.accountManager
         let responder = dependencies.responder
 

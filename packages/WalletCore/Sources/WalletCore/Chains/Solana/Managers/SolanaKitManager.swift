@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import HdWalletKit
 import MarketKit
 import RxSwift
 import SolanaKit

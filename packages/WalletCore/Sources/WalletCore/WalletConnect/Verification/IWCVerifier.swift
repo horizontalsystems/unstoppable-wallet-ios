@@ -1,4 +1,4 @@
-protocol IWCVerifier: AnyObject {
+public protocol IWCVerifier: AnyObject {
     func handles(_ context: WCVerificationContext) -> Bool
     func verify(_ context: WCVerificationContext) -> WCVerificationVerdict
 }

@@ -1,13 +1,13 @@
 import Foundation
 
 public struct WCRequest {
-    let payload: WCRequestPayload
+    public let payload: WCRequestPayload
     let verdict: WCVerificationVerdict
     let dAppName: String
     var dAppUrl: String?
     var dAppIconUrl: String?
 
-    var isBlocked: Bool {
+    public var isBlocked: Bool {
         if case .block = verdict {
             return true
         }
@@ -27,7 +27,7 @@ public struct WCRequest {
         return now.timeIntervalSince1970 >= TimeInterval(expiryTimestamp)
     }
 
-    func checkExpiration() throws {
+    public func checkExpiration() throws {
         guard !isExpired else { throw RequestError.expired }
     }
 

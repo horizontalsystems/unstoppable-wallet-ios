@@ -32,12 +32,12 @@ public struct AppValue {
         self.value = value
     }
 
-    init(nftUid: NftUid, tokenName: String?, tokenSymbol: String?, value: Decimal) {
+    public init(nftUid: NftUid, tokenName: String?, tokenSymbol: String?, value: Decimal) {
         kind = .nft(nftUid: nftUid, tokenName: tokenName, tokenSymbol: tokenSymbol)
         self.value = value
     }
 
-    init(value: Decimal) {
+    public init(value: Decimal) {
         kind = .raw
         self.value = value
     }

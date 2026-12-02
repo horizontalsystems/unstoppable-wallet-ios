@@ -73,7 +73,7 @@ open class SwapFinalQuote {
         nil
     }
 
-    public var canSwap: Bool {
+    open var canSwap: Bool {
         transactionError == nil
     }
 

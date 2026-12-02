@@ -5,10 +5,10 @@ import SolanaKit
 class SolanaAddressParserItem: IAddressParserItem {
     var blockchainType: MarketKit.BlockchainType = .solana
 
-    func handle(address: String) -> Single<Address> {
+    func handle(address: String) -> Single<WalletCore.Address> {
         do {
             _ = try SolanaKit.Address(address)
-            return Single.just(Address(raw: address, blockchainType: blockchainType))
+            return Single.just(WalletCore.Address(raw: address, blockchainType: blockchainType))
         } catch {
             return Single.error(error)
         }

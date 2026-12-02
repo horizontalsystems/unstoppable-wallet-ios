@@ -2,22 +2,22 @@ import BigInt
 import Foundation
 import WalletConnectSign
 
-class WCRequestPayload {
-    enum Kind {
+open class WCRequestPayload {
+    public enum Kind {
         case transaction
         case signMessage
         case direct
     }
 
-    let id: RPCID
-    let topic: String
-    let method: String
-    let chainId: Blockchain
-    let expiryTimestamp: UInt64?
-    let kind: Kind
-    let from: String?
+    public let id: RPCID
+    public let topic: String
+    public let method: String
+    public let chainId: Blockchain
+    public let expiryTimestamp: UInt64?
+    public let kind: Kind
+    public let from: String?
 
-    init(request: Request, kind: Kind, from: String?) {
+    public init(request: Request, kind: Kind, from: String?) {
         id = request.id
         topic = request.topic
         method = request.method
@@ -28,7 +28,7 @@ class WCRequestPayload {
     }
 
     /// true when the result goes back to the dApp without broadcasting
-    var isSignOnly: Bool {
+    open var isSignOnly: Bool {
         false
     }
 
@@ -44,12 +44,12 @@ class WCRequestPayload {
         nil
     }
 
-    var message: Data? {
+    open var message: Data? {
         nil
     }
 
     /// The message as the sign screen shows it; nil when the payload is not a message to sign.
-    var readableMessage: String? {
+    open var readableMessage: String? {
         nil
     }
 

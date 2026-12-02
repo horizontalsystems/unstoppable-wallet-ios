@@ -1,7 +1,7 @@
 import Combine
 import WalletConnectSign
 
-class WCResponder {
+public class WCResponder {
     private let signClient: IWCSignClient
     private let answeredSubject = PassthroughSubject<RPCID, Never>()
 
@@ -14,7 +14,7 @@ class WCResponder {
         answeredSubject.eraseToAnyPublisher()
     }
 
-    func respond(request: WCRequestPayload, result: AnyCodable) async throws {
+    public func respond(request: WCRequestPayload, result: AnyCodable) async throws {
         try await signClient.respond(topic: request.topic, requestId: request.id, response: .response(result))
         answeredSubject.send(request.id)
     }

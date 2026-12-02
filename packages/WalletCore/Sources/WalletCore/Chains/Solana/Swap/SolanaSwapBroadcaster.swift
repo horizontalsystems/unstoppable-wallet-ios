@@ -27,7 +27,7 @@ class SolanaSwapBroadcaster: ISwapBroadcaster {
         }
 
         guard let kind = executable.kind else {
-            throw MultiSwapSendHandler.SendError.invalidTransactionData
+            throw SolanaSwapError.invalidTransactionData
         }
 
         let fullTransaction: SolanaKit.FullTransaction
@@ -48,7 +48,7 @@ class SolanaSwapBroadcaster: ISwapBroadcaster {
                     signer: signer
                 )
             default:
-                throw MultiSwapSendHandler.SendError.invalidTransactionData
+                throw SolanaSwapError.invalidTransactionData
             }
         }
 

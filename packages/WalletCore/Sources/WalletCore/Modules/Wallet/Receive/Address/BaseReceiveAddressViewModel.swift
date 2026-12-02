@@ -3,7 +3,7 @@ import Foundation
 import MarketKit
 import SwiftUI
 
-protocol ICurrentAddressProvider {
+public protocol ICurrentAddressProvider {
     var address: String? { get }
 }
 

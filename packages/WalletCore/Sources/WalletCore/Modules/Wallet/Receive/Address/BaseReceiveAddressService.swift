@@ -135,7 +135,7 @@ extension BaseReceiveAddressService {
 }
 
 extension BaseReceiveAddressService: ICurrentAddressProvider {
-    var address: String? {
+    public var address: String? {
         guard let receiveAddress = state.data, let assetReceiveAddress = receiveAddress as? AssetReceiveAddress else {
             return nil
         }

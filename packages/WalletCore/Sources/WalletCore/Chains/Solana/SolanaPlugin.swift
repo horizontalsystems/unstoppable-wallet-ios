@@ -26,7 +26,7 @@ public final class SolanaPlugin: BlockchainPlugin, SendCapability {
     public let sendHandlers: [SendHandler.Type] = [SolanaSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [SolanaPreSendHandler.self]
     public let swapBroadcasters: [ISwapBroadcasterType.Type] = [SolanaSwapBroadcaster.self]
-    let openCryptoPayBroadcasters: [IOpenCryptoPayBroadcasterType.Type] = [SolanaHashBroadcaster.self]
+    public let openCryptoPayBroadcasters: [IOpenCryptoPayBroadcasterType.Type] = [SolanaHashBroadcaster.self]
 
     private let alchemyApiKeys: [String]
     let jupiterApiKey: String?

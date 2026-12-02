@@ -1,7 +1,7 @@
 import MarketKit
 import WalletConnectUtils
 
-protocol IWCChainSupport: AnyObject {
+public protocol IWCChainSupport: AnyObject {
     var namespace: String { get }
     var supportedMethods: [String] { get }
     var supportedEvents: [String] { get }

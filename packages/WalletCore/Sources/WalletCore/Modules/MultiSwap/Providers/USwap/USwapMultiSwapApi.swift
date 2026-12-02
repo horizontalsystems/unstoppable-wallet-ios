@@ -1031,7 +1031,7 @@ public extension USwapMultiSwapApi {
             return false
         }
 
-        var primarySignable: SignableTx? {
+        public var primarySignable: SignableTx? {
             switch self {
             case let .signedTransaction(_, transactions, _): transactions.first
             // a transfer is always built locally from `depositAddress` + `attachment`; the server's `unsignedTx` is never signed

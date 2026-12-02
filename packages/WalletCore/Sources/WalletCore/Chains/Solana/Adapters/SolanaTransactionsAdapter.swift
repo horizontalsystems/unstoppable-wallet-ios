@@ -80,7 +80,6 @@ class SolanaTransactionsAdapter {
         case .all: return nil
         case .incoming: return true
         case .outgoing: return false
-        default: return nil
         }
     }
 
@@ -160,11 +159,6 @@ extension SolanaTransactionsAdapter: ITransactionsAdapter {
         // Address filtering not supported
         if address != nil {
             return Single.just([])
-        }
-
-        switch filter {
-        case .all, .incoming, .outgoing: break
-        default: return Single.just([])
         }
 
         let incoming = incomingFilter(filter: filter)

@@ -1,4 +1,4 @@
-enum WCVerdictReason: Equatable {
+public enum WCVerdictReason: Equatable {
     case tokenSwapCarriesNativeValue
     case swapRouterUnsupported(chain: String)
     case swapNotToCanonicalRouter

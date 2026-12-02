@@ -10,11 +10,11 @@ class WCSolanaChainSupport: IWCChainSupport {
     let supportedMethods = ["solana_signMessage", "solana_signTransaction", "solana_signAllTransactions", "solana_signAndSendTransaction"]
     let supportedEvents = [String]()
 
-    func supportedChains(account: Account) -> [WalletConnectUtils.Blockchain] {
+    func supportedChains(account: WalletCore.Account) -> [WalletConnectUtils.Blockchain] {
         Self.canSign(account: account) ? Self.chains : []
     }
 
-    func account(chain: WalletConnectUtils.Blockchain, account: Account) -> WalletConnectUtils.Account? {
+    func account(chain: WalletConnectUtils.Blockchain, account: WalletCore.Account) -> WalletConnectUtils.Account? {
         guard Self.canSign(account: account),
               Self.chains.contains(chain),
               let address = try? SolanaKitManager.address(accountType: account.type)
@@ -29,7 +29,7 @@ class WCSolanaChainSupport: IWCChainSupport {
         Self.chains.contains(chain) ? .solana : nil
     }
 
-    private static func canSign(account: Account) -> Bool {
+    private static func canSign(account: WalletCore.Account) -> Bool {
         switch account.type {
         case .mnemonic: return true
         default: return false

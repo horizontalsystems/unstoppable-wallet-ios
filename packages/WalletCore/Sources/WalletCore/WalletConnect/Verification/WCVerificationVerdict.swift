@@ -1,4 +1,4 @@
-enum WCVerificationVerdict: Equatable {
+public enum WCVerificationVerdict: Equatable {
     case pass
     case caution(reason: WCVerdictReason)
     case block(reason: WCVerdictReason)

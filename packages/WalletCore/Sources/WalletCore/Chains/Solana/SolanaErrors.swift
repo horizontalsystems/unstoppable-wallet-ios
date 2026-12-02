@@ -1,7 +1,9 @@
-/// Thrown by the swap broadcaster when the token has no Solana adapter. A plain `Error`, as the swap send
-/// handler's own error was: `Error.smartDescription` renders the case name, "noSolanaAdapter".
+/// Thrown by the swap broadcaster when the token has no Solana adapter or the executable cannot be sent. A plain
+/// `Error`, as the swap send handler's own error was: `Error.smartDescription` renders the case name,
+/// "noSolanaAdapter" or "invalidTransactionData".
 enum SolanaSwapError: Error {
     case noSolanaAdapter
+    case invalidTransactionData
 }
 
 /// Thrown by the swap quote builder when the token has no Solana adapter. A `UserFacingError` with no
