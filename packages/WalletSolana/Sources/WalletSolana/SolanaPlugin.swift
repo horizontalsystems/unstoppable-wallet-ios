@@ -123,12 +123,9 @@ extension SolanaPlugin: AdapterCapability {
         return nil
     }
 
-    /// Never delivered on the kit manager's queue, so a subscriber may call back into the kit manager without deadlocking.
+    /// Solana has no runtime RPC source switch, so its adapters are never invalidated.
     public var adaptersInvalidated: AnyPublisher<BlockchainType, Never> {
-        kitManager.kitStoppedPublisher
-            .map { _ in BlockchainType.solana }
-            .receive(on: DispatchQueue.global(qos: .userInitiated))
-            .eraseToAnyPublisher()
+        Empty<BlockchainType, Never>().eraseToAnyPublisher()
     }
 
     public func refreshAll() {

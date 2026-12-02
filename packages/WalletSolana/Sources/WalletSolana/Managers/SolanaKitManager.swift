@@ -17,7 +17,6 @@ class SolanaKitManager {
     private var currentAccount: Account?
 
     private let queue: DispatchQueue
-    private let kitStoppedSubject = PassthroughSubject<Void, Never>()
 
     init(
         rpcSourceManager: SolanaRpcSourceManager, restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager, appLabel: String,
@@ -29,17 +28,6 @@ class SolanaKitManager {
         self.walletManager = walletManager
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
         queue = DispatchQueue(label: "\(appLabel).solana-kit-manager", qos: .userInitiated)
-    }
-
-    private func handleRpcSourceUpdate() {
-        queue.async { [weak self] in
-            guard let self else { return }
-            _solanaKit = nil
-            currentAccount = nil
-            tokenAccountCancellable?.cancel()
-            tokenAccountCancellable = nil
-            kitStoppedSubject.send(())
-        }
     }
 
     private func _solanaKit(account: Account) throws -> SolanaKit.Kit {
@@ -132,10 +120,6 @@ extension SolanaKitManager {
 
     func solanaKit(account: Account) throws -> SolanaKit.Kit {
         try queue.sync { try _solanaKit(account: account) }
-    }
-
-    var kitStoppedPublisher: AnyPublisher<Void, Never> {
-        kitStoppedSubject.eraseToAnyPublisher()
     }
 }
 
