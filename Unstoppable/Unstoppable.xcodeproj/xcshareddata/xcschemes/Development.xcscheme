@@ -74,6 +74,16 @@
                ReferencedContainer = "container:../packages/WalletNear">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "WalletXrpTests"
+               BuildableName = "WalletXrpTests"
+               BlueprintName = "WalletXrpTests"
+               ReferencedContainer = "container:../packages/WalletXrp">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

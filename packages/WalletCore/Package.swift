@@ -47,7 +47,6 @@ let package = Package(
         .package(url: "https://github.com/horizontalsystems/TronKit.Swift.git", exact: "1.7.0"),
         .package(url: "https://github.com/horizontalsystems/UIExtensions.Swift", exact: "1.0.2"),
         .package(url: "https://github.com/horizontalsystems/UniswapKit.Swift", exact: "3.3.0"),
-        .package(url: "https://github.com/horizontalsystems/XrpKit.Swift", exact: "1.0.1"),
         // Upstream zodl 7.0.0 + HS static birthday estimation and lightwalletd ping APIs;
         // binary FFI from the upstream 7.0.0 release
         .package(url: "https://github.com/horizontalsystems/zodl-swift-wallet-sdk", exact: "7.0.0-hs.2"),
@@ -95,7 +94,6 @@ let package = Package(
                 .product(name: "TronKit", package: "TronKit.Swift"),
                 .product(name: "UIExtensions", package: "UIExtensions.Swift"),
                 .product(name: "UniswapKit", package: "UniswapKit.Swift"),
-                .product(name: "XrpKit", package: "XrpKit.Swift"),
                 .product(name: "ZODLSwiftWalletSDK", package: "zodl-swift-wallet-sdk"),
             ],
             resources: [

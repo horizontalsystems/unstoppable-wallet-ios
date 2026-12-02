@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import XrpKit
 
 /// The descriptors of the chains still inside `WalletCore`, one list per family. `families` is in the order
 /// of `BlockchainType.supported` before any chain moved out, so registering them in this order keeps it.
@@ -15,7 +14,6 @@ enum BuiltInDescriptors {
         (id: "thorchain", descriptors: thorchain),
         (id: "ton", descriptors: ton),
         (id: "stellar", descriptors: stellar),
-        (id: "xrp", descriptors: xrp),
         (id: "solana", descriptors: solana),
     ]
 
@@ -271,27 +269,6 @@ enum BuiltInDescriptors {
             flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported],
             // the largest amount the network holds: a trust line with this limit has no cap
             unlimitedTokenValue: StellarAdapter.maxValue
-        ),
-    ]
-
-    static let xrp: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .xrp,
-            family: "xrp",
-            order: 15,
-            // the send form offers no memo: the recipient-facing field is the Payment's DestinationTag
-            memo: .none,
-            // no standard exists (XLS-32 `xrpl:` is stagnant); this is the Android scheme
-            uriScheme: "xrp",
-            blockTime: 4,
-            description: "XRP, XRPL tokens",
-            // the ledger rejects a payment to the sending account itself (temREDUNDANT)
-            sendToSelfAllowed: false,
-            removesUriScheme: true,
-            // the private send provider delivers no destination tag with the payout
-            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported, .destinationTag],
-            // the kit's default TrustSet limit stands for "no cap"
-            unlimitedTokenValue: XrpKit.Kit.defaultTrustLimit
         ),
     ]
 
