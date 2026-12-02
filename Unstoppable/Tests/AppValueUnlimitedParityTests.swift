@@ -50,6 +50,17 @@ struct AppValueUnlimitedParityTests {
         #expect(!AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: Self.stellarUnlimited - 1).isMaxValue)
     }
 
+    /// An asset unknown to the coin list keeps its identity: two values compare equal only for the same asset
+    @Test func stellarAssetValuesAreEqualOnlyForTheSameAsset() {
+        let otherIssuer = "GDUKMGUGDZQK6YHYA5Z6AY2G4XDSZPSZ3SW5UN3ARVMO6QSRDWP5YLEX"
+
+        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1) == AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1))
+        #expect(AppValue(asset: .native, value: 1) == AppValue(asset: .native, value: 1))
+        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1) != AppValue(asset: .asset(code: "USDC", issuer: otherIssuer), value: 1))
+        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1) != AppValue(asset: .asset(code: "EURC", issuer: Self.stellarIssuer), value: 1))
+        #expect(AppValue(asset: .asset(code: "XLM", issuer: Self.stellarIssuer), value: 1) != AppValue(asset: .native, value: 1))
+    }
+
     @Test func ordinaryTokenAtTheGenericMaxIsMax() {
         #expect(AppValue(token: token(.ethereum, .eip20(address: "0xToken"), decimals: 18), value: Self.genericMax(decimals: 18)).isMaxValue)
     }
