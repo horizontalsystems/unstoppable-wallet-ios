@@ -153,7 +153,7 @@ open class ReceiveAddress {
         self.imageUrl = imageUrl
     }
 
-    open var raw: String {
+    public var raw: String {
         fatalError("must be overridden")
     }
 }

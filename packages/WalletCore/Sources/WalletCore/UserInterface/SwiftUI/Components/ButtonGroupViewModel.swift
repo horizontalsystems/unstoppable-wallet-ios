@@ -21,11 +21,13 @@ public final class ButtonGroupViewModel: ObservableObject {
     }
 }
 
-public extension ButtonGroupViewModel {
-    internal struct ButtonState {
+extension ButtonGroupViewModel {
+    struct ButtonState {
         var isDisabled: Bool
     }
+}
 
+public extension ButtonGroupViewModel {
     struct ButtonGroup: Identifiable {
         public let id: String
         let buttons: [ButtonItem]

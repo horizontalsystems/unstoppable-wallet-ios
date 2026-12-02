@@ -2,10 +2,10 @@ import Foundation
 import MarketKit
 import WalletCore
 
-public struct XrpExecutable: ISwapExecutable {
-    public let token: Token
-    public let address: String
-    public let amount: Decimal
+struct XrpExecutable: ISwapExecutable {
+    let token: Token
+    let address: String
+    let amount: Decimal
     /// The provider's crediting identifier: a field of the Payment, never a memo.
-    public let destinationTag: UInt32?
+    let destinationTag: UInt32?
 }

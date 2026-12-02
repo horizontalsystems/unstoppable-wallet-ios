@@ -10,7 +10,7 @@ enum NearSwapError: Error {
 /// Thrown by the swap quote builder when the token has no NEAR adapter. A `UserFacingError` with no
 /// description, as the USwap provider's own error was: the send screen shows its generic copy, and
 /// `Error.smartDescription` renders Foundation's generic description of the error.
-enum NearSwapQuoteError: Error, UserFacingError {
+enum NearSwapQuoteError: UserFacingError {
     case noNearAdapter
 
     var errorDescription: String? {
