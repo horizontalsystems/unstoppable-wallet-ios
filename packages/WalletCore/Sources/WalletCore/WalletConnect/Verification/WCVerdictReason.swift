@@ -35,4 +35,41 @@ public enum WCVerdictReason: Equatable {
         case let .plugin(_, message): return message
         }
     }
+
+    /// Structural, except that `.plugin` reasons compare by `id` only.
+    public static func == (lhs: WCVerdictReason, rhs: WCVerdictReason) -> Bool {
+        switch lhs {
+        case .tokenSwapCarriesNativeValue:
+            guard case .tokenSwapCarriesNativeValue = rhs else { return false }
+        case let .swapRouterUnsupported(chain):
+            guard case .swapRouterUnsupported(chain) = rhs else { return false }
+        case .swapNotToCanonicalRouter:
+            guard case .swapNotToCanonicalRouter = rhs else { return false }
+        case .missingSigner:
+            guard case .missingSigner = rhs else { return false }
+        case .malformedSigner:
+            guard case .malformedSigner = rhs else { return false }
+        case let .signerNotApproved(chain):
+            guard case .signerNotApproved(chain) = rhs else { return false }
+        case let .chainNotInSession(chain):
+            guard case .chainNotInSession(chain) = rhs else { return false }
+        case .originScam:
+            guard case .originScam = rhs else { return false }
+        case .originInvalid:
+            guard case .originInvalid = rhs else { return false }
+        case .typedDataDomainWithoutChain:
+            guard case .typedDataDomainWithoutChain = rhs else { return false }
+        case let .typedDataDomainChainNotApproved(chainId):
+            guard case .typedDataDomainChainNotApproved(chainId) = rhs else { return false }
+        case .ethSignBlindHash:
+            guard case .ethSignBlindHash = rhs else { return false }
+        case .ethSignUnreadable:
+            guard case .ethSignUnreadable = rhs else { return false }
+        case let .permitUnlimitedAllowance(spender):
+            guard case .permitUnlimitedAllowance(spender) = rhs else { return false }
+        case let .plugin(id, _):
+            guard case .plugin(id, _) = rhs else { return false }
+        }
+        return true
+    }
 }
