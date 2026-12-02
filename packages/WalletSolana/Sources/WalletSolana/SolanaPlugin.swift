@@ -33,7 +33,8 @@ public final class SolanaPlugin: BlockchainPlugin, SendCapability {
     let jupiterApiKey: String?
     private var state: State?
 
-    /// `alchemyApiKeys`: the Alchemy RPC keys; a non-empty list puts the Alchemy source first.
+    /// `alchemyApiKeys`: the Alchemy RPC keys; any non-empty list, even `[""]` (what the app passes when the
+    /// Info.plist key is missing), puts the Alchemy source first, as before the plugin. Only `[]` leaves it out.
     /// `jupiterApiKey`: the Jupiter API key the Add Token screen reads SPL token info with; nil sends none.
     public init(alchemyApiKeys: [String], jupiterApiKey: String?) {
         self.alchemyApiKeys = alchemyApiKeys
@@ -122,6 +123,7 @@ extension SolanaPlugin: AdapterCapability {
         return nil
     }
 
+    /// Never delivered on the kit manager's queue, so a subscriber may call back into the kit manager without deadlocking.
     public var adaptersInvalidated: AnyPublisher<BlockchainType, Never> {
         kitManager.kitStoppedPublisher
             .map { _ in BlockchainType.solana }
