@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SecretKeyView: View {
+public struct SecretKeyView: View {
     @StateObject private var viewModel: SecretKeyViewModel
 
     init(kind: SecretKeyKind, accountType: AccountType) {
@@ -11,11 +11,11 @@ struct SecretKeyView: View {
 
     /// A secret key, hidden until tapped, with a copy button. `statPage` logs the toggle and, with `copyEvent`, the
     /// copy. `key` is derived once, when the screen's state is first created; nil shows an empty key.
-    init(title: String, hint: String, statPage: StatPage, copyEvent: StatEvent, key: @escaping () -> String?) {
+    public init(title: String, hint: String, statPage: StatPage, copyEvent: StatEvent, key: @escaping () -> String?) {
         _viewModel = StateObject(wrappedValue: SecretKeyViewModel(title: title, hint: hint, statPage: statPage, copyEvent: copyEvent, key: key() ?? ""))
     }
 
-    var body: some View {
+    public var body: some View {
         KeyScreenScaffold(
             title: viewModel.title,
             statPage: viewModel.statPage,

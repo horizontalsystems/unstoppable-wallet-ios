@@ -3,7 +3,7 @@ import MarketKit
 
 /// Wraps the chain handler's send data: the verdict gates the confirm button and adds its banner
 public final class WCSendData: ISendData {
-    let inner: ISendData
+    public let inner: ISendData
     private let request: WCRequest
     private let header: WCSendHeader?
     private let accountName: String?

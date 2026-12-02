@@ -87,7 +87,7 @@ public struct AppValue {
         }
     }
 
-    var isMaxValue: Bool {
+    public var isMaxValue: Bool {
         switch kind {
         case let .token(token):
             // a chain's own "no cap" value (a trust line limit) replaces the 256-bit maximum

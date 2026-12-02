@@ -18,7 +18,7 @@ open class BaseReceiveAddressService {
 
     private let stateUpdatedSubject = PassthroughSubject<DataStatus<ReceiveAddress>, Never>()
 
-    var adapter: IDepositAdapter?
+    public var adapter: IDepositAdapter?
 
     public init(wallet: Wallet) {
         self.wallet = wallet
