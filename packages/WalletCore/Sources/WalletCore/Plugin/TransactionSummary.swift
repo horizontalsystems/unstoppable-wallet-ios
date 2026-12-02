@@ -12,8 +12,8 @@ public struct TransactionSummary {
         /// chain's unlimited value. `title` names the operation on the info screen.
         case trustLine(value: AppValue, issuer: String, title: String, memo: String?)
         /// A transaction the app does not interpret: `type` is the chain's name for it, `chainTitle` the label the
-        /// list shows in place of a token.
-        case unsupported(type: String, chainTitle: String, memo: String?)
+        /// list shows in place of a token, `typeTitle` the title of the type's row on the info screen (nil: "Operation Type").
+        case unsupported(type: String, chainTitle: String, memo: String?, typeTitle: String? = nil)
         /// A payment the account received from a sender the chain may not report (`from` nil, read as "from unknown").
         case incomingTransfer(value: AppValue, from: String?)
         /// A payment the account sent to a recipient the chain may not report (`to` nil). Rendered as most chains
@@ -23,6 +23,29 @@ public struct TransactionSummary {
         case swap(exchange: String, valueIn: AppValue?, valueOut: AppValue?)
         /// A transaction the app does not classify, with what it moved to and from the account.
         case unknown(incoming: [Transfer], outgoing: [Transfer])
+        /// The creation of an account with its starting balance `value`. `incoming`: the account itself was created,
+        /// funded by `counterparty`; otherwise the account funded the creation of `counterparty`. `title` is the list's
+        /// subtitle.
+        case accountCreation(value: AppValue, counterparty: String, incoming: Bool, title: String, memo: String?)
+        /// A trust line limit `value` the account set, rendered as "no cap" at the chain's unlimited value: `title` is
+        /// the list's subtitle, `amountTitle` names the amount on the info screen.
+        case trustLimit(value: AppValue, title: String, amountTitle: String, memo: String?)
+        /// A swap the chain settled on the account itself, with no exchange to name: the info screen shows both sides
+        /// and the price in one section.
+        case settledSwap(valueIn: AppValue, valueOut: AppValue, memo: String?)
+    }
+
+    /// The addresses the spam cache takes from a transaction, given by a plugin whose chain has its own rule.
+    public struct SpamAddresses {
+        /// The recipients of the account's own send; nil when the transaction is not one.
+        public let outgoing: [String]?
+        /// The counterparties, taken when `outgoing` gives no address.
+        public let counterparties: [String]
+
+        public init(outgoing: [String]?, counterparties: [String]) {
+            self.outgoing = outgoing
+            self.counterparties = counterparties
+        }
     }
 
     /// One movement of an unclassified transaction; `address` is nil when the chain does not report the counterparty.
@@ -56,12 +79,19 @@ public struct TransactionSummary {
     public let notProcessed: Bool
     /// Shown on the info screen after the kind's own rows and before the memo.
     public let extraFields: [Field]
+    /// The other actions of a transaction that carries several: the list shows `kind` only, the info screen a section
+    /// for `kind` and then one for each of these, in order.
+    public let additionalKinds: [Kind]
+    /// The spam cache's addresses when the chain's rule is not the one the kinds imply; nil for that rule.
+    public let spamAddresses: SpamAddresses?
 
-    public init(kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = []) {
+    public init(kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil) {
         self.kind = kind
         self.fee = fee
         self.signedByAccount = signedByAccount
         self.notProcessed = notProcessed
         self.extraFields = extraFields
+        self.additionalKinds = additionalKinds
+        self.spamAddresses = spamAddresses
     }
 }

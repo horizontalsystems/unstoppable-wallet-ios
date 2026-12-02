@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import StellarKit
 import TonKit
 
 public struct AppValue {
@@ -27,8 +26,10 @@ public struct AppValue {
         self.value = value
     }
 
-    init(asset: Asset, value: Decimal) {
-        kind = .stellar(asset: asset)
+    /// An asset of a chain that the coin list does not know. `id` identifies it on its chain; `unlimitedValue` is the
+    /// chain's "no cap" amount for it, nil for none.
+    public init(assetId: String, name: String, code: String, decimals: Int, unlimitedValue: Decimal?, value: Decimal) {
+        kind = .chainAsset(id: assetId, name: name, code: code, decimals: decimals, unlimitedValue: unlimitedValue)
         self.value = value
     }
 
@@ -56,7 +57,7 @@ public struct AppValue {
         case let .coin(coin, _): return coin.name
         case let .unknownToken(tokenName, _, _): return tokenName
         case let .jetton(jetton): return jetton.name
-        case let .stellar(asset): return asset.code
+        case let .chainAsset(_, name, _, _, _): return name
         case let .nft(nftUid, tokenName, _): return tokenName.map { "\($0) #\(nftUid.tokenId)" } ?? "#\(nftUid.tokenId)"
         case .raw: return ""
         }
@@ -68,7 +69,7 @@ public struct AppValue {
         case let .coin(coin, _): return coin.code
         case let .unknownToken(_, tokenCode, _): return tokenCode
         case let .jetton(jetton): return jetton.symbol
-        case let .stellar(asset): return asset.code
+        case let .chainAsset(_, _, code, _, _): return code
         case let .nft(_, _, tokenSymbol): return tokenSymbol ?? "NFT"
         case .raw: return ""
         }
@@ -80,7 +81,7 @@ public struct AppValue {
         case let .coin(_, decimals): return decimals
         case let .unknownToken(_, _, tokenDecimals): return tokenDecimals
         case let .jetton(jetton): return jetton.decimals
-        case .stellar: return 7
+        case let .chainAsset(_, _, _, decimals, _): return decimals
         case .nft: return nil
         case .raw: return nil
         }
@@ -93,7 +94,10 @@ public struct AppValue {
             if let unlimitedValue = token.blockchainType.descriptor?.unlimitedTokenValue {
                 return value == unlimitedValue
             }
-        case .stellar: return value == StellarAdapter.maxValue
+        case let .chainAsset(_, _, _, _, unlimitedValue):
+            if let unlimitedValue {
+                return value == unlimitedValue
+            }
         default: ()
         }
 
@@ -125,7 +129,7 @@ public struct AppValue {
         case let .coin(_, decimals): return ValueFormatter.instance.formatFull(value: value, decimalCount: decimals, symbol: showCode ? code : nil, signType: signType)
         case let .unknownToken(_, _, tokenDecimals): return ValueFormatter.instance.formatFull(value: value, decimalCount: tokenDecimals, symbol: showCode ? code : nil, signType: signType)
         case let .jetton(jetton): return ValueFormatter.instance.formatFull(value: value, decimalCount: jetton.decimals, symbol: showCode ? code : nil, signType: signType)
-        case .stellar: return ValueFormatter.instance.formatFull(value: value, decimalCount: 7, symbol: showCode ? code : nil, signType: signType)
+        case let .chainAsset(_, _, _, decimals, _): return ValueFormatter.instance.formatFull(value: value, decimalCount: decimals, symbol: showCode ? code : nil, signType: signType)
         case .nft: return "\(value.sign == .plus ? "+" : "")\(value)\(showCode ? " \(code)" : "")"
         case .raw: return nil
         }
@@ -137,7 +141,7 @@ public struct AppValue {
         case let .coin(_, decimals): return ValueFormatter.instance.formatShort(value: value, decimalCount: decimals, symbol: showCode ? code : nil, signType: signType)
         case let .unknownToken(_, _, tokenDecimals): return ValueFormatter.instance.formatShort(value: value, decimalCount: tokenDecimals, symbol: showCode ? code : nil, signType: signType)
         case let .jetton(jetton): return ValueFormatter.instance.formatShort(value: value, decimalCount: jetton.decimals, symbol: showCode ? code : nil, signType: signType)
-        case .stellar: return ValueFormatter.instance.formatShort(value: value, decimalCount: 7, symbol: showCode ? code : nil, signType: signType)
+        case let .chainAsset(_, _, _, decimals, _): return ValueFormatter.instance.formatShort(value: value, decimalCount: decimals, symbol: showCode ? code : nil, signType: signType)
         case .nft: return "\(value.sign == .plus ? "+" : "")\(value)\(showCode ? " \(code)" : "")"
         case .raw: return nil
         }
@@ -151,7 +155,8 @@ extension AppValue {
         /// A token MarketKit does not know: only what the chain reports for it.
         case unknownToken(tokenName: String, tokenCode: String, tokenDecimals: Int)
         case jetton(jetton: Jetton)
-        case stellar(asset: Asset)
+        /// An asset the coin list does not know, identified on its chain by `id`.
+        case chainAsset(id: String, name: String, code: String, decimals: Int, unlimitedValue: Decimal?)
         case nft(nftUid: NftUid, tokenName: String?, tokenSymbol: String?)
         case raw
 
@@ -176,7 +181,7 @@ extension AppValue {
             case let (.coin(lhsCoin, lhsDecimals), .coin(rhsCoin, rhsDecimals)): return lhsCoin == rhsCoin && lhsDecimals == rhsDecimals
             case let (.unknownToken(lhsTokenName, lhsTokenCode, lhsTokenDecimals), .unknownToken(rhsTokenName, rhsTokenCode, rhsTokenDecimals)): return lhsTokenName == rhsTokenName && lhsTokenCode == rhsTokenCode && lhsTokenDecimals == rhsTokenDecimals
             case let (.jetton(lhsJetton), .jetton(rhsJetton)): return lhsJetton == rhsJetton
-            case let (.stellar(lhsAsset), .stellar(rhsAsset)): return lhsAsset == rhsAsset
+            case let (.chainAsset(lhsId, _, _, _, _), .chainAsset(rhsId, _, _, _, _)): return lhsId == rhsId
             case let (.nft(lhsNftUid, _, _), .nft(rhsNftUid, _, _)): return lhsNftUid == rhsNftUid
             case (.raw, .raw): return true
             default: return false

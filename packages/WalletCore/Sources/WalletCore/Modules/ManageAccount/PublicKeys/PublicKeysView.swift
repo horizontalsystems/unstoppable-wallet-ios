@@ -32,6 +32,17 @@ struct PublicKeysView: View {
                     }
                 }
 
+                ForEach(viewModel.pluginItems, id: \.testTag) { item in
+                    option(title: item.title, description: item.description, identifier: item.testTag) {
+                        item.destination()
+                            .onFirstAppear {
+                                if let page = item.statPage {
+                                    stat(page: .publicKeys, event: .open(page: page))
+                                }
+                            }
+                    }
+                }
+
                 if viewModel.showMoneroPublicKey {
                     option(title: "public_keys.monero_public_key".localized, description: "public_keys.monero_public_key.description".localized) {
                         // logs page `.privateKeys` intentionally (parity with the UIKit screen)

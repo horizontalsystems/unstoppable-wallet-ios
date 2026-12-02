@@ -37,22 +37,26 @@ class TransactionInfoService {
         if let summary = registry.transactionSummary(record: transactionRecord) {
             tokens.append(transactionRecord.mainValue?.token)
             tokens.append(summary.fee?.token)
-            switch summary.kind {
-            case let .send(value, _, _, _), let .receive(value, _, _):
-                tokens.append(value.token)
-            case let .contractCall(_, _, incoming, outgoing):
-                tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
-            case let .trustLine(value, _, _, _):
-                tokens.append(value.token)
-            case .unsupported:
-                ()
-            case let .incomingTransfer(value, _), let .outgoingTransfer(value, _, _):
-                tokens.append(value.token)
-            case let .swap(_, valueIn, valueOut):
-                tokens.append(valueIn?.token)
-                tokens.append(valueOut?.token)
-            case let .unknown(incoming, outgoing):
-                tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
+            for kind in [summary.kind] + summary.additionalKinds {
+                switch kind {
+                case let .send(value, _, _, _), let .receive(value, _, _):
+                    tokens.append(value.token)
+                case let .contractCall(_, _, incoming, outgoing):
+                    tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
+                case let .trustLine(value, _, _, _), let .trustLimit(value, _, _, _):
+                    tokens.append(value.token)
+                case .unsupported:
+                    ()
+                case let .incomingTransfer(value, _), let .outgoingTransfer(value, _, _), let .accountCreation(value, _, _, _, _):
+                    tokens.append(value.token)
+                case let .swap(_, valueIn, valueOut):
+                    tokens.append(valueIn?.token)
+                    tokens.append(valueOut?.token)
+                case let .settledSwap(valueIn, valueOut, _):
+                    tokens.append(contentsOf: [valueIn.token, valueOut.token])
+                case let .unknown(incoming, outgoing):
+                    tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
+                }
             }
         } else {
             switch transactionRecord {

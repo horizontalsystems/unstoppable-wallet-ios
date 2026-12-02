@@ -76,6 +76,8 @@ class RestorePrivateKeyViewModel: ObservableObject {
             accountTypes.append(.trcPrivateKey(data: privateKey))
         } catch {}
 
+        accountTypes.append(contentsOf: Core.shared.registry.accountCapabilities.compactMap { $0.accountType(privateKey: text) })
+
         do {
             _ = try KeyPair(secretSeed: text)
             accountTypes.append(.stellarSecretKey(secretSeed: text))

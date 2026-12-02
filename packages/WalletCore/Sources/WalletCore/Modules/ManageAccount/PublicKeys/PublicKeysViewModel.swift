@@ -4,6 +4,8 @@ struct PublicKeysViewModel {
     let showTronAddress: Bool
     let showAccountExtendedPublicKey: Bool
     let showMoneroPublicKey: Bool
+    /// The plugins' rows, shown after the account extended public key row
+    let pluginItems: [KeyScreenItem]
     let showZcashViewingKey: Bool
 
     init(account: Account) {
@@ -24,6 +26,8 @@ struct PublicKeysViewModel {
         case .mnemonic, .hdExtendedKey: showAccountExtendedPublicKey = true
         default: showAccountExtendedPublicKey = false
         }
+
+        pluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.publicKeyItems(account: account) }
 
         switch account.type {
         case .mnemonic: showMoneroPublicKey = true

@@ -16,10 +16,6 @@ class StellarOperationConverter {
     }
 
     private func assetValue(asset: Asset, value: Decimal) -> AppValue {
-        AppValue(kind: assetKind(asset: asset), value: value)
-    }
-
-    private func assetKind(asset: Asset) -> AppValue.Kind {
         let tokenType: TokenType
 
         switch asset {
@@ -30,9 +26,9 @@ class StellarOperationConverter {
         let query = TokenQuery(blockchainType: .stellar, tokenType: tokenType)
 
         if let token = try? coinManager.token(query: query) {
-            return .token(token: token)
+            return AppValue(token: token, value: value)
         } else {
-            return .stellar(asset: asset)
+            return AppValue(asset: asset, value: value)
         }
     }
 

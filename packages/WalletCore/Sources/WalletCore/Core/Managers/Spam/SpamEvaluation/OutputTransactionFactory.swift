@@ -92,6 +92,10 @@ class OutputTransactionFactory {
     /// The outgoing addresses of a plugin's transaction, by the rule of `outgoingAddresses(from:)`:
     /// anything the account signed is its own; a contract call gives the recipients of its legs.
     static func outgoingAddresses(summary: TransactionSummary) -> [String]? {
+        if let spamAddresses = summary.spamAddresses {
+            return spamAddresses.outgoing
+        }
+
         guard summary.signedByAccount else {
             return nil
         }
@@ -102,12 +106,16 @@ class OutputTransactionFactory {
         case let .contractCall(_, _, _, outgoing): return outgoing.map(\.address)
         case .receive, .incomingTransfer: return []
         // no counterparty paid: nothing for the cache, and the record is scored like any other
-        case .trustLine, .unsupported, .swap, .unknown: return nil
+        case .trustLine, .unsupported, .swap, .unknown, .accountCreation, .trustLimit, .settledSwap: return nil
         }
     }
 
     /// The counterparties of a plugin's transaction, by the rule of `counterpartyAddresses(from:)`.
     static func counterpartyAddresses(summary: TransactionSummary) -> [String] {
+        if let spamAddresses = summary.spamAddresses {
+            return spamAddresses.counterparties
+        }
+
         switch summary.kind {
         case let .receive(_, from, _): return [from]
         case let .incomingTransfer(_, from): return from.map { [$0] } ?? []
@@ -116,7 +124,7 @@ class OutputTransactionFactory {
         case let .unknown(incoming, outgoing):
             let senders = incoming.compactMap(\.address)
             return senders.isEmpty ? outgoing.compactMap(\.address) : senders
-        case .send, .outgoingTransfer, .trustLine, .unsupported, .swap: return []
+        case .send, .outgoingTransfer, .trustLine, .unsupported, .swap, .accountCreation, .trustLimit, .settledSwap: return []
         }
     }
 

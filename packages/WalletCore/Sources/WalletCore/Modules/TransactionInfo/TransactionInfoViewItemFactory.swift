@@ -317,118 +317,146 @@ class TransactionInfoViewItemFactory {
         }
 
         if let summary {
-            /// the kind's own rows, then the extra fields, then the memo
-            func closing(memo: String?) -> [TransactionInfoModule.ViewItem] {
-                summary.extraFields.map { .value(title: $0.title, value: $0.value) } + (memo.map { [.memo(text: $0)] } ?? [])
+            /// a kind's sections: its own rows, then `extraFields`, then the memo
+            func appendSections(kind: TransactionSummary.Kind, extraFields: [TransactionSummary.Field]) {
+                func closing(memo: String?) -> [TransactionInfoModule.ViewItem] {
+                    extraFields.map { .value(title: $0.title, value: $0.value) } + (memo.map { [.memo(text: $0)] } ?? [])
+                }
+
+                switch kind {
+                case let .send(value, to, sentToSelf, memo):
+                    var viewItems = sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)
+
+                    if sentToSelf {
+                        viewItems.append(.sentToSelf)
+                    }
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
+
+                case let .receive(value, from, memo):
+                    let viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
+
+                case let .contractCall(contract, method, incoming, outgoing):
+                    sections.append(.init([
+                        .value(title: "tx_info.operation_type".localized, value: method ?? "transactions.contract_call".localized),
+                        .value(title: "transactions.contract".localized, value: contract),
+                    ]))
+
+                    for event in outgoing {
+                        sections.append(.init(sendSection(appValue: event.value, to: event.address, rates: item.rates, balanceHidden: balanceHidden)))
+                    }
+
+                    for event in incoming {
+                        sections.append(.init(receiveSection(appValue: event.value, from: event.address, rates: item.rates, balanceHidden: balanceHidden)))
+                    }
+
+                    let closingItems = closing(memo: nil)
+                    if !closingItems.isEmpty {
+                        sections.append(.init(closingItems))
+                    }
+
+                case let .trustLine(value, _, title, memo), let .trustLimit(value, _, title, memo):
+                    let rate = _rate(value.coin)
+
+                    let viewItems: [TransactionInfoModule.ViewItem] = [
+                        amount(title: title, subtitle: nil, appValue: value, rate: rate, type: .neutral, balanceHidden: balanceHidden),
+                        .rate(value: rateString(currencyValue: rate, coinCode: value.coin?.code)),
+                    ]
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
+
+                case let .unsupported(type, _, memo, typeTitle):
+                    let viewItems: [TransactionInfoModule.ViewItem] = [.value(title: typeTitle ?? "tx_info.operation_type".localized, value: type)]
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
+
+                case let .incomingTransfer(value, from):
+                    let viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .outgoingTransfer(value, to, sentToSelf):
+                    let viewItems = sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
+
+                    if sentToSelf {
+                        sections.append(.init([.sentToSelf]))
+                    }
+
+                case let .swap(exchange, valueIn, valueOut):
+                    var amountViewItems = [TransactionInfoModule.ViewItem]()
+
+                    if let valueIn {
+                        amountViewItems.append(amount(title: youPayString(status: status), subtitle: fullBadge(appValue: valueIn), appValue: valueIn, rate: _rate(valueIn.coin), type: type(appValue: valueIn, .outgoing), balanceHidden: balanceHidden))
+                    }
+
+                    if let valueOut {
+                        amountViewItems.append(amount(title: youGetString(status: status), subtitle: fullBadge(appValue: valueOut), appValue: valueOut, rate: _rate(valueOut.coin), type: type(appValue: valueOut, .incoming), balanceHidden: balanceHidden))
+                    }
+
+                    if !amountViewItems.isEmpty {
+                        sections.append(.init(amountViewItems))
+                    }
+
+                    var serviceViewItems: [TransactionInfoModule.ViewItem] = [
+                        .service(value: exchange),
+                    ]
+
+                    if let valueIn, let valueOut {
+                        switch status {
+                        case .pending, .processing, .completed:
+                            if let priceString = priceString(valueIn: valueIn, valueOut: valueOut, coinPriceIn: _rate(valueIn.coin)) {
+                                serviceViewItems.append(.price(price: priceString))
+                            }
+                        default: ()
+                        }
+                    }
+
+                    sections.append(.init(serviceViewItems + closing(memo: nil)))
+
+                case let .unknown(incoming, outgoing):
+                    for transfer in outgoing {
+                        sections.append(.init(sendSection(appValue: transfer.value, to: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
+                    }
+
+                    for transfer in incoming {
+                        sections.append(.init(receiveSection(appValue: transfer.value, from: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
+                    }
+
+                    let closingItems = closing(memo: nil)
+                    if !closingItems.isEmpty {
+                        sections.append(.init(closingItems))
+                    }
+
+                case let .accountCreation(value, counterparty, incoming, _, memo):
+                    let viewItems = incoming
+                        ? receiveSection(appValue: value, from: counterparty, rates: item.rates, balanceHidden: balanceHidden)
+                        : sendSection(appValue: value, to: counterparty, rates: item.rates, balanceHidden: balanceHidden)
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
+
+                case let .settledSwap(valueIn, valueOut, memo):
+                    var viewItems: [TransactionInfoModule.ViewItem] = [
+                        amount(title: youPayString(status: status), subtitle: fullBadge(appValue: valueIn), appValue: valueIn, rate: _rate(valueIn.coin), type: type(appValue: valueIn, .outgoing), balanceHidden: balanceHidden),
+                        amount(title: youGetString(status: status), subtitle: fullBadge(appValue: valueOut), appValue: valueOut, rate: _rate(valueOut.coin), type: type(appValue: valueOut, .incoming), balanceHidden: balanceHidden),
+                    ]
+
+                    if let priceString = priceString(valueIn: valueIn, valueOut: valueOut, coinPriceIn: _rate(valueIn.coin)) {
+                        viewItems.append(.price(price: priceString))
+                    }
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
+                }
             }
 
-            switch summary.kind {
-            case let .send(value, to, sentToSelf, memo):
-                var viewItems = sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)
+            appendSections(kind: summary.kind, extraFields: summary.extraFields)
 
-                if sentToSelf {
-                    viewItems.append(.sentToSelf)
-                }
-
-                sections.append(.init(viewItems + closing(memo: memo)))
-
-            case let .receive(value, from, memo):
-                let viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
-
-                sections.append(.init(viewItems + closing(memo: memo)))
-
-            case let .contractCall(contract, method, incoming, outgoing):
-                sections.append(.init([
-                    .value(title: "tx_info.operation_type".localized, value: method ?? "transactions.contract_call".localized),
-                    .value(title: "transactions.contract".localized, value: contract),
-                ]))
-
-                for event in outgoing {
-                    sections.append(.init(sendSection(appValue: event.value, to: event.address, rates: item.rates, balanceHidden: balanceHidden)))
-                }
-
-                for event in incoming {
-                    sections.append(.init(receiveSection(appValue: event.value, from: event.address, rates: item.rates, balanceHidden: balanceHidden)))
-                }
-
-                let closingItems = closing(memo: nil)
-                if !closingItems.isEmpty {
-                    sections.append(.init(closingItems))
-                }
-
-            case let .trustLine(value, _, title, memo):
-                let rate = _rate(value.coin)
-
-                let viewItems: [TransactionInfoModule.ViewItem] = [
-                    amount(title: title, subtitle: nil, appValue: value, rate: rate, type: .neutral, balanceHidden: balanceHidden),
-                    .rate(value: rateString(currencyValue: rate, coinCode: value.coin?.code)),
-                ]
-
-                sections.append(.init(viewItems + closing(memo: memo)))
-
-            case let .unsupported(type, _, memo):
-                let viewItems: [TransactionInfoModule.ViewItem] = [.value(title: "tx_info.operation_type".localized, value: type)]
-
-                sections.append(.init(viewItems + closing(memo: memo)))
-
-            case let .incomingTransfer(value, from):
-                let viewItems = receiveSection(appValue: value, from: from, rates: item.rates, balanceHidden: balanceHidden)
-
-                sections.append(.init(viewItems + closing(memo: nil)))
-
-            case let .outgoingTransfer(value, to, sentToSelf):
-                let viewItems = sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)
-
-                sections.append(.init(viewItems + closing(memo: nil)))
-
-                if sentToSelf {
-                    sections.append(.init([.sentToSelf]))
-                }
-
-            case let .swap(exchange, valueIn, valueOut):
-                var amountViewItems = [TransactionInfoModule.ViewItem]()
-
-                if let valueIn {
-                    amountViewItems.append(amount(title: youPayString(status: status), subtitle: fullBadge(appValue: valueIn), appValue: valueIn, rate: _rate(valueIn.coin), type: type(appValue: valueIn, .outgoing), balanceHidden: balanceHidden))
-                }
-
-                if let valueOut {
-                    amountViewItems.append(amount(title: youGetString(status: status), subtitle: fullBadge(appValue: valueOut), appValue: valueOut, rate: _rate(valueOut.coin), type: type(appValue: valueOut, .incoming), balanceHidden: balanceHidden))
-                }
-
-                if !amountViewItems.isEmpty {
-                    sections.append(.init(amountViewItems))
-                }
-
-                var serviceViewItems: [TransactionInfoModule.ViewItem] = [
-                    .service(value: exchange),
-                ]
-
-                if let valueIn, let valueOut {
-                    switch status {
-                    case .pending, .processing, .completed:
-                        if let priceString = priceString(valueIn: valueIn, valueOut: valueOut, coinPriceIn: _rate(valueIn.coin)) {
-                            serviceViewItems.append(.price(price: priceString))
-                        }
-                    default: ()
-                    }
-                }
-
-                sections.append(.init(serviceViewItems + closing(memo: nil)))
-
-            case let .unknown(incoming, outgoing):
-                for transfer in outgoing {
-                    sections.append(.init(sendSection(appValue: transfer.value, to: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
-                }
-
-                for transfer in incoming {
-                    sections.append(.init(receiveSection(appValue: transfer.value, from: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
-                }
-
-                let closingItems = closing(memo: nil)
-                if !closingItems.isEmpty {
-                    sections.append(.init(closingItems))
-                }
+            // the transaction's other actions follow, each in its own sections
+            for kind in summary.additionalKinds {
+                appendSections(kind: kind, extraFields: [])
             }
 
             // only when the account signed it: someone else paid for a transaction that only touched it

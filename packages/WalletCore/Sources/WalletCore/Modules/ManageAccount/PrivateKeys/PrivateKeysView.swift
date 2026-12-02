@@ -24,6 +24,17 @@ struct PrivateKeysView: View {
                     }
                 }
 
+                ForEach(viewModel.pluginItems, id: \.testTag) { item in
+                    option(title: item.title, description: item.description, identifier: item.testTag) {
+                        item.destination()
+                            .onFirstAppear {
+                                if let page = item.statPage {
+                                    stat(page: .privateKeys, event: .open(page: page))
+                                }
+                            }
+                    }
+                }
+
                 if viewModel.showStellarSecretKey {
                     option(title: "private_keys.stellar_secret_key".localized, description: "private_keys.stellar_secret_key.description".localized) {
                         SecretKeyView(kind: .stellarSecretKey, accountType: viewModel.accountType)
@@ -57,15 +68,21 @@ struct PrivateKeysView: View {
         .navigationTitle("private_keys.title".localized)
     }
 
-    private func option(title: String, description: String, @ViewBuilder destination: () -> some View) -> some View {
+    private func option(title: String, description: String, identifier: String? = nil, @ViewBuilder destination: () -> some View) -> some View {
         ListSection(footer: description) {
-            NavigationLink(destination: destination) {
+            let link = NavigationLink(destination: destination) {
                 Cell(
                     middle: { ThemeText(title, style: .headline2) },
                     right: { Image.disclosureIcon }
                 )
             }
             .buttonStyle(CellButtonStyle())
+
+            if let identifier {
+                link.accessibilityIdentifier(identifier)
+            } else {
+                link
+            }
         }
     }
 }

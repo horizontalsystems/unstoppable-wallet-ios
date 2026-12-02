@@ -3,6 +3,8 @@ struct PrivateKeysViewModel {
     let showEvmPrivateKey: Bool
     let showTronPrivateKey: Bool
     let showStellarSecretKey: Bool
+    /// The plugins' rows, shown after the Tron row
+    let pluginItems: [KeyScreenItem]
     let showBip32RootKey: Bool
     let showAccountExtendedPrivateKey: Bool
     let showMoneroPrivateKey: Bool
@@ -24,6 +26,8 @@ struct PrivateKeysViewModel {
         case .mnemonic, .stellarSecretKey: showStellarSecretKey = true
         default: showStellarSecretKey = false
         }
+
+        pluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.privateKeyItems(account: account) }
 
         showBip32RootKey = Self.showBip32RootKey(accountType: account.type)
         showAccountExtendedPrivateKey = Self.showAccountExtendedPrivateKey(accountType: account.type)

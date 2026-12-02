@@ -195,7 +195,7 @@ class TransactionsViewItemFactory {
                 completedSubtitle = mapped(address: issuer, blockchainType: blockchainType)
                 // the chain's unlimited value reads as "no cap"
                 (primaryValue, secondaryValue) = allowanceValues(value: value, currencyValue: item.currencyValue)
-            case let .unsupported(type, chainTitle, _):
+            case let .unsupported(type, chainTitle, _, _):
                 kind = .contract(direction: nil)
                 tokens = [chainToken(source: item.record.source, text: chainTitle)]
                 completedSubtitle = type
@@ -229,6 +229,23 @@ class TransactionsViewItemFactory {
                 tokens = moved.tokens
                 completedSubtitle = "transactions.unknown_transaction.description".localized()
                 (primaryValue, secondaryValue) = (moved.primaryValue, moved.secondaryValue)
+            case let .accountCreation(value, _, incoming, title, _):
+                kind = .contract(direction: incoming ? .incoming : .outgoing)
+                tokens = [token(value: value)]
+                completedSubtitle = title
+                primaryValue = incoming ? incomingValue(value) : outgoingValue(value)
+                secondaryValue = fiatValue
+            case let .trustLimit(value, title, _, _):
+                kind = .contract(direction: nil)
+                tokens = [token(value: value)]
+                completedSubtitle = title
+                // the chain's unlimited value reads as "no cap"
+                (primaryValue, secondaryValue) = allowanceValues(value: value, currencyValue: item.currencyValue)
+            case let .settledSwap(valueIn, valueOut, _):
+                kind = .swap
+                tokens = swapTokens(valueIn: valueIn, valueOut: valueOut)
+                completedSubtitle = "transactions.swap".localized
+                (primaryValue, secondaryValue) = swapValues(valueIn: valueIn, valueOut: valueOut)
             }
         } else {
             switch item.record {
