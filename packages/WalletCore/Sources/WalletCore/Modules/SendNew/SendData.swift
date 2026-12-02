@@ -3,7 +3,6 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import StellarKit
 import ThorChainKit
 import TonSwift
 import TronKit
@@ -70,9 +69,4 @@ public struct PaymentInfo {
         self.chain = chain
         self.token = token
     }
-}
-
-public enum StellarSendData {
-    case payment(asset: StellarKit.Asset, amount: Decimal, accountId: String)
-    case changeTrust(asset: StellarKit.Asset, limit: Decimal)
 }

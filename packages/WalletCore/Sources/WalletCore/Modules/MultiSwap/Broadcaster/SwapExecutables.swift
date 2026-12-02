@@ -42,7 +42,7 @@ public extension SwapApproval {
 }
 
 /// Tron, Solana and TON each have two execution shapes — a server-built transaction, or a plain
-/// transfer the app builds itself for a USwap transfer route — so, like StellarExecutable below, the
+/// transfer the app builds itself for a USwap transfer route — so, like the Stellar executable, the
 /// variants are cases of one executable: the broadcaster does one cast and an exhaustive switch.
 public struct TronExecutable: ISwapExecutable {
     enum Kind {
@@ -114,11 +114,6 @@ public struct TonTransferExecution {
         self.amount = amount
         self.comment = comment
     }
-}
-
-public struct StellarExecutable: ISwapExecutable {
-    public let token: Token
-    let transactionData: StellarSendHelper.TransactionData
 }
 
 public struct ThorChainExecutable: ISwapExecutable {
