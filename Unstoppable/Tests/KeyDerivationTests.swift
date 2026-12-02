@@ -115,17 +115,20 @@ struct KeyDerivationTests {
             bip39Compliant: true
         )
 
-        #expect(SecretKeyKind.stellarSecretKey.key(accountType: accountType) == "SBGWSG6BTNCKCOB3DIFBGCVMUPQFYPA2G4O34RMTB343OYPXU5DJDVMN")
-        #expect(SecretKeyKind.stellarSecretKey.key(accountType: .stellarSecretKey(secretSeed: "SECRET")) == "SECRET")
+        #expect(StellarKitManager.secretSeed(accountType: accountType) == "SBGWSG6BTNCKCOB3DIFBGCVMUPQFYPA2G4O34RMTB343OYPXU5DJDVMN")
+        #expect(StellarKitManager.secretSeed(accountType: .stellarSecretKey(secretSeed: "SECRET")) == "SECRET")
     }
 
     @Test func unsupportedAccountTypesHaveNoSecretKey() throws {
         let evmAddress = AccountType.evmAddress(address: .init(raw: Data(repeating: 1, count: 20)))
         let hdExtendedKey = try AccountType.hdExtendedKey(key: HDExtendedKey(extendedKey: Self.bip84AccountPublicKey))
 
-        for kind in [SecretKeyKind.evmPrivateKey, .tronPrivateKey, .stellarSecretKey] {
+        for kind in [SecretKeyKind.evmPrivateKey, .tronPrivateKey] {
             #expect(kind.key(accountType: evmAddress) == nil)
             #expect(kind.key(accountType: hdExtendedKey) == nil)
         }
+
+        #expect(StellarKitManager.secretSeed(accountType: evmAddress) == nil)
+        #expect(StellarKitManager.secretSeed(accountType: hdExtendedKey) == nil)
     }
 }

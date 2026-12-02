@@ -121,7 +121,6 @@ public class Core {
     let evmLabelManager: EvmLabelManager
     public let tronAccountManager: TronAccountManager
     let tonKitManager: TonKitManager
-    let stellarKitManager: StellarKitManager
     let zanoKitManager: ZanoKitManager
 
     let restoreSettingsManager: RestoreSettingsManager
@@ -309,7 +308,6 @@ public class Core {
         tronAccountManager = TronAccountManager(accountManager: accountManager, walletManager: walletManager, marketKit: marketKit, tronKitManager: tronKitManager, restoreStateManager: restoreStateManager)
 
         tonKitManager = TonKitManager(restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager)
-        stellarKitManager = StellarKitManager(restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager)
 
         let restoreSettingsStorage = RestoreSettingsStorage(dbPool: dbPool)
         restoreSettingsManager = RestoreSettingsManager(storage: restoreSettingsStorage)
@@ -362,7 +360,6 @@ public class Core {
             thorChainKitManager: thorChainKitManager,
             mayaChainKitManager: mayaChainKitManager,
             tonKitManager: tonKitManager,
-            stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
@@ -376,7 +373,6 @@ public class Core {
             evmBlockchainManager: evmBlockchainManager,
             tronKitManager: tronKitManager,
             tonKitManager: tonKitManager,
-            stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
@@ -508,7 +504,6 @@ public class Core {
             balanceHiddenManager: balanceHiddenManager,
             statManager: statManager,
             tonKitManager: tonKitManager,
-            stellarKitManager: stellarKitManager,
             registry: registry,
             swapHistoryManager: swapHistoryManager,
             moneroNodeManager: moneroNodeManager,
@@ -519,7 +514,6 @@ public class Core {
             walletConnect = try WCManager.instance(
                 dbPool: dbPool,
                 evmBlockchainManager: evmBlockchainManager,
-                stellarKitManager: stellarKitManager,
                 registry: registry,
                 accountManager: accountManager,
                 coinManager: coinManager,

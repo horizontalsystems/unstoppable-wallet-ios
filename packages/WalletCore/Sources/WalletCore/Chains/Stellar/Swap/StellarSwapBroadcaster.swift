@@ -3,9 +3,11 @@ import MarketKit
 
 class StellarSwapBroadcaster: ISwapBroadcaster {
     private let account: Account
+    private let kitManager: StellarKitManager
 
-    init(account: Account) {
+    init(account: Account, kitManager: StellarKitManager) {
         self.account = account
+        self.kitManager = kitManager
     }
 
     func prepare(_ executable: ISwapExecutable) async throws -> IPrepared {
@@ -23,7 +25,8 @@ class StellarSwapBroadcaster: ISwapBroadcaster {
             transactionData: executable.transactionData,
             token: executable.token,
             adjustNativeBalance: false,
-            keyPair: keyPair
+            keyPair: keyPair,
+            stellarKit: kitManager.stellarKit
         )
 
         return BroadcastResult(txHash: txHash, trackingHandle: nil)
@@ -36,6 +39,6 @@ extension StellarSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return StellarSwapBroadcaster(account: account)
+        return StellarSwapBroadcaster(account: account, kitManager: StellarPlugin.shared.kitManager)
     }
 }

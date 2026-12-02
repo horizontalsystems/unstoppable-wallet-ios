@@ -86,12 +86,14 @@ class StellarSendHelper {
     }
 
     /// Returns the submitted transaction's hash — swap flows report it to uswap-server's
-    /// `/v3/track` as `inboundTxHash` (verified on Horizon by the server).
+    /// `/v3/track` as `inboundTxHash` (verified on Horizon by the server). A payment needs the account's
+    /// `stellarKit`; a server-built envelope does not.
     @discardableResult static func send(
         transactionData: TransactionData,
         token _: Token,
         adjustNativeBalance: Bool,
-        keyPair: KeyPair
+        keyPair: KeyPair,
+        stellarKit: StellarKit.Kit?
     ) async throws -> String {
         switch transactionData {
         case let .envelope(envelope):
@@ -101,7 +103,7 @@ class StellarSendHelper {
             )
 
         case let .payment(asset, amount, accountId, memo):
-            guard let stellarKit = Core.shared.stellarKitManager.stellarKit else {
+            guard let stellarKit else {
                 throw SendError.noStellarKit
             }
 

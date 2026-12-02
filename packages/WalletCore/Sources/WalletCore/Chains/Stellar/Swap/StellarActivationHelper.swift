@@ -5,33 +5,33 @@ import SwiftUI
 /// The trustline pre-swap step (the EIP-20 approve analogue), keyed on the buy token being a Stellar
 /// classic asset, never on a provider: every route delivering such an asset to the user's own account
 /// gets it. The recipient is ignored; the server still pre-flights the trustline at commit.
-enum StellarActivationHelper {
+struct StellarActivationHelper {
+    let kitManager: StellarKitManager
+
     /// Non-nil when tokenOut is a Stellar classic asset the active account holds no trustline for.
     /// An unsynced/unknown account does NOT block (nil): the server pre-flight at commit remains the
     /// authority; this only drives the inline button UX.
-    static func activationRequiredAsset(tokenOut: Token) -> StellarKit.Asset? {
+    func activation(tokenOut: Token) -> SwapActivation? {
         guard case let .stellar(code, issuer) = tokenOut.type else {
             return nil // native XLM needs no trustline
         }
-        guard let account = Core.shared.stellarKitManager.stellarKit?.account else {
+        guard let account = kitManager.stellarKit?.account else {
             return nil
         }
         let asset = StellarKit.Asset.asset(code: code, issuer: issuer)
-        return account.assetBalanceMap[asset] == nil ? asset : nil
-    }
 
-    static func buttonState(asset: StellarKit.Asset) -> MultiSwapButtonState {
-        .init(
-            title: "swap.activate_asset".localized(asset.code),
-            preSwapStep: ActivationStep(asset: asset)
-        )
+        guard account.assetBalanceMap[asset] == nil else {
+            return nil
+        }
+
+        return SwapActivation(title: "swap.activate_asset".localized(asset.code), step: ActivationStep(asset: asset))
     }
 
     /// Trustline activation as an inline pre-swap step: tapping the button presents the standard send
     /// confirmation for a `changeTrust` op (fee + slide to confirm), and on success the quotes re-sync
     /// so the button flips to "Next". Reuses the exact SendData the Receive screen's activation uses.
     /// Returns nil when `step` is not an ActivationStep.
-    static func preSwapView(step: MultiSwapPreSwapStep, tokenOut: Token, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) -> AnyView? {
+    func preSwapView(step: MultiSwapPreSwapStep, tokenOut: Token, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) -> AnyView? {
         guard let step = step as? ActivationStep else {
             return nil
         }
@@ -42,7 +42,7 @@ enum StellarActivationHelper {
             memo: nil
         )
 
-        let view = RegularSendView(sendData: sendData) {
+        let view = RegularSendView(sendData: sendData) { [kitManager] in
             // Horizon's submit is synchronous (returns after ledger inclusion), so the trustline
             // exists on-chain here — but StellarKit's cached account doesn't refresh on send.
             // ORDER MATTERS: keep the sheet up (the slide button sits in its success state) and
@@ -51,7 +51,7 @@ enum StellarActivationHelper {
             // the HUD, then a full-screen requote — as rapid UI flashes. This way the page
             // revealed on dismissal is already re-quoting and resolves straight to "Next".
             Task {
-                let kit = Core.shared.stellarKitManager.stellarKit
+                let kit = kitManager.stellarKit
                 for _ in 0 ..< 10 {
                     kit?.sync()
                     try? await Task.sleep(nanoseconds: 500_000_000)
@@ -69,7 +69,9 @@ enum StellarActivationHelper {
 
         return AnyView(ThemeNavigationStack { view })
     }
+}
 
+extension StellarActivationHelper {
     /// Mirrors MultiSwapAllowanceHelper.UnlockStep: identifies the trustline-activation pre-swap
     /// step and carries the asset to activate into preSwapView.
     final class ActivationStep: MultiSwapPreSwapStep {

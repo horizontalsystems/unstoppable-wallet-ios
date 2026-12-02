@@ -162,8 +162,6 @@ public enum DestinationHelper {
             address = try LitecoinAdapter.firstAddress(accountType: account.type, tokenType: token.type)
         case .tron:
             address = try AccountAddress.tronAddress(account: account).base58
-        case .stellar:
-            address = try StellarKitManager.accountId(accountType: account.type)
         case .zcash:
             // provide transparent address for zcash swap
             address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)

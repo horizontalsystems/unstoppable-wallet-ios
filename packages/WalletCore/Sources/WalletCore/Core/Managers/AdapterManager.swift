@@ -17,7 +17,6 @@ public class AdapterManager {
     private let evmBlockchainManager: EvmBlockchainManager
     private let tronKitManager: TronKitManager
     private let tonKitManager: TonKitManager
-    private let stellarKitManager: StellarKitManager
     private let zanoKitManager: ZanoKitManager
     private let registry: BlockchainRegistry
     private let moneroNodeManager: MoneroNodeManager
@@ -34,7 +33,7 @@ public class AdapterManager {
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
-         tronKitManager: TronKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager, zanoKitManager: ZanoKitManager, registry: BlockchainRegistry,
+         tronKitManager: TronKitManager, tonKitManager: TonKitManager, zanoKitManager: ZanoKitManager, registry: BlockchainRegistry,
          btcBlockchainManager: BtcBlockchainManager, moneroNodeManager: MoneroNodeManager, zanoNodeManager: ZanoNodeManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
     {
         self.adapterFactory = adapterFactory
@@ -42,7 +41,6 @@ public class AdapterManager {
         self.evmBlockchainManager = evmBlockchainManager
         self.tronKitManager = tronKitManager
         self.tonKitManager = tonKitManager
-        self.stellarKitManager = stellarKitManager
         self.zanoKitManager = zanoKitManager
         self.registry = registry
         self.moneroNodeManager = moneroNodeManager
@@ -298,7 +296,6 @@ extension AdapterManager {
 
             self.tronKitManager.tronKitWrapper?.tronKit.refresh()
             self.tonKitManager.tonKit?.sync()
-            self.stellarKitManager.stellarKit?.sync()
             self.zanoKitManager.kit?.refresh()
 
             for capability in self.registry.adapterCapabilities {
@@ -317,8 +314,6 @@ extension AdapterManager {
                 self.tronKitManager.tronKitWrapper?.tronKit.refresh()
             } else if wallet.token.blockchainType == .ton {
                 self.tonKitManager.tonKit?.sync()
-            } else if wallet.token.blockchainType == .stellar {
-                self.stellarKitManager.stellarKit?.sync()
             } else if wallet.token.blockchainType == .monero {
                 (self._adapterData.adapterMap[wallet] as? MoneroAdapter)?.restart()
             } else if wallet.token.blockchainType == .zano {

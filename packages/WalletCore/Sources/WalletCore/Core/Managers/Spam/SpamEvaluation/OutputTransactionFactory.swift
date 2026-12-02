@@ -19,21 +19,6 @@ class OutputTransactionFactory {
         case let r as TronOutgoingTransactionRecord:
             return [r.to]
 
-        case let r as StellarTransactionRecord:
-            let recipients = ([r.type] + r.additionalActions).compactMap { action -> String? in
-                switch action {
-                case let .sendPayment(_, to, _): return to
-                case let .accountFunded(_, account): return account
-                default: return nil
-                }
-            }
-            guard !recipients.isEmpty else {
-                return nil
-            }
-            // A contract send is still the user's own, but, as on Android, a contract call
-            // gives no correlation context
-            return r.isContractCall ? [] : recipients
-
         case let r as ContractCallTransactionRecord:
             return r.outgoingEvents.map(\.address)
 
@@ -59,18 +44,6 @@ class OutputTransactionFactory {
 
         case let r as TronIncomingTransactionRecord:
             return [r.from]
-
-        case let r as StellarTransactionRecord:
-            guard !r.isContractCall else {
-                return []
-            }
-            return ([r.type] + r.additionalActions).compactMap { action -> String? in
-                switch action {
-                case let .receivePayment(_, from): return from
-                case let .accountCreated(_, funder): return funder
-                default: return nil
-                }
-            }
 
         case let r as ExternalContractCallTransactionRecord:
             return sentElseReceived(outgoing: filterZeroPoisoningEvents(r.outgoingEvents), incoming: r.incomingEvents)

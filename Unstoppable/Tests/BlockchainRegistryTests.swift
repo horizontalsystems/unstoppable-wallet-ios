@@ -126,14 +126,15 @@ struct BlockchainRegistryTests {
         let head = [WatchViewModel.WatchParserEntry(blockchainType: .ethereum, withEns: true)] + btcTypes
         let middle: [BlockchainType] = [.tron, .ton, .thorChain, .mayaChain]
         let solana = WatchAddressSupport(blockchainType: .solana, priority: 700)
+        let stellar = WatchAddressSupport(blockchainType: .stellar, priority: 800)
         let xrp = WatchAddressSupport(blockchainType: .xrp, priority: 900)
         let near = WatchAddressSupport(blockchainType: .near, priority: 1000)
 
-        let withPlugins = WatchViewModel.watchParserEntries(pluginSupports: [xrp, near, solana])
+        let withPlugins = WatchViewModel.watchParserEntries(pluginSupports: [xrp, near, solana, stellar])
         let withoutPlugins = WatchViewModel.watchParserEntries(pluginSupports: [])
 
         #expect(withPlugins == head + (middle + [.solana, .stellar, .xrp, .near, .monero]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
-        #expect(withoutPlugins == head + (middle + [.stellar, .monero]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
+        #expect(withoutPlugins == head + (middle + [.monero]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
     }
 
     private func ids(_ plugins: [BlockchainPlugin]) -> [String] {

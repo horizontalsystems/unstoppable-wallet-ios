@@ -2,7 +2,6 @@ struct PrivateKeysViewModel {
     let account: Account
     let showEvmPrivateKey: Bool
     let showTronPrivateKey: Bool
-    let showStellarSecretKey: Bool
     /// The plugins' rows, shown after the Tron row
     let pluginItems: [KeyScreenItem]
     let showBip32RootKey: Bool
@@ -20,11 +19,6 @@ struct PrivateKeysViewModel {
         switch account.type {
         case .mnemonic, .trcPrivateKey: showTronPrivateKey = true
         default: showTronPrivateKey = false
-        }
-
-        switch account.type {
-        case .mnemonic, .stellarSecretKey: showStellarSecretKey = true
-        default: showStellarSecretKey = false
         }
 
         pluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.privateKeyItems(account: account) }

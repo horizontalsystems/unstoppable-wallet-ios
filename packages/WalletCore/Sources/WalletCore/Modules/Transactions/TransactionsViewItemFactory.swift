@@ -515,48 +515,6 @@ class TransactionsViewItemFactory {
                     completedSubtitle = "transactions.completed".localized
                 }
 
-            case let record as StellarTransactionRecord:
-                switch record.type {
-                case let .accountCreated(startingBalance, _):
-                    kind = .contract(direction: .incoming)
-                    tokens = [token(value: startingBalance)]
-                    completedSubtitle = "transactions.account_created".localized
-                    primaryValue = incomingValue(startingBalance)
-                    secondaryValue = fiatValue
-                case let .accountFunded(startingBalance, _):
-                    kind = .contract(direction: .outgoing)
-                    tokens = [token(value: startingBalance)]
-                    completedSubtitle = "transactions.account_created".localized
-                    primaryValue = outgoingValue(startingBalance)
-                    secondaryValue = fiatValue
-                case let .sendPayment(value, to, sentToSelf):
-                    kind = sendKind(sentToSelf: sentToSelf)
-                    tokens = [token(value: value)]
-                    completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
-                    primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
-                    secondaryValue = fiatValue
-                case let .receivePayment(value, from):
-                    kind = .receive
-                    tokens = [token(value: value)]
-                    completedSubtitle = "transactions.from".localized(mapped(address: from, blockchainType: blockchainType))
-                    primaryValue = incomingValue(value)
-                    secondaryValue = fiatValue
-                case let .swap(valueIn, valueOut):
-                    kind = .swap
-                    tokens = swapTokens(valueIn: valueIn, valueOut: valueOut)
-                    completedSubtitle = "transactions.swap".localized
-                    (primaryValue, secondaryValue) = swapValues(valueIn: valueIn, valueOut: valueOut)
-                case let .changeTrust(value, _, _, _):
-                    kind = .contract(direction: nil)
-                    tokens = [token(value: value)]
-                    completedSubtitle = "transactions.change_trust".localized
-                    (primaryValue, secondaryValue) = allowanceValues(value: value, currencyValue: item.currencyValue)
-                case let .unsupported(type):
-                    kind = .contract(direction: nil)
-                    tokens = [chainToken(source: record.source, text: "transactions.stellar_transaction.title".localized)]
-                    completedSubtitle = type
-                }
-
             case let record as ZcashShieldingTransactionRecord:
                 switch record.direction {
                 case .shield:

@@ -4,7 +4,7 @@ import RxSwift
 import StellarKit
 
 class StellarWalletTokenViewModel: ObservableObject {
-    private let balanceHiddenManager = Core.shared.balanceHiddenManager
+    private let balanceHiddenManager: BalanceHiddenManager
     private let stellarKit: StellarKit.Kit
     private let asset: Asset
 
@@ -14,9 +14,10 @@ class StellarWalletTokenViewModel: ObservableObject {
     @Published var lockInfo: LockInfo?
     @Published var balanceHidden: Bool
 
-    init(stellarKit: StellarKit.Kit, asset: Asset) {
+    init(stellarKit: StellarKit.Kit, asset: Asset, balanceHiddenManager: BalanceHiddenManager) {
         self.stellarKit = stellarKit
         self.asset = asset
+        self.balanceHiddenManager = balanceHiddenManager
         balanceHidden = balanceHiddenManager.balanceHidden
 
         stellarKit.accountPublisher

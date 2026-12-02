@@ -82,7 +82,6 @@ public extension SendHandlerFactory {
         TronSendHandler.self,
         ThorChainSendHandler.self,
         TonSendHandler.self,
-        StellarSendHandler.self,
         MoneroSendHandler.self,
         ZanoSendHandler.self,
         MultiSwapSendHandler.self,
@@ -97,7 +96,6 @@ public extension SendHandlerFactory {
         TronPreSendHandler.self,
         ThorChainPreSendHandler.self,
         TonPreSendHandler.self,
-        StellarPreSendHandler.self,
         MoneroPreSendHandler.self,
         ZanoPreSendHandler.self,
     ]

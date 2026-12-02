@@ -194,8 +194,6 @@ class WatchViewModel: ObservableObject {
                     accountType = try .tronAddress(address: TronKit.Address(address: address.raw))
                 case .ton:
                     accountType = .tonAddress(address: address.raw)
-                case .stellar:
-                    accountType = .stellarAccount(accountId: address.raw)
                 case .thorChain:
                     // the parser passes the input through; an all-uppercase QR form must not become a second account
                     accountType = try .thorChainAddress(address: ThorChainKit.Address(address.raw, network: .mainnet).raw)
@@ -408,7 +406,6 @@ extension WatchViewModel {
         // accepts about one in twelve thor1/maya1 addresses (Android WatchAddressModule keeps Solana last too)
         (500, [WatchParserEntry(blockchainType: .thorChain, withEns: true)]),
         (600, [WatchParserEntry(blockchainType: .mayaChain, withEns: true)]),
-        (800, [WatchParserEntry(blockchainType: .stellar, withEns: true)]),
         (1100, [WatchParserEntry(blockchainType: .monero, withEns: true)]),
     ]
 

@@ -6,7 +6,7 @@ import StellarKit
 
 class StellarPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? StellarAdapter else { return nil }
+        guard let adapter = StellarPlugin.shared.adapterManager.adapter(for: wallet) as? StellarAdapter else { return nil }
         return StellarPreSendHandler(token: wallet.token, adapter: adapter)
     }
 

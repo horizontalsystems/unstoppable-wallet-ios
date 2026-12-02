@@ -15,7 +15,7 @@ final class USwapStellarFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? StellarAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noStellarAdapter
+            throw StellarSwapQuoteError.noStellarAdapter
         }
 
         let asset = adapter.asset

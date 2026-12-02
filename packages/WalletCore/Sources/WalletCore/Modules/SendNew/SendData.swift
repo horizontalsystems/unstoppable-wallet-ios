@@ -20,7 +20,6 @@ public enum SendData {
     case tron(token: Token, contract: TronKit.Contract)
     case tronGasFree(token: Token, receiver: TronKit.Address, value: BigUInt)
     case ton(token: Token, amount: Decimal, address: FriendlyAddress, memo: String?)
-    case stellar(data: StellarSendData, token: Token, memo: String?)
     /// A chain plugin's send: the plugin's send handler matches its own payload type.
     case chain(any ChainSendPayload)
     // recipientHolder: external delivery address entered before confirmation when the account

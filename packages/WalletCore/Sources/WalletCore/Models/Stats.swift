@@ -138,7 +138,6 @@ public struct StatPage: RawRepresentable, Hashable, Sendable {
     public static let sendConfirmation = StatPage(rawValue: "send_confirmation")
     public static let sendTokenList = StatPage(rawValue: "send_token_list")
     public static let settings = StatPage(rawValue: "settings")
-    public static let stellarSecretKey = StatPage(rawValue: "stellar_secret_key")
     public static let subscription = StatPage(rawValue: "subscription")
     public static let swap = StatPage(rawValue: "swap")
     public static let switchWallet = StatPage(rawValue: "switch_wallet")
@@ -650,7 +649,6 @@ public enum StatEntity: String {
     case recoveryPhrase = "recovery_phrase"
     case session
     case status
-    case stellarSecretKey = "stellar_secret_key"
     case token
     case transactionId = "transaction_id"
     case wallet

@@ -1,18 +1,15 @@
 import EvmKit
 import HsExtensions
-import stellarsdk
 import TronKit
 
 enum SecretKeyKind {
     case evmPrivateKey
     case tronPrivateKey
-    case stellarSecretKey
 
     var title: String {
         switch self {
         case .evmPrivateKey: return "evm_private_key.title".localized
         case .tronPrivateKey: return "tron_private_key.title".localized
-        case .stellarSecretKey: return "stellar_secret_key.title".localized
         }
     }
 
@@ -20,7 +17,6 @@ enum SecretKeyKind {
         switch self {
         case .evmPrivateKey: return "evm_private_key.tap_to_show".localized
         case .tronPrivateKey: return "tron_private_key.tap_to_show".localized
-        case .stellarSecretKey: return "stellar_secret_key.tap_to_show".localized
         }
     }
 
@@ -28,7 +24,6 @@ enum SecretKeyKind {
         switch self {
         case .evmPrivateKey: return .evmPrivateKey
         case .tronPrivateKey: return .tronPrivateKey
-        case .stellarSecretKey: return .stellarSecretKey
         }
     }
 
@@ -36,7 +31,6 @@ enum SecretKeyKind {
         switch self {
         case .evmPrivateKey: return .evmPrivateKey
         case .tronPrivateKey: return .tronPrivateKey
-        case .stellarSecretKey: return .stellarSecretKey
         }
     }
 
@@ -68,17 +62,6 @@ enum SecretKeyKind {
                 return privateKey
             case let .trcPrivateKey(data):
                 return data.hs.hex
-            default: return nil
-            }
-        case .stellarSecretKey:
-            switch accountType {
-            case let .mnemonic(words, salt, _):
-                guard let keyPair = try? WalletUtils.createKeyPair(mnemonic: words.joined(separator: " "), passphrase: salt, index: 0) else {
-                    return nil
-                }
-                return keyPair.secretSeed
-            case let .stellarSecretKey(secretSeed):
-                return secretSeed
             default: return nil
             }
         }

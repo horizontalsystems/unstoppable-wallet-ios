@@ -6,8 +6,8 @@ struct StellarWalletTokenView: View {
 
     private let wallet: Wallet
 
-    init(wallet: Wallet, stellarKit: StellarKit.Kit, asset: Asset) {
-        _viewModel = StateObject(wrappedValue: StellarWalletTokenViewModel(stellarKit: stellarKit, asset: asset))
+    init(wallet: Wallet, stellarKit: StellarKit.Kit, asset: Asset, balanceHiddenManager: BalanceHiddenManager) {
+        _viewModel = StateObject(wrappedValue: StellarWalletTokenViewModel(stellarKit: stellarKit, asset: asset, balanceHiddenManager: balanceHiddenManager))
         self.wallet = wallet
     }
 
@@ -80,6 +80,6 @@ struct StellarWalletTokenView: View {
     private func lockedValue(lockInfo: StellarWalletTokenViewModel.LockInfo) -> WalletInfoView.ValueFormatStyle {
         viewModel.balanceHidden
             ? .hiddenAmount
-            : .fullAmount(.init(kind: .token(token: wallet.token), value: lockInfo.amount))
+            : .fullAmount(AppValue(token: wallet.token, value: lockInfo.amount))
     }
 }

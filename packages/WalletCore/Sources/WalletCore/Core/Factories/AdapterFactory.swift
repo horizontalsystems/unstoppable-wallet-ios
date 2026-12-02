@@ -4,7 +4,6 @@ import HsToolKit
 import MarketKit
 import RxRelay
 import RxSwift
-import StellarKit
 import ThorChainKit
 
 public class AdapterFactory {
@@ -17,7 +16,6 @@ public class AdapterFactory {
     private let thorChainKitManager: ThorChainKitManager
     private let mayaChainKitManager: ThorChainKitManager
     private let tonKitManager: TonKitManager
-    private let stellarKitManager: StellarKitManager
     private let zanoKitManager: ZanoKitManager
     private let registry: BlockchainRegistry
     private let restoreSettingsManager: RestoreSettingsManager
@@ -26,7 +24,7 @@ public class AdapterFactory {
     private let evmLabelManager: EvmLabelManager
 
     public convenience init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
-                            btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager,
+                            btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, tonKitManager: TonKitManager,
                             zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
                             spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
@@ -45,7 +43,6 @@ public class AdapterFactory {
                 network: .mayaMainnet
             ),
             tonKitManager: tonKitManager,
-            stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
@@ -56,7 +53,7 @@ public class AdapterFactory {
     }
 
     init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
-         btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager,
+         btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager, tonKitManager: TonKitManager,
          zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
          spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
@@ -69,7 +66,6 @@ public class AdapterFactory {
         self.thorChainKitManager = thorChainKitManager
         self.mayaChainKitManager = mayaChainKitManager
         self.tonKitManager = tonKitManager
-        self.stellarKitManager = stellarKitManager
         self.zanoKitManager = zanoKitManager
         self.registry = registry
         self.restoreSettingsManager = restoreSettingsManager
@@ -221,16 +217,6 @@ extension AdapterFactory {
         return nil
     }
 
-    func stellarTransactionAdapter(transactionSource: TransactionSource) -> ITransactionsAdapter? {
-        let query = TokenQuery(blockchainType: .stellar, tokenType: .native)
-
-        if let stellarKit = stellarKitManager.stellarKit, let baseToken = try? coinManager.token(query: query) {
-            return StellarTransactionAdapter(stellarKit: stellarKit, source: transactionSource, baseToken: baseToken, coinManager: coinManager, spamWrapper: spamWrapper)
-        }
-
-        return nil
-    }
-
     func adapter(wallet: Wallet) -> IAdapter? {
         if let capability = registry.adapterCapability(for: wallet.token.blockchain.type) {
             return capability.adapter(wallet: wallet)
@@ -315,16 +301,6 @@ extension AdapterFactory {
                 let tonKit = try tonKitManager.tonKit(account: wallet.account)
                 return try JettonAdapter(tonKit: tonKit, address: address)
             } catch {}
-
-        case (.native, .stellar):
-            if let stellarKit = try? stellarKitManager.stellarKit(account: wallet.account) {
-                return StellarAdapter(stellarKit: stellarKit, asset: .native)
-            }
-
-        case let (.stellar(code, issuer), .stellar):
-            if let stellarKit = try? stellarKitManager.stellarKit(account: wallet.account) {
-                return StellarAdapter(stellarKit: stellarKit, asset: .asset(code: code, issuer: issuer))
-            }
 
         default: ()
         }

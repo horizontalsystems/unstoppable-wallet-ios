@@ -5,8 +5,8 @@ import stellarsdk
 
 class StellarSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .stellar(data, token, memo) = sendData else { return nil }
-        return instance(data: data, token: token, memo: memo)
+        guard let payload = sendData.stellarPayload else { return nil }
+        return instance(data: payload.data, token: payload.token, memo: payload.memo)
     }
 
     private let stellarKit: StellarKit.Kit
@@ -200,20 +200,10 @@ extension StellarSendHandler {
 }
 
 extension StellarSendHandler {
-    enum SendError: Error {
-        case invalidAmount
-        case invalidData
-    }
-
-    enum TransactionError: Error {
-        case insufficientStellarBalance(balance: Decimal)
-        case noTrustline
-    }
-}
-
-extension StellarSendHandler {
     static func instance(data: StellarSendData, token: Token, memo: String?) -> StellarSendHandler? {
-        guard let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: .stellar, tokenType: .native)), let stellarKit = Core.shared.stellarKitManager.stellarKit, let account = Core.shared.accountManager.activeAccount, let keyPair = try? StellarKitManager.keyPair(accountType: account.type) else {
+        let plugin = StellarPlugin.shared
+
+        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .stellar, tokenType: .native)), let stellarKit = plugin.kitManager.stellarKit, let account = plugin.accountManager.activeAccount, let keyPair = try? StellarKitManager.keyPair(accountType: account.type) else {
             return nil
         }
 

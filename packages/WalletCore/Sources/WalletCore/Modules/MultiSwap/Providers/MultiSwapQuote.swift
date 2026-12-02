@@ -1,5 +1,4 @@
 import Foundation
-import StellarKit
 
 /// One route of a quote round. `id` is the venue id the backend served it under and is handed back to
 /// the provider for the preview; `venue` is the synced provider row (or a placeholder for an unknown id).
@@ -12,8 +11,8 @@ public class MultiSwapQuote {
     public let zcashAddressRules: USwapMultiSwapApi.ZcashAddressRules?
     /// Present only when the route has an AML address precheck
     public let amlProviderId: String?
-    /// Set when the buy token is a Stellar classic asset the account holds no trustline for
-    var activationAsset: StellarKit.Asset?
+    /// Set when the buy token's chain needs it activated on the account first (a Stellar trustline)
+    var activation: SwapActivation?
 
     public init(
         id: String,
@@ -32,7 +31,7 @@ public class MultiSwapQuote {
     }
 
     var customButtonState: MultiSwapButtonState? {
-        activationAsset.map { StellarActivationHelper.buttonState(asset: $0) }
+        activation.map { MultiSwapButtonState(title: $0.title, preSwapStep: $0.step) }
     }
 
     func cautions() -> [CautionNew] {

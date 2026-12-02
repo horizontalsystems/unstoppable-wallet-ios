@@ -21,7 +21,6 @@ public class AppManager {
     private let balanceHiddenManager: BalanceHiddenManager
     private let statManager: StatManager
     private let tonKitManager: TonKitManager
-    private let stellarKitManager: StellarKitManager
     private let registry: BlockchainRegistry
     private let swapHistoryManager: SwapHistoryManager
     private let moneroNodeManager: MoneroNodeManager
@@ -43,7 +42,7 @@ public class AppManager {
          logRecordManager: LogRecordManager, deeplinkStorage: DeeplinkStorage,
          evmLabelManager: EvmLabelManager, balanceHiddenManager: BalanceHiddenManager, statManager: StatManager,
          tonKitManager: TonKitManager,
-         stellarKitManager: StellarKitManager, registry: BlockchainRegistry,
+         registry: BlockchainRegistry,
          swapHistoryManager: SwapHistoryManager, moneroNodeManager: MoneroNodeManager, zcashNodeAutoSelector: NodeAutoSelector)
     {
         self.widgetRefresher = widgetRefresher
@@ -63,7 +62,6 @@ public class AppManager {
         self.balanceHiddenManager = balanceHiddenManager
         self.statManager = statManager
         self.tonKitManager = tonKitManager
-        self.stellarKitManager = stellarKitManager
         self.registry = registry
         self.swapHistoryManager = swapHistoryManager
         self.moneroNodeManager = moneroNodeManager
@@ -134,7 +132,6 @@ public extension AppManager {
         balanceHiddenManager.didEnterBackground()
 
         tonKitManager.tonKit?.stopListener()
-        stellarKitManager.stellarKit?.stopListener()
         registry.lifecycleCapabilities.forEach { $0.didEnterBackground() }
     }
 
@@ -150,7 +147,6 @@ public extension AppManager {
         statManager.sendStats()
 
         tonKitManager.tonKit?.startListener()
-        stellarKitManager.stellarKit?.startListener()
         registry.lifecycleCapabilities.forEach { $0.willEnterForeground() }
 
         AppStateManager.instance.syncIfRequired()

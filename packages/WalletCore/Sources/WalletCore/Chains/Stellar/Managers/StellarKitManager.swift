@@ -1,25 +1,25 @@
 import Combine
 import Foundation
-import HdWalletKit
 import MarketKit
 import StellarKit
 import stellarsdk
 
-public class StellarKitManager {
+class StellarKitManager {
     private let restoreStateManager: RestoreStateManager
-    private let marketKit: MarketKit.Kit
     private let walletManager: WalletManager
+    private let autoEnableTokensOnReceive: Bool
     private var addedAssetCancellable: AnyCancellable?
 
     private weak var _stellarKit: StellarKit.Kit?
     private var currentAccount: Account?
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).stellar-kit-manager", qos: .userInitiated)
+    private let queue: DispatchQueue
 
-    public init(restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager) {
+    init(restoreStateManager: RestoreStateManager, walletManager: WalletManager, appLabel: String, autoEnableTokensOnReceive: Bool) {
         self.restoreStateManager = restoreStateManager
         self.walletManager = walletManager
-        self.marketKit = marketKit
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        queue = DispatchQueue(label: "\(appLabel).stellar-kit-manager", qos: .userInitiated)
     }
 
     private func _stellarKit(account: Account) throws -> StellarKit.Kit {
@@ -67,7 +67,7 @@ public class StellarKitManager {
     private func handle(assets: [StellarKit.Asset], account: Account) {
         // print("HANDLE ASSETS: \(assets.map(\.code))")
 
-        guard Core.shared.config.autoEnableTokensOnReceive, !assets.isEmpty else {
+        guard autoEnableTokensOnReceive, !assets.isEmpty else {
             return
         }
 
@@ -103,10 +103,6 @@ extension StellarKitManager {
     func stellarKit(account: Account) throws -> StellarKit.Kit {
         try queue.sync { try _stellarKit(account: account) }
     }
-
-    var blockchain: Blockchain? {
-        try? marketKit.blockchain(uid: BlockchainType.stellar.uid)
-    }
 }
 
 extension StellarKitManager {
@@ -118,6 +114,21 @@ extension StellarKitManager {
             return try KeyPair(secretSeed: secretSeed)
         default:
             throw AdapterError.unsupportedAccount
+        }
+    }
+
+    /// The secret seed the Private Keys screen shows; nil for an account that holds none.
+    static func secretSeed(accountType: AccountType) -> String? {
+        switch accountType {
+        case let .mnemonic(words, salt, _):
+            guard let keyPair = try? WalletUtils.createKeyPair(mnemonic: words.joined(separator: " "), passphrase: salt, index: 0) else {
+                return nil
+            }
+            return keyPair.secretSeed
+        case let .stellarSecretKey(secretSeed):
+            return secretSeed
+        default:
+            return nil
         }
     }
 

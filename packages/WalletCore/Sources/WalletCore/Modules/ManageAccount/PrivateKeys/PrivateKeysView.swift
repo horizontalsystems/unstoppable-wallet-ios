@@ -35,13 +35,6 @@ struct PrivateKeysView: View {
                     }
                 }
 
-                if viewModel.showStellarSecretKey {
-                    option(title: "private_keys.stellar_secret_key".localized, description: "private_keys.stellar_secret_key.description".localized) {
-                        SecretKeyView(kind: .stellarSecretKey, accountType: viewModel.accountType)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .stellarSecretKey)) }
-                    }
-                }
-
                 if viewModel.showBip32RootKey {
                     option(title: "private_keys.bip32_root_key".localized, description: "private_keys.bip32_root_key.description".localized) {
                         ExtendedKeyView(mode: .bip32RootKey, accountType: viewModel.accountType)

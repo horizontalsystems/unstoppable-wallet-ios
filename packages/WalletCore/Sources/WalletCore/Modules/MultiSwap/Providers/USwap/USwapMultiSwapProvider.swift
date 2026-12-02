@@ -114,7 +114,7 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
                         let quote = try await rateQuoteFactory.build(
                             input: .init(tokenIn: tokenIn, tokenOut: tokenOut, amountIn: amountIn, response: route, venue: venue)
                         )
-                        quote.activationAsset = StellarActivationHelper.activationRequiredAsset(tokenOut: tokenOut)
+                        quote.activation = Core.instance?.registry.swapCapability(for: tokenOut.blockchainType)?.swapActivation(tokenOut: tokenOut)
                         return (index, quote)
                     } catch {
                         print("QUOTE BUILD ERROR: \(venue.id): \(error)")
@@ -504,7 +504,7 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
         isPresented: Binding<Bool>,
         onSuccess: @escaping () -> Void
     ) -> AnyView {
-        if let view = StellarActivationHelper.preSwapView(step: step, tokenOut: tokenOut, isPresented: isPresented, onSuccess: onSuccess) {
+        if let view = Core.instance?.registry.swapCapability(for: tokenOut.blockchainType)?.preSwapView(step: step, tokenOut: tokenOut, isPresented: isPresented, onSuccess: onSuccess) {
             return view
         }
 
@@ -955,7 +955,6 @@ extension USwapMultiSwapProvider {
         case amlCheckUnprocessed
         case noZcashAdapter
         case noTonAdapter
-        case noStellarAdapter
         case noMoneroAdapter
         case noZanoAdapter
         case noTronAdapter

@@ -1,9 +1,7 @@
-import BigInt
 import Combine
 import Foundation
 import RxSwift
 import StellarKit
-import stellarsdk
 
 class StellarAdapter {
     static let maxValue = Decimal(Int64.max) / 10_000_000
@@ -27,7 +25,6 @@ class StellarAdapter {
         }
     }
 
-    private let transactionRecordsSubject = PublishSubject<[TonTransactionRecord]>()
     private let receiveAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
 
     init?(stellarKit: StellarKit.Kit, asset: StellarKit.Asset) {
