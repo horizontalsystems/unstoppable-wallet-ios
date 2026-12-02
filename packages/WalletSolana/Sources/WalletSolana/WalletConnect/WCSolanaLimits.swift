@@ -1,5 +1,4 @@
 import Foundation
-import WalletCore
 
 /// Resource-exhaustion guards for untrusted dApp requests (mirrors Android WCSolanaHelper): a request is
 /// size- and count-bounded BEFORE any base64/base58 decode or signing, so a malicious dApp can't drive
