@@ -6,7 +6,6 @@ import Foundation
 import HdWalletKit
 import Hodler
 import HsToolKit
-import XrpKit
 
 // use convertedError to convert user relevant errors from kits to show them localized in UI
 // localize converted error via AppError
@@ -92,12 +91,6 @@ extension HodlerPluginError: ConvertibleError {
 extension BitcoinCoreErrors.AddressConversionErrors: ConvertibleError {
     public var convertedError: Error {
         AppError.addressInvalid
-    }
-}
-
-extension XrpKit.NoEndpointAvailable: ConvertibleError {
-    public var convertedError: Error {
-        underlying?.isNoConnection == true ? AppError.noConnection : self
     }
 }
 
