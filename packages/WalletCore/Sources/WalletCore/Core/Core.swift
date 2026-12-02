@@ -112,7 +112,6 @@ public class Core {
     let moneroNodeManager: MoneroNodeManager
     let zanoNodeManager: ZanoNodeManager
     let zcashNodeManager: ZcashNodeManager
-    let xrpNodeManager: XrpNodeManager
     let zcashNodeAutoSelector: NodeAutoSelector
     private let zcashNodeUpdateSignalProvider: ZcashNodeUpdateSignalProvider
     let thorChainEndpointManager: ThorChainEndpointManager
@@ -126,7 +125,6 @@ public class Core {
     let zanoKitManager: ZanoKitManager
     let solanaRpcSourceManager: SolanaRpcSourceManager
     let solanaKitManager: SolanaKitManager
-    let xrpKitManager: XrpKitManager
 
     let restoreSettingsManager: RestoreSettingsManager
     let predefinedBlockchainService: PredefinedBlockchainService
@@ -284,8 +282,6 @@ public class Core {
         let zcashNodeStorage = ZcashNodeStorage(dbPool: dbPool)
         zcashNodeManager = ZcashNodeManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, zcashNodeStorage: zcashNodeStorage)
 
-        xrpNodeManager = XrpNodeManager(blockchainSettingsStorage: blockchainSettingsStorage)
-
         let restoreStateStorage = RestoreStateStorage(dbPool: dbPool)
         restoreStateManager = RestoreStateManager(storage: restoreStateStorage)
 
@@ -327,8 +323,6 @@ public class Core {
             walletManager: walletManager
         )
 
-        xrpKitManager = XrpKitManager(restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager, nodeManager: xrpNodeManager, testNetManager: testNetManager)
-
         let restoreSettingsStorage = RestoreSettingsStorage(dbPool: dbPool)
         restoreSettingsManager = RestoreSettingsManager(storage: restoreSettingsStorage)
 
@@ -363,7 +357,8 @@ public class Core {
             networkManager: networkManager,
             userDefaultsStorage: userDefaultsStorage,
             logger: logger,
-            reachabilityManager: reachabilityManager
+            reachabilityManager: reachabilityManager,
+            balanceHiddenManager: balanceHiddenManager
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry
@@ -381,7 +376,6 @@ public class Core {
             stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
             solanaKitManager: solanaKitManager,
-            xrpKitManager: xrpKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
             coinManager: coinManager,
@@ -397,7 +391,6 @@ public class Core {
             stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
             solanaKitManager: solanaKitManager,
-            xrpKitManager: xrpKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
             moneroNodeManager: moneroNodeManager,
@@ -529,7 +522,6 @@ public class Core {
             tonKitManager: tonKitManager,
             stellarKitManager: stellarKitManager,
             solanaKitManager: solanaKitManager,
-            xrpKitManager: xrpKitManager,
             registry: registry,
             swapHistoryManager: swapHistoryManager,
             moneroNodeManager: moneroNodeManager,

@@ -5,7 +5,6 @@ import HdWalletKit
 import MarketKit
 import ThorChainKit
 import TronKit
-import XrpKit
 
 /// The whole backup-file format of an account lives here, mirroring Android's BackupLocalModule:
 /// type names (AccountType.Abstract raw values), the bytes each type is written as, and the parsing
@@ -108,9 +107,9 @@ extension AccountTypeBackupCodec {
         case .stellarAccount:
             return Decoded(.stellarAccount(accountId: string))
         case .xrpAddress:
-            // Android stores an X-address verbatim; the account is the classic address behind it,
-            // as WatchViewModel does when the same address is added by hand
-            return Decoded(.xrpAddress(address: XrpKit.Kit.decode(xAddress: string)?.classicAddress ?? string))
+            // Android stores an X-address verbatim; the account is the classic address behind it, read by the
+            // plugin's watch rule as when the same address is added by hand. With no XRP plugin it is kept as stored.
+            return Decoded(pluginWatchAccountType(blockchainType: .xrp, address: string) ?? .xrpAddress(address: string))
         case .nearAddress:
             return Decoded(.nearAddress(address: string))
         case .thorChainAddress:
@@ -132,6 +131,11 @@ extension AccountTypeBackupCodec {
 
             return Decoded(.moneroMnemonic(words: words, passphrase: passphrase))
         }
+    }
+
+    /// The watch account the registered plugin of `blockchainType` reads `address` as; nil when there is none.
+    private static func pluginWatchAccountType(blockchainType: BlockchainType, address: String) -> AccountType? {
+        try? Core.instance?.registry.accountCapability(for: blockchainType)?.watchAccountType(address: Address(raw: address, blockchainType: blockchainType))
     }
 
     private static func btcAddress(string: String) -> Decoded? {

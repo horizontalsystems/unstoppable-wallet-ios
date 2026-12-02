@@ -3,41 +3,41 @@ import Testing
 
 /// The XRP deposit identifier (Android `XrpDestinationTagTest`). Every case here is a way to lose
 /// a deposit: a tag dropped, or a tag truncated into somebody else's order.
-struct XrpDestinationTagTests {
+struct DestinationTagTests {
     @Test func wholeNumberWithinTheFieldIsATag() {
-        #expect(XrpDestinationTag.parse("0") == 0)
-        #expect(XrpDestinationTag.parse("123456") == 123_456)
-        #expect(XrpDestinationTag.parse("4294967295") == XrpDestinationTag.max)
+        #expect(DestinationTag.parse("0") == 0)
+        #expect(DestinationTag.parse("123456") == 123_456)
+        #expect(DestinationTag.parse("4294967295") == DestinationTag.max)
     }
 
     @Test func surroundingWhitespaceIsTrimmed() {
-        #expect(XrpDestinationTag.parse(" 123456 ") == 123_456)
-        #expect(XrpDestinationTag.parse("\n42\t") == 42)
+        #expect(DestinationTag.parse(" 123456 ") == 123_456)
+        #expect(DestinationTag.parse("\n42\t") == 42)
     }
 
     @Test func anythingTheFieldCannotHoldIsNotATag() {
-        #expect(XrpDestinationTag.parse("4294967296") == nil)
-        #expect(XrpDestinationTag.parse("-1") == nil)
-        #expect(XrpDestinationTag.parse("1.5") == nil)
-        #expect(XrpDestinationTag.parse("1e3") == nil)
-        #expect(XrpDestinationTag.parse("1,234") == nil)
-        #expect(XrpDestinationTag.parse("0x10") == nil)
-        #expect(XrpDestinationTag.parse("abc") == nil)
+        #expect(DestinationTag.parse("4294967296") == nil)
+        #expect(DestinationTag.parse("-1") == nil)
+        #expect(DestinationTag.parse("1.5") == nil)
+        #expect(DestinationTag.parse("1e3") == nil)
+        #expect(DestinationTag.parse("1,234") == nil)
+        #expect(DestinationTag.parse("0x10") == nil)
+        #expect(DestinationTag.parse("abc") == nil)
     }
 
     @Test func emptyInputIsNotATag() {
-        #expect(XrpDestinationTag.parse("") == nil)
-        #expect(XrpDestinationTag.parse("   ") == nil)
+        #expect(DestinationTag.parse("") == nil)
+        #expect(DestinationTag.parse("   ") == nil)
     }
 
     /// Digits the ledger cannot hold either: the field is decimal, not any numeric script
     @Test func nonAsciiDigitsAreNotATag() {
-        #expect(XrpDestinationTag.parse("１２３") == nil)
-        #expect(XrpDestinationTag.parse("٤٢") == nil)
+        #expect(DestinationTag.parse("１２３") == nil)
+        #expect(DestinationTag.parse("٤٢") == nil)
     }
 }
 
-/// Resolving the swap route's attachment into the tag (Android `XrpDestinationTagTest`, the
+/// Resolving the swap route's attachment into the tag (Android `DestinationTagTest`, the
 /// resolution half). Each failure here is a deposit the provider could not match.
 struct XrpSwapAttachmentTests {
     private func resolve(_ attachment: USwapMultiSwapApi.Attachment?) throws -> UInt32? {
@@ -47,7 +47,7 @@ struct XrpSwapAttachmentTests {
     @Test func numericDestinationTagResolves() throws {
         #expect(try resolve(.destinationTag("99")) == 99)
         #expect(try resolve(.destinationTag("0")) == 0)
-        #expect(try resolve(.destinationTag("4294967295")) == XrpDestinationTag.max)
+        #expect(try resolve(.destinationTag("4294967295")) == DestinationTag.max)
     }
 
     @Test func noAttachmentMeansCreditedByAddressAlone() throws {

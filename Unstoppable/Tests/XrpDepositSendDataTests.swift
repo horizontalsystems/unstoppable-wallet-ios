@@ -56,11 +56,11 @@ extension XrpDepositSendDataTests {
     private static func payment(depositAddress: String, attachment: USwapMultiSwapApi.Attachment?) throws -> (amount: Decimal, address: String, tag: UInt32?) {
         let sendData = try XrpSendHelper.depositSendData(token: xrpToken, amount: 25, depositAddress: depositAddress, attachment: attachment)
 
-        guard case let .xrp(_, data, destinationTag) = sendData, case let .payment(amount, address) = data else {
+        guard let payload = sendData.xrpPayload, case let .payment(amount, address) = payload.data else {
             Issue.record("expected an XRP payment, got \(sendData)")
             return (0, "", nil)
         }
 
-        return (amount, address, destinationTag)
+        return (amount, address, payload.destinationTag)
     }
 }

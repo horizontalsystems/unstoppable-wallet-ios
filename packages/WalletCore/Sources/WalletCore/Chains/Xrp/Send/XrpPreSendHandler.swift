@@ -15,7 +15,7 @@ import XrpKit
 /// ledger burns, not the amount. Memo size is enforced by the kit.
 class XrpPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ISendXrpAdapter & IBalanceAdapter else { return nil }
+        guard let adapter = XrpPlugin.shared.adapterManager.adapter(for: wallet) as? ISendXrpAdapter & IBalanceAdapter else { return nil }
         return XrpPreSendHandler(token: wallet.token, adapter: adapter, address: address?.address)
     }
 
@@ -220,7 +220,7 @@ extension XrpPreSendHandler: IPreSendHandler {
             let input = destinationTagInput.trimmingCharacters(in: .whitespacesAndNewlines)
             if input.isEmpty {
                 tag = nil
-            } else if let parsed = XrpDestinationTag.parse(input) {
+            } else if let parsed = DestinationTag.parse(input) {
                 tag = parsed
             } else {
                 return invalid("send.xrp.destination_tag.invalid".localized, title: "send.xrp.destination_tag".localized)

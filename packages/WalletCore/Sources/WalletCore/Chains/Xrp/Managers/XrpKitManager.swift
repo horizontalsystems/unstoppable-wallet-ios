@@ -2,16 +2,15 @@ import Combine
 import Foundation
 import HdWalletKit
 import MarketKit
-import RxRelay
-import RxSwift
 import XrpKit
 
-public class XrpKitManager {
+class XrpKitManager {
     private let restoreStateManager: RestoreStateManager
     private let marketKit: MarketKit.Kit
     private let walletManager: WalletManager
     private let nodeManager: XrpNodeManager
     private let testNetManager: TestNetManager
+    private let autoEnableTokensOnReceive: Bool
 
     private var trustLinesCancellable: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
@@ -19,15 +18,20 @@ public class XrpKitManager {
     private weak var _xrpKit: XrpKit.Kit?
     private var currentAccount: Account?
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).xrp-kit-manager", qos: .userInitiated)
-    private let kitStoppedRelay = PublishRelay<Void>()
+    private let queue: DispatchQueue
+    private let kitStoppedSubject = PassthroughSubject<Void, Never>()
 
-    public init(restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager, nodeManager: XrpNodeManager, testNetManager: TestNetManager) {
+    init(
+        restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager, nodeManager: XrpNodeManager, testNetManager: TestNetManager,
+        appLabel: String, autoEnableTokensOnReceive: Bool
+    ) {
         self.restoreStateManager = restoreStateManager
         self.marketKit = marketKit
         self.walletManager = walletManager
         self.nodeManager = nodeManager
         self.testNetManager = testNetManager
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        queue = DispatchQueue(label: "\(appLabel).xrp-kit-manager", qos: .userInitiated)
 
         nodeManager.nodeUpdatedPublisher
             .receive(on: DispatchQueue.global(qos: .userInitiated))
@@ -47,7 +51,7 @@ public class XrpKitManager {
     }
 
     /// Drop the kit so the next adapter build reaches the new node or network (SolanaKitManager
-    /// `handleRpcSourceUpdate`); AdapterManager recreates the adapters on the relay.
+    /// `handleRpcSourceUpdate`); AdapterManager recreates the adapters on the signal.
     private func dropKit() {
         queue.async { [weak self] in
             guard let self else { return }
@@ -56,7 +60,7 @@ public class XrpKitManager {
             currentAccount = nil
             trustLinesCancellable?.cancel()
             trustLinesCancellable = nil
-            kitStoppedRelay.accept(())
+            kitStoppedSubject.send()
         }
     }
 
@@ -106,7 +110,7 @@ public class XrpKitManager {
     }
 
     private func handle(trustLines: [TrustLine], account: Account) {
-        guard Core.shared.config.autoEnableTokensOnReceive else {
+        guard autoEnableTokensOnReceive else {
             return
         }
 
@@ -146,7 +150,7 @@ extension XrpKitManager {
 
     /// One source of truth for callers that have no manager at hand (send handlers, swap builder).
     static var network: XrpKit.Network {
-        Core.shared.xrpKitManager.network
+        XrpPlugin.shared.kitManager.network
     }
 
     var xrpKit: XrpKit.Kit? {
@@ -157,8 +161,8 @@ extension XrpKitManager {
         try queue.sync { try _xrpKit(account: account) }
     }
 
-    var kitStoppedObservable: Observable<Void> {
-        kitStoppedRelay.asObservable()
+    var kitStoppedPublisher: AnyPublisher<Void, Never> {
+        kitStoppedSubject.eraseToAnyPublisher()
     }
 
     var blockchain: Blockchain? {

@@ -15,7 +15,7 @@ final class USwapXrpFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? ISendXrpAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noXrpAdapter
+            throw XrpSwapQuoteError.noXrpAdapter
         }
         guard let deposit = input.deposit else {
             throw USwapMultiSwapProvider.SwapError.noTransactionData

@@ -116,9 +116,7 @@ enum AddressParserFactory {
             }
 
             return handlers
-        case .xrp:
-            return [XrpAddressParserItem()]
-        case .near, .unsupported: return []
+        case .xrp, .near, .unsupported: return []
         }
     }
 

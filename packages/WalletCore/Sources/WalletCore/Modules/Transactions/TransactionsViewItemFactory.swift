@@ -510,32 +510,6 @@ class TransactionsViewItemFactory {
                     completedSubtitle = type
                 }
 
-            case let record as XrpTransactionRecord:
-                switch record.type {
-                case let .send(value, to, sentToSelf):
-                    kind = sendKind(sentToSelf: sentToSelf)
-                    tokens = [token(value: value)]
-                    completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
-                    primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
-                    secondaryValue = fiatValue
-                case let .receive(value, from):
-                    kind = .receive
-                    tokens = [token(value: value)]
-                    completedSubtitle = "transactions.from".localized(mapped(address: from, blockchainType: blockchainType))
-                    primaryValue = incomingValue(value)
-                    secondaryValue = fiatValue
-                case let .trustSet(value, issuer):
-                    kind = .contract(direction: nil)
-                    tokens = [token(value: value)]
-                    completedSubtitle = mapped(address: issuer, blockchainType: blockchainType)
-                    // the default limit means "no cap", as the Stellar unlimited trustline
-                    (primaryValue, secondaryValue) = allowanceValues(value: value, currencyValue: item.currencyValue)
-                case let .unsupported(type):
-                    kind = .contract(direction: nil)
-                    tokens = [chainToken(source: record.source, text: "transactions.xrp_transaction.title".localized)]
-                    completedSubtitle = type
-                }
-
             case let record as ZcashShieldingTransactionRecord:
                 switch record.direction {
                 case .shield:

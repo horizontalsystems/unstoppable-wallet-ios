@@ -24,8 +24,6 @@ public enum SendData {
     case ton(token: Token, amount: Decimal, address: FriendlyAddress, memo: String?)
     case stellar(data: StellarSendData, token: Token, memo: String?)
     case solana(token: Token, amount: Decimal, address: String, memo: String?)
-    /// address is the classic r-address; an X-address is resolved by the pre-send handler, its tag lands in destinationTag
-    case xrp(token: Token, data: XrpSendData, destinationTag: UInt32?)
     /// A chain plugin's send: the plugin's send handler matches its own payload type.
     case chain(any ChainSendPayload)
     // recipientHolder: external delivery address entered before confirmation when the account

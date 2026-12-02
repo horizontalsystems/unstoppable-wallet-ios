@@ -21,7 +21,7 @@ struct StandardPreSendTabView: View {
 
     @ViewBuilder private func destinationTagView(state: DestinationTagState, focus: FocusState<PreSendFocusField?>.Binding) -> some View {
         let input = viewModel.destinationTag.trimmingCharacters(in: .whitespacesAndNewlines)
-        let invalid = !input.isEmpty && XrpDestinationTag.parse(input) == nil
+        let invalid = !input.isEmpty && DestinationTag.parse(input) == nil
         let infoText = invalid ? "send.xrp.destination_tag.invalid".localized : "send.xrp.destination_tag.info".localized
         let infoTextColorStyle: ColorStyle = invalid ? .red : (state == .required ? .warning : .secondary)
 

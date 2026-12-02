@@ -27,6 +27,7 @@ public final class PluginContext {
     /// or raw transaction payloads.
     public let logger: Logger
     public let reachabilityManager: ReachabilityManager
+    public let balanceHiddenManager: BalanceHiddenManager
 
     private weak var attachedAdapterManager: AdapterManager?
 
@@ -34,7 +35,7 @@ public final class PluginContext {
         marketKit: MarketKit.Kit, walletManager: WalletManager, coinManager: CoinManager, accountManager: AccountManager, restoreStateManager: RestoreStateManager,
         restoreSettingsManager: RestoreSettingsManager, testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage,
         spamWrapper: SpamWrapper, autoEnableTokensOnReceive: Bool, appLabel: String, dbPool: DatabasePool, networkManager: NetworkManager,
-        userDefaultsStorage: UserDefaultsStorage, logger: Logger, reachabilityManager: ReachabilityManager
+        userDefaultsStorage: UserDefaultsStorage, logger: Logger, reachabilityManager: ReachabilityManager, balanceHiddenManager: BalanceHiddenManager
     ) {
         self.marketKit = marketKit
         self.walletManager = walletManager
@@ -52,6 +53,7 @@ public final class PluginContext {
         self.userDefaultsStorage = userDefaultsStorage
         self.logger = logger
         self.reachabilityManager = reachabilityManager
+        self.balanceHiddenManager = balanceHiddenManager
     }
 
     /// Not available inside `bootstrap(context:)`: `Core` creates the adapter manager after the plugins are

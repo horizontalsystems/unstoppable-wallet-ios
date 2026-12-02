@@ -19,7 +19,7 @@ class XrpSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let adapter = adapterManager.adapter(for: executable.token) as? ISendXrpAdapter else {
-            throw MultiSwapSendHandler.SendError.noXrpAdapter
+            throw XrpSwapError.noXrpAdapter
         }
 
         let signer = try XrpKitManager.signer(accountType: account.type)
@@ -41,6 +41,6 @@ extension XrpSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return XrpSwapBroadcaster(account: account, adapterManager: Core.shared.adapterManager)
+        return XrpSwapBroadcaster(account: account, adapterManager: XrpPlugin.shared.adapterManager)
     }
 }

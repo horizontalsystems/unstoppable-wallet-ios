@@ -20,7 +20,7 @@ class XrpNodeNetworkHandler: NodeNetworkHandlerProvider {
     }
 
     private let blockchain: Blockchain
-    private let nodeManager = Core.shared.xrpNodeManager
+    private let nodeManager = XrpPlugin.shared.nodeManager
 
     init(blockchain: Blockchain) {
         self.blockchain = blockchain

@@ -6,7 +6,7 @@ import Foundation
 /// folded into the memo-carrying chains: an exchange or swap provider reads the tag field, never
 /// an XRPL memo. One parser serves the send form, the pre-send handler and the deposit builders,
 /// so a value outside the field's range is refused everywhere rather than truncated somewhere.
-enum XrpDestinationTag {
+enum DestinationTag {
     static let max = UInt32.max
 
     /// The tag `value` denotes, or nil when it is not a whole number within the field's range.

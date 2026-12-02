@@ -7,7 +7,7 @@ import XrpKit
 /// not-activated state of the account, shown as the transaction-list status text (Android
 /// `XrpInactiveAccountWarning`); no popup, unlike Tron.
 class XrpWalletTokenViewModel: ObservableObject {
-    private let balanceHiddenManager = Core.shared.balanceHiddenManager
+    private let balanceHiddenManager = XrpPlugin.shared.balanceHiddenManager
     private let adapter: XrpAdapter
 
     private var cancellables = Set<AnyCancellable>()

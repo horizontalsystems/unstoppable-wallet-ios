@@ -4,8 +4,8 @@ import XrpKit
 
 class XrpSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .xrp(token, data, destinationTag) = sendData else { return nil }
-        return instance(token: token, data: data, destinationTag: destinationTag)
+        guard let payload = sendData.xrpPayload else { return nil }
+        return instance(token: payload.token, data: payload.data, destinationTag: payload.destinationTag)
     }
 
     private let signer: XrpKit.Signer
@@ -210,8 +210,8 @@ extension XrpSendHandler {
 
 extension XrpSendHandler {
     static func instance(token: Token, data: XrpSendData, destinationTag: UInt32?) -> XrpSendHandler? {
-        guard let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: .xrp, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ISendXrpAdapter & IBalanceAdapter,
-              let account = Core.shared.accountManager.activeAccount,
+        guard let baseToken = try? XrpPlugin.shared.coinManager.token(query: .init(blockchainType: .xrp, tokenType: .native)), let adapter = XrpPlugin.shared.adapterManager.adapter(for: token) as? ISendXrpAdapter & IBalanceAdapter,
+              let account = XrpPlugin.shared.accountManager.activeAccount,
               let signer = try? XrpKitManager.signer(accountType: account.type)
         else {
             return nil

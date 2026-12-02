@@ -7,7 +7,6 @@ import RxSwift
 import ThorChainKit
 import TronKit
 import UIKit
-import XrpKit
 
 class WatchViewModel: ObservableObject {
     private let accountManager = Core.shared.accountManager
@@ -199,9 +198,6 @@ class WatchViewModel: ObservableObject {
                     accountType = .solanaAddress(address: address.raw)
                 case .stellar:
                     accountType = .stellarAccount(accountId: address.raw)
-                case .xrp:
-                    // an X-address watches the account behind it; the tag is a payment detail, not an identity
-                    accountType = .xrpAddress(address: XrpKit.Kit.decode(xAddress: address.raw)?.classicAddress ?? address.raw)
                 case .thorChain:
                     // the parser passes the input through; an all-uppercase QR form must not become a second account
                     accountType = try .thorChainAddress(address: ThorChainKit.Address(address.raw, network: .mainnet).raw)
@@ -416,7 +412,6 @@ extension WatchViewModel {
         (600, [WatchParserEntry(blockchainType: .mayaChain, withEns: true)]),
         (700, [WatchParserEntry(blockchainType: .solana, withEns: true)]),
         (800, [WatchParserEntry(blockchainType: .stellar, withEns: true)]),
-        (900, [WatchParserEntry(blockchainType: .xrp, withEns: true)]),
         (1100, [WatchParserEntry(blockchainType: .monero, withEns: true)]),
     ]
 

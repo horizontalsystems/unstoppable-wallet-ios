@@ -92,9 +92,6 @@ class TransactionInfoService {
                     }
                 }
                 tokens.append(tx.fee?.token)
-            case let tx as XrpTransactionRecord:
-                tokens.append(tx.mainValue?.token)
-                tokens.append(tx.fee?.token)
             case let tx as StellarTransactionRecord:
                 for action in [tx.type] + tx.additionalActions {
                     switch action {

@@ -5,7 +5,6 @@ import MarketKit
 import RxRelay
 import RxSwift
 import ThorChainKit
-import XrpKit
 
 class BlockchainSettingsViewModel: ObservableObject {
     private let btcBlockchainManager: BtcBlockchainManager
@@ -14,7 +13,6 @@ class BlockchainSettingsViewModel: ObservableObject {
     private let moneroNodeManager: MoneroNodeManager
     private let zanoNodeManager: ZanoNodeManager
     private let zcashNodeManager: ZcashNodeManager
-    private let xrpNodeManager: XrpNodeManager
     private let registry: BlockchainRegistry
     private let thorChainEndpointManager: ThorChainEndpointManager
     private let mayaChainEndpointManager: ThorChainEndpointManager
@@ -28,14 +26,13 @@ class BlockchainSettingsViewModel: ObservableObject {
     @Published var thorChainItem: Item?
     @Published var mayaChainItem: Item?
 
-    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zanoNodeManager: ZanoNodeManager, zcashNodeManager: ZcashNodeManager, xrpNodeManager: XrpNodeManager, registry: BlockchainRegistry, thorChainEndpointManager: ThorChainEndpointManager, mayaChainEndpointManager: ThorChainEndpointManager, marketKit: MarketKit.Kit) {
+    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zanoNodeManager: ZanoNodeManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, thorChainEndpointManager: ThorChainEndpointManager, mayaChainEndpointManager: ThorChainEndpointManager, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
         self.moneroNodeManager = moneroNodeManager
         self.zanoNodeManager = zanoNodeManager
         self.zcashNodeManager = zcashNodeManager
-        self.xrpNodeManager = xrpNodeManager
         self.registry = registry
         self.thorChainEndpointManager = thorChainEndpointManager
         self.mayaChainEndpointManager = mayaChainEndpointManager
@@ -52,12 +49,6 @@ class BlockchainSettingsViewModel: ObservableObject {
         subscribe(MainScheduler.instance, disposeBag, moneroNodeManager.nodeObservable) { [weak self] _ in self?.syncBtcItems() }
         subscribe(MainScheduler.instance, disposeBag, zanoNodeManager.nodeObservable) { [weak self] _ in self?.syncBtcItems() }
         zcashNodeManager.nodeUpdatedPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.syncBtcItems()
-            }
-            .store(in: &cancellables)
-        xrpNodeManager.nodeUpdatedPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.syncBtcItems()
@@ -101,11 +92,6 @@ class BlockchainSettingsViewModel: ObservableObject {
         if let blockchain = try? marketKit.blockchain(uid: BlockchainType.zcash.uid) {
             let zcashNode = zcashNodeManager.node(blockchainType: .zcash)
             items.append(.init(blockchain: blockchain, type: .zcash(node: zcashNode)))
-        }
-
-        if let blockchain = try? marketKit.blockchain(uid: BlockchainType.xrp.uid) {
-            let xrpNode = xrpNodeManager.node(network: XrpKitManager.network)
-            items.append(.init(blockchain: blockchain, type: .xrp(node: xrpNode)))
         }
 
         for capability in registry.networkSettingsCapabilities {
@@ -171,7 +157,6 @@ extension BlockchainSettingsViewModel {
             case let .monero(node): return node.name
             case let .zano(node): return node.name
             case let .zcash(node): return node.name
-            case let .xrp(node): return node.name
             case let .plugin(item): return item.title
             case let .thorChain(endpointFamily): return endpointFamily.id
             }
@@ -184,7 +169,6 @@ extension BlockchainSettingsViewModel {
         case monero(node: MoneroNode)
         case zano(node: ZanoNode)
         case zcash(node: ZcashNode)
-        case xrp(node: XrpNode)
         case plugin(NetworkSettingsItem)
         case thorChain(endpointFamily: ThorChainKit.EndpointFamilyDescriptor)
     }

@@ -972,7 +972,7 @@ public extension USwapMultiSwapApi {
             case .none: return nil
             case let .some(.destinationTag(value)):
                 // the wire value is a string even when the server sends a JSON number
-                guard let tag = XrpDestinationTag.parse(value) else { throw AttachmentError.outOfRange }
+                guard let tag = DestinationTag.parse(value) else { throw AttachmentError.outOfRange }
                 return tag
             case .some: throw AttachmentError.unsupported
             }
