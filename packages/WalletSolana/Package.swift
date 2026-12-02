@@ -30,7 +30,6 @@ let package = Package(
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
                 .product(name: "ReownWalletKit", package: "reown-swift"),
                 .product(name: "RxSwift", package: "RxSwift"),
-                .product(name: "RxRelay", package: "RxSwift"),
                 .product(name: "SolanaKit", package: "solana-kit-ios"),
             ],
             resources: [
