@@ -34,12 +34,6 @@ class OutputTransactionFactory {
             // gives no correlation context
             return r.isContractCall ? [] : recipients
 
-        case let r as SolanaOutgoingTransactionRecord:
-            guard !r.sentToSelf, let to = r.to else {
-                return nil
-            }
-            return [to]
-
         case let r as ContractCallTransactionRecord:
             return r.outgoingEvents.map(\.address)
 
@@ -77,13 +71,6 @@ class OutputTransactionFactory {
                 default: return nil
                 }
             }
-
-        case let r as SolanaIncomingTransactionRecord:
-            return r.from.map { [$0] } ?? []
-
-        case let r as SolanaUnknownTransactionRecord:
-            let incoming = r.incomingTransfers.compactMap(\.address)
-            return incoming.isEmpty ? r.outgoingTransfers.compactMap(\.address) : incoming
 
         case let r as ExternalContractCallTransactionRecord:
             return sentElseReceived(outgoing: filterZeroPoisoningEvents(r.outgoingEvents), incoming: r.incomingEvents)

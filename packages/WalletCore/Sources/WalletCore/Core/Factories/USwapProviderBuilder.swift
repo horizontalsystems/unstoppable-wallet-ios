@@ -8,7 +8,6 @@ enum USwapProviderBuilder {
         let evmBlockchainManager: EvmBlockchainManager
         let tronKitManager: TronKitManager
         let accountManager: AccountManager
-        let solanaKitManager: SolanaKitManager
         let localStorage: LocalStorage
         let registry: BlockchainRegistry
     }
@@ -59,7 +58,6 @@ enum USwapProviderBuilder {
             USwapStellarFinalQuoteBuilder(adapterManager: adapterManager),
             USwapMoneroFinalQuoteBuilder(adapterManager: adapterManager),
             USwapZanoFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapSolanaFinalQuoteBuilder(adapterManager: adapterManager, solanaKitManager: dependencies.solanaKitManager),
             USwapThorChainFinalQuoteBuilder(adapterManager: adapterManager),
         ]
         let pluginBuilders = dependencies.registry.swapCapabilities.flatMap { $0.uSwapFinalQuoteBuilders(adapterManager: adapterManager) }

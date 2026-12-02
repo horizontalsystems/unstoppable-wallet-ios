@@ -875,64 +875,6 @@ class TransactionInfoViewItemFactory {
                     feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
                 }
 
-            case let record as SolanaIncomingTransactionRecord:
-                sections.append(.init(receiveSection(appValue: record.value, from: record.from, rates: item.rates, balanceHidden: balanceHidden)))
-
-            case let record as SolanaOutgoingTransactionRecord:
-                sections.append(.init(sendSection(appValue: record.value, to: record.to, rates: item.rates, sentToSelf: record.sentToSelf, balanceHidden: balanceHidden)))
-
-                if record.sentToSelf {
-                    sections.append(.init([.sentToSelf]))
-                }
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
-
-            case let record as SolanaSwapTransactionRecord:
-                var amountViewItems = [TransactionInfoModule.ViewItem]()
-
-                if let valueIn = record.valueIn {
-                    amountViewItems.append(amount(title: youPayString(status: status), subtitle: fullBadge(appValue: valueIn), appValue: valueIn, rate: _rate(valueIn.coin), type: type(appValue: valueIn, .outgoing), balanceHidden: balanceHidden))
-                }
-
-                if let valueOut = record.valueOut {
-                    amountViewItems.append(amount(title: youGetString(status: status), subtitle: fullBadge(appValue: valueOut), appValue: valueOut, rate: _rate(valueOut.coin), type: type(appValue: valueOut, .incoming), balanceHidden: balanceHidden))
-                }
-
-                if !amountViewItems.isEmpty {
-                    sections.append(.init(amountViewItems))
-                }
-
-                var serviceViewItems: [TransactionInfoModule.ViewItem] = [
-                    .service(value: record.exchangeName),
-                ]
-
-                if let valueIn = record.valueIn, let valueOut = record.valueOut {
-                    switch status {
-                    case .pending, .processing, .completed:
-                        if let priceString = priceString(valueIn: valueIn, valueOut: valueOut, coinPriceIn: _rate(valueIn.coin)) {
-                            serviceViewItems.append(.price(price: priceString))
-                        }
-                    default: ()
-                    }
-                }
-
-                sections.append(.init(serviceViewItems))
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
-
-            case let record as SolanaUnknownTransactionRecord:
-                for transfer in record.outgoingTransfers {
-                    sections.append(.init(sendSection(appValue: transfer.value, to: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
-                }
-
-                for transfer in record.incomingTransfers {
-                    sections.append(.init(receiveSection(appValue: transfer.value, from: transfer.address, rates: item.rates, balanceHidden: balanceHidden)))
-                }
-
             default: ()
             }
         }

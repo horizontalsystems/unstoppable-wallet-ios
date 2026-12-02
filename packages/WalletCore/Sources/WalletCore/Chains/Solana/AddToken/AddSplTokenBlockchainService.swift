@@ -6,10 +6,12 @@ import SolanaKit
 class AddSplTokenBlockchainService {
     private let blockchain: Blockchain
     private let networkManager: NetworkManager
+    private let jupiterApiKey: String?
 
-    init(blockchain: Blockchain, networkManager: NetworkManager) {
+    init(blockchain: Blockchain, networkManager: NetworkManager, jupiterApiKey: String?) {
         self.blockchain = blockchain
         self.networkManager = networkManager
+        self.jupiterApiKey = jupiterApiKey
     }
 }
 
@@ -40,7 +42,7 @@ extension AddSplTokenBlockchainService: IAddTokenBlockchainService {
         do {
             let info = try await SolanaKit.Kit.tokenInfo(
                 networkManager: networkManager,
-                apiKey: AppConfig.jupiterApiKey,
+                apiKey: jupiterApiKey,
                 mintAddress: reference
             )
 

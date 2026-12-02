@@ -435,7 +435,6 @@ extension MultiSwapSendHandler {
         case noZanoAdapter
         case noProposal
         case noActiveAccount
-        case noSolanaAdapter
         case noTonAdapter
 
         case unsupportedTokenIn

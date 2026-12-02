@@ -19,7 +19,6 @@ public class AdapterFactory {
     private let tonKitManager: TonKitManager
     private let stellarKitManager: StellarKitManager
     private let zanoKitManager: ZanoKitManager
-    private let solanaKitManager: SolanaKitManager
     private let registry: BlockchainRegistry
     private let restoreSettingsManager: RestoreSettingsManager
     private let coinManager: CoinManager
@@ -28,7 +27,7 @@ public class AdapterFactory {
 
     public convenience init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
                             btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager,
-                            zanoKitManager: ZanoKitManager, solanaKitManager: SolanaKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
+                            zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
                             spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
         self.init(
@@ -48,7 +47,6 @@ public class AdapterFactory {
             tonKitManager: tonKitManager,
             stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
-            solanaKitManager: solanaKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
             coinManager: coinManager,
@@ -59,7 +57,7 @@ public class AdapterFactory {
 
     init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
          btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager,
-         zanoKitManager: ZanoKitManager, solanaKitManager: SolanaKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
+         zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
          spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
         self.evmBlockchainManager = evmBlockchainManager
@@ -73,7 +71,6 @@ public class AdapterFactory {
         self.tonKitManager = tonKitManager
         self.stellarKitManager = stellarKitManager
         self.zanoKitManager = zanoKitManager
-        self.solanaKitManager = solanaKitManager
         self.registry = registry
         self.restoreSettingsManager = restoreSettingsManager
         self.coinManager = coinManager
@@ -234,16 +231,6 @@ extension AdapterFactory {
         return nil
     }
 
-    func solanaTransactionsAdapter(transactionSource: TransactionSource) -> ITransactionsAdapter? {
-        let query = TokenQuery(blockchainType: .solana, tokenType: .native)
-
-        if let solanaKit = solanaKitManager.solanaKit, let baseToken = try? coinManager.token(query: query) {
-            return SolanaTransactionsAdapter(solanaKit: solanaKit, source: transactionSource, baseToken: baseToken, coinManager: coinManager, spamWrapper: spamWrapper)
-        }
-
-        return nil
-    }
-
     func adapter(wallet: Wallet) -> IAdapter? {
         if let capability = registry.adapterCapability(for: wallet.token.blockchain.type) {
             return capability.adapter(wallet: wallet)
@@ -337,16 +324,6 @@ extension AdapterFactory {
         case let (.stellar(code, issuer), .stellar):
             if let stellarKit = try? stellarKitManager.stellarKit(account: wallet.account) {
                 return StellarAdapter(stellarKit: stellarKit, asset: .asset(code: code, issuer: issuer))
-            }
-
-        case (.native, .solana):
-            if let solanaKit = try? solanaKitManager.solanaKit(account: wallet.account) {
-                return SolanaAdapter(solanaKit: solanaKit)
-            }
-
-        case let (.spl(mintAddress), .solana):
-            if let solanaKit = try? solanaKitManager.solanaKit(account: wallet.account) {
-                return SplAdapter(solanaKit: solanaKit, mintAddress: mintAddress)
             }
 
         default: ()

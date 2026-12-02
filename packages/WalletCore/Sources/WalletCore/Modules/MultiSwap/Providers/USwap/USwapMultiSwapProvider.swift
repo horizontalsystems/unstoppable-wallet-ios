@@ -958,7 +958,6 @@ extension USwapMultiSwapProvider {
         case noStellarAdapter
         case noMoneroAdapter
         case noZanoAdapter
-        case noSolanaAdapter
         case noTronAdapter
         case noEvmAdapter
 

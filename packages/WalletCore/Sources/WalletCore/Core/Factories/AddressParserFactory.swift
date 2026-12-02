@@ -99,8 +99,6 @@ enum AddressParserFactory {
             }
 
             return handlers
-        case .solana:
-            return [SolanaAddressParserItem()]
         case .ton:
             return [TonAddressParserItem()]
         case .stellar:
@@ -116,7 +114,7 @@ enum AddressParserFactory {
             }
 
             return handlers
-        case .xrp, .near, .unsupported: return []
+        case .solana, .xrp, .near, .unsupported: return []
         }
     }
 

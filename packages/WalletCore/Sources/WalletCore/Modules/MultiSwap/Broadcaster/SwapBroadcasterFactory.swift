@@ -35,7 +35,6 @@ public extension SwapBroadcasterFactory {
         TronSwapBroadcaster.self,
         TonSwapBroadcaster.self,
         StellarSwapBroadcaster.self,
-        SolanaSwapBroadcaster.self,
         MoneroSwapBroadcaster.self,
         ZanoSwapBroadcaster.self,
         ThorChainSwapBroadcaster.self,

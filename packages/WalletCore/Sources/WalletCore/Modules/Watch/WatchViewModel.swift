@@ -194,8 +194,6 @@ class WatchViewModel: ObservableObject {
                     accountType = try .tronAddress(address: TronKit.Address(address: address.raw))
                 case .ton:
                     accountType = .tonAddress(address: address.raw)
-                case .solana:
-                    accountType = .solanaAddress(address: address.raw)
                 case .stellar:
                     accountType = .stellarAccount(accountId: address.raw)
                 case .thorChain:
@@ -406,11 +404,10 @@ extension WatchViewModel {
         (200, BtcBlockchainManager.blockchainTypes.map { WatchParserEntry(blockchainType: $0, withEns: false) }),
         (300, [WatchParserEntry(blockchainType: .tron, withEns: true)]),
         (400, [WatchParserEntry(blockchainType: .ton, withEns: true)]),
-        // bech32 with a checksum goes before Solana: its base58-to-32-bytes check alone accepts about
-        // one in twelve thor1/maya1 addresses (Android WatchAddressModule keeps Solana last too)
+        // bech32 with a checksum goes before Solana (700, its plugin): its base58-to-32-bytes check alone
+        // accepts about one in twelve thor1/maya1 addresses (Android WatchAddressModule keeps Solana last too)
         (500, [WatchParserEntry(blockchainType: .thorChain, withEns: true)]),
         (600, [WatchParserEntry(blockchainType: .mayaChain, withEns: true)]),
-        (700, [WatchParserEntry(blockchainType: .solana, withEns: true)]),
         (800, [WatchParserEntry(blockchainType: .stellar, withEns: true)]),
         (1100, [WatchParserEntry(blockchainType: .monero, withEns: true)]),
     ]

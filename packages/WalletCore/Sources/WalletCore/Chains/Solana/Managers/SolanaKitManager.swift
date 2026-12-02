@@ -2,15 +2,15 @@ import Combine
 import Foundation
 import HdWalletKit
 import MarketKit
-import RxRelay
 import RxSwift
 import SolanaKit
 
-public class SolanaKitManager {
+class SolanaKitManager {
     private let rpcSourceManager: SolanaRpcSourceManager
     private let restoreStateManager: RestoreStateManager
     private let marketKit: MarketKit.Kit
     private let walletManager: WalletManager
+    private let autoEnableTokensOnReceive: Bool
 
     private var tokenAccountCancellable: AnyCancellable?
     private let rpcSourceDisposeBag = DisposeBag()
@@ -18,14 +18,19 @@ public class SolanaKitManager {
     private weak var _solanaKit: SolanaKit.Kit?
     private var currentAccount: Account?
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).solana-kit-manager", qos: .userInitiated)
-    private let kitStoppedRelay = PublishRelay<Void>()
+    private let queue: DispatchQueue
+    private let kitStoppedSubject = PassthroughSubject<Void, Never>()
 
-    public init(rpcSourceManager: SolanaRpcSourceManager, restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager) {
+    init(
+        rpcSourceManager: SolanaRpcSourceManager, restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager, appLabel: String,
+        autoEnableTokensOnReceive: Bool
+    ) {
         self.rpcSourceManager = rpcSourceManager
         self.restoreStateManager = restoreStateManager
         self.marketKit = marketKit
         self.walletManager = walletManager
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        queue = DispatchQueue(label: "\(appLabel).solana-kit-manager", qos: .userInitiated)
 
         rpcSourceManager.rpcSourceObservable
             .observeOn(SerialDispatchQueueScheduler(qos: .userInitiated))
@@ -42,7 +47,7 @@ public class SolanaKitManager {
             currentAccount = nil
             tokenAccountCancellable?.cancel()
             tokenAccountCancellable = nil
-            kitStoppedRelay.accept(())
+            kitStoppedSubject.send(())
         }
     }
 
@@ -98,7 +103,7 @@ public class SolanaKitManager {
     }
 
     private func handle(tokenAccounts: [FullTokenAccount], account: Account) {
-        guard Core.shared.config.autoEnableTokensOnReceive, !tokenAccounts.isEmpty else {
+        guard autoEnableTokensOnReceive, !tokenAccounts.isEmpty else {
             return
         }
 
@@ -138,8 +143,8 @@ extension SolanaKitManager {
         try queue.sync { try _solanaKit(account: account) }
     }
 
-    var kitStoppedObservable: Observable<Void> {
-        kitStoppedRelay.asObservable()
+    var kitStoppedPublisher: AnyPublisher<Void, Never> {
+        kitStoppedSubject.eraseToAnyPublisher()
     }
 }
 

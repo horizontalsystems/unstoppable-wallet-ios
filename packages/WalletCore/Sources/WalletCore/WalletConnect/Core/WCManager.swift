@@ -96,7 +96,7 @@ class WCManager {
 }
 
 extension WCManager {
-    static func instance(dbPool: DatabasePool, evmBlockchainManager: EvmBlockchainManager, stellarKitManager: StellarKitManager, solanaKitManager: SolanaKitManager, registry: BlockchainRegistry, accountManager: AccountManager, coinManager: CoinManager, lockManager: LockManager, appManager: AppManager, securityManager: SecurityManager, networkManager: NetworkManager, logger: Logger) throws -> WCManager {
+    static func instance(dbPool: DatabasePool, evmBlockchainManager: EvmBlockchainManager, stellarKitManager: StellarKitManager, registry: BlockchainRegistry, accountManager: AccountManager, coinManager: CoinManager, lockManager: LockManager, appManager: AppManager, securityManager: SecurityManager, networkManager: NetworkManager, logger: Logger) throws -> WCManager {
         let logger = logger.scoped(with: "WC")
         let storage = try WCSessionStorage(dbPool: dbPool)
         let signClient = WCSignClient()
@@ -107,8 +107,6 @@ extension WCManager {
         parsers.register(WCEvmSignMessageParser())
         parsers.register(WCEvmWalletChainParser())
         parsers.register(WCStellarTransactionParser())
-        parsers.register(WCSolanaTransactionParser(accountProvider: WCSolanaAccountProvider(accountManager: accountManager)))
-        parsers.register(WCSolanaSignMessageParser())
 
         let verifiers = WCVerifierRegistry()
         verifiers.register(WCVerifyOriginVerifier())
@@ -119,24 +117,20 @@ extension WCManager {
         verifiers.register(WCEvmOneInchRouterVerifier(routerProvider: WCEvmSwapRouterProvider(evmBlockchainManager: evmBlockchainManager)))
         verifiers.register(WCEvmEthSignVerifier())
         verifiers.register(WCEvmPermitVerifier())
-        verifiers.register(WCSolanaSignMessageVerifier())
 
         let chainSupports = WCChainSupportRegistry()
         chainSupports.register(WCEvmChainSupport(evmBlockchainManager: evmBlockchainManager))
         chainSupports.register(WCStellarChainSupport())
-        chainSupports.register(WCSolanaChainSupport())
 
         let sendHandlers = WCSendHandlerRegistry()
         sendHandlers.register(WCEvmSendHandlerFactory(evmBlockchainManager: evmBlockchainManager, accountManager: accountManager, responder: responder))
         sendHandlers.register(WCStellarSendHandlerFactory(stellarKitManager: stellarKitManager, accountManager: accountManager, coinManager: coinManager, responder: responder))
-        sendHandlers.register(WCSolanaSendHandlerFactory(solanaKitManager: solanaKitManager, accountManager: accountManager, coinManager: coinManager, responder: responder))
 
         let directHandlers = WCDirectHandlerRegistry()
         directHandlers.register(WCEvmWalletChainHandler(chainResolver: WCEvmChainResolver(evmBlockchainManager: evmBlockchainManager), responder: responder))
 
         let signMessageHandlers = WCSignMessageHandlerRegistry()
         signMessageHandlers.register(WCEvmSignMessageHandler(signerProvider: WCEvmSignerProvider(evmBlockchainManager: evmBlockchainManager, accountManager: accountManager), responder: responder))
-        signMessageHandlers.register(WCSolanaSignMessageHandler(signerProvider: WCSolanaSignerProvider(accountManager: accountManager), responder: responder))
 
         // after the built-in pieces of each kind, in registry order: a plugin's parser or handler claims only its own namespace
         let dependencies = WalletConnectDependencies(accountManager: accountManager, coinManager: coinManager, responder: responder)

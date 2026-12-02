@@ -22,7 +22,6 @@ public class AppManager {
     private let statManager: StatManager
     private let tonKitManager: TonKitManager
     private let stellarKitManager: StellarKitManager
-    private let solanaKitManager: SolanaKitManager
     private let registry: BlockchainRegistry
     private let swapHistoryManager: SwapHistoryManager
     private let moneroNodeManager: MoneroNodeManager
@@ -44,7 +43,7 @@ public class AppManager {
          logRecordManager: LogRecordManager, deeplinkStorage: DeeplinkStorage,
          evmLabelManager: EvmLabelManager, balanceHiddenManager: BalanceHiddenManager, statManager: StatManager,
          tonKitManager: TonKitManager,
-         stellarKitManager: StellarKitManager, solanaKitManager: SolanaKitManager, registry: BlockchainRegistry,
+         stellarKitManager: StellarKitManager, registry: BlockchainRegistry,
          swapHistoryManager: SwapHistoryManager, moneroNodeManager: MoneroNodeManager, zcashNodeAutoSelector: NodeAutoSelector)
     {
         self.widgetRefresher = widgetRefresher
@@ -65,7 +64,6 @@ public class AppManager {
         self.statManager = statManager
         self.tonKitManager = tonKitManager
         self.stellarKitManager = stellarKitManager
-        self.solanaKitManager = solanaKitManager
         self.registry = registry
         self.swapHistoryManager = swapHistoryManager
         self.moneroNodeManager = moneroNodeManager
@@ -137,7 +135,6 @@ public extension AppManager {
 
         tonKitManager.tonKit?.stopListener()
         stellarKitManager.stellarKit?.stopListener()
-        solanaKitManager.solanaKit?.pause()
         registry.lifecycleCapabilities.forEach { $0.didEnterBackground() }
     }
 
@@ -154,8 +151,6 @@ public extension AppManager {
 
         tonKitManager.tonKit?.startListener()
         stellarKitManager.stellarKit?.startListener()
-        solanaKitManager.solanaKit?.resume()
-        solanaKitManager.solanaKit?.refresh()
         registry.lifecycleCapabilities.forEach { $0.willEnterForeground() }
 
         AppStateManager.instance.syncIfRequired()

@@ -4,8 +4,8 @@ import SolanaKit
 
 class SolanaSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .solana(token, amount, address, memo) = sendData else { return nil }
-        return instance(token: token, amount: amount, address: address, memo: memo)
+        guard let payload = sendData.solanaPayload else { return nil }
+        return instance(token: payload.token, amount: payload.amount, address: payload.address, memo: payload.memo)
     }
 
     private let solanaKit: SolanaKit.Kit
@@ -237,8 +237,8 @@ extension SolanaSendHandler {
 
 extension SolanaSendHandler {
     static func instance(token: Token, amount: Decimal, address: String, memo: String?) -> SolanaSendHandler? {
-        guard let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: .solana, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ISendSolanaAdapter & IBalanceAdapter, let solanaKit = Core.shared.solanaKitManager.solanaKit,
-              let account = Core.shared.accountManager.activeAccount,
+        guard let baseToken = try? SolanaPlugin.shared.coinManager.token(query: .init(blockchainType: .solana, tokenType: .native)), let adapter = SolanaPlugin.shared.adapterManager.adapter(for: token) as? ISendSolanaAdapter & IBalanceAdapter, let solanaKit = SolanaPlugin.shared.kitManager.solanaKit,
+              let account = SolanaPlugin.shared.accountManager.activeAccount,
               let signer = try? SolanaKitManager.signer(accountType: account.type)
         else {
             return nil

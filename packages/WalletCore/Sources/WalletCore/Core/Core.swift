@@ -123,8 +123,6 @@ public class Core {
     let tonKitManager: TonKitManager
     let stellarKitManager: StellarKitManager
     let zanoKitManager: ZanoKitManager
-    let solanaRpcSourceManager: SolanaRpcSourceManager
-    let solanaKitManager: SolanaKitManager
 
     let restoreSettingsManager: RestoreSettingsManager
     let predefinedBlockchainService: PredefinedBlockchainService
@@ -313,17 +311,6 @@ public class Core {
         tonKitManager = TonKitManager(restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager)
         stellarKitManager = StellarKitManager(restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager)
 
-        solanaRpcSourceManager = SolanaRpcSourceManager(
-            blockchainSettingsStorage: blockchainSettingsStorage,
-            marketKit: marketKit
-        )
-        solanaKitManager = SolanaKitManager(
-            rpcSourceManager: solanaRpcSourceManager,
-            restoreStateManager: restoreStateManager,
-            marketKit: marketKit,
-            walletManager: walletManager
-        )
-
         let restoreSettingsStorage = RestoreSettingsStorage(dbPool: dbPool)
         restoreSettingsManager = RestoreSettingsManager(storage: restoreSettingsStorage)
 
@@ -377,7 +364,6 @@ public class Core {
             tonKitManager: tonKitManager,
             stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
-            solanaKitManager: solanaKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
             coinManager: coinManager,
@@ -392,7 +378,6 @@ public class Core {
             tonKitManager: tonKitManager,
             stellarKitManager: stellarKitManager,
             zanoKitManager: zanoKitManager,
-            solanaKitManager: solanaKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
             moneroNodeManager: moneroNodeManager,
@@ -524,7 +509,6 @@ public class Core {
             statManager: statManager,
             tonKitManager: tonKitManager,
             stellarKitManager: stellarKitManager,
-            solanaKitManager: solanaKitManager,
             registry: registry,
             swapHistoryManager: swapHistoryManager,
             moneroNodeManager: moneroNodeManager,
@@ -536,7 +520,6 @@ public class Core {
                 dbPool: dbPool,
                 evmBlockchainManager: evmBlockchainManager,
                 stellarKitManager: stellarKitManager,
-                solanaKitManager: solanaKitManager,
                 registry: registry,
                 accountManager: accountManager,
                 coinManager: coinManager,
@@ -578,7 +561,6 @@ public class Core {
                 evmBlockchainManager: evmBlockchainManager,
                 tronKitManager: tronAccountManager.tronKitManager,
                 accountManager: accountManager,
-                solanaKitManager: solanaKitManager,
                 localStorage: localStorage,
                 registry: registry
             )

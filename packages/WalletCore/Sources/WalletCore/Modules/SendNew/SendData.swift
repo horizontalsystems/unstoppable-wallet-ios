@@ -3,7 +3,6 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import SolanaKit
 import StellarKit
 import ThorChainKit
 import TonSwift
@@ -23,7 +22,6 @@ public enum SendData {
     case tronGasFree(token: Token, receiver: TronKit.Address, value: BigUInt)
     case ton(token: Token, amount: Decimal, address: FriendlyAddress, memo: String?)
     case stellar(data: StellarSendData, token: Token, memo: String?)
-    case solana(token: Token, amount: Decimal, address: String, memo: String?)
     /// A chain plugin's send: the plugin's send handler matches its own payload type.
     case chain(any ChainSendPayload)
     // recipientHolder: external delivery address entered before confirmation when the account

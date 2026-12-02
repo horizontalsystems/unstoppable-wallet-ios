@@ -23,7 +23,7 @@ class SolanaSwapBroadcaster: ISwapBroadcaster {
         let signer = try SolanaKitManager.signer(accountType: account.type)
 
         guard let adapter = adapterManager.adapter(for: executable.token) as? ISendSolanaAdapter else {
-            throw MultiSwapSendHandler.SendError.noSolanaAdapter
+            throw SolanaSwapError.noSolanaAdapter
         }
 
         guard let kind = executable.kind else {
@@ -62,6 +62,6 @@ extension SolanaSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return SolanaSwapBroadcaster(account: account, adapterManager: Core.shared.adapterManager)
+        return SolanaSwapBroadcaster(account: account, adapterManager: SolanaPlugin.shared.adapterManager)
     }
 }

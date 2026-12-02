@@ -12,8 +12,6 @@ enum WCVerdictReason: Equatable {
     case typedDataDomainChainNotApproved(chainId: Int)
     case ethSignBlindHash
     case ethSignUnreadable
-    case solanaMessageIsTransaction
-    case solanaMessageUnreadable
     case permitUnlimitedAllowance(spender: String)
     /// A plugin verifier's reason: `id` names it where it is compared or logged, `message` is its localized text.
     case plugin(id: String, message: String)
@@ -33,8 +31,6 @@ enum WCVerdictReason: Equatable {
         case let .typedDataDomainChainNotApproved(chainId): return "wallet_connect.verdict.typed_data_chain_not_approved".localized(String(chainId))
         case .ethSignBlindHash: return "wallet_connect.verdict.eth_sign_blind_hash".localized
         case .ethSignUnreadable: return "wallet_connect.verdict.eth_sign_unreadable".localized
-        case .solanaMessageIsTransaction: return "wallet_connect.verdict.solana_message_is_transaction".localized
-        case .solanaMessageUnreadable: return "wallet_connect.verdict.solana_message_unreadable".localized
         case let .permitUnlimitedAllowance(spender): return "wallet_connect.verdict.permit_unlimited".localized(spender)
         case let .plugin(_, message): return message
         }

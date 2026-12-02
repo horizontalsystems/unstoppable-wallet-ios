@@ -562,44 +562,6 @@ class TransactionsViewItemFactory {
                     locked = lockState.locked
                 }
 
-            case let record as SolanaIncomingTransactionRecord:
-                kind = .receive
-                tokens = [token(value: record.value)]
-                completedSubtitle = record.from.flatMap { "transactions.from".localized(mapped(address: $0, blockchainType: blockchainType)) } ?? "transactions.from_unknown".localized
-                primaryValue = incomingValue(record.value)
-                secondaryValue = fiatValue
-
-            case let record as SolanaOutgoingTransactionRecord:
-                kind = sendKind(sentToSelf: record.sentToSelf)
-                tokens = [token(value: record.value)]
-                completedSubtitle = sendSubtitle(to: record.to, sentToSelf: record.sentToSelf)
-                primaryValue = outgoingValue(record.value, sentToSelf: record.sentToSelf)
-                secondaryValue = singleValueSecondaryValue(value: record.value, currencyValue: item.currencyValue)
-
-            case let record as SolanaSwapTransactionRecord:
-                kind = .swap
-                tokens = swapTokens(valueIn: record.valueIn, valueOut: record.valueOut)
-                completedSubtitle = "transactions.swap".localized
-
-                (primaryValue, secondaryValue) = swapValues(valueIn: record.valueIn, valueOut: record.valueOut)
-
-            case let record as SolanaUnknownTransactionRecord:
-                let incomingValues = record.incomingTransfers.map(\.value)
-                let outgoingValues = record.outgoingTransfers.map(\.value)
-
-                let moved = transfers(
-                    source: record.source,
-                    incomingValues: incomingValues,
-                    outgoingValues: outgoingValues,
-                    currencyValue: item.currencyValue,
-                    noTransferTitle: "transactions.unknown_transaction.title".localized
-                )
-
-                kind = .unknown
-                tokens = moved.tokens
-                completedSubtitle = "transactions.unknown_transaction.description".localized()
-                (primaryValue, secondaryValue) = (moved.primaryValue, moved.secondaryValue)
-
             default:
                 kind = .unknown
                 tokens = [chainToken(source: item.record.source, text: "transactions.unknown_transaction.title".localized)]

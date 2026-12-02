@@ -19,7 +19,6 @@ public class AdapterManager {
     private let tonKitManager: TonKitManager
     private let stellarKitManager: StellarKitManager
     private let zanoKitManager: ZanoKitManager
-    private let solanaKitManager: SolanaKitManager
     private let registry: BlockchainRegistry
     private let moneroNodeManager: MoneroNodeManager
     private let zanoNodeManager: ZanoNodeManager
@@ -35,7 +34,7 @@ public class AdapterManager {
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
-         tronKitManager: TronKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager, zanoKitManager: ZanoKitManager, solanaKitManager: SolanaKitManager, registry: BlockchainRegistry,
+         tronKitManager: TronKitManager, tonKitManager: TonKitManager, stellarKitManager: StellarKitManager, zanoKitManager: ZanoKitManager, registry: BlockchainRegistry,
          btcBlockchainManager: BtcBlockchainManager, moneroNodeManager: MoneroNodeManager, zanoNodeManager: ZanoNodeManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
     {
         self.adapterFactory = adapterFactory
@@ -45,7 +44,6 @@ public class AdapterManager {
         self.tonKitManager = tonKitManager
         self.stellarKitManager = stellarKitManager
         self.zanoKitManager = zanoKitManager
-        self.solanaKitManager = solanaKitManager
         self.registry = registry
         self.moneroNodeManager = moneroNodeManager
         self.zanoNodeManager = zanoNodeManager
@@ -77,7 +75,6 @@ public class AdapterManager {
         subscribe(disposeBag, thorChainKitManager.kitUpdatedObservable) { [weak self] in self?.recreateAdapter(blockchainType: .thorChain) }
         subscribe(disposeBag, mayaChainKitManager.kitUpdatedObservable) { [weak self] in self?.recreateAdapter(blockchainType: .mayaChain) }
         subscribe(disposeBag, tronKitManager.tronKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: .tron) }
-        subscribe(disposeBag, solanaKitManager.kitStoppedObservable) { [weak self] in self?.recreateAdapter(blockchainType: .solana) }
         for capability in registry.adapterCapabilities {
             capability.adaptersInvalidated
                 .receive(on: DispatchQueue.global(qos: .userInitiated))
@@ -303,7 +300,6 @@ extension AdapterManager {
             self.tonKitManager.tonKit?.sync()
             self.stellarKitManager.stellarKit?.sync()
             self.zanoKitManager.kit?.refresh()
-            self.solanaKitManager.solanaKit?.refresh()
 
             for capability in self.registry.adapterCapabilities {
                 capability.refreshAll()
@@ -323,8 +319,6 @@ extension AdapterManager {
                 self.tonKitManager.tonKit?.sync()
             } else if wallet.token.blockchainType == .stellar {
                 self.stellarKitManager.stellarKit?.sync()
-            } else if wallet.token.blockchainType == .solana {
-                self.solanaKitManager.solanaKit?.refresh()
             } else if wallet.token.blockchainType == .monero {
                 (self._adapterData.adapterMap[wallet] as? MoneroAdapter)?.restart()
             } else if wallet.token.blockchainType == .zano {

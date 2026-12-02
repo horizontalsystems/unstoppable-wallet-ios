@@ -8,12 +8,12 @@ class SolanaHashBroadcaster: IOpenCryptoPayBroadcaster {
         guard let solData = data as? SolanaSendHandler.SendData else {
             throw OpenCryptoPayBroadcastError.dataMismatch
         }
-        guard let account = Core.shared.accountManager.activeAccount,
+        guard let account = SolanaPlugin.shared.accountManager.activeAccount,
               let signer = try? SolanaKitManager.signer(accountType: account.type)
         else {
             throw OpenCryptoPayBroadcastError.noSigner
         }
-        guard let adapter = Core.shared.adapterManager.adapter(for: solData.token) as? ISendSolanaAdapter else {
+        guard let adapter = SolanaPlugin.shared.adapterManager.adapter(for: solData.token) as? ISendSolanaAdapter else {
             throw OpenCryptoPayBroadcastError.noAdapter
         }
 

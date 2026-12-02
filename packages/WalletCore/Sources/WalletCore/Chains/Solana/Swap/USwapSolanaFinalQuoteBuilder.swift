@@ -16,7 +16,7 @@ final class USwapSolanaFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? ISendSolanaAdapter & IBalanceAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noSolanaAdapter
+            throw SolanaSwapQuoteError.noSolanaAdapter
         }
 
         if let signable = input.response.execution?.primarySignable, signable.kind == "solana",

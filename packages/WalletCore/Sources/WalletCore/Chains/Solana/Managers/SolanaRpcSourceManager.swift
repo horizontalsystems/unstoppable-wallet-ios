@@ -4,20 +4,22 @@ import RxRelay
 import RxSwift
 import SolanaKit
 
-public class SolanaRpcSourceManager {
+class SolanaRpcSourceManager {
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let marketKit: MarketKit.Kit
+    private let alchemyApiKeys: [String]
 
     private let rpcSourceRelay = PublishRelay<Void>()
 
-    public init(blockchainSettingsStorage: BlockchainSettingsStorage, marketKit: MarketKit.Kit) {
+    init(blockchainSettingsStorage: BlockchainSettingsStorage, marketKit: MarketKit.Kit, alchemyApiKeys: [String]) {
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.marketKit = marketKit
+        self.alchemyApiKeys = alchemyApiKeys
     }
 
     var allRpcSources: [SolanaKit.RpcSource] {
         var sources = [SolanaKit.RpcSource]()
-        let apiKeys = AppConfig.solanaAlchemyApiKeys
+        let apiKeys = alchemyApiKeys
         if !apiKeys.isEmpty {
             sources.append(.alchemy(apiKeys: apiKeys))
         }
