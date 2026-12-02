@@ -7,8 +7,8 @@ public enum OpenCryptoPayProof {
 }
 
 public struct OpenCryptoPayBroadcastResult {
-    public let proof: OpenCryptoPayProof
-    public let transactionHash: String?
+    let proof: OpenCryptoPayProof
+    let transactionHash: String?
 
     public init(proof: OpenCryptoPayProof, transactionHash: String?) {
         self.proof = proof

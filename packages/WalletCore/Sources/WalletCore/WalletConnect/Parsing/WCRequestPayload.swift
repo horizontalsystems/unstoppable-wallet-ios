@@ -9,12 +9,12 @@ open class WCRequestPayload {
         case direct
     }
 
-    public let id: RPCID
-    public let topic: String
+    let id: RPCID
+    let topic: String
     public let method: String
-    public let chainId: Blockchain
-    public let expiryTimestamp: UInt64?
-    public let kind: Kind
+    let chainId: Blockchain
+    let expiryTimestamp: UInt64?
+    let kind: Kind
     public let from: String?
 
     public init(request: Request, kind: Kind, from: String?) {
