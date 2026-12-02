@@ -5,16 +5,18 @@ import WalletNear
 
 /// The one file of the app that names blockchain plugins and gives each its chain-specific configuration.
 enum AppRegistry {
+    /// In the order of `BlockchainType.supported`; each extracted family replaces its built-in entry in place.
     static func plugins() -> [BlockchainPlugin] {
-        var plugins = BuiltInPlugins.all()
-        let near = NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey"))
+        let builtIn = Dictionary(uniqueKeysWithValues: BuiltInPlugins.all().map { ($0.id, $0) })
+        let ordered: [BlockchainPlugin?] = [
+            builtIn["bitcoin"], builtIn["zcash"], builtIn["monero"], builtIn["zano"], builtIn["evm"], builtIn["tron"],
+            builtIn["thorchain"], builtIn["ton"], builtIn["stellar"], builtIn["xrp"],
+            NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey")),
+            builtIn["solana"],
+        ]
+        let plugins = ordered.compactMap { $0 }
 
-        // NEAR sits between XRP and Solana in the supported order, as it did before it was a plugin
-        if let solanaIndex = plugins.firstIndex(where: { $0.id == "solana" }) {
-            plugins.insert(near, at: solanaIndex)
-        } else {
-            plugins.append(near)
-        }
+        assert(Set(builtIn.keys).isSubset(of: plugins.map(\.id)), "a built-in plugin is missing from AppRegistry.plugins()")
 
         return plugins
     }
