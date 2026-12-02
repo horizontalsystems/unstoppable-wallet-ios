@@ -50,7 +50,7 @@ struct WCStellarSendDataTests {
         let request = try WCStellarFixtures.request(method: WCStellarTransactionPayload.signMethod, params: ["xdr": envelope.xdr])
         let payload = WCStellarTransactionPayload(request: request, xdr: envelope.xdr, sourceAccountId: envelope.sourceAccountId)
         let inner = WCStellarSignData(xdr: envelope.xdr, transaction: envelope.transaction, sourceAccountId: envelope.sourceAccountId)
-        let data = WCSendData(inner: inner, request: WCRequest(payload: payload, verdict: .pass, dAppName: "dApp"))
+        let data = WCSendData(inner: inner, request: WCRequest(payload: payload, verdict: .pass, dAppName: "dApp"), accountName: nil)
 
         #expect(data.canSend)
         #expect(data.customSendButtonTitle == "button.sign".localized)

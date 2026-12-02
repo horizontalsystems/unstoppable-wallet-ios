@@ -2,13 +2,13 @@ import Foundation
 import MarketKit
 
 /// Wraps the chain handler's send data: the verdict gates the confirm button and adds its banner
-public class WCSendData: ISendData {
+public final class WCSendData: ISendData {
     let inner: ISendData
     private let request: WCRequest
     private let header: WCSendHeader?
     private let accountName: String?
 
-    init(inner: ISendData, request: WCRequest, header: WCSendHeader? = nil, accountName: String? = nil) {
+    init(inner: ISendData, request: WCRequest, header: WCSendHeader?, accountName: String?) {
         self.inner = inner
         self.request = request
         self.header = header

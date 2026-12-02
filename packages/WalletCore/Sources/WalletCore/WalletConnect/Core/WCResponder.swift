@@ -1,7 +1,7 @@
 import Combine
 import WalletConnectSign
 
-public class WCResponder {
+public final class WCResponder {
     private let signClient: IWCSignClient
     private let answeredSubject = PassthroughSubject<RPCID, Never>()
 

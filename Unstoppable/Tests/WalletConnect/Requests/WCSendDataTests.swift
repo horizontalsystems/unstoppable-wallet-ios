@@ -19,7 +19,7 @@ struct WCSendDataTests {
 
     @Test func passKeepsInnerBehaviour() throws {
         let inner = StubSendData(canSend: true)
-        let data = try WCSendData(inner: inner, request: request(verdict: .pass))
+        let data = try WCSendData(inner: inner, request: request(verdict: .pass), accountName: nil)
 
         #expect(data.canSend)
         #expect(data.cautions(baseToken: WCSendDataTests.token, currency: currency, rates: [:]).isEmpty)
@@ -27,7 +27,7 @@ struct WCSendDataTests {
     }
 
     @Test func blockDisablesSendAndAddsErrorCaution() throws {
-        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .block(reason: .swapNotToCanonicalRouter)))
+        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .block(reason: .swapNotToCanonicalRouter)), accountName: nil)
 
         #expect(data.canSend == false)
         let cautions = data.cautions(baseToken: WCSendDataTests.token, currency: currency, rates: [:])
@@ -35,7 +35,7 @@ struct WCSendDataTests {
     }
 
     @Test func cautionKeepsSendAndAddsWarning() throws {
-        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .caution(reason: .originInvalid)))
+        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .caution(reason: .originInvalid)), accountName: nil)
 
         #expect(data.canSend)
         let cautions = data.cautions(baseToken: WCSendDataTests.token, currency: currency, rates: [:])
@@ -43,7 +43,7 @@ struct WCSendDataTests {
     }
 
     @Test func innerCannotSendStaysDisabledOnPass() throws {
-        let data = try WCSendData(inner: StubSendData(canSend: false), request: request(verdict: .pass))
+        let data = try WCSendData(inner: StubSendData(canSend: false), request: request(verdict: .pass), accountName: nil)
         #expect(data.canSend == false)
     }
 
@@ -51,13 +51,13 @@ struct WCSendDataTests {
         var raw = try WCTestFixtures.request()
         raw.expiryTimestamp = 0
         let payload = WCRequestPayload(request: raw, kind: .transaction, from: nil)
-        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass, payload: payload))
+        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass, payload: payload), accountName: nil)
 
         #expect(data.canSend == false)
     }
 
     @Test func headerThenOneCardWithNetworkRow() throws {
-        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass))
+        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass), accountName: nil)
         let sections = data.sections(baseToken: WCSendDataTests.token, currency: currency, rates: [:])
 
         #expect(sections.count == 2)
@@ -76,7 +76,7 @@ struct WCSendDataTests {
 
     @Test func headerFromHandlerOverridesTitle() throws {
         let header = WCSendHeader(title: "Token Allowance", description: "desc")
-        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass), header: header)
+        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass), header: header, accountName: nil)
         let field = data.sections(baseToken: WCSendDataTests.token, currency: currency, rates: [:])[0].fields[0].content as? WCSendHeaderField
 
         #expect(field?.title == "Token Allowance")
@@ -86,7 +86,7 @@ struct WCSendDataTests {
     @Test func signOnlyRequestUsesSignButton() throws {
         let payload = try WCStubRequestPayload.make(method: "eth_signTransaction")
         payload.stubSignOnly = true
-        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass, payload: payload))
+        let data = try WCSendData(inner: StubSendData(canSend: true), request: request(verdict: .pass, payload: payload), accountName: nil)
         #expect(data.customSendButtonTitle == "button.sign".localized)
 
         let field = data.sections(baseToken: WCSendDataTests.token, currency: currency, rates: [:])[0].fields[0].content as? WCSendHeaderField
