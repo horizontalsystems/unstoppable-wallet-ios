@@ -108,17 +108,6 @@ struct KeyDerivationTests {
         #expect(SecretKeyKind.tronPrivateKey.key(accountType: .trcPrivateKey(data: data)) == hex)
     }
 
-    @Test func stellarSecretKeyFromMnemonic() {
-        let accountType = AccountType.mnemonic(
-            words: "illness spike retreat truth genius clock brain pass fit cave bargain toe".components(separatedBy: " "),
-            salt: "",
-            bip39Compliant: true
-        )
-
-        #expect(StellarKitManager.secretSeed(accountType: accountType) == "SBGWSG6BTNCKCOB3DIFBGCVMUPQFYPA2G4O34RMTB343OYPXU5DJDVMN")
-        #expect(StellarKitManager.secretSeed(accountType: .stellarSecretKey(secretSeed: "SECRET")) == "SECRET")
-    }
-
     @Test func unsupportedAccountTypesHaveNoSecretKey() throws {
         let evmAddress = AccountType.evmAddress(address: .init(raw: Data(repeating: 1, count: 20)))
         let hdExtendedKey = try AccountType.hdExtendedKey(key: HDExtendedKey(extendedKey: Self.bip84AccountPublicKey))
@@ -127,8 +116,5 @@ struct KeyDerivationTests {
             #expect(kind.key(accountType: evmAddress) == nil)
             #expect(kind.key(accountType: hdExtendedKey) == nil)
         }
-
-        #expect(StellarKitManager.secretSeed(accountType: evmAddress) == nil)
-        #expect(StellarKitManager.secretSeed(accountType: hdExtendedKey) == nil)
     }
 }

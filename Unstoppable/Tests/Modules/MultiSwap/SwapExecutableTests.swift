@@ -237,37 +237,6 @@ struct SwapExecutableTests {
         #expect(executable.transferIntent?.value == intent.value)
     }
 
-    @Test func stellarQuoteCarriesTokenInAndTransactionData() throws {
-        // the broadcaster passes the handler's tokenIn to StellarSendHelper.send, NOT the quote's stored token
-        let storedToken = Self.token(blockchainType: .stellar)
-        let tokenIn = Token(
-            coin: Coin(uid: "other-coin", name: "Other", code: "OTH"),
-            blockchain: Blockchain(type: .stellar, name: "Stellar", explorerUrl: nil),
-            type: .native,
-            decimals: 7
-        )
-        let quote = StellarSwapFinalQuote(
-            amountIn: 1,
-            expectedAmountOut: 2,
-            recipient: nil,
-            slippage: nil,
-            transactionData: .envelope("xdr-envelope"),
-            token: storedToken,
-            fee: 0.1,
-            transactionError: nil,
-            toAddress: "to"
-        )
-
-        let executable = try #require(quote.executable(tokenIn: tokenIn) as? StellarExecutable)
-
-        #expect(executable.token == tokenIn)
-        guard case let .envelope(envelope) = executable.transactionData else {
-            Issue.record("expected .envelope")
-            return
-        }
-        #expect(envelope == "xdr-envelope")
-    }
-
     @Test func moneroQuoteMapsAllSendArguments() throws {
         let quote = MoneroSwapFinalQuote(
             amountIn: 1,

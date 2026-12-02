@@ -13,7 +13,6 @@ enum BuiltInDescriptors {
         (id: "tron", descriptors: tron),
         (id: "thorchain", descriptors: thorchain),
         (id: "ton", descriptors: ton),
-        (id: "stellar", descriptors: stellar),
     ]
 
     static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(
@@ -250,24 +249,6 @@ enum BuiltInDescriptors {
             description: "TON",
             removesUriScheme: true,
             flags: [.singleTransactionSource, .transactionContactFilter, .appStatusVisible]
-        ),
-    ]
-
-    static let stellar: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .stellar,
-            family: "stellar",
-            order: 14,
-            // a Stellar text memo
-            memo: MemoPolicy(type: .onChainPublic, maxBytes: 28, ridesOpReturn: false),
-            uriScheme: "stellar",
-            blockTime: 5,
-            description: "Stellar",
-            removesUriScheme: true,
-            // the private send provider delivers no memo with the payout, which exchanges here mostly need
-            flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported],
-            // the largest amount the network holds: a trust line with this limit has no cap
-            unlimitedTokenValue: StellarAdapter.maxValue
         ),
     ]
 }

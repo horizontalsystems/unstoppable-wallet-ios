@@ -1,13 +1,11 @@
 import BigInt
 import Foundation
 import MarketKit
-import StellarKit
 import Testing
 @testable import WalletCore
 
 /// `AppValue.isMaxValue` renders a limit as "no cap" (an infinity sign) in the send and transaction screens.
 /// Stellar and XRP use their own "unlimited" trust-line value instead of the 256-bit maximum.
-/// (`import StellarKit` builds the Stellar asset kind, which holds a kit value until it becomes kit-free.)
 struct AppValueUnlimitedParityTests {
     /// Stellar's largest amount: `Int64.max` stroops at 7 decimals
     private static let stellarUnlimited = Decimal(Int64.max) / 10_000_000
@@ -39,26 +37,6 @@ struct AppValueUnlimitedParityTests {
     @Test func chainWithOwnLimitIgnoresTheGenericMax() {
         #expect(!AppValue(token: token(.stellar, .native, decimals: 7), value: Self.genericMax(decimals: 7)).isMaxValue)
         #expect(!AppValue(token: token(.xrp, .xrpAsset(currency: "USD", issuer: "rIssuer"), decimals: 15), value: Self.genericMax(decimals: 15)).isMaxValue)
-    }
-
-    @Test func stellarAssetValueAtItsLimitIsMax() {
-        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: Self.stellarUnlimited).isMaxValue)
-        #expect(AppValue(asset: .native, value: Self.stellarUnlimited).isMaxValue)
-    }
-
-    @Test func stellarAssetValueBelowItsLimitIsNotMax() {
-        #expect(!AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: Self.stellarUnlimited - 1).isMaxValue)
-    }
-
-    /// An asset unknown to the coin list keeps its identity: two values compare equal only for the same asset
-    @Test func stellarAssetValuesAreEqualOnlyForTheSameAsset() {
-        let otherIssuer = "GDUKMGUGDZQK6YHYA5Z6AY2G4XDSZPSZ3SW5UN3ARVMO6QSRDWP5YLEX"
-
-        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1) == AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1))
-        #expect(AppValue(asset: .native, value: 1) == AppValue(asset: .native, value: 1))
-        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1) != AppValue(asset: .asset(code: "USDC", issuer: otherIssuer), value: 1))
-        #expect(AppValue(asset: .asset(code: "USDC", issuer: Self.stellarIssuer), value: 1) != AppValue(asset: .asset(code: "EURC", issuer: Self.stellarIssuer), value: 1))
-        #expect(AppValue(asset: .asset(code: "XLM", issuer: Self.stellarIssuer), value: 1) != AppValue(asset: .native, value: 1))
     }
 
     @Test func ordinaryTokenAtTheGenericMaxIsMax() {

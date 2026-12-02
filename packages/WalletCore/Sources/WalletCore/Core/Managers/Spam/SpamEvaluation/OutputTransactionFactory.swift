@@ -118,9 +118,9 @@ class OutputTransactionFactory {
     }
 
     /// Creates CachedOutputTransaction entries from a TransactionRecord
-    func cachedOutputs(from record: TransactionRecord) -> [CachedOutputTransaction] {
-        let outgoing = Self.outgoingAddresses(from: record) ?? []
-        let addresses = outgoing.isEmpty ? Self.counterpartyAddresses(from: record) : outgoing
+    func cachedOutputs(from record: TransactionRecord, registry: BlockchainRegistry? = Core.instance?.registry) -> [CachedOutputTransaction] {
+        let outgoing = Self.outgoingAddresses(from: record, registry: registry) ?? []
+        let addresses = outgoing.isEmpty ? Self.counterpartyAddresses(from: record, registry: registry) : outgoing
 
         let timestamp = Int(record.date.timeIntervalSince1970)
         // Solana records carry 0 as a confirmed placeholder (the kit stores no slot);
