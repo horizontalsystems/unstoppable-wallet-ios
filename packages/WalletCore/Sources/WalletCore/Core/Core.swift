@@ -358,7 +358,12 @@ public class Core {
             blockchainSettingsStorage: blockchainSettingsStorage,
             spamWrapper: spamWrapper,
             autoEnableTokensOnReceive: config.autoEnableTokensOnReceive,
-            appLabel: AppConfig.label
+            appLabel: AppConfig.label,
+            dbPool: dbPool,
+            networkManager: networkManager,
+            userDefaultsStorage: userDefaultsStorage,
+            logger: logger,
+            reachabilityManager: reachabilityManager
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry

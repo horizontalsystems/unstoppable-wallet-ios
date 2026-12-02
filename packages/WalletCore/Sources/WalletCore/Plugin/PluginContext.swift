@@ -1,3 +1,5 @@
+import GRDB
+import HsToolKit
 import MarketKit
 
 /// The shared services and generic app values a plugin may depend on. Chain-specific configuration is not here:
@@ -16,13 +18,20 @@ public final class PluginContext {
     public let autoEnableTokensOnReceive: Bool
     /// The app's label, used by kits to name their on-disk data.
     public let appLabel: String
+    /// The app database. A plugin reads and writes only the tables it owns (created by its own storage types).
+    public let dbPool: DatabasePool
+    public let networkManager: NetworkManager
+    public let userDefaultsStorage: UserDefaultsStorage
+    public let logger: Logger
+    public let reachabilityManager: ReachabilityManager
 
     private weak var attachedAdapterManager: AdapterManager?
 
     init(
         marketKit: MarketKit.Kit, walletManager: WalletManager, coinManager: CoinManager, accountManager: AccountManager, restoreStateManager: RestoreStateManager,
         restoreSettingsManager: RestoreSettingsManager, testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage,
-        spamWrapper: SpamWrapper, autoEnableTokensOnReceive: Bool, appLabel: String
+        spamWrapper: SpamWrapper, autoEnableTokensOnReceive: Bool, appLabel: String, dbPool: DatabasePool, networkManager: NetworkManager,
+        userDefaultsStorage: UserDefaultsStorage, logger: Logger, reachabilityManager: ReachabilityManager
     ) {
         self.marketKit = marketKit
         self.walletManager = walletManager
@@ -35,6 +44,11 @@ public final class PluginContext {
         self.spamWrapper = spamWrapper
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
         self.appLabel = appLabel
+        self.dbPool = dbPool
+        self.networkManager = networkManager
+        self.userDefaultsStorage = userDefaultsStorage
+        self.logger = logger
+        self.reachabilityManager = reachabilityManager
     }
 
     /// Not available inside `bootstrap(context:)`: `Core` creates the adapter manager after the plugins are
