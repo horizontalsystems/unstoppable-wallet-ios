@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import HdWalletKit
 import MarketKit
 import WalletCore
 import XrpKit
@@ -71,7 +70,7 @@ class XrpKitManager {
         }
 
         let address = try Self.address(accountType: account.type)
-        let network = Self.network
+        let network = network
 
         let kit = try XrpKit.Kit.instance(
             address: address,

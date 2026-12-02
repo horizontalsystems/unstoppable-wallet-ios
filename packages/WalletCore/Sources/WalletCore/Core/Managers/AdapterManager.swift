@@ -314,7 +314,7 @@ extension AdapterManager {
     func refresh(wallet: Wallet) {
         DispatchQueue.global(qos: .background).async {
             if let capability = self.registry.adapterCapability(for: wallet.token.blockchainType) {
-                capability.refresh(wallet: wallet, adapter: self._adapterData.adapterMap[wallet])
+                capability.refresh(wallet: wallet, adapter: self.adapter(for: wallet))
             } else if let blockchainType = self.evmBlockchainManager.blockchain(token: wallet.token)?.type {
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchainType).evmKitWrapper?.evmKit.refresh()
             } else if wallet.token.blockchainType == .tron {
