@@ -19,6 +19,7 @@
 		D368E5C22FC9967500487B08 /* HsToolKit in Frameworks */ = {isa = PBXBuildFile; productRef = D368E5C12FC9967500487B08 /* HsToolKit */; };
 		D3A1C7E02FD0A00000E1EA02 /* WalletNear in Frameworks */ = {isa = PBXBuildFile; productRef = D3A1C7E02FD0A00000E1EA01 /* WalletNear */; };
 		D3A1C7E12FD0A00000E1EA02 /* WalletXrp in Frameworks */ = {isa = PBXBuildFile; productRef = D3A1C7E12FD0A00000E1EA01 /* WalletXrp */; };
+		D3A1C7E22FD0A00000E1EA02 /* WalletSolana in Frameworks */ = {isa = PBXBuildFile; productRef = D3A1C7E22FD0A00000E1EA01 /* WalletSolana */; };
 		D3C9F7482FADF57B00C7916F /* AppWidget.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = D3E161E02FADAB4E006A73DD /* AppWidget.intentdefinition */; };
 		D3E161E12FADAB4E006A73DD /* AppWidget.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = D3E161E02FADAB4E006A73DD /* AppWidget.intentdefinition */; };
 /* End PBXBuildFile section */
@@ -213,6 +214,7 @@
 			files = (
 				D368E5BD2FC991E500487B08 /* WalletCore in Frameworks */,
 				D3A1C7E02FD0A00000E1EA02 /* WalletNear in Frameworks */,
+				D3A1C7E22FD0A00000E1EA02 /* WalletSolana in Frameworks */,
 				D3A1C7E12FD0A00000E1EA02 /* WalletXrp in Frameworks */,
 				D33D6AED2F98F2CF00E16ADA /* LocalAuthentication.framework in Frameworks */,
 				D33D6AFD2F98F2CF00E16ADA /* AVFoundation.framework in Frameworks */,
@@ -345,6 +347,7 @@
 			packageProductDependencies = (
 				D368E5BC2FC991E500487B08 /* WalletCore */,
 				D3A1C7E02FD0A00000E1EA01 /* WalletNear */,
+				D3A1C7E22FD0A00000E1EA01 /* WalletSolana */,
 				D3A1C7E12FD0A00000E1EA01 /* WalletXrp */,
 			);
 			productName = Wallet;
@@ -1658,6 +1661,10 @@
 		D3A1C7E12FD0A00000E1EA01 /* WalletXrp */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WalletXrp;
+		};
+		D3A1C7E22FD0A00000E1EA01 /* WalletSolana */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WalletSolana;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

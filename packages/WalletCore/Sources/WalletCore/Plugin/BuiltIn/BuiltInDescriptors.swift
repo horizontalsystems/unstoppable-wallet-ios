@@ -14,7 +14,6 @@ enum BuiltInDescriptors {
         (id: "thorchain", descriptors: thorchain),
         (id: "ton", descriptors: ton),
         (id: "stellar", descriptors: stellar),
-        (id: "solana", descriptors: solana),
     ]
 
     static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(
@@ -269,17 +268,6 @@ enum BuiltInDescriptors {
             flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck, .privateSendUnsupported],
             // the largest amount the network holds: a trust line with this limit has no cap
             unlimitedTokenValue: StellarAdapter.maxValue
-        ),
-    ]
-
-    static let solana: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .solana,
-            family: "solana",
-            order: 6,
-            uriScheme: "solana",
-            description: "SOL, SPL tokens",
-            removesUriScheme: true
         ),
     ]
 }

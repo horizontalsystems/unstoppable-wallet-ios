@@ -316,31 +316,6 @@ struct SwapExecutableTests {
         #expect(executable.memo == "memo")
     }
 
-    @Test func solanaQuoteCarriesTokenAndRawTransaction() throws {
-        let rawTransaction = Data([0xAA, 0xBB])
-        let quote = SolanaSwapFinalQuote(
-            rawTransaction: rawTransaction,
-            expectedAmountOut: 2,
-            recipient: nil,
-            slippage: nil,
-            fee: 0.1,
-            transactionError: nil,
-            toAddress: "to",
-            depositAddress: nil,
-            providerSwapId: nil
-        )
-        let token = Self.token(blockchainType: .solana)
-
-        let executable = try #require(quote.executable(tokenIn: token) as? SolanaExecutable)
-
-        #expect(executable.token == token)
-        guard case let .raw(executableRaw)? = executable.kind else {
-            Issue.record("Expected a server-built raw executable")
-            return
-        }
-        #expect(executableRaw == rawTransaction)
-    }
-
     @Test func baseQuoteReturnsUnsupportedExecutable() {
         let quote = SwapFinalQuote(
             expectedBuyAmount: 1,

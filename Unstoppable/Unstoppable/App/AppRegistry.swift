@@ -2,6 +2,7 @@ import Foundation
 import MarketKit
 import WalletCore
 import WalletNear
+import WalletSolana
 import WalletXrp
 
 /// The one file of the app that names blockchain plugins and gives each its chain-specific configuration.
@@ -14,7 +15,7 @@ enum AppRegistry {
             builtIn["thorchain"], builtIn["ton"], builtIn["stellar"],
             XrpPlugin(),
             NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey")),
-            builtIn["solana"],
+            SolanaPlugin(alchemyApiKeys: infoPlistList(key: "SolanaAlchemyApiKeys"), jupiterApiKey: infoPlistString(key: "JupiterApiKey")),
         ]
         let plugins = ordered.compactMap { $0 }
 
@@ -107,5 +108,10 @@ enum AppRegistry {
     /// A non-empty string value of the app's Info.plist, or nil.
     private static func infoPlistString(key: String) -> String? {
         (Bundle.main.object(forInfoDictionaryKey: key) as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// A comma-separated value split as is: an empty or missing value gives `[""]`.
+    private static func infoPlistList(key: String) -> [String] {
+        ((Bundle.main.object(forInfoDictionaryKey: key) as? String) ?? "").components(separatedBy: ",")
     }
 }
