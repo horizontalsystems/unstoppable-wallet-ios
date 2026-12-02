@@ -49,8 +49,9 @@ open class WCRequestPayload {
     }
 
     /// The message as the sign screen shows it; nil when the payload is not a message to sign.
+    /// Defaults to the signed bytes (UTF-8, else hex) so an override of `message` alone never shows an empty message.
     open var readableMessage: String? {
-        nil
+        message.map { String(data: $0, encoding: .utf8) ?? $0.hs.hexString }
     }
 
     var decodedSwapInfo: WCSwapInfo? {
