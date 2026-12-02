@@ -1,7 +1,9 @@
 import Foundation
 
-class ReceiveAddressViewItemFactory {
-    typealias Item = ReceiveAddress
+open class ReceiveAddressViewItemFactory {
+    public typealias Item = ReceiveAddress
+
+    public init() {}
 
     func viewItem(item: Item, amount: Decimal?) -> ReceiveAddressModule.ViewItem {
         guard let item = item as? BaseReceiveAddressService.AssetReceiveAddress else {
@@ -93,7 +95,7 @@ class ReceiveAddressViewItemFactory {
         return uri
     }
 
-    func popup(item _: Item) -> ReceiveAddressModule.PopupWarningItem? {
+    open func popup(item _: Item) -> ReceiveAddressModule.PopupWarningItem? {
         nil
     }
 

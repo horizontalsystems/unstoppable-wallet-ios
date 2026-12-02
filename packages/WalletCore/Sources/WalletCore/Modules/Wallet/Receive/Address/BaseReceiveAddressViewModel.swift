@@ -15,7 +15,7 @@ protocol IReceiveAddressService {
     var statusUpdatedPublisher: AnyPublisher<DataStatus<ReceiveAddress>, Never> { get }
 }
 
-class BaseReceiveAddressViewModel: ObservableObject {
+open class BaseReceiveAddressViewModel: ObservableObject {
     private let service: BaseReceiveAddressService
     private let viewItemFactory: ReceiveAddressViewItemFactory
     private var cancellables = Set<AnyCancellable>()
@@ -32,7 +32,7 @@ class BaseReceiveAddressViewModel: ObservableObject {
         amountFieldChangedSuccessSubject.eraseToAnyPublisher()
     }
 
-    init(service: BaseReceiveAddressService, viewItemFactory: ReceiveAddressViewItemFactory) {
+    public init(service: BaseReceiveAddressService, viewItemFactory: ReceiveAddressViewItemFactory) {
         self.service = service
         self.viewItemFactory = viewItemFactory
 
@@ -64,7 +64,7 @@ class BaseReceiveAddressViewModel: ObservableObject {
         }
     }
 
-    func popupButtons(mode _: ReceiveAddressModule.PopupWarningItem.Mode, isPresented _: Binding<Bool>) -> [ButtonGroupViewModel.ButtonItem] {
+    open func popupButtons(mode _: ReceiveAddressModule.PopupWarningItem.Mode, isPresented _: Binding<Bool>) -> [ButtonGroupViewModel.ButtonItem] {
         []
     }
 }
@@ -97,7 +97,7 @@ extension BaseReceiveAddressViewModel {
         syncPopup(state: service.state)
     }
 
-    func showPopup() {
+    public func showPopup() {
         syncPopup(state: service.state)
     }
 

@@ -1,11 +1,17 @@
 import SwiftUI
 
-struct ViewWithTransactionList<Content: View, TransactionList: View>: View {
+public struct ViewWithTransactionList<Content: View, TransactionList: View>: View {
     let transactionListStatus: TransactionListStatus
     let content: () -> Content
     let transactionList: () -> TransactionList
 
-    var body: some View {
+    public init(transactionListStatus: TransactionListStatus, content: @escaping () -> Content, transactionList: @escaping () -> TransactionList) {
+        self.transactionListStatus = transactionListStatus
+        self.content = content
+        self.transactionList = transactionList
+    }
+
+    public var body: some View {
         switch transactionListStatus {
         case .show:
             ThemeList(bottomSpacing: .margin16) {

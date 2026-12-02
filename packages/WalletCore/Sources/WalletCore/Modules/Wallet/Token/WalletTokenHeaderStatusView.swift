@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct WalletTokenHeaderStatusView: View {
+public struct WalletTokenHeaderStatusView: View {
     @ObservedObject var viewModel: WalletTokenViewModel
 
-    var body: some View {
+    public var body: some View {
         switch viewModel.state {
         case let .syncing(progress, _, _), let .customSyncing(_, _, progress):
             ProgressView(value: max(0.1, Float(progress ?? 10) / 100))

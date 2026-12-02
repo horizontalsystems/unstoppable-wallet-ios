@@ -1,8 +1,8 @@
 import Foundation
 import SwiftUI
 
-enum WalletInfoView {
-    static func infoView(title: String, value: ValueFormatStyle, action: (() -> Void)?) -> some View {
+public enum WalletInfoView {
+    public static func infoView(title: String, value: ValueFormatStyle, action: (() -> Void)?) -> some View {
         Cell(
             middle: {
                 MiddleTextIcon(text: title, icon: "info_filled")
@@ -25,7 +25,7 @@ enum WalletInfoView {
         })
     }
 
-    enum ValueFormatStyle {
+    public enum ValueFormatStyle {
         case hiddenAmount
         case fullAmount(AppValue)
 

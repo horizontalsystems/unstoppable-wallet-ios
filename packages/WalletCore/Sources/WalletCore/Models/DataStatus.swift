@@ -56,7 +56,7 @@ public enum DataStatus<T> {
         return .loading
     }
 
-    func map<R>(_ transform: (T) -> R, transformError: ((Error) -> Error)? = nil) -> DataStatus<R> {
+    public func map<R>(_ transform: (T) -> R, transformError: ((Error) -> Error)? = nil) -> DataStatus<R> {
         switch self {
         case .loading: return .loading
         case let .failed(error): return .failed(transformError?(error) ?? error)
@@ -76,7 +76,7 @@ public enum DataStatus<T> {
         }
     }
 
-    var data: T? {
+    public var data: T? {
         if case let .completed(data) = self {
             return data
         }

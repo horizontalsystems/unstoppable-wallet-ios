@@ -62,7 +62,7 @@ public struct AppValue {
         }
     }
 
-    var code: String {
+    public var code: String {
         switch kind {
         case let .token(token): return token.coin.code
         case let .coin(coin, _): return coin.code

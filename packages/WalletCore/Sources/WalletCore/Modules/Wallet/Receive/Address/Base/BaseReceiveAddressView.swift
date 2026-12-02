@@ -4,7 +4,7 @@ import SwiftUI
 private let qrSize: CGFloat = 203
 private let appIconSize: CGFloat = 47
 
-struct BaseReceiveAddressView<Content: View>: View {
+public struct BaseReceiveAddressView<Content: View>: View {
     @StateObject private var viewModel: BaseReceiveAddressViewModel
     private let content: () -> Content
 
@@ -12,14 +12,14 @@ struct BaseReceiveAddressView<Content: View>: View {
 
     @Environment(\.presentationMode) private var presentationMode
 
-    init(viewModel: BaseReceiveAddressViewModel, @ViewBuilder content: @escaping () -> Content, onDismiss: (() -> Void)?) {
+    public init(viewModel: BaseReceiveAddressViewModel, @ViewBuilder content: @escaping () -> Content, onDismiss: (() -> Void)?) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.content = content
 
         self.onDismiss = onDismiss
     }
 
-    var body: some View {
+    public var body: some View {
         ScrollableThemeView {
             ReceiveAddressBodyView(viewModel: viewModel, content: content)
         }

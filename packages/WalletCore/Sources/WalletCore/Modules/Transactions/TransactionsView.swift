@@ -1,10 +1,15 @@
 import SwiftUI
 
-struct TransactionsView: View {
+public struct TransactionsView: View {
     @ObservedObject var viewModel: TransactionsViewModel
     let statPage: StatPage
 
-    var body: some View {
+    public init(viewModel: TransactionsViewModel, statPage: StatPage) {
+        self.viewModel = viewModel
+        self.statPage = statPage
+    }
+
+    public var body: some View {
         ForEach(viewModel.sections) { section in
             Section {
                 ForEach(section.viewItems) { viewItem in

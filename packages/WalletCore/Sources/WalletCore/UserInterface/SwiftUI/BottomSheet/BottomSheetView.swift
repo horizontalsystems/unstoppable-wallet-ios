@@ -1,7 +1,7 @@
 import Kingfisher
 import SwiftUI
 
-enum BSModule {
+public enum BSModule {
     @ViewBuilder static func view(for item: Item) -> some View {
         switch item {
         case let .title(showGrabber, icon, title, isPresented, showClose):
@@ -93,7 +93,7 @@ enum BSModule {
     }
 }
 
-extension BSModule {
+public extension BSModule {
     enum Item {
         case title(showGrabber: Bool, icon: CustomStringConvertible?, title: CustomStringConvertible, isPresented: Binding<Bool>?, showClose: Bool = false)
         case imagedTitle(image: CustomStringConvertible?, title: CustomStringConvertible?, isPresented: Binding<Bool>?)
@@ -108,7 +108,7 @@ extension BSModule {
         case custom(view: AnyView)
         case buttonGroup(ButtonGroupViewModel.ButtonGroup)
 
-        static func title(icon: CustomStringConvertible? = nil, title: CustomStringConvertible) -> Self {
+        public static func title(icon: CustomStringConvertible? = nil, title: CustomStringConvertible) -> Self {
             .title(showGrabber: true, icon: icon, title: title, isPresented: nil)
         }
 
@@ -128,19 +128,24 @@ extension BSModule {
     struct ListItem {
         let title: CustomStringConvertible
         let value: CustomStringConvertible
+
+        public init(title: CustomStringConvertible, value: CustomStringConvertible) {
+            self.title = title
+            self.value = value
+        }
     }
 }
 
-struct BottomSheetView: View {
+public struct BottomSheetView: View {
     private let items: [BSModule.Item]
     private let id: String
 
-    init(items: [BSModule.Item], id: String = "ID") {
+    public init(items: [BSModule.Item], id: String = "ID") {
         self.items = items
         self.id = id
     }
 
-    var body: some View {
+    public var body: some View {
         ThemeView(style: .list) {
             VStack(spacing: 0) {
                 ForEach(items.indices, id: \.self) { index in

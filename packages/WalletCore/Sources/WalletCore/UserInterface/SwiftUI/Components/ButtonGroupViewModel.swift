@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-final class ButtonGroupViewModel: ObservableObject {
+public final class ButtonGroupViewModel: ObservableObject {
     @Published private(set) var buttonStates: [String: ButtonState] = [:]
 
     func append(id: String, isDisabled: Bool = false) {
@@ -21,17 +21,17 @@ final class ButtonGroupViewModel: ObservableObject {
     }
 }
 
-extension ButtonGroupViewModel {
-    struct ButtonState {
+public extension ButtonGroupViewModel {
+    internal struct ButtonState {
         var isDisabled: Bool
     }
 
     struct ButtonGroup: Identifiable {
-        let id: String
+        public let id: String
         let buttons: [ButtonItem]
         let alignment: Alignment
 
-        init(
+        public init(
             id: String = UUID().description,
             buttons: [ButtonItem],
             alignment: Alignment = .vertical
@@ -41,14 +41,14 @@ extension ButtonGroupViewModel {
             self.alignment = alignment
         }
 
-        enum Alignment {
+        public enum Alignment {
             case horizontal
             case vertical
         }
     }
 
     struct ButtonItem: Identifiable {
-        let id: String
+        public let id: String
         let style: ThemeButton.Style
         let mode: ThemeButton.Mode
         let title: String
@@ -56,7 +56,7 @@ extension ButtonGroupViewModel {
         let identifier: String?
         let action: () -> Void
 
-        init(
+        public init(
             id: String = UUID().description,
             style: ThemeButton.Style,
             mode: ThemeButton.Mode = .solid,

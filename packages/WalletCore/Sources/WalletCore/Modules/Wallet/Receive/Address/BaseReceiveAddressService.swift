@@ -3,14 +3,14 @@ import Foundation
 import HsExtensions
 import MarketKit
 
-class BaseReceiveAddressService {
+open class BaseReceiveAddressService {
     private let adapterManager = Core.shared.adapterManager
-    let wallet: Wallet
+    public let wallet: Wallet
 
     private var cancellables = Set<AnyCancellable>()
     private var adapterDataCancellable: AnyCancellable?
 
-    private(set) var state: DataStatus<ReceiveAddress> = .loading {
+    public private(set) var state: DataStatus<ReceiveAddress> = .loading {
         didSet {
             stateUpdatedSubject.send(state)
         }
@@ -20,7 +20,7 @@ class BaseReceiveAddressService {
 
     var adapter: IDepositAdapter?
 
-    init(wallet: Wallet) {
+    public init(wallet: Wallet) {
         self.wallet = wallet
 
         // permanent, unlike `cancellables` which prepare() clears per adapter
@@ -71,7 +71,7 @@ class BaseReceiveAddressService {
         state = dataStatus(status, isMainNet: isMainNet)
     }
 
-    func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
+    open func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
         dataStatus.map { address in
             AssetReceiveAddress(
                 address: address,
@@ -98,19 +98,19 @@ extension BaseReceiveAddressService: IReceiveAddressService {
         wallet.token.blockchainType
     }
 
-    var statusUpdatedPublisher: AnyPublisher<DataStatus<ReceiveAddress>, Never> {
+    public var statusUpdatedPublisher: AnyPublisher<DataStatus<ReceiveAddress>, Never> {
         stateUpdatedSubject.eraseToAnyPublisher()
     }
 }
 
 extension BaseReceiveAddressService {
-    class AssetReceiveAddress: ReceiveAddress {
-        let address: DepositAddress
-        let token: Token
-        let isMainNet: Bool
-        let watchAccount: Bool
+    open class AssetReceiveAddress: ReceiveAddress {
+        public let address: DepositAddress
+        public let token: Token
+        public let isMainNet: Bool
+        public let watchAccount: Bool
 
-        init(address: DepositAddress, token: Token, isMainNet: Bool, watchAccount: Bool, coinCode: String, imageUrl: String?) {
+        public init(address: DepositAddress, token: Token, isMainNet: Bool, watchAccount: Bool, coinCode: String, imageUrl: String?) {
             self.address = address
             self.token = token
             self.isMainNet = isMainNet
@@ -118,7 +118,7 @@ extension BaseReceiveAddressService {
             super.init(coinCode: coinCode, imageUrl: imageUrl)
         }
 
-        override var raw: String {
+        override public var raw: String {
             address.address
         }
     }
@@ -144,16 +144,16 @@ extension BaseReceiveAddressService: ICurrentAddressProvider {
     }
 }
 
-class ReceiveAddress {
-    let coinCode: String
-    let imageUrl: String?
+open class ReceiveAddress {
+    public let coinCode: String
+    public let imageUrl: String?
 
-    init(coinCode: String, imageUrl: String?) {
+    public init(coinCode: String, imageUrl: String?) {
         self.coinCode = coinCode
         self.imageUrl = imageUrl
     }
 
-    var raw: String {
+    open var raw: String {
         fatalError("must be overridden")
     }
 }

@@ -2,13 +2,13 @@
 import MarketKit
 import SwiftUI
 
-struct RegularSendView: View {
+public struct RegularSendView: View {
     @StateObject var sendViewModel: SendViewModel
 
     private let title: String?
     private let onSuccess: () -> Void
 
-    init(sendData: SendData, address: String? = nil, title: String? = nil, feePriority: FeePriority? = nil, onSuccess: @escaping () -> Void) {
+    public init(sendData: SendData, address: String? = nil, title: String? = nil, feePriority: FeePriority? = nil, onSuccess: @escaping () -> Void) {
         _sendViewModel = .init(wrappedValue: SendViewModel(sendData: sendData, address: address, feePriority: feePriority))
         self.title = title
         self.onSuccess = onSuccess
@@ -22,7 +22,7 @@ struct RegularSendView: View {
         return sendViewModel.sendData != nil && sendViewModel.canSend && !sendViewModel.expired
     }
 
-    var body: some View {
+    public var body: some View {
         ThemeView {
             BottomGradientWrapper {
                 SendView(viewModel: sendViewModel)

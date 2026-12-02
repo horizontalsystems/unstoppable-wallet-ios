@@ -1,11 +1,11 @@
 import SwiftUI
 
-struct WalletTokenTopView<Content: View, Status: View>: View {
+public struct WalletTokenTopView<Content: View, Status: View>: View {
     @ObservedObject var viewModel: WalletTokenViewModel
     @ViewBuilder let status: () -> Status
     @ViewBuilder let content: () -> Content
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 AmountText(
@@ -158,7 +158,7 @@ struct WalletTokenTopView<Content: View, Status: View>: View {
     }
 }
 
-extension WalletTokenTopView where Content == EmptyView, Status == WalletTokenHeaderStatusView {
+public extension WalletTokenTopView where Content == EmptyView, Status == WalletTokenHeaderStatusView {
     init(viewModel: WalletTokenViewModel) {
         self.init(
             viewModel: viewModel,

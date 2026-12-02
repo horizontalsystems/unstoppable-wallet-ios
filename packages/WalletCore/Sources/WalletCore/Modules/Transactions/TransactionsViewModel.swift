@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import RxSwift
 
-class TransactionsViewModel: ObservableObject {
+public class TransactionsViewModel: ObservableObject {
     private static let pageLimit = 20
 
     private let walletManager = Core.shared.walletManager
@@ -456,7 +456,7 @@ extension TransactionsViewModel {
         transactionFilter.hasChanges || !spamFilterEnabled
     }
 
-    var transactionListStatus: TransactionListStatus {
+    public var transactionListStatus: TransactionListStatus {
         if sections.isEmpty {
             if !isReachable {
                 return .notReachable
@@ -532,13 +532,13 @@ extension TransactionsViewModel {
     }
 }
 
-struct TransactionListStatus: Equatable {
+public struct TransactionListStatus: Equatable {
     let id: String
     let icon: String?
     let title: String?
     let subtitle: String?
 
-    init(id: String, icon: String? = nil, title: String? = nil, subtitle: String? = nil) {
+    public init(id: String, icon: String? = nil, title: String? = nil, subtitle: String? = nil) {
         self.id = id
         self.icon = icon
         self.title = title

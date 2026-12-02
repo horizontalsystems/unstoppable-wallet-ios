@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import UIKit
 
-enum ReceiveAddressModule {
+public enum ReceiveAddressModule {
     struct ErrorItem: Error {
         let icon: String
         let text: String
@@ -29,25 +29,37 @@ enum ReceiveAddressModule {
         }
     }
 
-    struct DescriptionItem {
+    public struct DescriptionItem {
         let text: String
+
+        public init(text: String) {
+            self.text = text
+        }
     }
 
-    struct PopupWarningItem: Equatable, Identifiable {
+    public struct PopupWarningItem: Equatable, Identifiable {
         let title: String
         let description: DescriptionItem
         let mode: Mode
 
-        static func == (lhs: PopupWarningItem, rhs: PopupWarningItem) -> Bool {
+        public init(title: String, description: DescriptionItem, mode: Mode) {
+            self.title = title
+            self.description = description
+            self.mode = mode
+        }
+
+        public static func == (lhs: PopupWarningItem, rhs: PopupWarningItem) -> Bool {
             lhs.title == rhs.title &&
                 lhs.description.text == rhs.description.text
         }
 
-        var id: String {
+        public var id: String {
             title + description.text
         }
 
-        class Mode {}
+        open class Mode {
+            public init() {}
+        }
     }
 
     enum PopupWarning: Equatable {
