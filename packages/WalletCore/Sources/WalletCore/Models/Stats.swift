@@ -496,35 +496,41 @@ public enum StatEvent {
     }
 }
 
-public enum StatParam: String {
-    case assetId = "asset_id"
-    case bitcoinCashCoinType = "bitcoin_cash_coin_type"
-    case categoryUid = "category_uid"
-    case chainUid = "chain_uid"
-    case currencyCode = "currency_code"
-    case coinUid = "coin_uid"
-    case derivation
-    case enabled
-    case entity
-    case field
-    case hide
-    case iconUid = "icon_uid"
-    case language
-    case marketTop = "market_top"
-    case page
-    case period
-    case changeMode = "change_mode"
-    case relativeUrl = "relative_url"
-    case sectorUid = "sector_uid"
-    case shown
-    case status
-    case tab
-    case trigger
-    case tvlChain = "tvl_chain"
-    case type
-    case use
-    case uids
-    case walletType = "wallet_type"
+public struct StatParam: RawRepresentable, Hashable, Sendable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public static let assetId = StatParam(rawValue: "asset_id")
+    public static let bitcoinCashCoinType = StatParam(rawValue: "bitcoin_cash_coin_type")
+    public static let categoryUid = StatParam(rawValue: "category_uid")
+    public static let chainUid = StatParam(rawValue: "chain_uid")
+    public static let currencyCode = StatParam(rawValue: "currency_code")
+    public static let coinUid = StatParam(rawValue: "coin_uid")
+    public static let derivation = StatParam(rawValue: "derivation")
+    public static let enabled = StatParam(rawValue: "enabled")
+    public static let entity = StatParam(rawValue: "entity")
+    public static let field = StatParam(rawValue: "field")
+    public static let hide = StatParam(rawValue: "hide")
+    public static let iconUid = StatParam(rawValue: "icon_uid")
+    public static let language = StatParam(rawValue: "language")
+    public static let marketTop = StatParam(rawValue: "market_top")
+    public static let page = StatParam(rawValue: "page")
+    public static let period = StatParam(rawValue: "period")
+    public static let changeMode = StatParam(rawValue: "change_mode")
+    public static let relativeUrl = StatParam(rawValue: "relative_url")
+    public static let sectorUid = StatParam(rawValue: "sector_uid")
+    public static let shown = StatParam(rawValue: "shown")
+    public static let status = StatParam(rawValue: "status")
+    public static let tab = StatParam(rawValue: "tab")
+    public static let trigger = StatParam(rawValue: "trigger")
+    public static let tvlChain = StatParam(rawValue: "tvl_chain")
+    public static let type = StatParam(rawValue: "type")
+    public static let use = StatParam(rawValue: "use")
+    public static let uids = StatParam(rawValue: "uids")
+    public static let walletType = StatParam(rawValue: "wallet_type")
 }
 
 public enum StatPremiumTrigger: String {
