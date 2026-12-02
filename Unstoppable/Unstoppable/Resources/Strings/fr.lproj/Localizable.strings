@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "Vous envoyez";
 "send.confirmation.transfer" = "Transfert";
 "send.confirmation.to" = "À";
-"send.confirmation.from" = "De";
 "send.confirmation.own" = "Propriétaire";
 "send.confirmation.contact_name" = "Nom du contact";
 "send.confirmation.memo" = "Memo";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "ID de l'actif";
 "add_token.invalid_asset_id" = "ID d'actif invalide";
 "add_token.input_placeholder.jetton_master_address" = "Adresse du Jetton Master";
-"add_token.input_placeholder.mint_address" = "Adresse Mint du token";
-"add_token.invalid_mint_address" = "Adresse Solana invalide";
-"add_token.mint_address_not_found" = "Token introuvable sur la blockchain %@";
 "add_token.coin_name" = "Nom de la pièce";
 "add_token.symbol" = "Symbole";
 "add_token.decimals" = "Decimales";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "Domaine";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Message";
-"wallet_connect.request.transactions" = "Transactions";
 "wallet_connect.request.signer" = "Signataire";
-"wallet_connect.solana.method_transfer" = "Transfert";
-"wallet_connect.solana.value" = "Valeur";
 "wallet_connect.stellar.payment" = "Paiement";
 "wallet_connect.stellar.create_account" = "Créer un compte";
 "wallet_connect.stellar.account_merge" = "Fusionner le compte";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "Cette transaction modifie les paramètres du compte ou les permissions de signature. Vérifiez soigneusement le signataire, les poids et les seuils.";
 "wallet_connect.stellar.unknown.title" = "Opérations inconnues";
 "wallet_connect.stellar.unknown.description" = "Certaines opérations ne peuvent pas être entièrement affichées. Signez uniquement si vous faites confiance à l'application demandeuse et comprenez la transaction.";
-"wallet_connect.solana.unknown_lookup_address" = "Inconnu (table de recherche d'adresses)";
-"wallet_connect.solana.hidden_recipient.title" = "Destinataire masqué";
-"wallet_connect.solana.hidden_recipient.text" = "Cette transaction transfère des fonds vers une adresse chargée depuis une table de recherche. Le destinataire ne peut pas être affiché. Signez uniquement si vous faites confiance à cette dApp.";
-"wallet_connect.solana.unknown_instructions.title" = "Instructions inconnues";
-"wallet_connect.solana.unknown_instructions.text" = "Cette transaction contient des instructions supplémentaires dont les effets ne sont pas affichés. Signez uniquement si vous faites confiance à cette dApp.";
-"wallet_connect.solana.unreadable_transaction.title" = "Transaction illisible";
-"wallet_connect.solana.unreadable_transaction.text" = "Les détails de cette transaction n'ont pas pu être décodés, vous ne pouvez donc pas voir ce qu'elle fait : le destinataire, le montant et les programmes sont masqués. Continuez uniquement si vous faites entièrement confiance à cette application.";
 "wallet_connect.verdict.token_swap_native_value" = "Ce swap de tokens envoie également des pièces natives";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch n'est pas pris en charge sur %@";
 "wallet_connect.verdict.swap_not_canonical_router" = "Le swap 1inch n'est pas adressé au routeur officiel";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "L'identifiant de chaîne %@ des données typées n'est pas approuvé";
 "wallet_connect.verdict.eth_sign_blind_hash" = "eth_sign sur un hash brut de 32 octets est une signature aveugle";
 "wallet_connect.verdict.eth_sign_unreadable" = "Le message eth_sign n'est pas du texte lisible";
-"wallet_connect.verdict.solana_message_is_transaction" = "Ce message est une transaction déguisée, le signer l'autoriserait";
-"wallet_connect.verdict.solana_message_unreadable" = "Le message solana_signMessage n'est pas du texte lisible";
 "wallet_connect.verdict.permit_unlimited" = "Signer permet à %@ de déplacer n'importe quel montant de ce token depuis votre wallet à tout moment jusqu'à révocation de l'autorisation";
 "wallet_connect.sign_transaction.description" = "%@ recevra la transaction signée et pourra la diffuser à tout moment.";
 "wallet_connect.connect.title" = "Se connecter à %@";

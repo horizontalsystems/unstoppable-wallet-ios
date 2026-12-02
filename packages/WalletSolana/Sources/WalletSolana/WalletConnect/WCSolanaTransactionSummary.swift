@@ -163,31 +163,31 @@ struct WCSolanaTransactionSummary {
         var fields = [SendField]()
 
         if let method {
-            let value = method == .swap ? "swap.title".localized : "wallet_connect.solana.method_transfer".localized
+            let value = method == .swap ? "swap.title".localized : String(localized: "wallet_connect.solana.method_transfer", bundle: .module)
             fields.append(.simpleValue(title: "send.confirmation.method".localized, value: value))
         }
 
         for transfer in transfers {
             if transfer.isSol {
                 let appValue = AppValue(token: baseToken, value: Decimal(transfer.amount) / pow(10, baseToken.decimals))
-                fields.append(.value(title: "wallet_connect.solana.value".localized, appValue: appValue, currencyValue: nil, formatFull: true))
+                fields.append(.value(title: String(localized: "wallet_connect.solana.value", bundle: .module), appValue: appValue, currencyValue: nil, formatFull: true))
             } else {
                 let amount = transfer.decimals.map { Decimal(transfer.amount) / pow(10, $0) } ?? Decimal(transfer.amount)
-                fields.append(.simpleValue(title: "wallet_connect.solana.value".localized, value: amount.description))
+                fields.append(.simpleValue(title: String(localized: "wallet_connect.solana.value", bundle: .module), value: amount.description))
             }
             switch transfer.source {
             case let .address(address):
                 if address != signer {
-                    fields.append(.recipient(title: "send.confirmation.from".localized, value: address, copyable: true, blockchainType: baseToken.blockchainType))
+                    fields.append(.recipient(title: String(localized: "send.confirmation.from", bundle: .module), value: address, copyable: true, blockchainType: baseToken.blockchainType))
                 }
             case .lookupTable:
-                fields.append(.simpleValue(title: "send.confirmation.from".localized, value: "wallet_connect.solana.unknown_lookup_address".localized))
+                fields.append(.simpleValue(title: String(localized: "send.confirmation.from", bundle: .module), value: String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: .module)))
             }
             switch transfer.destination {
             case let .address(address):
                 fields.append(.recipient(title: "send.confirmation.to".localized, value: address, copyable: true, blockchainType: baseToken.blockchainType))
             case .lookupTable:
-                fields.append(.simpleValue(title: "send.confirmation.to".localized, value: "wallet_connect.solana.unknown_lookup_address".localized))
+                fields.append(.simpleValue(title: "send.confirmation.to".localized, value: String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: .module)))
             }
         }
 

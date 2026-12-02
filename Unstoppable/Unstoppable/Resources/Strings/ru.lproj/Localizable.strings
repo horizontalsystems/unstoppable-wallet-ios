@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "Вы отправляете";
 "send.confirmation.transfer" = "Перевод";
 "send.confirmation.to" = "Кому";
-"send.confirmation.from" = "От";
 "send.confirmation.own" = "Свой";
 "send.confirmation.contact_name" = "Имя контакта";
 "send.confirmation.memo" = "Мемо";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "ID актива";
 "add_token.invalid_asset_id" = "Недопустимый ID актива";
 "add_token.input_placeholder.jetton_master_address" = "Jetton Master адрес";
-"add_token.input_placeholder.mint_address" = "Mint-адрес токена";
-"add_token.invalid_mint_address" = "Недействительный адрес Solana";
-"add_token.mint_address_not_found" = "Токен не найден в блокчейне %@";
 "add_token.coin_name" = "Название токена";
 "add_token.symbol" = "Символ";
 "add_token.decimals" = "Десятичные знаки";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "Домен";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Сообщение";
-"wallet_connect.request.transactions" = "Транзакции";
 "wallet_connect.request.signer" = "Подписант";
-"wallet_connect.solana.method_transfer" = "Перевод";
-"wallet_connect.solana.value" = "Значение";
 "wallet_connect.stellar.payment" = "Платёж";
 "wallet_connect.stellar.create_account" = "Создать аккаунт";
 "wallet_connect.stellar.account_merge" = "Объединить аккаунт";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "Эта транзакция изменяет настройки аккаунта или разрешения на подпись. Внимательно проверьте подписанта, веса и пороги.";
 "wallet_connect.stellar.unknown.title" = "Неизвестные операции";
 "wallet_connect.stellar.unknown.description" = "Некоторые операции не могут быть полностью отображены. Подписывайте только если доверяете запрашивающему приложению и понимаете транзакцию.";
-"wallet_connect.solana.unknown_lookup_address" = "Неизвестно (таблица поиска адресов)";
-"wallet_connect.solana.hidden_recipient.title" = "Скрытый получатель";
-"wallet_connect.solana.hidden_recipient.text" = "Эта транзакция переводит средства на адрес, загруженный из таблицы поиска. Получатель не может быть отображён. Подписывайте только если доверяете этому dApp.";
-"wallet_connect.solana.unknown_instructions.title" = "Неизвестные инструкции";
-"wallet_connect.solana.unknown_instructions.text" = "Эта транзакция содержит дополнительные инструкции, последствия которых не отображаются. Подписывайте только если доверяете этому dApp.";
-"wallet_connect.solana.unreadable_transaction.title" = "Нечитаемая транзакция";
-"wallet_connect.solana.unreadable_transaction.text" = "Детали этой транзакции не удалось декодировать, поэтому вы не можете увидеть, что она делает: получатель, сумма и программы скрыты. Продолжайте только если полностью доверяете этому приложению.";
 "wallet_connect.verdict.token_swap_native_value" = "Этот свop токенов также отправляет нативные монеты";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch не поддерживается в %@";
 "wallet_connect.verdict.swap_not_canonical_router" = "Своп 1inch направлен не на официальный роутер";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "Идентификатор сети %@ типизированных данных не одобрен";
 "wallet_connect.verdict.eth_sign_blind_hash" = "eth_sign по необработанному 32-байтному хешу является слепым подписанием";
 "wallet_connect.verdict.eth_sign_unreadable" = "Сообщение eth_sign не является читаемым текстом";
-"wallet_connect.verdict.solana_message_is_transaction" = "Это сообщение является замаскированной транзакцией, подписание авторизует её";
-"wallet_connect.verdict.solana_message_unreadable" = "Сообщение solana_signMessage не является читаемым текстом";
 "wallet_connect.verdict.permit_unlimited" = "Подписание позволяет %@ перемещать любое количество этого токена из вашего кошелька в любое время, пока разрешение не будет отозвано";
 "wallet_connect.sign_transaction.description" = "%@ получит подписанную транзакцию и сможет отправить её в сеть в любое время.";
 "wallet_connect.connect.title" = "Подключиться к %@";

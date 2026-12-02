@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "Usted envía";
 "send.confirmation.transfer" = "Transferencia";
 "send.confirmation.to" = "Para";
-"send.confirmation.from" = "Desde";
 "send.confirmation.own" = "Propio";
 "send.confirmation.contact_name" = "Nombre de contacto";
 "send.confirmation.memo" = "Memo";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "ID del activo";
 "add_token.invalid_asset_id" = "ID de activo no válido";
 "add_token.input_placeholder.jetton_master_address" = "Dirección principal de Jetton";
-"add_token.input_placeholder.mint_address" = "Dirección Mint del token";
-"add_token.invalid_mint_address" = "Dirección de Solana no válida";
-"add_token.mint_address_not_found" = "Token no encontrado en la blockchain %@";
 "add_token.coin_name" = "Nombre de moneda";
 "add_token.symbol" = "Símbolo";
 "add_token.decimals" = "Decimales";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "Dominio";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Mensaje";
-"wallet_connect.request.transactions" = "Transacciones";
 "wallet_connect.request.signer" = "Firmante";
-"wallet_connect.solana.method_transfer" = "Transferencia";
-"wallet_connect.solana.value" = "Valor";
 "wallet_connect.stellar.payment" = "Pago";
 "wallet_connect.stellar.create_account" = "Crear cuenta";
 "wallet_connect.stellar.account_merge" = "Fusionar cuenta";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "Esta transacción cambia la configuración de la cuenta o los permisos de firma. Revisa cuidadosamente el firmante, los pesos y los umbrales.";
 "wallet_connect.stellar.unknown.title" = "Operaciones desconocidas";
 "wallet_connect.stellar.unknown.description" = "Algunas operaciones no se pueden mostrar completamente. Firma solo si confías en la app solicitante y entiendes la transacción.";
-"wallet_connect.solana.unknown_lookup_address" = "Desconocido (tabla de búsqueda de direcciones)";
-"wallet_connect.solana.hidden_recipient.title" = "Destinatario oculto";
-"wallet_connect.solana.hidden_recipient.text" = "Esta transacción transfiere fondos a una dirección cargada desde una tabla de búsqueda. El destinatario no se puede mostrar. Firma solo si confías en esta dApp.";
-"wallet_connect.solana.unknown_instructions.title" = "Instrucciones desconocidas";
-"wallet_connect.solana.unknown_instructions.text" = "Esta transacción contiene instrucciones adicionales cuyos efectos no se muestran. Firma solo si confías en esta dApp.";
-"wallet_connect.solana.unreadable_transaction.title" = "Transacción ilegible";
-"wallet_connect.solana.unreadable_transaction.text" = "No se pudieron decodificar los detalles de esta transacción, por lo que no puedes ver qué hace: el destinatario, la cantidad y los programas están ocultos. Continúa solo si confías plenamente en esta app.";
 "wallet_connect.verdict.token_swap_native_value" = "Este swap de tokens también envía monedas nativas";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch no es compatible en %@";
 "wallet_connect.verdict.swap_not_canonical_router" = "El swap de 1inch no está dirigido al router oficial";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "El ID de cadena %@ de los datos tipados no está aprobado";
 "wallet_connect.verdict.eth_sign_blind_hash" = "eth_sign sobre un hash bruto de 32 bytes es firma ciega";
 "wallet_connect.verdict.eth_sign_unreadable" = "El mensaje de eth_sign no es texto legible";
-"wallet_connect.verdict.solana_message_is_transaction" = "Este mensaje es una transacción disfrazada, firmarlo la autorizaría";
-"wallet_connect.verdict.solana_message_unreadable" = "El mensaje de solana_signMessage no es texto legible";
 "wallet_connect.verdict.permit_unlimited" = "Al firmar, permites que %@ mueva cualquier cantidad de este token desde tu wallet en cualquier momento hasta que se revoque la autorización";
 "wallet_connect.sign_transaction.description" = "%@ recibirá la transacción firmada y podrá transmitirla en cualquier momento.";
 "wallet_connect.connect.title" = "Conectar a %@";

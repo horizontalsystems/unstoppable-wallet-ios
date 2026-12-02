@@ -38,7 +38,7 @@ struct WCSolanaSendDataTests {
         #expect(sections[0].fields.count == 4)
         let addresses = sections[0].fields.compactMap { $0.content as? RecipientField }
         #expect(addresses.map(\.value) == [SolanaRawSigningFixtures.other, SolanaRawSigningFixtures.ours])
-        #expect(addresses.first?.title == "send.confirmation.from".localized)
+        #expect(addresses.first?.title == String(localized: "send.confirmation.from", bundle: walletSolanaBundle))
         #expect(data.feeFields(baseToken: Self.token, currency: currency, rates: [:]).isEmpty)
         #expect(data.cautions(baseToken: Self.token, currency: currency, rates: [:]).isEmpty)
     }
@@ -73,18 +73,18 @@ struct WCSolanaSendDataTests {
         let data = WCSolanaSendData(token: Self.token, payload: payload, fee: nil, transactionError: nil)
         let cautions = data.cautions(baseToken: Self.token, currency: currency, rates: [:])
         #expect(data.canSend)
-        #expect(cautions.map(\.title) == ["wallet_connect.solana.hidden_recipient.title".localized, "wallet_connect.solana.unreadable_transaction.title".localized, "wallet_connect.solana.unknown_instructions.title".localized])
+        #expect(cautions.map(\.title) == [String(localized: "wallet_connect.solana.hidden_recipient.title", bundle: walletSolanaBundle), String(localized: "wallet_connect.solana.unreadable_transaction.title", bundle: walletSolanaBundle), String(localized: "wallet_connect.solana.unknown_instructions.title", bundle: walletSolanaBundle)])
         #expect(cautions.map(\.type) == [.error, .warning, .warning])
         let values = data.sections(baseToken: Self.token, currency: currency, rates: [:])[0].fields.compactMap { $0.content as? SimpleValueField }
-        #expect(values.filter { $0.title.description == "send.confirmation.to".localized && $0.value.description == "wallet_connect.solana.unknown_lookup_address".localized }.count == 2)
+        #expect(values.filter { $0.title.description == "send.confirmation.to".localized && $0.value.description == String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: walletSolanaBundle) }.count == 2)
     }
 
     @Test func lookupAuthorityIsDisclosedAsUnknownSource() throws {
         let raw = SolanaRawSigningFixtures.summaryTransaction(keys: [SolanaRawSigningFixtures.oursPublicKey, PublicKey.tokenProgramId.data], instructions: [.init(program: 1, accounts: [0, 0, 2], data: Data([3, 1, 0, 0, 0, 0, 0, 0, 0]))], version: 0x80, readonlyLookupIndices: [0])
         let summary = WCSolanaTransactionSummary(rawTransaction: raw)
         let fields = summary.fields(baseToken: Self.token, signer: SolanaRawSigningFixtures.ours)
-        let source = try #require(fields.compactMap { $0.content as? SimpleValueField }.first { $0.title.description == "send.confirmation.from".localized })
-        #expect(source.value.description == "wallet_connect.solana.unknown_lookup_address".localized)
+        let source = try #require(fields.compactMap { $0.content as? SimpleValueField }.first { $0.title.description == String(localized: "send.confirmation.from", bundle: walletSolanaBundle) })
+        #expect(source.value.description == String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: walletSolanaBundle))
         #expect(summary.feePayer == SolanaRawSigningFixtures.ours)
     }
 }

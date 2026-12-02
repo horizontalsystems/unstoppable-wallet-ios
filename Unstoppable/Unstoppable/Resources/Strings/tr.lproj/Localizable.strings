@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "Gönderdiğiniz";
 "send.confirmation.transfer" = "Aktar";
 "send.confirmation.to" = "Alan";
-"send.confirmation.from" = "Gönderen";
 "send.confirmation.own" = "Kendi";
 "send.confirmation.contact_name" = "Kişi Adı";
 "send.confirmation.memo" = "Not";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "Varlık ID";
 "add_token.invalid_asset_id" = "Geçersiz varlık ID";
 "add_token.input_placeholder.jetton_master_address" = "Jetton Ana Adresi";
-"add_token.input_placeholder.mint_address" = "Token Mint Adresi";
-"add_token.invalid_mint_address" = "Geçersiz Solana adresi";
-"add_token.mint_address_not_found" = "%@ blok zincirinde token bulunamadı";
 "add_token.coin_name" = "Kripto Para Adı";
 "add_token.symbol" = "Sembol";
 "add_token.decimals" = "Ondalıklar";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "Alan adı";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Mesaj";
-"wallet_connect.request.transactions" = "İşlemler";
 "wallet_connect.request.signer" = "İmzacı";
-"wallet_connect.solana.method_transfer" = "Transfer";
-"wallet_connect.solana.value" = "Değer";
 "wallet_connect.stellar.payment" = "Ödeme";
 "wallet_connect.stellar.create_account" = "Hesap Oluştur";
 "wallet_connect.stellar.account_merge" = "Hesap Birleştir";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "Bu işlem hesap ayarlarını veya imza izinlerini değiştirir. İmzacı, ağırlıklar ve eşikleri dikkatlice inceleyin.";
 "wallet_connect.stellar.unknown.title" = "Bilinmeyen İşlemler";
 "wallet_connect.stellar.unknown.description" = "Bazı işlemler tam olarak görüntülenemiyor. Yalnızca talep eden uygulamaya güveniyorsanız ve işlemi anlıyorsanız imzalayın.";
-"wallet_connect.solana.unknown_lookup_address" = "Bilinmiyor (adres arama tablosu)";
-"wallet_connect.solana.hidden_recipient.title" = "Gizli Alıcı";
-"wallet_connect.solana.hidden_recipient.text" = "Bu işlem, bir arama tablosundan yüklenen bir adrese fon aktarır. Alıcı görüntülenemiyor. Yalnızca bu dApp'e güveniyorsanız imzalayın.";
-"wallet_connect.solana.unknown_instructions.title" = "Bilinmeyen Talimatlar";
-"wallet_connect.solana.unknown_instructions.text" = "Bu işlem, etkileri gösterilmeyen ek talimatlar içeriyor. Yalnızca bu dApp'e güveniyorsanız imzalayın.";
-"wallet_connect.solana.unreadable_transaction.title" = "Okunamayan işlem";
-"wallet_connect.solana.unreadable_transaction.text" = "Bu işlemin ayrıntıları çözümlenemedi, bu nedenle ne yaptığını göremezsiniz: alıcı, miktar ve programlar gizli. Yalnızca bu uygulamaya tamamen güveniyorsanız devam edin.";
 "wallet_connect.verdict.token_swap_native_value" = "Bu token swap'ı ayrıca yerel coinler gönderiyor";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch %@ üzerinde desteklenmiyor";
 "wallet_connect.verdict.swap_not_canonical_router" = "1inch swap'ı resmi yönlendiriciye yönelik değil";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "Tipli veri zincir kimliği %@ onaylanmadı";
 "wallet_connect.verdict.eth_sign_blind_hash" = "Ham 32 baytlık hash üzerinden eth_sign kör imzalamadır";
 "wallet_connect.verdict.eth_sign_unreadable" = "eth_sign mesajı okunabilir metin değil";
-"wallet_connect.verdict.solana_message_is_transaction" = "Bu mesaj gizlenmiş bir işlemdir, imzalamak onu yetkilendirir";
-"wallet_connect.verdict.solana_message_unreadable" = "solana_signMessage mesajı okunabilir metin değil";
 "wallet_connect.verdict.permit_unlimited" = "İmzalamak, izin iptal edilene kadar %@'ın bu tokenin herhangi bir miktarını cüzdanınızdan istediği zaman taşımasına olanak tanır";
 "wallet_connect.sign_transaction.description" = "%@ imzalanmış işlemi alacak ve istediği zaman yayınlayabilecektir.";
 "wallet_connect.connect.title" = "%@ ile Bağlan";

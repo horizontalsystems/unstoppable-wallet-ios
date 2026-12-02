@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "보냅니다";
 "send.confirmation.transfer" = "전송";
 "send.confirmation.to" = "에게";
-"send.confirmation.from" = "보내는 곳";
 "send.confirmation.own" = "아군";
 "send.confirmation.contact_name" = "담당자 이름";
 "send.confirmation.memo" = "Memo";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "자산 ID";
 "add_token.invalid_asset_id" = "유효하지 않은 자산 ID";
 "add_token.input_placeholder.jetton_master_address" = "제톤 마스터 주소";
-"add_token.input_placeholder.mint_address" = "토큰 민트 주소";
-"add_token.invalid_mint_address" = "유효하지 않은 솔라나 주소";
-"add_token.mint_address_not_found" = "%@ 블록체인에서 토큰을 찾을 수 없습니다";
 "add_token.coin_name" = "코인 이름";
 "add_token.symbol" = "기호";
 "add_token.decimals" = "소수점";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "도메인";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "메시지";
-"wallet_connect.request.transactions" = "거래";
 "wallet_connect.request.signer" = "서명자";
-"wallet_connect.solana.method_transfer" = "전송";
-"wallet_connect.solana.value" = "값";
 "wallet_connect.stellar.payment" = "결제";
 "wallet_connect.stellar.create_account" = "계정 생성";
 "wallet_connect.stellar.account_merge" = "계정 병합";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "이 거래는 계정 설정 또는 서명 권한을 변경합니다. 서명자, 가중치 및 임계값을 신중하게 검토하세요.";
 "wallet_connect.stellar.unknown.title" = "알 수 없는 작업";
 "wallet_connect.stellar.unknown.description" = "일부 작업은 완전히 표시할 수 없습니다. 요청하는 앱을 신뢰하고 거래를 이해하는 경우에만 서명하세요.";
-"wallet_connect.solana.unknown_lookup_address" = "알 수 없음 (주소 조회 테이블)";
-"wallet_connect.solana.hidden_recipient.title" = "숨겨진 수신자";
-"wallet_connect.solana.hidden_recipient.text" = "이 거래는 조회 테이블에서 로드된 주소로 자금을 전송합니다. 수신자를 표시할 수 없습니다. 이 dApp을 신뢰하는 경우에만 서명하세요.";
-"wallet_connect.solana.unknown_instructions.title" = "알 수 없는 명령";
-"wallet_connect.solana.unknown_instructions.text" = "이 거래에는 효과가 표시되지 않는 추가 명령이 포함되어 있습니다. 이 dApp을 신뢰하는 경우에만 서명하세요.";
-"wallet_connect.solana.unreadable_transaction.title" = "읽을 수 없는 거래";
-"wallet_connect.solana.unreadable_transaction.text" = "이 거래의 세부 정보를 디코딩할 수 없어 수신자, 금액, 프로그램이 숨겨져 있습니다. 이 앱을 완전히 신뢰하는 경우에만 계속하세요.";
 "wallet_connect.verdict.token_swap_native_value" = "이 토큰 스왑은 네이티브 코인도 전송합니다";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch는 %@에서 지원되지 않습니다";
 "wallet_connect.verdict.swap_not_canonical_router" = "1inch 스왑이 공식 라우터로 전송되지 않았습니다";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "입력 데이터의 체인 ID %@이(가) 승인되지 않았습니다";
 "wallet_connect.verdict.eth_sign_blind_hash" = "원시 32바이트 해시에 대한 eth_sign은 블라인드 서명입니다";
 "wallet_connect.verdict.eth_sign_unreadable" = "eth_sign 메시지가 읽을 수 있는 텍스트가 아닙니다";
-"wallet_connect.verdict.solana_message_is_transaction" = "이 메시지는 위장된 거래이며, 서명하면 승인됩니다";
-"wallet_connect.verdict.solana_message_unreadable" = "solana_signMessage 메시지가 읽을 수 있는 텍스트가 아닙니다";
 "wallet_connect.verdict.permit_unlimited" = "서명하면 승인이 취소될 때까지 %@이(가) 언제든지 이 토큰을 원하는 만큼 지갑에서 이동할 수 있습니다";
 "wallet_connect.sign_transaction.description" = "%@이(가) 서명된 거래를 수신하여 언제든지 브로드캐스트할 수 있습니다.";
 "wallet_connect.connect.title" = "%@에 연결";

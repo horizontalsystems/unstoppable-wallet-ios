@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "Sie Senden";
 "send.confirmation.transfer" = "Überweisung";
 "send.confirmation.to" = "An";
-"send.confirmation.from" = "Von";
 "send.confirmation.own" = "Eigene";
 "send.confirmation.contact_name" = "Kontaktname";
 "send.confirmation.memo" = "Memo";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "Asset-ID";
 "add_token.invalid_asset_id" = "Ungültige Asset-ID";
 "add_token.input_placeholder.jetton_master_address" = "Jetton Hauptadresse";
-"add_token.input_placeholder.mint_address" = "Token-Mint-Adresse";
-"add_token.invalid_mint_address" = "Ungültige Solana-Adresse";
-"add_token.mint_address_not_found" = "Token nicht in der %@-Blockchain gefunden";
 "add_token.coin_name" = "Münzname";
 "add_token.symbol" = "Symbol";
 "add_token.decimals" = "Dezimalen";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "Domäne";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Nachricht";
-"wallet_connect.request.transactions" = "Transaktionen";
 "wallet_connect.request.signer" = "Unterzeichner";
-"wallet_connect.solana.method_transfer" = "Überweisung";
-"wallet_connect.solana.value" = "Wert";
 "wallet_connect.stellar.payment" = "Zahlung";
 "wallet_connect.stellar.create_account" = "Konto erstellen";
 "wallet_connect.stellar.account_merge" = "Konto zusammenführen";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "Diese Transaktion ändert Kontoeinstellungen oder Signierberechtigungen. Prüfe Unterzeichner, Gewichtungen und Schwellenwerte sorgfältig.";
 "wallet_connect.stellar.unknown.title" = "Unbekannte Operationen";
 "wallet_connect.stellar.unknown.description" = "Einige Operationen können nicht vollständig angezeigt werden. Signiere nur, wenn du der anfragenden App vertraust und die Transaktion verstehst.";
-"wallet_connect.solana.unknown_lookup_address" = "Unbekannt (Address-Lookup-Tabelle)";
-"wallet_connect.solana.hidden_recipient.title" = "Verborgener Empfänger";
-"wallet_connect.solana.hidden_recipient.text" = "Diese Transaktion überweist Guthaben an eine Adresse aus einer Lookup-Tabelle. Der Empfänger kann nicht angezeigt werden. Signiere nur, wenn du dieser dApp vertraust.";
-"wallet_connect.solana.unknown_instructions.title" = "Unbekannte Anweisungen";
-"wallet_connect.solana.unknown_instructions.text" = "Diese Transaktion enthält zusätzliche Anweisungen, deren Auswirkungen nicht angezeigt werden. Signiere nur, wenn du dieser dApp vertraust.";
-"wallet_connect.solana.unreadable_transaction.title" = "Unlesbare Transaktion";
-"wallet_connect.solana.unreadable_transaction.text" = "Die Details dieser Transaktion konnten nicht dekodiert werden, sodass du nicht sehen kannst, was sie bewirkt: Empfänger, Betrag und Programme sind verborgen. Fahre nur fort, wenn du dieser App vollständig vertraust.";
 "wallet_connect.verdict.token_swap_native_value" = "Dieser Token-Swap sendet auch native Coins";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch wird auf %@ nicht unterstützt";
 "wallet_connect.verdict.swap_not_canonical_router" = "1inch-Swap ist nicht an den offiziellen Router adressiert";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "Die Chain-ID %@ der typisierten Daten ist nicht genehmigt";
 "wallet_connect.verdict.eth_sign_blind_hash" = "eth_sign über einen rohen 32-Byte-Hash ist Blind-Signierung";
 "wallet_connect.verdict.eth_sign_unreadable" = "eth_sign-Nachricht ist kein lesbarer Text";
-"wallet_connect.verdict.solana_message_is_transaction" = "Diese Nachricht ist eine getarnte Transaktion. Durch das Signieren wird sie autorisiert.";
-"wallet_connect.verdict.solana_message_unreadable" = "solana_signMessage-Nachricht ist kein lesbarer Text";
 "wallet_connect.verdict.permit_unlimited" = "Das Signieren erlaubt %@, jederzeit beliebige Mengen dieses Tokens aus deiner Wallet zu bewegen, bis die Freigabe widerrufen wird";
 "wallet_connect.sign_transaction.description" = "%@ erhält die signierte Transaktion und kann sie jederzeit senden.";
 "wallet_connect.connect.title" = "Verbinden mit %@";

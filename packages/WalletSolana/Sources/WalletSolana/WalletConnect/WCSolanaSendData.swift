@@ -37,11 +37,11 @@ class WCSolanaSendData: ISendData {
         for warning in WCSolanaTransactionSummary.Warning.allCases where warnings.contains(warning) {
             switch warning {
             case .hiddenRecipient:
-                cautions.append(CautionNew(title: "wallet_connect.solana.hidden_recipient.title".localized, text: "wallet_connect.solana.hidden_recipient.text".localized, type: .error))
+                cautions.append(CautionNew(title: String(localized: "wallet_connect.solana.hidden_recipient.title", bundle: .module), text: String(localized: "wallet_connect.solana.hidden_recipient.text", bundle: .module), type: .error))
             case .unreadable:
-                cautions.append(CautionNew(title: "wallet_connect.solana.unreadable_transaction.title".localized, text: "wallet_connect.solana.unreadable_transaction.text".localized, type: .warning))
+                cautions.append(CautionNew(title: String(localized: "wallet_connect.solana.unreadable_transaction.title", bundle: .module), text: String(localized: "wallet_connect.solana.unreadable_transaction.text", bundle: .module), type: .warning))
             case .unknownInstructions:
-                cautions.append(CautionNew(title: "wallet_connect.solana.unknown_instructions.title".localized, text: "wallet_connect.solana.unknown_instructions.text".localized, type: .warning))
+                cautions.append(CautionNew(title: String(localized: "wallet_connect.solana.unknown_instructions.title", bundle: .module), text: String(localized: "wallet_connect.solana.unknown_instructions.text", bundle: .module), type: .warning))
             }
         }
 
@@ -65,7 +65,7 @@ class WCSolanaSendData: ISendData {
         var fields = [SendField]()
 
         if payload.rawTransactions.count > 1 {
-            fields.append(.simpleValue(title: "wallet_connect.request.transactions".localized, value: String(payload.rawTransactions.count)))
+            fields.append(.simpleValue(title: String(localized: "wallet_connect.request.transactions", bundle: .module), value: String(payload.rawTransactions.count)))
         }
         for summary in summaries {
             fields.append(contentsOf: summary.fields(baseToken: baseToken, signer: payload.from))

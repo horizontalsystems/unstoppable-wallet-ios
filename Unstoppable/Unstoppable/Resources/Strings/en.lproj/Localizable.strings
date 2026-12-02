@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "You Send";
 "send.confirmation.transfer" = "Transfer";
 "send.confirmation.to" = "To";
-"send.confirmation.from" = "From";
 "send.confirmation.own" = "Own";
 "send.confirmation.contact_name" = "Contact Name";
 "send.confirmation.memo" = "Memo";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "Asset ID";
 "add_token.invalid_asset_id" = "Invalid asset ID";
 "add_token.input_placeholder.jetton_master_address" = "Jetton Master Address";
-"add_token.input_placeholder.mint_address" = "Token Mint Address";
-"add_token.invalid_mint_address" = "Invalid Solana address";
-"add_token.mint_address_not_found" = "Token not found in %@ blockchain";
 "add_token.coin_name" = "Coin Name";
 "add_token.symbol" = "Symbol";
 "add_token.decimals" = "Decimals";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "Domain";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Message";
-"wallet_connect.request.transactions" = "Transactions";
 "wallet_connect.request.signer" = "Signer";
-"wallet_connect.solana.method_transfer" = "Transfer";
-"wallet_connect.solana.value" = "Value";
 "wallet_connect.stellar.payment" = "Payment";
 "wallet_connect.stellar.create_account" = "Create Account";
 "wallet_connect.stellar.account_merge" = "Account Merge";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "This transaction changes account settings or signing permissions. Review the signer, weights and thresholds carefully.";
 "wallet_connect.stellar.unknown.title" = "Unknown Operations";
 "wallet_connect.stellar.unknown.description" = "Some operations cannot be fully displayed. Sign only if you trust the requesting app and understand the transaction.";
-"wallet_connect.solana.unknown_lookup_address" = "Unknown (address lookup table)";
-"wallet_connect.solana.hidden_recipient.title" = "Hidden Recipient";
-"wallet_connect.solana.hidden_recipient.text" = "This transaction transfers funds to an address loaded from a lookup table. The recipient cannot be displayed. Only sign if you trust this dApp.";
-"wallet_connect.solana.unknown_instructions.title" = "Unknown Instructions";
-"wallet_connect.solana.unknown_instructions.text" = "This transaction contains additional instructions whose effects are not shown. Only sign if you trust this dApp.";
-"wallet_connect.solana.unreadable_transaction.title" = "Unreadable transaction";
-"wallet_connect.solana.unreadable_transaction.text" = "This transaction's details could not be decoded, so you cannot see what it does: the recipient, amount and programs are hidden. Only continue if you fully trust this app.";
 "wallet_connect.verdict.token_swap_native_value" = "This token swap also sends native coins";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch is not supported on %@";
 "wallet_connect.verdict.swap_not_canonical_router" = "1inch swap is not addressed to the official router";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "Typed data chain id %@ is not approved";
 "wallet_connect.verdict.eth_sign_blind_hash" = "eth_sign over a raw 32-byte hash is blind signing";
 "wallet_connect.verdict.eth_sign_unreadable" = "eth_sign message is not readable text";
-"wallet_connect.verdict.solana_message_is_transaction" = "This message is a transaction in disguise, signing it would authorize it";
-"wallet_connect.verdict.solana_message_unreadable" = "solana_signMessage message is not readable text";
 "wallet_connect.verdict.permit_unlimited" = "Signing lets %@ move any amount of this token from your wallet at any time until the allowance is revoked";
 "wallet_connect.sign_transaction.description" = "%@ will receive the signed transaction and can broadcast it at any time.";
 "wallet_connect.connect.title" = "Connect to %@";

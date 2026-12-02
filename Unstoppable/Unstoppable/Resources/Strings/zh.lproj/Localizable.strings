@@ -507,7 +507,6 @@
 "send.confirmation.you_send" = "您发送";
 "send.confirmation.transfer" = "转帐";
 "send.confirmation.to" = "接收人";
-"send.confirmation.from" = "发送方";
 "send.confirmation.own" = "自有";
 "send.confirmation.contact_name" = "联系人姓名";
 "send.confirmation.memo" = "备忘录";
@@ -2026,9 +2025,6 @@
 "add_token.input_placeholder.asset_id" = "资产 ID";
 "add_token.invalid_asset_id" = "无效的资产 ID";
 "add_token.input_placeholder.jetton_master_address" = "Jetton Master 地址";
-"add_token.input_placeholder.mint_address" = "代币铸造地址";
-"add_token.invalid_mint_address" = "无效的 Solana 地址";
-"add_token.mint_address_not_found" = "在 %@ 区块链中未找到该代币";
 "add_token.coin_name" = "代币图片";
 "add_token.symbol" = "标志";
 "add_token.decimals" = "小数";
@@ -2076,10 +2072,7 @@
 "wallet_connect.sign.domain" = "域名";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "消息";
-"wallet_connect.request.transactions" = "交易";
 "wallet_connect.request.signer" = "签名者";
-"wallet_connect.solana.method_transfer" = "转账";
-"wallet_connect.solana.value" = "金额";
 "wallet_connect.stellar.payment" = "支付";
 "wallet_connect.stellar.create_account" = "创建账户";
 "wallet_connect.stellar.account_merge" = "合并账户";
@@ -2130,13 +2123,6 @@
 "wallet_connect.stellar.permissions.description" = "此交易更改账户设置或签名权限。请仔细检查签名者、权重和阈值。";
 "wallet_connect.stellar.unknown.title" = "未知操作";
 "wallet_connect.stellar.unknown.description" = "某些操作无法完全显示。仅在您信任请求的应用并理解交易时才签名。";
-"wallet_connect.solana.unknown_lookup_address" = "未知（地址查找表）";
-"wallet_connect.solana.hidden_recipient.title" = "隐藏的收款人";
-"wallet_connect.solana.hidden_recipient.text" = "此交易将资金转至从查找表加载的地址。收款人无法显示。仅在您信任此 dApp 时才签名。";
-"wallet_connect.solana.unknown_instructions.title" = "未知指令";
-"wallet_connect.solana.unknown_instructions.text" = "此交易包含未显示效果的附加指令。仅在您信任此 dApp 时才签名。";
-"wallet_connect.solana.unreadable_transaction.title" = "无法读取的交易";
-"wallet_connect.solana.unreadable_transaction.text" = "此交易的详细信息无法解码，因此您无法看到其内容：收款人、金额和程序均已隐藏。仅在您完全信任此应用时才继续。";
 "wallet_connect.verdict.token_swap_native_value" = "此代币兑换还会发送原生币";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch 在 %@ 上不受支持";
 "wallet_connect.verdict.swap_not_canonical_router" = "1inch 兑换未发送至官方路由器";
@@ -2150,8 +2136,6 @@
 "wallet_connect.verdict.typed_data_chain_not_approved" = "类型化数据的链 ID %@ 未获批准";
 "wallet_connect.verdict.eth_sign_blind_hash" = "对原始 32 字节哈希进行 eth_sign 属于盲签";
 "wallet_connect.verdict.eth_sign_unreadable" = "eth_sign 消息不是可读文本";
-"wallet_connect.verdict.solana_message_is_transaction" = "此消息实为伪装的交易，签名即授权该交易";
-"wallet_connect.verdict.solana_message_unreadable" = "solana_signMessage 消息不是可读文本";
 "wallet_connect.verdict.permit_unlimited" = "签名后，%@ 可以在授权被撤销之前随时从您的钱包中转移任意数量的此代币";
 "wallet_connect.sign_transaction.description" = "%@ 将收到已签名的交易，并可随时广播。";
 "wallet_connect.connect.title" = "连接到 %@";
