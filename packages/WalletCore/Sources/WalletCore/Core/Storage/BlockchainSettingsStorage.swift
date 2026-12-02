@@ -56,11 +56,11 @@ extension BlockchainSettingsStorage {
         try? storage.save(record: record)
     }
 
-    public func evmSyncSourceUrl(blockchainType: BlockchainType) -> String? {
+    func evmSyncSourceUrl(blockchainType: BlockchainType) -> String? {
         try? storage.record(blockchainUid: blockchainType.uid, key: keyEvmSyncSource).map(\.value)
     }
 
-    public func save(evmSyncSourceUrl: String, blockchainType: BlockchainType) {
+    func save(evmSyncSourceUrl: String, blockchainType: BlockchainType) {
         let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: keyEvmSyncSource, value: evmSyncSourceUrl)
         try? storage.save(record: record)
     }

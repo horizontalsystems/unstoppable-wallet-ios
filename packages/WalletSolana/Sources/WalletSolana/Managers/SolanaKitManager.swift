@@ -1,7 +1,6 @@
 import Combine
 import Foundation
 import MarketKit
-import RxSwift
 import SolanaKit
 import WalletCore
 
@@ -13,7 +12,6 @@ class SolanaKitManager {
     private let autoEnableTokensOnReceive: Bool
 
     private var tokenAccountCancellable: AnyCancellable?
-    private let rpcSourceDisposeBag = DisposeBag()
 
     private weak var _solanaKit: SolanaKit.Kit?
     private var currentAccount: Account?
@@ -31,13 +29,6 @@ class SolanaKitManager {
         self.walletManager = walletManager
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
         queue = DispatchQueue(label: "\(appLabel).solana-kit-manager", qos: .userInitiated)
-
-        rpcSourceManager.rpcSourceObservable
-            .observeOn(SerialDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onNext: { [weak self] in
-                self?.handleRpcSourceUpdate()
-            })
-            .disposed(by: rpcSourceDisposeBag)
     }
 
     private func handleRpcSourceUpdate() {

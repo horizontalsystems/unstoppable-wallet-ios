@@ -68,9 +68,7 @@ public final class SolanaPlugin: BlockchainPlugin, SendCapability {
     }
 
     public func bootstrap(context: PluginContext) throws {
-        let rpcSourceManager = SolanaRpcSourceManager(
-            blockchainSettingsStorage: context.blockchainSettingsStorage, marketKit: context.marketKit, alchemyApiKeys: alchemyApiKeys
-        )
+        let rpcSourceManager = SolanaRpcSourceManager(blockchainSettingsStorage: context.blockchainSettingsStorage, alchemyApiKeys: alchemyApiKeys)
         let kitManager = SolanaKitManager(
             rpcSourceManager: rpcSourceManager, restoreStateManager: context.restoreStateManager, marketKit: context.marketKit, walletManager: context.walletManager,
             appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
