@@ -45,6 +45,7 @@ struct HandlerRegistrations {
     /// `contributions` placed in front of the first element `isAnchor` accepts, or appended when none does.
     private static func inserting<T>(_ contributions: [T], into list: [T], before isAnchor: (T) -> Bool) -> [T] {
         guard let index = list.firstIndex(where: isAnchor) else {
+            assertionFailure("HandlerRegistrations: anchor not found, contributions appended")
             return list + contributions
         }
 

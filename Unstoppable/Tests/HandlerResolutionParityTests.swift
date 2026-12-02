@@ -17,7 +17,7 @@ struct HandlerResolutionParityTests {
         "SplitSwapSendHandler",
     ]
 
-    /// Generic, or not a chain handler that the swap handlers must follow.
+    /// Send handlers that are not chain handlers and are not pinned relative to the swap handlers.
     private static let unanchoredSendHandlers = [
         "TonConnectSendHandler",
     ]
