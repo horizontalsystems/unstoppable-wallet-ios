@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WalletXrp",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
     ],
@@ -25,6 +26,9 @@ let package = Package(
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
                 .product(name: "RxSwift", package: "RxSwift"),
                 .product(name: "XrpKit", package: "XrpKit.Swift"),
+            ],
+            resources: [
+                .process("Resources/Localizable.xcstrings"),
             ]
         ),
         .testTarget(

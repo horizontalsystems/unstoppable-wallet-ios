@@ -22,7 +22,7 @@ enum XrpSendHelper {
                 text = "swap.insufficient_balance".localized
             case .insufficientActivationBalance:
                 title = "fee_settings.errors.insufficient_balance".localized
-                text = "send.xrp.activation.insufficient_balance".localized
+                text = String(localized: "send.xrp.activation.insufficient_balance", bundle: .module)
             case let .belowMinimumFirstDeposit(minimum):
                 let minimumString = AppValue(token: feeToken, value: minimum).formattedFull()
 
@@ -30,7 +30,7 @@ enum XrpSendHelper {
                 text = "send.amount_error.minimum_amount.description".localized(minimumString ?? "")
             case .destinationRequiresTag:
                 title = "send.xrp.destination_tag".localized
-                text = "send.xrp.destination_tag.required".localized
+                text = String(localized: "send.xrp.destination_tag.required", bundle: .module)
             }
         } else {
             title = "ethereum_transaction.error.title".localized

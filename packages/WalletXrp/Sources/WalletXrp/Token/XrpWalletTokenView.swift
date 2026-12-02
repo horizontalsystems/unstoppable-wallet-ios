@@ -42,7 +42,7 @@ struct XrpWalletTokenView: View {
                         BottomSheetView(items: [
                             .title(title: "balance.token.locked".localized),
                             .list(items: lockedItems(reserveInfo: reserveInfo)),
-                            .footer(text: "balance.token.locked.xrp.description".localized),
+                            .footer(text: String(localized: "balance.token.locked.xrp.description", bundle: .module)),
                             .buttonGroup(.init(buttons: [
                                 .init(style: .secondary, title: "button.close".localized) {
                                     isPresented.wrappedValue = false
@@ -65,7 +65,7 @@ struct XrpWalletTokenView: View {
     private func lockedItems(reserveInfo: XrpReserveInfo) -> [BSModule.ListItem] {
         var items: [BSModule.ListItem] = [
             .init(
-                title: "balance.token.locked.stellar.description.wallet_activation".localized,
+                title: String(localized: "balance.token.locked.stellar.description.wallet_activation", bundle: .module),
                 value: ComponentText(text: xrpString(reserveInfo.baseReserve), colorStyle: .primary)
             ),
         ]
@@ -82,7 +82,7 @@ struct XrpWalletTokenView: View {
         if reserveInfo.otherObjectCount > 0 {
             items.append(
                 .init(
-                    title: "balance.token.locked.xrp.other_objects".localized(String(reserveInfo.otherObjectCount)),
+                    title: String(localized: "balance.token.locked.xrp.other_objects \(String(reserveInfo.otherObjectCount))", bundle: .module),
                     value: ComponentText(text: xrpString(reserveInfo.ownerReserve * Decimal(reserveInfo.otherObjectCount)), colorStyle: .primary)
                 )
             )
@@ -106,6 +106,6 @@ extension TransactionListStatus {
     static let xrpInactiveWallet = TransactionListStatus(
         id: "xrp_inactive_wallet",
         icon: "outgoingraw",
-        subtitle: "balance.token.xrp.account_not_activated".localized
+        subtitle: String(localized: "balance.token.xrp.account_not_activated", bundle: .module)
     )
 }

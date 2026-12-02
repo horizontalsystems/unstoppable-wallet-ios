@@ -230,11 +230,11 @@ extension XrpPreSendHandler: IPreSendHandler {
 
         // a definite "no" is a property of the address, so it belongs here; an unknown answer is not
         if requiresTag == true, tag == nil {
-            return invalid("send.xrp.destination_tag.required".localized, title: "send.xrp.destination_tag".localized)
+            return invalid(String(localized: "send.xrp.destination_tag.required", bundle: .module), title: "send.xrp.destination_tag".localized)
         }
 
         if !token.type.isNative, canReceive == false {
-            return invalid("send.stellar.no_trustline.description".localized, title: "send.stellar.no_trustline.title".localized)
+            return invalid(String(localized: "send.stellar.no_trustline.description", bundle: .module), title: String(localized: "send.stellar.no_trustline.title", bundle: .module))
         }
 
         // the entered address, not the classic one: an X-address stays as typed, with its tag beside it

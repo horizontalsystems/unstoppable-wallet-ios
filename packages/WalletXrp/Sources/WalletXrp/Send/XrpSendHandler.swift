@@ -141,7 +141,7 @@ extension XrpSendHandler {
             // the reserve note of the Android activation page: locked, not spent
             if case .trustSet = data {
                 let reserve = AppValue(token: baseToken, value: ownerReserve).formattedFull() ?? ""
-                cautions.append(CautionNew(text: "send.xrp.activation.reserve_note".localized(reserve), type: .regular))
+                cautions.append(CautionNew(text: String(localized: "send.xrp.activation.reserve_note \(reserve)", bundle: .module), type: .regular))
             }
 
             return cautions

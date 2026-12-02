@@ -69,7 +69,7 @@ class AddXrpTokenBlockchainService {
 
 extension AddXrpTokenBlockchainService: IAddTokenBlockchainService {
     var placeholder: String {
-        "add_token.input_placeholder.xrp_currency".localized
+        String(localized: "add_token.input_placeholder.xrp_currency", bundle: .module)
     }
 
     func validate(reference: String) throws {
@@ -107,7 +107,7 @@ extension AddXrpTokenBlockchainService {
 
         var errorDescription: String? {
             switch self {
-            case .invalidReference: return "add_token.invalid_xrp_currency".localized
+            case .invalidReference: return String(localized: "add_token.invalid_xrp_currency", bundle: .module)
             }
         }
     }
