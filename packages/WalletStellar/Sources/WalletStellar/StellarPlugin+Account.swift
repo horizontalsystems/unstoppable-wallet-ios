@@ -50,15 +50,15 @@ extension StellarPlugin: AccountCapability {
 
         return [
             KeyScreenItem(
-                title: "private_keys.stellar_secret_key".localized,
-                description: "private_keys.stellar_secret_key.description".localized,
+                title: String(localized: "private_keys.stellar_secret_key", bundle: .module),
+                description: String(localized: "private_keys.stellar_secret_key.description", bundle: .module),
                 statPage: .stellarSecretKey,
                 testTag: TestTags.privateKeysStellarSecretKey
             ) {
                 AnyView(
                     SecretKeyView(
-                        title: "stellar_secret_key.title".localized,
-                        hint: "stellar_secret_key.tap_to_show".localized,
+                        title: String(localized: "stellar_secret_key.title", bundle: .module),
+                        hint: String(localized: "stellar_secret_key.tap_to_show", bundle: .module),
                         statPage: .stellarSecretKey,
                         copyEvent: .copyStellarSecretKey
                     ) {

@@ -64,7 +64,7 @@ struct WCStellarTransactionSummary {
         case let trust as ChangeTrustOperation:
             title = prefix + "change_trust"
             if trust.asset.type == AssetType.ASSET_TYPE_POOL_SHARE {
-                fields.append(Field(titleKey: prefix + "asset", value: (prefix + "pool_share").localized))
+                fields.append(Field(titleKey: prefix + "asset", value: String(localized: String.LocalizationValue(prefix + "pool_share"), bundle: .module)))
                 warnings.insert(.unknownOperations)
             } else {
                 fields.append(Field(titleKey: prefix + "asset", value: assetCode(trust.asset)))

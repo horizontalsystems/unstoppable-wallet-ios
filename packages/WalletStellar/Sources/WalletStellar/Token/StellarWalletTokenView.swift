@@ -40,7 +40,7 @@ struct StellarWalletTokenView: View {
                         BottomSheetView(items: [
                             .title(title: "balance.token.locked".localized),
                             .list(items: lockedItems(lockInfo: lockInfo)),
-                            .footer(text: "balance.token.locked.stellar.description".localized),
+                            .footer(text: String(localized: "balance.token.locked.stellar.description", bundle: .module)),
                             .buttonGroup(.init(buttons: [
                                 .init(style: .secondary, title: "button.close".localized) {
                                     isPresented.wrappedValue = false
@@ -61,7 +61,7 @@ struct StellarWalletTokenView: View {
     private func lockedItems(lockInfo: StellarWalletTokenViewModel.LockInfo) -> [BSModule.ListItem] {
         var items: [BSModule.ListItem] = [
             .init(
-                title: "balance.token.locked.stellar.description.wallet_activation".localized,
+                title: String(localized: "balance.token.locked.stellar.description.wallet_activation", bundle: .module),
                 value: ComponentText(text: "1 XLM", colorStyle: .primary)
             ),
         ]

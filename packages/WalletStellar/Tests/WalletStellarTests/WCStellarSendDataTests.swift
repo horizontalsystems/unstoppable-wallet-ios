@@ -14,7 +14,7 @@ struct WCStellarSendDataTests {
 
         #expect(copyFields.count == 1)
         let field = try #require(copyFields.first)
-        #expect(field.title == "send.confirmation.transaction_xdr".localized)
+        #expect(field.title == String(localized: "send.confirmation.transaction_xdr", bundle: walletStellarBundle))
         #expect(field.value == envelope.xdr)
     }
 
@@ -78,7 +78,7 @@ struct WCStellarSendDataTests {
         #expect(submit.canSend == false)
         #expect(submit.cautions(baseToken: WCStellarFixtures.token, currency: currency, rates: [:]).count == 3)
         let fields = sign.baseSections.flatMap(\.fields)
-        #expect(fields.compactMap { $0.content as? HexField }.filter { $0.title == "send.confirmation.transaction_xdr".localized }.count == 1)
-        #expect(fields.compactMap { $0.content as? SimpleValueField }.filter { $0.title.description == "send.confirmation.operation".localized }.count == 2)
+        #expect(fields.compactMap { $0.content as? HexField }.filter { $0.title == String(localized: "send.confirmation.transaction_xdr", bundle: walletStellarBundle) }.count == 1)
+        #expect(fields.compactMap { $0.content as? SimpleValueField }.filter { $0.title.description == String(localized: "send.confirmation.operation", bundle: walletStellarBundle) }.count == 2)
     }
 }

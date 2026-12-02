@@ -30,6 +30,9 @@ let package = Package(
                 .product(name: "RxSwift", package: "RxSwift"),
                 .product(name: "stellarsdk", package: "stellar-ios-mac-sdk"),
                 .product(name: "StellarKit", package: "StellarKit.Swift"),
+            ],
+            resources: [
+                .process("Resources/Localizable.xcstrings"),
             ]
         ),
         .testTarget(

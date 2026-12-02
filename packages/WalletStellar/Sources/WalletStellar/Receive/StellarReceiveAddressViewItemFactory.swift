@@ -5,8 +5,8 @@ class StellarReceiveAddressViewItemFactory: ReceiveAddressViewItemFactory {
         // the popup offers activation, which a watch account cannot sign; the warning row itself stays
         if let item = item as? StellarReceiveAddressService.StellarAssetReceiveAddress, !item.activated, !item.watchAccount {
             return .init(
-                title: "deposit.stellar.inactive_asset.title".localized,
-                description: .init(text: "deposit.stellar.inactive_asset.description".localized(item.coinCode, item.coinCode)),
+                title: String(localized: "deposit.stellar.inactive_asset.title", bundle: .module),
+                description: .init(text: String(localized: "deposit.stellar.inactive_asset.description \(item.coinCode) \(item.coinCode)", bundle: .module)),
                 mode: .activateStellarAsset
             )
         }

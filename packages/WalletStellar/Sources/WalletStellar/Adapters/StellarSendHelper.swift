@@ -143,8 +143,8 @@ extension StellarSendHelper {
                 title = "fee_settings.errors.insufficient_balance".localized
                 text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
             case .noTrustline:
-                title = "send.stellar.no_trustline.title".localized
-                text = "send.stellar.no_trustline.description".localized
+                title = String(localized: "send.stellar.no_trustline.title", bundle: .module)
+                text = String(localized: "send.stellar.no_trustline.description", bundle: .module)
             case let .belowMinimumFirstDeposit(minimum):
                 let minimumString = AppValue(token: feeToken, value: minimum).formattedFull()
 

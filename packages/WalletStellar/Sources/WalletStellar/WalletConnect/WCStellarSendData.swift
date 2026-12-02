@@ -18,10 +18,10 @@ class WCStellarData {
 
     var baseSections: [SendDataSection] {
         var transactionFields = summary.operations.flatMap { operation in
-            [SendField.simpleValue(title: "send.confirmation.operation".localized, value: operation.title.localized)] + operation.fields.map(Self.sendField)
+            [SendField.simpleValue(title: String(localized: "send.confirmation.operation", bundle: .module), value: Self.title(key: operation.title))] + operation.fields.map(Self.sendField)
         }
         transactionFields += summary.memoFields.map(Self.sendField)
-        transactionFields.append(.hex(title: "send.confirmation.transaction_xdr".localized, value: xdr))
+        transactionFields.append(.hex(title: String(localized: "send.confirmation.transaction_xdr", bundle: .module), value: xdr))
 
         let accountFields = [SendField.simpleValue(title: WCNamespace.stellar.capitalized, value: Self.shortened(accountId: sourceAccountId))]
 
@@ -32,9 +32,9 @@ class WCStellarData {
         summary.warnings.map { warning in
             switch warning {
             case .accountPermissions:
-                return CautionNew(title: "wallet_connect.stellar.permissions.title".localized, text: "wallet_connect.stellar.permissions.description".localized, type: .error)
+                return CautionNew(title: String(localized: "wallet_connect.stellar.permissions.title", bundle: .module), text: String(localized: "wallet_connect.stellar.permissions.description", bundle: .module), type: .error)
             case .unknownOperations:
-                return CautionNew(title: "wallet_connect.stellar.unknown.title".localized, text: "wallet_connect.stellar.unknown.description".localized, type: .warning)
+                return CautionNew(title: String(localized: "wallet_connect.stellar.unknown.title", bundle: .module), text: String(localized: "wallet_connect.stellar.unknown.description", bundle: .module), type: .warning)
             }
         }
     }
@@ -45,11 +45,16 @@ class WCStellarData {
         String(accountId.prefix(4)) + "..." + String(accountId.suffix(4))
     }
 
+    /// The Stellar labels are the package's; the generic ones (recipient, memo) are the app's.
+    private static func title(key: String) -> String {
+        key.hasPrefix("wallet_connect.stellar.") ? String(localized: String.LocalizationValue(key), bundle: .module) : key.localized
+    }
+
     private static func sendField(_ field: WCStellarTransactionSummary.Field) -> SendField {
         switch field.style {
-        case .text: return .simpleValue(title: field.titleKey.localized, value: field.value)
-        case .address: return .recipient(title: field.titleKey.localized, value: field.value, copyable: true, blockchainType: .stellar)
-        case .hex: return .hex(title: field.titleKey.localized, value: field.value)
+        case .text: return .simpleValue(title: title(key: field.titleKey), value: field.value)
+        case .address: return .recipient(title: title(key: field.titleKey), value: field.value, copyable: true, blockchainType: .stellar)
+        case .hex: return .hex(title: title(key: field.titleKey), value: field.value)
         }
     }
 }
@@ -120,8 +125,8 @@ class WCStellarSubmitData: WCStellarData, ISendData {
 
         if case WCStellarSendHandler.TransactionError.noTrustline = transactionError {
             return [CautionNew(
-                title: "send.stellar.no_trustline.title".localized,
-                text: "send.stellar.no_trustline.description".localized,
+                title: String(localized: "send.stellar.no_trustline.title", bundle: .module),
+                text: String(localized: "send.stellar.no_trustline.description", bundle: .module),
                 type: .error
             )]
         }

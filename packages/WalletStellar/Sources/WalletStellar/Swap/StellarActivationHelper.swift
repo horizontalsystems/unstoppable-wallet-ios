@@ -25,7 +25,7 @@ struct StellarActivationHelper {
             return nil
         }
 
-        return SwapActivation(title: "swap.activate_asset".localized(asset.code), step: ActivationStep(asset: asset))
+        return SwapActivation(title: String(localized: "swap.activate_asset \(asset.code)", bundle: .module), step: ActivationStep(asset: asset))
     }
 
     /// Trustline activation as an inline pre-swap step: tapping the button presents the standard send

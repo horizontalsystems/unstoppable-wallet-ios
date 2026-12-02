@@ -235,8 +235,6 @@
 
 // Stellar Secret Key
 
-"stellar_secret_key.title" = "Stellar 비밀 키";
-"stellar_secret_key.tap_to_show" = "탭하여 비밀 키 표시";
 
 // Monero Key
 
@@ -345,8 +343,6 @@
 
 // Token Balance Page
 "balance.token.locked" = "잠김";
-"balance.token.locked.stellar.description" = "Stellar 네트워크는 지갑을 활성화하기 위해 1 XLM을 잠그며, 지갑에서 활성화된 각 토큰마다 0.5 XLM을 예치금으로 잠급니다.";
-"balance.token.locked.stellar.description.wallet_activation" = "지갑 활성화";
 "balance.token.locked.info.title" = "시간 자물쇠";
 "balance.token.locked.info.description" = "발송자는 이러한 자금들을 표시된 날짜에 만료가 되는 잠금 지출과 함께 보냈습니다.\n\n걱정 하지마십시오, 수신된 비트코인은 이미 귀하의 것입니다 하지만 잠금 기간이 만료될때 까지 비트코인 네트워크에서 사용하실 수 없습니다.";
 "balance.token.not_relayed" = "방송";
@@ -413,8 +409,6 @@
 
 "deposit.address_format" = "형식";
 "deposit.address_network" = "회로망";
-"deposit.trustline" = "신뢰 라인";
-"deposit.trustline.not_activated" = "미활성화됨";
 "deposit.activate" = "활성화";
 
 "deposit.amount" = "양";
@@ -428,8 +422,6 @@
 "deposit.not_active.title" = "TRON이 활성화되지 않음";
 "deposit.not_active.tron_description" = "TRON을 활성화하려면 최소 1 TRX가 필요합니다.\n\n지갑이 활성화되기 전까지 토큰을 수신할 수는 있지만, 잔액이 표시되지 않을 수 있습니다.";
 "deposit.not_active.view_address" = "내 주소 보기";
-"deposit.stellar.inactive_asset.title" = "토큰 활성화";
-"deposit.stellar.inactive_asset.description" = "%@을(를) 수신하려면 해당 토큰을 활성화해야 합니다. Stellar 네트워크는 각 토큰마다 신뢰 라인을 설정해야 하며, 설정되지 않으면 %@을 받을 수 없습니다. 거래는 거부되고 자금은 전달되지 않습니다.";
 
 "deposit.used_addresses.title" = "사용된 주소들";
 "deposit.used_addresses.description" = "%@ 주소는 개인 정보 보호와 보안을 위해 변경됩니다. 이 지갑에서 사용된 주소 목록은 아래와 같습니다.";
@@ -537,8 +529,6 @@
 "send.confirmation.status.failed" = "실패";
 "send.confirmation.send_to_own" = "交易将发送至自己的地址";
 "send.confirmation.send_to_shielded" = "내 보호 주소로";
-"send.confirmation.operation" = "작업";
-"send.confirmation.transaction_xdr" = "트랜잭션 XDR";
 
 "send.confirmation.edit_fee" = "수수료 편집";
 "send.confirmation.transaction_nonce" = "트랜잭션 Nonce";
@@ -571,8 +561,6 @@
 "send.amount_error.minimum_amount.title" = "최소 금액";
 "send.amount_error.minimum_amount.description" = "최소 금액은 %@이어야 합니다";
 "send.amount_warning.coin_needed_for_fee" = "향후 거래에 대해 지불할 수 있도록 일부 %@를 잔액으로 남겨두는 것이 좋습니다.";
-"send.stellar.no_trustline.title" = "자산에 대한 신뢰 라인 없음";
-"send.stellar.no_trustline.description" = "수신 계정이 전송하려는 자산에 대해 신뢰 라인을 설정하지 않았습니다.";
 
 "send.fee_settings.amount_error.balance.title" = "잔액 부족";
 "send.fee_settings.amount_error.balance" = "현재 %@ 잔액은 거래 수수료를 포함하여이 거래를 처리하는 데 필요한 금액보다 적습니다.";
@@ -755,7 +743,6 @@
 "swap.approve" = "승인";
 "swap.approve_to_swap" = "스왑하려면 승인";
 "swap.approving" = "승인 중";
-"swap.activate_asset" = "Stellar에서 %@ 활성화";
 "swap.allowance_error" = "허용량 오류";
 "swap.revoke" = "취소";
 "swap.revoking" = "철회";
@@ -1482,7 +1469,6 @@
 "transactions.contract_creation" = "계약 생성";
 "transactions.external_call" = "외부 콜";
 "transactions.contract_deploy" = "계약 배포";
-"transactions.account_created" = "계정 생성됨";
 
 "transactions.to" = "%@에게";
 "transactions.from" = "%@부터";
@@ -1499,8 +1485,6 @@
 "transactions.unknown_transaction.description" = "트랜잭션을 구문 분석할 수 없습니다";
 
 "transactions.ton_transaction.title" = "Ton 거래";
-"transactions.stellar_transaction.title" = "Stellar 트랜잭션";
-"transactions.change_trust" = "신뢰 변경";
 "transactions.pending.receiving" = "수신 중...";
 "transactions.pending.sending" = "전송 중...";
 "transactions.pending.approving" = "승인 중...";
@@ -2073,56 +2057,6 @@
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "메시지";
 "wallet_connect.request.signer" = "서명자";
-"wallet_connect.stellar.payment" = "결제";
-"wallet_connect.stellar.create_account" = "계정 생성";
-"wallet_connect.stellar.account_merge" = "계정 병합";
-"wallet_connect.stellar.path_payment_send" = "경로 결제 (Strict Send)";
-"wallet_connect.stellar.path_payment_receive" = "경로 결제 (Strict Receive)";
-"wallet_connect.stellar.change_trust" = "신뢰 변경";
-"wallet_connect.stellar.manage_buy_offer" = "매수 주문 관리";
-"wallet_connect.stellar.manage_sell_offer" = "매도 주문 관리";
-"wallet_connect.stellar.passive_sell_offer" = "패시브 매도 주문 생성";
-"wallet_connect.stellar.set_options" = "계정 옵션 설정";
-"wallet_connect.stellar.source" = "보내는 곳";
-"wallet_connect.stellar.amount" = "수량";
-"wallet_connect.stellar.issuer" = "발행자";
-"wallet_connect.stellar.send_amount" = "보내는 수량";
-"wallet_connect.stellar.send_max" = "최대 전송 수량";
-"wallet_connect.stellar.receive_min" = "최소 수신 수량";
-"wallet_connect.stellar.receive_amount" = "수신 수량";
-"wallet_connect.stellar.send_issuer" = "전송 자산 발행자";
-"wallet_connect.stellar.receive_issuer" = "수신 자산 발행자";
-"wallet_connect.stellar.asset" = "자산";
-"wallet_connect.stellar.pool_share" = "유동성 풀 지분";
-"wallet_connect.stellar.limit" = "Trustline 한도";
-"wallet_connect.stellar.selling_asset" = "매도 자산";
-"wallet_connect.stellar.buying_asset" = "매수 자산";
-"wallet_connect.stellar.selling_issuer" = "매도 자산 발행자";
-"wallet_connect.stellar.buying_issuer" = "매수 자산 발행자";
-"wallet_connect.stellar.buy_amount" = "매수 수량";
-"wallet_connect.stellar.sell_amount" = "매도 수량";
-"wallet_connect.stellar.buy_price" = "가격 (매도당 매수)";
-"wallet_connect.stellar.sell_price" = "가격 (매수당 매도)";
-"wallet_connect.stellar.offer_id" = "주문 ID";
-"wallet_connect.stellar.master_weight" = "마스터 키 가중치";
-"wallet_connect.stellar.low_threshold" = "낮은 임계값";
-"wallet_connect.stellar.medium_threshold" = "중간 임계값";
-"wallet_connect.stellar.high_threshold" = "높은 임계값";
-"wallet_connect.stellar.set_flags" = "플래그 설정";
-"wallet_connect.stellar.clear_flags" = "플래그 해제";
-"wallet_connect.stellar.inflation_destination" = "인플레이션 대상";
-"wallet_connect.stellar.home_domain" = "홈 도메인";
-"wallet_connect.stellar.signer_type" = "서명자 유형";
-"wallet_connect.stellar.signer" = "서명자";
-"wallet_connect.stellar.signer_weight" = "서명자 가중치";
-"wallet_connect.stellar.signer_payload" = "서명자 페이로드";
-"wallet_connect.stellar.memo_id" = "메모 ID";
-"wallet_connect.stellar.memo_hash" = "메모 해시";
-"wallet_connect.stellar.memo_return_hash" = "메모 반환 해시";
-"wallet_connect.stellar.permissions.title" = "계정 권한";
-"wallet_connect.stellar.permissions.description" = "이 거래는 계정 설정 또는 서명 권한을 변경합니다. 서명자, 가중치 및 임계값을 신중하게 검토하세요.";
-"wallet_connect.stellar.unknown.title" = "알 수 없는 작업";
-"wallet_connect.stellar.unknown.description" = "일부 작업은 완전히 표시할 수 없습니다. 요청하는 앱을 신뢰하고 거래를 이해하는 경우에만 서명하세요.";
 "wallet_connect.verdict.token_swap_native_value" = "이 토큰 스왑은 네이티브 코인도 전송합니다";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch는 %@에서 지원되지 않습니다";
 "wallet_connect.verdict.swap_not_canonical_router" = "1inch 스왑이 공식 라우터로 전송되지 않았습니다";
@@ -2259,8 +2193,6 @@
 "private_keys.evm_private_key.description" = "이 지갑은 EVM 기반 네트워크(예: Ethereum, BNB Smart Chain, Polygon, Avalanche)의 자산에 대한 완전한 제어 권한을 부여합니다.";
 "private_keys.tron_private_key" = "Tron 개인 키";
 "private_keys.tron_private_key.description" = "이 지갑 내 Tron 네트워크의 자산에 대한 전체 제어 권한을 부여합니다.";
-"private_keys.stellar_secret_key" = "Stellar 비밀 키";
-"private_keys.stellar_secret_key.description" = "이 지갑은 Stellar 네트워크 자산에 대한 완전한 제어 권한을 부여합니다.";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
 "private_keys.bip32_root_key.description" = "지갑의 마스터 개인 키. 파생된 모든 계정과 자산에 대한 완전한 제어 권한을 부여합니다.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";

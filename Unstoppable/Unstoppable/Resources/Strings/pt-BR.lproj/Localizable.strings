@@ -235,8 +235,6 @@
 
 // Stellar Secret Key
 
-"stellar_secret_key.title" = "Chave Secreta Stellar";
-"stellar_secret_key.tap_to_show" = "Toque para exibir a chave secreta";
 
 // Monero Key
 
@@ -345,8 +343,6 @@
 
 // Token Balance Page
 "balance.token.locked" = "Bloqueado";
-"balance.token.locked.stellar.description" = "A rede Stellar bloqueia 1 XLM para ativar a carteira e 0,5 XLM como reserva para cada token ativado em sua carteira.";
-"balance.token.locked.stellar.description.wallet_activation" = "Ativação da carteira";
 "balance.token.locked.info.title" = "TravaTempo";
 "balance.token.locked.info.description" = "O remetente enviou esses fundos com um fechamento de gastos que expirará na data mostrada. \n\nNão se preocupe, o Bitcoin recebido já é seu, mas até que o período de bloqueio expire, você não pode gastá-los na rede Bitcoin.";
 "balance.token.not_relayed" = "Transmissão";
@@ -413,8 +409,6 @@
 
 "deposit.address_format" = "Formato";
 "deposit.address_network" = "Rede";
-"deposit.trustline" = "Trustline";
-"deposit.trustline.not_activated" = "Não ativado";
 "deposit.activate" = "Ativar";
 
 "deposit.amount" = "Montante";
@@ -428,8 +422,6 @@
 "deposit.not_active.title" = "TRON Não Ativado";
 "deposit.not_active.tron_description" = "A TRON requer pelo menos 1 TRX para ativação.\n\nAté que a wallet seja ativada, os tokens podem ser recebidos, mas os saldos podem não ser exibidos.";
 "deposit.not_active.view_address" = "Ver meu endereço";
-"deposit.stellar.inactive_asset.title" = "Ativar Token";
-"deposit.stellar.inactive_asset.description" = "Para receber %@, você precisa ativar o token. A rede Stellar exige o estabelecimento de uma trustline para cada token. Sem ela, sua carteira não poderá receber %@ — a transação será rejeitada e os fundos não serão entregues.";
 
 "deposit.used_addresses.title" = "Endereços Usados";
 "deposit.used_addresses.description" = "O número de endereços %@ muda para privacidade e segurança. Abaixo está uma lista de endereços usados neste carteira.";
@@ -537,8 +529,6 @@
 "send.confirmation.status.failed" = "Falhou";
 "send.confirmation.send_to_own" = "A transação será enviada para o próprio endereço";
 "send.confirmation.send_to_shielded" = "Para o seu endereço blindado";
-"send.confirmation.operation" = "Operação";
-"send.confirmation.transaction_xdr" = "Transação XDR";
 
 "send.confirmation.edit_fee" = "Editar Taxa";
 "send.confirmation.transaction_nonce" = "Nonce de Transação";
@@ -571,8 +561,6 @@
 "send.amount_error.minimum_amount.title" = "Valor Mínimo";
 "send.amount_error.minimum_amount.description" = "O valor mínimo deve ser %@";
 "send.amount_warning.coin_needed_for_fee" = "Considere deixar algum %@ no saldo para poder pagar transações futuras.";
-"send.stellar.no_trustline.title" = "Sem Trustline de Ativo";
-"send.stellar.no_trustline.description" = "A conta do destinatário não possui trustline estabelecida para o ativo que está sendo enviado.";
 
 "send.fee_settings.amount_error.balance.title" = "Saldo insuficiente";
 "send.fee_settings.amount_error.balance" = "O saldo atual de %@ está abaixo do valor necessário para processar a transação, incluindo taxa de transação.";
@@ -755,7 +743,6 @@
 "swap.approve" = "Aprovar";
 "swap.approve_to_swap" = "Aprovar para trocar";
 "swap.approving" = "Aprovando";
-"swap.activate_asset" = "Ativar %@ na Stellar";
 "swap.allowance_error" = "Erro de dedução";
 "swap.revoke" = "Revogar";
 "swap.revoking" = "Revogando";
@@ -1482,7 +1469,6 @@
 "transactions.contract_creation" = "Criação de contrato";
 "transactions.external_call" = "Ligação Externa";
 "transactions.contract_deploy" = "Contrato de implantação";
-"transactions.account_created" = "Conta Criada";
 
 "transactions.to" = "para %@";
 "transactions.from" = "de %@";
@@ -1499,8 +1485,6 @@
 "transactions.unknown_transaction.description" = "Transação não pôde ser analisada";
 
 "transactions.ton_transaction.title" = "Ton Transação";
-"transactions.stellar_transaction.title" = "Transação Stellar";
-"transactions.change_trust" = "Alterar confiança";
 "transactions.pending.receiving" = "Recebendo...";
 "transactions.pending.sending" = "Enviando...";
 "transactions.pending.approving" = "Aprovando...";
@@ -2073,56 +2057,6 @@
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Mensagem";
 "wallet_connect.request.signer" = "Signatário";
-"wallet_connect.stellar.payment" = "Pagamento";
-"wallet_connect.stellar.create_account" = "Criar conta";
-"wallet_connect.stellar.account_merge" = "Mesclar conta";
-"wallet_connect.stellar.path_payment_send" = "Pagamento por caminho (Strict Send)";
-"wallet_connect.stellar.path_payment_receive" = "Pagamento por caminho (Strict Receive)";
-"wallet_connect.stellar.change_trust" = "Alterar confiança";
-"wallet_connect.stellar.manage_buy_offer" = "Gerenciar oferta de compra";
-"wallet_connect.stellar.manage_sell_offer" = "Gerenciar oferta de venda";
-"wallet_connect.stellar.passive_sell_offer" = "Criar oferta de venda passiva";
-"wallet_connect.stellar.set_options" = "Definir opções da conta";
-"wallet_connect.stellar.source" = "De";
-"wallet_connect.stellar.amount" = "Quantia";
-"wallet_connect.stellar.issuer" = "Emissor";
-"wallet_connect.stellar.send_amount" = "Quantia a enviar";
-"wallet_connect.stellar.send_max" = "Quantia máxima de envio";
-"wallet_connect.stellar.receive_min" = "Quantia mínima de recebimento";
-"wallet_connect.stellar.receive_amount" = "Quantia a receber";
-"wallet_connect.stellar.send_issuer" = "Emissor do ativo de envio";
-"wallet_connect.stellar.receive_issuer" = "Emissor do ativo de recebimento";
-"wallet_connect.stellar.asset" = "Ativo";
-"wallet_connect.stellar.pool_share" = "Participação no pool de liquidez";
-"wallet_connect.stellar.limit" = "Limite de Trustline";
-"wallet_connect.stellar.selling_asset" = "Ativo de venda";
-"wallet_connect.stellar.buying_asset" = "Ativo de compra";
-"wallet_connect.stellar.selling_issuer" = "Emissor do ativo de venda";
-"wallet_connect.stellar.buying_issuer" = "Emissor do ativo de compra";
-"wallet_connect.stellar.buy_amount" = "Quantia a comprar";
-"wallet_connect.stellar.sell_amount" = "Quantia a vender";
-"wallet_connect.stellar.buy_price" = "Preço (Venda por Compra)";
-"wallet_connect.stellar.sell_price" = "Preço (Compra por Venda)";
-"wallet_connect.stellar.offer_id" = "ID da oferta";
-"wallet_connect.stellar.master_weight" = "Peso da chave mestra";
-"wallet_connect.stellar.low_threshold" = "Limite baixo";
-"wallet_connect.stellar.medium_threshold" = "Limite médio";
-"wallet_connect.stellar.high_threshold" = "Limite alto";
-"wallet_connect.stellar.set_flags" = "Definir flags";
-"wallet_connect.stellar.clear_flags" = "Limpar flags";
-"wallet_connect.stellar.inflation_destination" = "Destino de inflação";
-"wallet_connect.stellar.home_domain" = "Domínio principal";
-"wallet_connect.stellar.signer_type" = "Tipo de signatário";
-"wallet_connect.stellar.signer" = "Signatário";
-"wallet_connect.stellar.signer_weight" = "Peso do signatário";
-"wallet_connect.stellar.signer_payload" = "Payload do signatário";
-"wallet_connect.stellar.memo_id" = "ID do memo";
-"wallet_connect.stellar.memo_hash" = "Hash do memo";
-"wallet_connect.stellar.memo_return_hash" = "Hash de retorno do memo";
-"wallet_connect.stellar.permissions.title" = "Permissões da conta";
-"wallet_connect.stellar.permissions.description" = "Esta transação altera as configurações da conta ou permissões de assinatura. Revise cuidadosamente o signatário, os pesos e os limites.";
-"wallet_connect.stellar.unknown.title" = "Operações desconhecidas";
-"wallet_connect.stellar.unknown.description" = "Algumas operações não podem ser exibidas completamente. Assine apenas se você confiar no app solicitante e entender a transação.";
 "wallet_connect.verdict.token_swap_native_value" = "Este swap de tokens também envia moedas nativas";
 "wallet_connect.verdict.swap_router_unsupported" = "1inch não é suportado em %@";
 "wallet_connect.verdict.swap_not_canonical_router" = "O swap do 1inch não está endereçado ao roteador oficial";
@@ -2259,8 +2193,6 @@
 "private_keys.evm_private_key.description" = "Concede controle total sobre os ativos em redes baseadas em EVM (ex.: Ethereum, BNB Smart Chain, Polygon, Avalanche) dentro desta carteira.";
 "private_keys.tron_private_key" = "Chave privada Tron";
 "private_keys.tron_private_key.description" = "Concede controle total sobre os ativos na rede Tron dentro desta carteira.";
-"private_keys.stellar_secret_key" = "Chave Secreta Stellar";
-"private_keys.stellar_secret_key.description" = "Concede controle total sobre os ativos na rede Stellar dentro desta carteira.";
 "private_keys.bip32_root_key" = "Chave Raiz BIP32";
 "private_keys.bip32_root_key.description" = "A chave privada mestre da carteira. Concede controle total sobre todas as contas derivadas e seus ativos.";
 "private_keys.account_extended_private_key" = "Chave Privada Estendida da Conta";

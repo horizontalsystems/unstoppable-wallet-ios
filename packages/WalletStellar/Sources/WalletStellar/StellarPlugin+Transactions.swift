@@ -24,9 +24,9 @@ extension StellarPlugin: TransactionPresentationCapability {
     private static func kind(type: StellarTransactionRecord.`Type`, memo: String?) -> TransactionSummary.Kind {
         switch type {
         case let .accountCreated(startingBalance, funder):
-            return .accountCreation(value: startingBalance, counterparty: funder, incoming: true, title: "transactions.account_created".localized, memo: memo)
+            return .accountCreation(value: startingBalance, counterparty: funder, incoming: true, title: String(localized: "transactions.account_created", bundle: .module), memo: memo)
         case let .accountFunded(startingBalance, account):
-            return .accountCreation(value: startingBalance, counterparty: account, incoming: false, title: "transactions.account_created".localized, memo: memo)
+            return .accountCreation(value: startingBalance, counterparty: account, incoming: false, title: String(localized: "transactions.account_created", bundle: .module), memo: memo)
         case let .sendPayment(value, to, sentToSelf):
             return .send(value: value, to: to, sentToSelf: sentToSelf, memo: memo)
         case let .receivePayment(value, from):
@@ -34,9 +34,9 @@ extension StellarPlugin: TransactionPresentationCapability {
         case let .swap(valueIn, valueOut):
             return .settledSwap(valueIn: valueIn, valueOut: valueOut, memo: memo)
         case let .changeTrust(value, _, _, _):
-            return .trustLimit(value: value, title: "transactions.change_trust".localized, amountTitle: "Change Trust", memo: memo)
+            return .trustLimit(value: value, title: String(localized: "transactions.change_trust", bundle: .module), amountTitle: "Change Trust", memo: memo)
         case let .unsupported(type):
-            return .unsupported(type: type, chainTitle: "transactions.stellar_transaction.title".localized, memo: memo, typeTitle: "Operation")
+            return .unsupported(type: type, chainTitle: String(localized: "transactions.stellar_transaction.title", bundle: .module), memo: memo, typeTitle: "Operation")
         }
     }
 
