@@ -9,7 +9,7 @@ enum AppRegistry {
     static func plugins() -> [BlockchainPlugin] {
         let builtIn = Dictionary(uniqueKeysWithValues: BuiltInPlugins.all().map { ($0.id, $0) })
         let ordered: [BlockchainPlugin?] = [
-            builtIn["bitcoin"], builtIn["zcash"], builtIn["monero"], builtIn["zano"], builtIn["evm"], builtIn["tron"],
+            builtIn["bitcoin"], builtIn["zcash"], builtIn["monero"], builtIn["zano"], builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
             builtIn["thorchain"], builtIn["ton"], builtIn["stellar"], builtIn["xrp"],
             NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey")),
             builtIn["solana"],
