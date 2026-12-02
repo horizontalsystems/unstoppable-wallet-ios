@@ -13,9 +13,9 @@ extension XrpPlugin: TransactionPresentationCapability {
         case let .receive(value, from):
             kind = .receive(value: value, from: from, memo: record.memo)
         case let .trustSet(value, issuer):
-            kind = .trustLine(value: value, issuer: issuer, title: "transactions.trust_set".localized, memo: record.memo)
+            kind = .trustLine(value: value, issuer: issuer, title: String(localized: "transactions.trust_set", bundle: .module), memo: record.memo)
         case let .unsupported(type):
-            kind = .unsupported(type: type, chainTitle: "transactions.xrp_transaction.title".localized, memo: record.memo)
+            kind = .unsupported(type: type, chainTitle: String(localized: "transactions.xrp_transaction.title", bundle: .module), memo: record.memo)
         }
 
         // only a payment to someone else is the account's own send for the spam cache, as it was before the

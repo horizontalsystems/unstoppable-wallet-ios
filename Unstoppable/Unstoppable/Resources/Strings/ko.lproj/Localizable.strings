@@ -1501,8 +1501,6 @@
 
 "transactions.ton_transaction.title" = "Ton 거래";
 "transactions.stellar_transaction.title" = "Stellar 트랜잭션";
-"transactions.xrp_transaction.title" = "XRP 원장 거래";
-"transactions.trust_set" = "신뢰선";
 "transactions.change_trust" = "신뢰 변경";
 "transactions.pending.receiving" = "수신 중...";
 "transactions.pending.sending" = "전송 중...";

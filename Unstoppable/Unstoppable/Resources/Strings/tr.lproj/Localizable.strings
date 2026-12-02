@@ -1501,8 +1501,6 @@
 
 "transactions.ton_transaction.title" = "Ton İşlemi";
 "transactions.stellar_transaction.title" = "Stellar İşlemi";
-"transactions.xrp_transaction.title" = "XRP Ledger İşlemi";
-"transactions.trust_set" = "Güven Satırı";
 "transactions.change_trust" = "Güveni Değiştir";
 "transactions.pending.receiving" = "Alınıyor...";
 "transactions.pending.sending" = "Gönderiliyor...";
