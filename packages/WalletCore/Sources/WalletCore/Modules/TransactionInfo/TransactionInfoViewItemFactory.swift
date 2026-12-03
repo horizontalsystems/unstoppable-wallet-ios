@@ -459,7 +459,7 @@ class TransactionInfoViewItemFactory {
                 appendSections(kind: kind, extraFields: [])
             }
 
-            // only when the account signed it: someone else paid for a transaction that only touched it
+            // the fee row only when the plugin gives one
             feeViewItem = summary.fee.map { .fee(title: "tx_info.fee".localized, value: feeString(appValue: $0, rate: _rate($0.coin))) }
         } else {
             switch record {

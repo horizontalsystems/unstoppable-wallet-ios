@@ -71,7 +71,7 @@ public struct TransactionSummary {
     }
 
     public let kind: Kind
-    /// What the account paid for the transaction; nil when someone else paid.
+    /// The fee the info screen shows; nil for none.
     public let fee: AppValue?
     /// The account signed it. Only then are its outgoing legs the account's own for the spam cache. Not consulted when
     /// `spamAddresses` is set.
