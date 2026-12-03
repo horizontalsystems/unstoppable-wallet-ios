@@ -6,11 +6,11 @@ import TonSwift
 
 class TonConnectSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .tonConnect(request) = sendData else { return nil }
-        return try? instance(request: request)
+        guard let payload = sendData.tonConnectPayload else { return nil }
+        return try? instance(request: payload.request)
     }
 
-    private let tonConnectManager = Core.shared.tonConnectManager
+    private let tonConnectManager = TonPlugin.shared.tonConnectManager
     private let request: TonConnectSendTransactionRequest
     private let transferData: TransferData
     private let contract: WalletContract
@@ -253,7 +253,9 @@ extension TonConnectSendHandler {
 
 extension TonConnectSendHandler {
     static func instance(request: TonConnectSendTransactionRequest) throws -> TonConnectSendHandler {
-        guard let account = Core.shared.accountManager.account(id: request.app.accountId) else {
+        let plugin = TonPlugin.shared
+
+        guard let account = plugin.accountManager.account(id: request.app.accountId) else {
             throw FactoryError.noAccount
         }
 
@@ -273,7 +275,7 @@ extension TonConnectSendHandler {
 
         let transferData = try TonKit.Kit.transferData(sender: address, validUntil: request.param.validUntil, payloads: payloads)
 
-        guard let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: .ton, tokenType: .native)) else {
+        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .ton, tokenType: .native)) else {
             throw FactoryError.noBaseToken
         }
 
@@ -285,7 +287,7 @@ extension TonConnectSendHandler {
             contract: contract,
             secretKey: secretKey,
             baseToken: baseToken,
-            converter: TonEventConverter(address: address, source: transactionSource, baseToken: baseToken, coinManager: Core.shared.coinManager)
+            converter: TonEventConverter(address: address, source: transactionSource, baseToken: baseToken, coinManager: plugin.coinManager)
         )
     }
 }

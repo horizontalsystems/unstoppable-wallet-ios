@@ -42,8 +42,6 @@ public class AppEventHandlerFactory {
         if kinds.contains(.walletConnect), let walletConnect {
             handlers.append(WCEventHandler(manager: walletConnect))
         }
-        // TonConnectEventHandler is disabled — DeepLinkRoute.tonConnect stays a known dangling route:
-        // handlers.append(TonConnectEventHandler(tonConnectManager: tonConnectManager))
         if kinds.contains(.widgetCoin) {
             handlers.append(WidgetCoinEventHandler(marketKit: marketKit))
         }

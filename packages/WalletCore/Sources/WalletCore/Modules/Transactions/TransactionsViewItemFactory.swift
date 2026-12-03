@@ -489,59 +489,6 @@ class TransactionsViewItemFactory {
                 tokens = [chainToken(source: record.source, text: record.transaction.type.capitalized)]
                 completedSubtitle = record.transaction.memo.flatMap { $0.isEmpty ? nil : $0 } ?? "transactions.unknown_transaction.description".localized()
 
-            case let record as TonTransactionRecord:
-                if record.actions.count == 1, let action = record.actions.first {
-                    switch action.type {
-                    case let .send(value, to, sentToSelf, _):
-                        kind = sendKind(sentToSelf: sentToSelf)
-                        tokens = [token(value: value)]
-                        completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
-                        primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
-                        secondaryValue = fiatValue
-                    case let .receive(value, from, _):
-                        kind = .receive
-                        tokens = [token(value: value)]
-                        completedSubtitle = "transactions.from".localized(mapped(address: from, blockchainType: blockchainType))
-                        primaryValue = incomingValue(value)
-                        secondaryValue = fiatValue
-                    case let .burn(value):
-                        kind = .contract(direction: .outgoing)
-                        tokens = [token(value: value)]
-                        completedSubtitle = "transactions.burn".localized
-                        primaryValue = outgoingValue(value)
-                        secondaryValue = fiatValue
-                    case let .mint(value):
-                        kind = .contract(direction: .incoming)
-                        tokens = [token(value: value)]
-                        completedSubtitle = "transactions.mint".localized
-                        primaryValue = incomingValue(value)
-                        secondaryValue = fiatValue
-                    case let .swap(_, _, valueIn, valueOut):
-                        kind = .swap
-                        tokens = swapTokens(valueIn: valueIn, valueOut: valueOut)
-                        completedSubtitle = "transactions.swap".localized
-                        (primaryValue, secondaryValue) = swapValues(valueIn: valueIn, valueOut: valueOut)
-                    case .contractDeploy:
-                        kind = .contract(direction: nil)
-                        tokens = [chainToken(source: record.source, text: "transactions.contract_deploy".localized)]
-                        completedSubtitle = "transactions.completed".localized
-                    case let .contractCall(_, value, _):
-                        kind = .contract(direction: .outgoing)
-                        tokens = [token(value: value)]
-                        completedSubtitle = "transactions.contract_call".localized
-                        primaryValue = outgoingValue(value)
-                        secondaryValue = fiatValue
-                    case let .unsupported(type):
-                        kind = .contract(direction: nil)
-                        tokens = [chainToken(source: record.source, text: "transactions.ton_transaction.title".localized)]
-                        completedSubtitle = type
-                    }
-                } else {
-                    kind = .contract(direction: nil)
-                    tokens = [chainToken(source: record.source, text: "transactions.ton_transaction.title".localized)]
-                    completedSubtitle = "transactions.completed".localized
-                }
-
             case let record as ZcashShieldingTransactionRecord:
                 switch record.direction {
                 case .shield:

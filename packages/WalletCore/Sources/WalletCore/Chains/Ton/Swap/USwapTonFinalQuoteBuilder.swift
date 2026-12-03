@@ -18,7 +18,7 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let account = accountManager.activeAccount else {
-            throw USwapMultiSwapProvider.SwapError.noTonAdapter
+            throw TonSwapQuoteError.noTonAdapter
         }
 
         if let signable = input.response.execution?.primarySignable, signable.kind == "ton",
@@ -78,7 +78,7 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
         let comment = try USwapMultiSwapApi.Attachment.memo(deposit.attachment, memoType: input.tokenIn.blockchainType.memoType)
 
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? ISendTonAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noTonAdapter
+            throw TonSwapQuoteError.noTonAdapter
         }
 
         let recipient = try FriendlyAddress(string: deposit.address)

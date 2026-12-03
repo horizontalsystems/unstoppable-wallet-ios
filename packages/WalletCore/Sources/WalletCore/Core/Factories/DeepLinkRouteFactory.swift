@@ -24,7 +24,6 @@ public enum DeepLinkRouteFactory {
     static func matchers() -> [IDeepLinkMatcher] {
         var builtIn: [IDeepLinkMatcher] = [
             WalletConnectDeepLinkMatcher(),
-            TonConnectDeepLinkMatcher(),
             TonTransferDeepLinkMatcher(),
             CoinDeepLinkMatcher(),
             ReferralDeepLinkMatcher(),
@@ -42,8 +41,7 @@ public enum DeepLinkRouteFactory {
 
     /// Routes and handler kinds are registered independently, but a route without its consuming
     /// handler is a dead parse (the link only dies in the handler chain). Catch the mismatch in debug.
-    /// DeepLinkRoute.tonConnect has no entry: TonConnectEventHandler is disabled in Core, so the route
-    /// must not be registered until the handler is re-enabled (and mapped here).
+    /// DeepLinkRoute.tonConnect has no entry: no matcher or handler consumes it, so the route must not be registered.
     static func assertCoherence(handlerKinds: Set<AppEventHandlerKind>) {
         let consumers: [DeepLinkRoute: [AppEventHandlerKind]] = [
             .walletConnect: [.walletConnect],

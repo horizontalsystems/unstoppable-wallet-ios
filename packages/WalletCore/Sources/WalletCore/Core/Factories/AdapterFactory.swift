@@ -15,7 +15,6 @@ public class AdapterFactory {
     private let tronKitManager: TronKitManager
     private let thorChainKitManager: ThorChainKitManager
     private let mayaChainKitManager: ThorChainKitManager
-    private let tonKitManager: TonKitManager
     private let zanoKitManager: ZanoKitManager
     private let registry: BlockchainRegistry
     private let restoreSettingsManager: RestoreSettingsManager
@@ -24,7 +23,7 @@ public class AdapterFactory {
     private let evmLabelManager: EvmLabelManager
 
     public convenience init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
-                            btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, tonKitManager: TonKitManager,
+                            btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager,
                             zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
                             spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
@@ -42,7 +41,6 @@ public class AdapterFactory {
                 endpointManager: ThorChainEndpointManager(endpointProvider: MayaChainEndpointConfigurationProvider(), blockchainType: .mayaChain),
                 network: .mayaMainnet
             ),
-            tonKitManager: tonKitManager,
             zanoKitManager: zanoKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
@@ -53,7 +51,7 @@ public class AdapterFactory {
     }
 
     init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
-         btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager, tonKitManager: TonKitManager,
+         btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager,
          zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
          spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
@@ -65,7 +63,6 @@ public class AdapterFactory {
         self.tronKitManager = tronKitManager
         self.thorChainKitManager = thorChainKitManager
         self.mayaChainKitManager = mayaChainKitManager
-        self.tonKitManager = tonKitManager
         self.zanoKitManager = zanoKitManager
         self.registry = registry
         self.restoreSettingsManager = restoreSettingsManager
@@ -207,16 +204,6 @@ extension AdapterFactory {
         return nil
     }
 
-    func tonTransactionAdapter(transactionSource: TransactionSource) -> ITransactionsAdapter? {
-        let query = TokenQuery(blockchainType: .ton, tokenType: .native)
-
-        if let tonKit = tonKitManager.tonKit, let baseToken = try? coinManager.token(query: query) {
-            return TonTransactionAdapter(tonKit: tonKit, source: transactionSource, baseToken: baseToken, coinManager: coinManager)
-        }
-
-        return nil
-    }
-
     func adapter(wallet: Wallet) -> IAdapter? {
         if let capability = registry.adapterCapability(for: wallet.token.blockchain.type) {
             return capability.adapter(wallet: wallet)
@@ -290,17 +277,6 @@ extension AdapterFactory {
 
         case let (.eip20(address), .tron):
             return trc20Adapter(address: address, wallet: wallet)
-
-        case (.native, .ton):
-            if let tonKit = try? tonKitManager.tonKit(account: wallet.account) {
-                return TonAdapter(tonKit: tonKit)
-            }
-
-        case let (.jetton(address), .ton):
-            do {
-                let tonKit = try tonKitManager.tonKit(account: wallet.account)
-                return try JettonAdapter(tonKit: tonKit, address: address)
-            } catch {}
 
         default: ()
         }

@@ -81,12 +81,10 @@ public extension SendHandlerFactory {
         MigrationSendHandler.self,
         TronSendHandler.self,
         ThorChainSendHandler.self,
-        TonSendHandler.self,
         MoneroSendHandler.self,
         ZanoSendHandler.self,
         MultiSwapSendHandler.self,
         SplitSwapSendHandler.self,
-        TonConnectSendHandler.self,
     ]
 
     static let unstoppablePreSendHandlers: [PreSendHandler.Type] = [
@@ -95,7 +93,6 @@ public extension SendHandlerFactory {
         ZcashPreSendHandler.self,
         TronPreSendHandler.self,
         ThorChainPreSendHandler.self,
-        TonPreSendHandler.self,
         MoneroPreSendHandler.self,
         ZanoPreSendHandler.self,
     ]

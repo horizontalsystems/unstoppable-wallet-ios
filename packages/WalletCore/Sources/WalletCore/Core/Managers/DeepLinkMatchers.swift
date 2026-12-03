@@ -30,25 +30,6 @@ class WalletConnectDeepLinkMatcher: IDeepLinkMatcher {
     }
 }
 
-class TonConnectDeepLinkMatcher: IDeepLinkMatcher {
-    let route: DeepLinkRoute = .tonConnect
-
-    func match(urlComponents: URLComponents, url _: URL) -> DeepLinkMatchResult? {
-        let scheme = urlComponents.scheme
-        let host = urlComponents.host
-        let path = urlComponents.path
-
-        guard (scheme == DeepLinkManager.deepLinkScheme && (host == DeepLinkManager.tonDeepLinkHost || host == DeepLinkManager.tonUniversalHost)) ||
-            (scheme == "https" && host == DeepLinkManager.deepLinkScheme && path == "/\(DeepLinkManager.tonUniversalHost)"),
-            let parameters = try? TonConnectManager.parseParameters(queryItems: urlComponents.queryItems)
-        else {
-            return nil
-        }
-
-        return .deepLink(.tonConnect(parameters: parameters))
-    }
-}
-
 class TonTransferDeepLinkMatcher: IDeepLinkMatcher {
     let route: DeepLinkRoute = .tonTransfer
 

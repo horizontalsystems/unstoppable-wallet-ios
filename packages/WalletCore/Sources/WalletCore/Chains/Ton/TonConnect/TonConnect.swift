@@ -15,7 +15,8 @@ enum TonConnect {
     struct DeviceInfo: Encodable {
         let platform = "iphone"
         let appName = "Unstoppable Wallet"
-        let appVersion = AppConfig.appVersion
+        // the app's version, as the app's Info.plist gives it
+        let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String
         let maxProtocolVersion = 2
         let features = [
             FeatureCompatible.legacy(Feature()),

@@ -6,8 +6,8 @@ class TonConnectConnectViewModel: ObservableObject {
     let manifest: TonConnectManifest
     let returnDeepLink: String?
 
-    private let tonConnectManager = Core.shared.tonConnectManager
-    private let accountManager = Core.shared.accountManager
+    private let tonConnectManager = TonPlugin.shared.tonConnectManager
+    private let accountManager = TonPlugin.shared.accountManager
 
     let eligibleAccounts: [Account]
     @Published var account: Account?

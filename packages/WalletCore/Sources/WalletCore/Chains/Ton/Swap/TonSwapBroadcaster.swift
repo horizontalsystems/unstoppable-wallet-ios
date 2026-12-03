@@ -20,7 +20,7 @@ class TonSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let kind = executable.kind else {
-            throw MultiSwapSendHandler.SendError.invalidTransactionData
+            throw TonSwapError.invalidTransactionData
         }
 
         let (publicKey, secretKey) = try TonKitManager.keyPair(accountType: account.type)
@@ -33,7 +33,7 @@ class TonSwapBroadcaster: ISwapBroadcaster {
             transferData = try TonSendHelper.transferData(param: param, contract: contract)
         case let .transfer(transfer):
             guard let adapter = adapterManager.adapter(for: executable.token) as? ISendTonAdapter else {
-                throw MultiSwapSendHandler.SendError.noTonAdapter
+                throw TonSwapError.noTonAdapter
             }
 
             transferData = try adapter.transferData(
@@ -60,6 +60,6 @@ extension TonSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return TonSwapBroadcaster(account: account, adapterManager: Core.shared.adapterManager)
+        return TonSwapBroadcaster(account: account, adapterManager: TonPlugin.shared.adapterManager)
     }
 }

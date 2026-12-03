@@ -143,7 +143,6 @@ public enum AccountType: Identifiable {
             case (.tron, .native), (.tron, .eip20): return true
             case (.thorChain, .native), (.thorChain, .thorChainAsset): return true
             case (.mayaChain, .native): return true
-            case (.ton, .native), (.ton, .jetton): return true
             default: return false
             }
         case let .hdExtendedKey(key):
@@ -186,12 +185,7 @@ public enum AccountType: Identifiable {
             case (.tron, .native), (.tron, .eip20): return true
             default: return false
             }
-        case .tonAddress:
-            switch (token.blockchainType, token.type) {
-            case (.ton, .native), (.ton, .jetton): return true
-            default: return false
-            }
-        case .stellarSecretKey, .solanaAddress, .stellarAccount, .xrpAddress, .nearAddress:
+        case .tonAddress, .stellarSecretKey, .solanaAddress, .stellarAccount, .xrpAddress, .nearAddress:
             return false
         case .thorChainAddress:
             switch (token.blockchainType, token.type) {

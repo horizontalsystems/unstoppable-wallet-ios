@@ -50,8 +50,6 @@ public class TransactionAdapterManager {
                 transactionsAdapter = adapterFactory.tronTransactionsAdapter(transactionSource: source)
             } else if source.blockchainType == .thorChain || source.blockchainType == .mayaChain {
                 transactionsAdapter = adapterFactory.thorChainTransactionsAdapter(transactionSource: source)
-            } else if source.blockchainType == .ton {
-                transactionsAdapter = adapterFactory.tonTransactionAdapter(transactionSource: source)
             } else {
                 transactionsAdapter = adapter as? ITransactionsAdapter
             }

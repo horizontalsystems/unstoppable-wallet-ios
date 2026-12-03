@@ -435,14 +435,12 @@ extension MultiSwapSendHandler {
         case noZanoAdapter
         case noProposal
         case noActiveAccount
-        case noTonAdapter
 
         case unsupportedTokenIn
         case unsupportedTokenOut
         case noCommonProvider
         case noRoutes
         case noTransactionData
-        case noJettonAdapter
         case noInboundAddress
     }
 }

@@ -124,17 +124,17 @@ struct BlockchainRegistryTests {
     @Test func watchParserOrderEqualsLegacyOrder() {
         let btcTypes = BtcBlockchainManager.blockchainTypes.map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: false) }
         let head = [WatchViewModel.WatchParserEntry(blockchainType: .ethereum, withEns: true)] + btcTypes
-        let middle: [BlockchainType] = [.tron, .ton, .thorChain, .mayaChain]
+        let ton = WatchAddressSupport(blockchainType: .ton, priority: 400)
         let solana = WatchAddressSupport(blockchainType: .solana, priority: 700)
         let stellar = WatchAddressSupport(blockchainType: .stellar, priority: 800)
         let xrp = WatchAddressSupport(blockchainType: .xrp, priority: 900)
         let near = WatchAddressSupport(blockchainType: .near, priority: 1000)
 
-        let withPlugins = WatchViewModel.watchParserEntries(pluginSupports: [xrp, near, solana, stellar])
+        let withPlugins = WatchViewModel.watchParserEntries(pluginSupports: [xrp, near, solana, stellar, ton])
         let withoutPlugins = WatchViewModel.watchParserEntries(pluginSupports: [])
 
-        #expect(withPlugins == head + (middle + [.solana, .stellar, .xrp, .near, .monero]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
-        #expect(withoutPlugins == head + (middle + [.monero]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
+        #expect(withPlugins == head + ([.tron, .ton, .thorChain, .mayaChain, .solana, .stellar, .xrp, .near, .monero] as [BlockchainType]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
+        #expect(withoutPlugins == head + ([.tron, .thorChain, .mayaChain, .monero] as [BlockchainType]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
     }
 
     private func ids(_ plugins: [BlockchainPlugin]) -> [String] {

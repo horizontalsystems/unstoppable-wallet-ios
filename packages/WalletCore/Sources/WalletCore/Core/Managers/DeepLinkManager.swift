@@ -4,8 +4,6 @@ import Foundation
 class DeepLinkManager {
     static let deepLinkScheme = "unstoppable.money"
     static let tonDeepLinkScheme = "ton"
-    static let tonUniversalHost = "ton-connect"
-    static let tonDeepLinkHost = "tc"
 
     private let newSchemeSubject = CurrentValueSubject<DeepLink?, Never>(nil)
     private let matchers: [IDeepLinkMatcher]
@@ -50,7 +48,6 @@ extension DeepLinkManager {
 extension DeepLinkManager {
     enum DeepLink {
         case walletConnect(url: String)
-        case tonConnect(parameters: TonConnectParameters)
         case coin(uid: String)
         case transfer(addressUri: AddressUri)
         case referral(telegramUserId: String, referralCode: String)

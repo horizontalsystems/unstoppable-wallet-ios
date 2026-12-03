@@ -56,12 +56,6 @@ class DeepLinkViewManager {
         case let .walletConnectPair(uri): WCPresenter.pair(uri: uri)
         case let .walletConnectProposal(item): WCPresenter.present(proposal: item)
         case let .walletConnectRequest(item): WCPresenter.present(request: item)
-        case let .tonConnect(params):
-            Coordinator.shared.present { _ in
-                TonConnectConnectView(config: params.config, returnDeepLink: params.returnDeepLink)
-            }
-        case .tonConnectRequest: () // TODO: make
-        case .tonConnectRequestFailed: () // TODO: make
         case .handled: ()
         case let .fail(error): show(error: error)
         }

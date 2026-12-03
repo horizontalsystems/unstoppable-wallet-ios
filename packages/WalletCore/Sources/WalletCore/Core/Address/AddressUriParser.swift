@@ -18,7 +18,7 @@ class AddressUriParser {
 
     /// The plugins' parsers, read per parse: a parser may be built before `Core` is.
     private static var bypassParsers: [UriParser] {
-        [TonTransferDeeplinkParser()] + (Core.instance?.registry.addressCapabilities.flatMap(\.uriParsers) ?? [])
+        Core.instance?.registry.addressCapabilities.flatMap(\.uriParsers) ?? []
     }
 
     static func hasUriPrefix(text: String) -> Bool {

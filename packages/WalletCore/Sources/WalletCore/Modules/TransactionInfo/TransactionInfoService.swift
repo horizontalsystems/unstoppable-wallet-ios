@@ -97,15 +97,6 @@ class TransactionInfoService {
             case let tx as MoneroOutgoingTransactionRecord: tokens.append(tx.value.token)
             case let tx as ZanoIncomingTransactionRecord: tokens.append(tx.value.token)
             case let tx as ZanoOutgoingTransactionRecord: tokens.append(tx.value.token)
-            case let tx as TonTransactionRecord:
-                for action in tx.actions {
-                    switch action.type {
-                    case let .send(value, _, _, _): tokens.append(value.token)
-                    case let .receive(value, _, _): tokens.append(value.token)
-                    default: ()
-                    }
-                }
-                tokens.append(tx.fee?.token)
             case let tx as ZcashShieldingTransactionRecord: tokens.append(tx.value.token)
             default: ()
             }

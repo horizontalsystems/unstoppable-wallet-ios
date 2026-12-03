@@ -165,8 +165,6 @@ public enum DestinationHelper {
         case .zcash:
             // provide transparent address for zcash swap
             address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
-        case .ton:
-            address = try TonKitManager.address(accountType: account.type)
         case .monero:
             address = MoneroAdapter.address(accountType: account.type)
         case .zano:

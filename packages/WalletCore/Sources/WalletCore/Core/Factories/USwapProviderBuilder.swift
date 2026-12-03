@@ -54,7 +54,6 @@ enum USwapProviderBuilder {
                 adapterManager: adapterManager
             ),
             USwapZcashFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapTonFinalQuoteBuilder(accountManager: dependencies.accountManager, adapterManager: adapterManager),
             USwapMoneroFinalQuoteBuilder(adapterManager: adapterManager),
             USwapZanoFinalQuoteBuilder(adapterManager: adapterManager),
             USwapThorChainFinalQuoteBuilder(adapterManager: adapterManager),

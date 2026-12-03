@@ -145,19 +145,6 @@ struct MainSettingsView: View {
         .accessibilityIdentifier(TestTags.settingsDappConnection)
     }
 
-    private func tonConnect() -> some View {
-        NavigationLink(destination: {
-            TonConnectListView()
-        }) {
-            Cell(
-                left: { ThemeImage("ton_connect", size: .iconSize24) },
-                middle: { ThemeText("TON Connect", style: .headline2) },
-                right: { Image.disclosureIcon }
-            )
-        }
-        .buttonStyle(CellButtonStyle())
-    }
-
     private func appSettings() -> some View {
         NavigationLink(destination: {
             AppearanceView()

@@ -12,12 +12,9 @@ enum EventHandlerSignal {
     case coinPage(Coin)
     case sendPage(SendTokenListViewModel.SendOptions)
     case cryptoPaySendPage(URL)
-    case tonConnect(EventHandler.TonConnectParams)
     case walletConnectPair(String)
     case walletConnectProposal(WCProposalItem)
     case walletConnectRequest(WCRequestItem)
-    case tonConnectRequest(TonConnectSendTransactionRequest)
-    case tonConnectRequestFailed(TonConnectSendTransactionRequestError)
 
     case handled
     case fail(Error)
@@ -125,17 +122,6 @@ extension EventHandler.HandleError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noSuitableHandler: return "alert.cant_recognize".localized
-        }
-    }
-}
-
-extension EventHandler {
-    struct TonConnectParams: Identifiable {
-        let config: TonConnectConfig
-        let returnDeepLink: String?
-
-        var id: String {
-            [config.id, returnDeepLink].compactMap { $0 }.joined()
         }
     }
 }

@@ -6,8 +6,8 @@ import TonSwift
 
 class TonSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .ton(token, amount, address, memo) = sendData else { return nil }
-        return instance(token: token, amount: amount, address: address, memo: memo)
+        guard let payload = sendData.tonPayload else { return nil }
+        return instance(token: payload.token, amount: payload.amount, address: payload.address, memo: payload.memo)
     }
 
     private let tonKit: TonKit.Kit
@@ -238,11 +238,13 @@ extension TonSendHandler {
 
 extension TonSendHandler {
     static func instance(token: Token, amount: Decimal, address: FriendlyAddress, memo: String?) -> TonSendHandler? {
-        guard let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: .ton, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ISendTonAdapter & IBalanceAdapter, let tonKit = Core.shared.tonKitManager.tonKit else {
+        let plugin = TonPlugin.shared
+
+        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .ton, tokenType: .native)), let adapter = plugin.adapterManager.adapter(for: token) as? ISendTonAdapter & IBalanceAdapter, let tonKit = plugin.kitManager.tonKit else {
             return nil
         }
 
-        guard let account = Core.shared.accountManager.activeAccount, let (publicKey, secretKey) = try? TonKitManager.keyPair(accountType: account.type) else {
+        guard let account = plugin.accountManager.activeAccount, let (publicKey, secretKey) = try? TonKitManager.keyPair(accountType: account.type) else {
             return nil
         }
 

@@ -39,12 +39,6 @@ enum AddTokenModule {
             items.append(item)
         }
 
-        if let blockchain = try? Core.shared.marketKit.blockchain(uid: BlockchainType.ton.uid), blockchain.type.supports(accountType: account.type) {
-            let service: IAddTokenBlockchainService = AddJettonBlockchainService(blockchain: blockchain)
-            let item = Item(blockchain: blockchain, service: service)
-            items.append(item)
-        }
-
         for capability in Core.shared.registry.tokenCapabilities {
             for descriptor in capability.descriptors {
                 if let blockchain = try? Core.shared.marketKit.blockchain(uid: descriptor.type.uid), blockchain.type.supports(accountType: account.type),

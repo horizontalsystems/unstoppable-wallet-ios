@@ -120,7 +120,6 @@ public class Core {
     public let evmBlockchainManager: EvmBlockchainManager
     let evmLabelManager: EvmLabelManager
     public let tronAccountManager: TronAccountManager
-    let tonKitManager: TonKitManager
     let zanoKitManager: ZanoKitManager
 
     let restoreSettingsManager: RestoreSettingsManager
@@ -143,7 +142,6 @@ public class Core {
 
     let statManager: StatManager
 
-    let tonConnectManager: TonConnectManager
     let spamWrapper: SpamWrapper
 
     let openCryptoPay: OpenCryptoPayModule
@@ -307,8 +305,6 @@ public class Core {
         let mayaChainKitManager = ThorChainKitManager(endpointManager: mayaChainEndpointManager, network: .mayaMainnet)
         tronAccountManager = TronAccountManager(accountManager: accountManager, walletManager: walletManager, marketKit: marketKit, tronKitManager: tronKitManager, restoreStateManager: restoreStateManager)
 
-        tonKitManager = TonKitManager(restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager)
-
         let restoreSettingsStorage = RestoreSettingsStorage(dbPool: dbPool)
         restoreSettingsManager = RestoreSettingsManager(storage: restoreSettingsStorage)
 
@@ -359,7 +355,6 @@ public class Core {
             tronKitManager: tronKitManager,
             thorChainKitManager: thorChainKitManager,
             mayaChainKitManager: mayaChainKitManager,
-            tonKitManager: tonKitManager,
             zanoKitManager: zanoKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
@@ -372,7 +367,6 @@ public class Core {
             walletManager: walletManager,
             evmBlockchainManager: evmBlockchainManager,
             tronKitManager: tronKitManager,
-            tonKitManager: tonKitManager,
             zanoKitManager: zanoKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
@@ -431,9 +425,6 @@ public class Core {
 
         let statStorage = StatStorage(dbPool: dbPool)
         statManager = StatManager(marketKit: marketKit, storage: statStorage, userDefaultsStorage: userDefaultsStorage, autoEnableStats: config.autoEnableStats)
-
-        let tonConnectStorage = try TonConnectStorage(dbPool: dbPool)
-        tonConnectManager = TonConnectManager(storage: tonConnectStorage, accountManager: accountManager)
 
         kitCleaner = KitCleaner(accountManager: accountManager, registry: registry)
 
@@ -503,7 +494,6 @@ public class Core {
             evmLabelManager: evmLabelManager,
             balanceHiddenManager: balanceHiddenManager,
             statManager: statManager,
-            tonKitManager: tonKitManager,
             registry: registry,
             swapHistoryManager: swapHistoryManager,
             moneroNodeManager: moneroNodeManager,

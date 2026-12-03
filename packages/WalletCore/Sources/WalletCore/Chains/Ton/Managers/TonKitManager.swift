@@ -8,20 +8,21 @@ import TweetNacl
 
 public class TonKitManager {
     private let restoreStateManager: RestoreStateManager
-    private let marketKit: MarketKit.Kit
     private let walletManager: WalletManager
+    private let autoEnableTokensOnReceive: Bool
     private var jettonBalanceCancellable: AnyCancellable?
     private var eventCancellable: AnyCancellable?
 
     private weak var _tonKit: TonKit.Kit?
     private var currentAccount: Account?
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).ton-kit-manager", qos: .userInitiated)
+    private let queue: DispatchQueue
 
-    public init(restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager) {
+    init(restoreStateManager: RestoreStateManager, walletManager: WalletManager, appLabel: String, autoEnableTokensOnReceive: Bool) {
         self.restoreStateManager = restoreStateManager
         self.walletManager = walletManager
-        self.marketKit = marketKit
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        queue = DispatchQueue(label: "\(appLabel).ton-kit-manager", qos: .userInitiated)
     }
 
     private func _tonKit(account: Account) throws -> TonKit.Kit {
@@ -119,7 +120,7 @@ public class TonKitManager {
     private func handle(jettons: [Jetton], account: Account) {
         // print("HANDLE JETTONS: \(jettons.map { $0.name })")
 
-        guard Core.shared.config.autoEnableTokensOnReceive, !jettons.isEmpty else {
+        guard autoEnableTokensOnReceive, !jettons.isEmpty else {
             return
         }
 

@@ -4,7 +4,6 @@ import EvmKit
 import Foundation
 import MarketKit
 import ThorChainKit
-import TonSwift
 import TronKit
 import ZODLSwiftWalletSDK
 
@@ -19,7 +18,6 @@ public enum SendData {
     case zcashMigration
     case tron(token: Token, contract: TronKit.Contract)
     case tronGasFree(token: Token, receiver: TronKit.Address, value: BigUInt)
-    case ton(token: Token, amount: Decimal, address: FriendlyAddress, memo: String?)
     /// A chain plugin's send: the plugin's send handler matches its own payload type.
     case chain(any ChainSendPayload)
     // recipientHolder: external delivery address entered before confirmation when the account
@@ -30,7 +28,6 @@ public enum SendData {
     // Private (split) swap: tokenIn swapped into one tokenOut delivered to several recipients
     case splitSwap(tokenIn: Token, tokenOut: Token, amountIn: Decimal, provider: ISplitSwapProvider, quote: SplitMultiSwapQuote, recipients: [SplitRecipient])
     indirect case walletConnect(inner: SendData?, request: WCRequest)
-    case tonConnect(request: TonConnectSendTransactionRequest)
     case monero(token: Token, amount: MoneroSendAmount, address: String, memo: String?, selectedKeyImages: [String]?)
     case zano(token: Token, amount: ZanoSendAmount, address: String, memo: String?)
     case zanoAsset(token: Token, baseToken: Token, amount: ZanoSendAmount, address: String, memo: String?)

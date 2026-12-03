@@ -954,7 +954,6 @@ extension USwapMultiSwapProvider {
         /// The backend answered "unprocessed" to the precheck a preview introduced: do not send.
         case amlCheckUnprocessed
         case noZcashAdapter
-        case noTonAdapter
         case noMoneroAdapter
         case noZanoAdapter
         case noTronAdapter
