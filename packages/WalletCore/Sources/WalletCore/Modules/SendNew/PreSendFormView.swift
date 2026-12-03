@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The form shared by the Standard, Private and Cross Pay tabs of PreSendView: balance, amount/fiat input,
 /// address, tab-specific fields and the Next button. The cautions and then the `footer` (the tab's info cards)
-/// form the block at the bottom of the form area, above the button; a footer view supplies only its cards,
-/// without outer padding.
+/// form the block at the bottom of the form area, above the button, hidden while the keyboard is up (see
+/// BottomAnchoredScrollContent); a footer view supplies only its cards, without outer padding.
 struct PreSendFormView<Fields: View, Footer: View>: View {
     @ObservedObject var viewModel: BasePreSendViewModel
     let addressVisible: Bool

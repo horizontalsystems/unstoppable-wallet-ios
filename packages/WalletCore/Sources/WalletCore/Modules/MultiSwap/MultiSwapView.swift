@@ -71,7 +71,8 @@ struct MultiSwapView: View {
     }
 
     /// Both tabs share the layout; the Split tab only adds the "Split Swap" alert card. The quote's cautions and that
-    /// card form the block at the bottom of the form area, above the button; the suggested-path banner stays under the form
+    /// card form the block at the bottom of the form area, above the button, hidden while the keyboard is up (see
+    /// BottomAnchoredScrollContent); the suggested-path banner stays under the form
     private func tabView(vm: MultiSwapViewModel, privateSwap: Bool) -> some View {
         let cautions = vm.currentQuote?.quote.cautions() ?? []
 
