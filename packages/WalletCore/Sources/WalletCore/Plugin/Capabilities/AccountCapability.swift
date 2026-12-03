@@ -45,10 +45,13 @@ public protocol AccountCapability: BlockchainPlugin {
     /// The account a private key restores; nil when `privateKey` is not a key of the plugin's blockchains.
     /// Pure; called on the main thread. The restore screen offers it after the built-in key types.
     func accountType(privateKey: String) -> AccountType?
-    /// The rows the Private Keys screen shows for the account, after the built-in EVM and Tron rows.
+    /// The rows the Private Keys screen shows for the account, after the built-in EVM and Tron rows. The only place
+    /// for secret material: the screen opens behind the private-key unlock gate.
     /// Called on the main thread, from the screen's view builder (not actor-isolated, as it is).
     func privateKeyItems(account: Account) -> [KeyScreenItem]
     /// The rows the Public Keys screen shows for the account, after the built-in account extended public key row.
+    /// The screen opens outside the private-key unlock gate, so these rows and their screens never show secret
+    /// material; secrets belong in `privateKeyItems(account:)`.
     /// Called on the main thread, from the screen's view builder (not actor-isolated, as it is).
     func publicKeyItems(account: Account) -> [KeyScreenItem]
 }
