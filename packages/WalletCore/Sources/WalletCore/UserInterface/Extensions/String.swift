@@ -1,7 +1,7 @@
 import Foundation
 
 extension String {
-    func stripping(prefix: String?) -> String {
+    public func stripping(prefix: String?) -> String {
         if let prefix, hasPrefix(prefix) {
             return String(dropFirst(prefix.count))
         }

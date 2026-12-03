@@ -87,7 +87,7 @@ extension ThemeImage {
     static let error = ComponentImage("warning_filled", size: .iconSize72, colorStyle: .red)
     static let info = ComponentImage("warning_filled", size: .iconSize72)
     static let book = ComponentImage("book", size: .iconSize72)
-    static let trash = ComponentImage("trash_filled", size: .iconSize72, colorStyle: .red)
+    public static let trash: CustomStringConvertible = ComponentImage("trash_filled", size: .iconSize72, colorStyle: .red)
     static let shieldOff = ComponentImage("shield_off", size: .iconSize72)
     static let key = ComponentImage("key", size: .iconSize72)
 }

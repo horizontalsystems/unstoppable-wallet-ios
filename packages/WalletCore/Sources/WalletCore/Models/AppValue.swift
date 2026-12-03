@@ -42,7 +42,7 @@ public struct AppValue {
         kind.token
     }
 
-    var coin: Coin? {
+    public var coin: Coin? {
         kind.coin
     }
 

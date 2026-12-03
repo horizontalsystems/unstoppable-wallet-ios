@@ -62,7 +62,7 @@ extension View {
         textCaptionSB(color: color).frame(maxWidth: .infinity, alignment: alignment)
     }
 
-    func themeHeadline1(color: Color = .themeLeah, alignment: Alignment = .leading) -> some View {
+    public func themeHeadline1(color: Color = .themeLeah, alignment: Alignment = .leading) -> some View {
         textHeadline1(color: color).frame(maxWidth: .infinity, alignment: alignment)
     }
 

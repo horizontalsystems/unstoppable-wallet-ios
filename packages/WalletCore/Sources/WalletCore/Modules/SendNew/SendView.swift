@@ -2,12 +2,18 @@ import Kingfisher
 import MarketKit
 import SwiftUI
 
-struct SendView: View {
+public struct SendView: View {
     @ObservedObject var viewModel: SendViewModel
     var additionalContent: AnyView?
     var onSendError: ((String) -> Void)?
 
-    var body: some View {
+    public init(viewModel: SendViewModel, additionalContent: AnyView? = nil, onSendError: ((String) -> Void)? = nil) {
+        self.viewModel = viewModel
+        self.additionalContent = additionalContent
+        self.onSendError = onSendError
+    }
+
+    public var body: some View {
         ZStack {
             if let handler = viewModel.handler {
                 switch viewModel.state {

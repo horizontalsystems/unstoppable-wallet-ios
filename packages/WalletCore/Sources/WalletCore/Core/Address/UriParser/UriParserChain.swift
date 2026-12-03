@@ -11,7 +11,7 @@ protocol UriEnricher {
     func enrich(_ uri: AddressUri) throws -> AddressUri
 }
 
-class UriParserChain {
+public class UriParserChain {
     private let parsers: [UriParser]
     private let enrichers: [UriEnricher]
 
@@ -33,7 +33,7 @@ class UriParserChain {
 }
 
 extension UriParserChain {
-    static func parameters(from queryItems: [URLQueryItem]) -> (handled: [AddressUri.Field: String], unhandled: [String: String]) {
+    public static func parameters(from queryItems: [URLQueryItem]) -> (handled: [AddressUri.Field: String], unhandled: [String: String]) {
         var handled = [AddressUri.Field: String]()
         var unhandled = [String: String]()
         for item in queryItems {

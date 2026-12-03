@@ -3,10 +3,10 @@ import MarketKit
 
 public struct AddressUri: Equatable {
     let scheme: String
-    var address: String = ""
+    public var address: String = ""
 
-    var parameters: [Field: String] = [:]
-    var unhandledParameters: [String: String] = [:]
+    public var parameters: [Field: String] = [:]
+    public var unhandledParameters: [String: String] = [:]
 
     func value<T>(field: Field) -> T? {
         var value: Any?
@@ -41,8 +41,12 @@ public struct AddressUri: Equatable {
     }
 }
 
-extension AddressUri {
-    static func toUri(field: AddressUri.Field, amount: Decimal, token: Token) -> Decimal {
+public extension AddressUri {
+    init(scheme: String) {
+        self.scheme = scheme
+    }
+
+    internal static func toUri(field: AddressUri.Field, amount: Decimal, token: Token) -> Decimal {
         switch field {
         case .value: return amount.fromReadable(decimals: token.decimals)
         case .txAmount, .amount: return amount
@@ -73,7 +77,7 @@ extension AddressUri {
         }
     }
 
-    public enum Amount: Hashable {
+    enum Amount: Hashable {
         case points(Decimal) // lamports, satoshi, wei
         case decimals(Decimal) // human readable
 

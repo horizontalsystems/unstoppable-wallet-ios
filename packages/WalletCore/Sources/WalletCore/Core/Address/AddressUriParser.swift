@@ -1,7 +1,7 @@
 import Foundation
 import MarketKit
 
-class AddressUriParser {
+public class AddressUriParser {
     let blockchainType: BlockchainType?
     let tokenType: TokenType?
 
@@ -71,7 +71,7 @@ extension AddressUriParser {
     }
 }
 
-extension AddressUriParser {
+public extension AddressUriParser {
     enum ParseError: Error {
         case wrongUri
         case invalidBlockchainType
@@ -81,7 +81,7 @@ extension AddressUriParser {
 }
 
 extension AddressUriParser.ParseError: LocalizedError {
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .invalidBlockchainType:
             return "send.error.invalid_blockchain".localized

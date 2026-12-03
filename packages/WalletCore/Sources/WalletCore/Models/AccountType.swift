@@ -215,7 +215,7 @@ public enum AccountType: Identifiable {
         }
     }
 
-    var supportsTonConnect: Bool {
+    public var supportsTonConnect: Bool {
         switch self {
         case .mnemonic: return true
         default: return false

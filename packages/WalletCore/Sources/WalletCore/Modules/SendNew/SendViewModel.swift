@@ -33,7 +33,7 @@ public class SendViewModel: ObservableObject {
     /// re-quoting under the running execution. On failure the expiry clock resumes from the
     /// ORIGINAL deadline, so an already-stale quote expires immediately; success dismisses
     /// the screen.
-    @Published var sending = false {
+    @Published public internal(set) var sending = false {
         didSet {
             if sending {
                 stopAutoQuoting()

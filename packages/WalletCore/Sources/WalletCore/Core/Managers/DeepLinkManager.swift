@@ -1,8 +1,8 @@
 import Combine
 import Foundation
 
-class DeepLinkManager {
-    static let deepLinkScheme = "unstoppable.money"
+public class DeepLinkManager {
+    public static let deepLinkScheme = "unstoppable.money"
     static let tonDeepLinkScheme = "ton"
 
     private let newSchemeSubject = CurrentValueSubject<DeepLink?, Never>(nil)

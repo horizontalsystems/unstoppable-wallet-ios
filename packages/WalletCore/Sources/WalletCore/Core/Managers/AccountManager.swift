@@ -96,7 +96,7 @@ extension AccountManager {
         storage.accounts
     }
 
-    func account(id: String) -> Account? {
+    public func account(id: String) -> Account? {
         storage.account(id: id)
     }
 

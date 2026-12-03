@@ -1,7 +1,7 @@
 import MarketKit
 
 extension BlockchainType {
-    var uriScheme: String? {
+    public var uriScheme: String? {
         descriptor?.uriScheme
     }
 
