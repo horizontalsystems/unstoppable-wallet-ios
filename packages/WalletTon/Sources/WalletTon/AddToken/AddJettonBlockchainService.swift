@@ -15,7 +15,7 @@ class AddJettonBlockchainService {
 
 extension AddJettonBlockchainService: IAddTokenBlockchainService {
     var placeholder: String {
-        "add_token.input_placeholder.jetton_master_address".localized
+        String(localized: "add_token.input_placeholder.jetton_master_address", bundle: .module)
     }
 
     func validate(reference: String) throws {
@@ -65,8 +65,8 @@ extension AddJettonBlockchainService {
 
         var errorDescription: String? {
             switch self {
-            case .invalidAddress: return "add_token.invalid_ton_address".localized
-            case let .notFound(blockchainName): return "add_token.jetton_master_not_found".localized(blockchainName)
+            case .invalidAddress: return String(localized: "add_token.invalid_ton_address", bundle: .module)
+            case let .notFound(blockchainName): return String(localized: "add_token.jetton_master_not_found \(blockchainName)", bundle: .module)
             }
         }
     }

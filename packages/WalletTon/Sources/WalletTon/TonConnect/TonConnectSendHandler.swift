@@ -152,10 +152,10 @@ extension TonConnectSendHandler {
                             ], isFlow: true))
 
                             if let comment {
-                                fields.append(.simpleValue(title: "send.confirmation.comment".localized, value: comment))
+                                fields.append(.simpleValue(title: String(localized: "send.confirmation.comment", bundle: .module), value: comment))
                             }
                         } else {
-                            fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Send")]
+                            fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Send")]
                         }
 
                     case let .receive(value, from, comment):
@@ -173,17 +173,17 @@ extension TonConnectSendHandler {
                             ], isFlow: true))
 
                             if let comment {
-                                fields.append(.simpleValue(title: "send.confirmation.comment".localized, value: comment))
+                                fields.append(.simpleValue(title: String(localized: "send.confirmation.comment", bundle: .module), value: comment))
                             }
                         } else {
-                            fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Receive")]
+                            fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Receive")]
                         }
 
                     case .burn:
-                        fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Burn")]
+                        fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Burn")]
 
                     case .mint:
-                        fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Mint")]
+                        fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Mint")]
 
                     case let .swap(_, _, valueIn, valueOut):
                         if let tokenIn = valueIn.token, let tokenOut = valueOut.token {
@@ -210,22 +210,22 @@ extension TonConnectSendHandler {
                                 ),
                             ]
                         } else {
-                            fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Swap")]
+                            fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Swap")]
                         }
 
                     case .contractDeploy:
-                        fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Contract- Deploy")]
+                        fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Contract- Deploy")]
 
                     case .contractCall:
-                        fields = [.simpleValue(title: "send.confirmation.action".localized, value: "Contract Call")]
+                        fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: "Contract Call")]
 
                     case let .unsupported(type):
-                        fields = [.simpleValue(title: "send.confirmation.action".localized, value: type)]
+                        fields = [.simpleValue(title: String(localized: "send.confirmation.action", bundle: .module), value: type)]
                     }
 
                     switch action.status {
                     case .failed:
-                        fields.append(.levelValue(title: "send.confirmation.status".localized, value: "send.confirmation.status.failed".localized, level: .error))
+                        fields.append(.levelValue(title: String(localized: "send.confirmation.status", bundle: .module), value: String(localized: "send.confirmation.status.failed", bundle: .module), level: .error))
                     default: ()
                     }
 

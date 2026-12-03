@@ -48,6 +48,9 @@ let package = Package(
                 .product(name: "TonKit", package: "TonKit.Swift"),
                 .product(name: "TonSwift", package: "ton-swift"),
                 .product(name: "TweetNacl", package: "tweetnacl-swiftwrap"),
+            ],
+            resources: [
+                .process("Resources/Localizable.xcstrings"),
             ]
         ),
         .testTarget(

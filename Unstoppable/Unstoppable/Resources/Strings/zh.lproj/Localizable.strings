@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "替换交易";
 "send.confirmation.replaced_transactions" = "已替换的交易";
 "send.confirmation.input" = "输入";
-"send.confirmation.comment" = "备注";
-"send.confirmation.action" = "操作";
-"send.confirmation.status" = "状态";
-"send.confirmation.status.failed" = "失败";
 "send.confirmation.send_to_own" = "交易将发送至自己的地址";
 "send.confirmation.send_to_shielded" = "至您的屏蔽地址";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "未知交易";
 "transactions.unknown_transaction.description" = "无法解析交易";
 
-"transactions.ton_transaction.title" = "Ton 交易";
 "transactions.pending.receiving" = "接收中...";
 "transactions.pending.sending" = "发送中...";
 "transactions.pending.approving" = "授权中...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "该代币已在代币管理列表中";
 "add_token.invalid_contract_address" = "请输入正确的合约地址";
-"add_token.invalid_ton_address" = "无效Ton 地址";
 "add_token.contract_address_not_found" = "在 %@ 区块链中找不到合同地址";
-"add_token.jetton_master_not_found" = "在 %@ 区块链中找不到杰顿大师";
 "add_token.input_placeholder.contract_address" = "智能合约地址";
 "add_token.input_placeholder.asset_id" = "资产 ID";
 "add_token.invalid_asset_id" = "无效的资产 ID";
-"add_token.input_placeholder.jetton_master_address" = "Jetton Master 地址";
 "add_token.coin_name" = "代币图片";
 "add_token.symbol" = "标志";
 "add_token.decimals" = "小数";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "新连接";
-"ton_connect.list.no_connected_apps" = "没有已连接的应用";
-"ton_connect.list.disconnect_app" = "断开应用连接";
-"ton_connect.list.disconnect_app.description" = "您确定要断开与\"%@\"的连接吗？";
-"ton_connect.list.disconnect_app.disconnect" = "断开连接";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "钱包";
-"ton_connect.connect.no_eligible_wallets" = "没有符合条件的钱包";
-"ton_connect.connect.warning" = "点击批准，表示您允许此应用查看您的公开地址。这是保护您的数据免受潜在钓鱼风险威胁的重要安全步骤。";
-"ton_connect.connect.connect" = "连接";
-"ton_connect.connect.reject" = "拒绝";
-"ton_connect.invalid_transaction" = "无效交易";
 
 // App Status
 

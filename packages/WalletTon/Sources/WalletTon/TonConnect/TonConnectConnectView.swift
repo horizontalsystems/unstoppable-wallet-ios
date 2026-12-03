@@ -28,18 +28,18 @@ struct TonConnectConnectView: View {
 
                             ListSection {
                                 Cell(
-                                    middle: { ThemeText("ton_connect.connect.url".localized, style: .subhead) },
+                                    middle: { ThemeText(String(localized: "ton_connect.connect.url", bundle: .module), style: .subhead) },
                                     right: { ThemeText(viewModel.manifest.host, style: .subheadSB) }
                                 )
 
                                 if let account = viewModel.account {
                                     Cell(
-                                        middle: { ThemeText("ton_connect.connect.wallet".localized, style: .subhead) },
+                                        middle: { ThemeText(String(localized: "ton_connect.connect.wallet", bundle: .module), style: .subhead) },
                                         right: {
                                             DropdownButton(text: account.name, mode: .transparent) {
                                                 Coordinator.shared.present(type: .alert) { isPresented in
                                                     OptionAlertView(
-                                                        title: "ton_connect.connect.wallet".localized,
+                                                        title: String(localized: "ton_connect.connect.wallet", bundle: .module),
                                                         viewItems: viewModel.eligibleAccounts.map { .init(text: $0.name, selected: viewModel.account == $0) },
                                                         onSelect: { index in
                                                             viewModel.account = viewModel.eligibleAccounts[index]
@@ -52,24 +52,24 @@ struct TonConnectConnectView: View {
                                     )
                                 } else {
                                     Cell(
-                                        middle: { ThemeText("ton_connect.connect.wallet".localized, style: .subhead) },
-                                        right: { ThemeText("ton_connect.connect.no_eligible_wallets".localized, style: .subhead) }
+                                        middle: { ThemeText(String(localized: "ton_connect.connect.wallet", bundle: .module), style: .subhead) },
+                                        right: { ThemeText(String(localized: "ton_connect.connect.no_eligible_wallets", bundle: .module), style: .subhead) }
                                     )
                                 }
                             }
 
-                            AlertCardView(.init(text: "ton_connect.connect.warning".localized, type: .caution, style: .inline))
+                            AlertCardView(.init(text: String(localized: "ton_connect.connect.warning", bundle: .module), type: .caution, style: .inline))
                         }
                         .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
                     }
                 } bottomContent: {
                     VStack(spacing: .margin16) {
-                        ThemeButton(text: "ton_connect.connect.connect".localized) {
+                        ThemeButton(text: String(localized: "ton_connect.connect.connect", bundle: .module)) {
                             viewModel.connect()
                         }
                         .disabled(viewModel.account == nil)
 
-                        ThemeButton(text: "ton_connect.connect.reject".localized, style: .secondary) {
+                        ThemeButton(text: String(localized: "ton_connect.connect.reject", bundle: .module), style: .secondary) {
                             viewModel.rejectConnection()
                             presentationMode.wrappedValue.dismiss()
                         }

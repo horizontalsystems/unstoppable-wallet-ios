@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "Remplacer par frais";
 "send.confirmation.replaced_transactions" = "Transactions remplacées";
 "send.confirmation.input" = "Entrées";
-"send.confirmation.comment" = "Commentaire";
-"send.confirmation.action" = "Action";
-"send.confirmation.status" = "Statut";
-"send.confirmation.status.failed" = "Échec";
 "send.confirmation.send_to_own" = "La transaction sera envoyée à votre propre adresse";
 "send.confirmation.send_to_shielded" = "Vers votre adresse protégée";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "Transaction inconnue";
 "transactions.unknown_transaction.description" = "La transaction ne peut pas être analysée";
 
-"transactions.ton_transaction.title" = "Ton Transaction";
 "transactions.pending.receiving" = "Réception...";
 "transactions.pending.sending" = "Envoi...";
 "transactions.pending.approving" = "Approbation...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "Ce token figure déjà sur la liste du gestionnaire des pièces";
 "add_token.invalid_contract_address" = "Adresse du contrat invalide";
-"add_token.invalid_ton_address" = "Adresse [Ton] non valide";
 "add_token.contract_address_not_found" = "Adresse du contrat introuvable dans la blockchain %@";
-"add_token.jetton_master_not_found" = "Jetton Master n'a pas été trouvé dans la blockchain %@";
 "add_token.input_placeholder.contract_address" = "Adresse du contrat";
 "add_token.input_placeholder.asset_id" = "ID de l'actif";
 "add_token.invalid_asset_id" = "ID d'actif invalide";
-"add_token.input_placeholder.jetton_master_address" = "Adresse du Jetton Master";
 "add_token.coin_name" = "Nom de la pièce";
 "add_token.symbol" = "Symbole";
 "add_token.decimals" = "Decimales";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "Nouvelle connexion";
-"ton_connect.list.no_connected_apps" = "Aucune application connectée";
-"ton_connect.list.disconnect_app" = "Déconnecter l'application";
-"ton_connect.list.disconnect_app.description" = "Êtes-vous sûr de vouloir vous déconnecter de \"%@\" ?";
-"ton_connect.list.disconnect_app.disconnect" = "Déconnecter";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "Portefeuille";
-"ton_connect.connect.no_eligible_wallets" = "Aucun portefeuille éligible";
-"ton_connect.connect.warning" = "En cliquant sur accepter, vous autorisez cette application à afficher votre adresse publique. Il s'agit d'une étape importante de sécurité pour protéger vos données contre les risques potentiels d'hameçonnage.";
-"ton_connect.connect.connect" = "Connecter";
-"ton_connect.connect.reject" = "Rejeter";
-"ton_connect.invalid_transaction" = "Transaction invalide";
 
 // App Status
 

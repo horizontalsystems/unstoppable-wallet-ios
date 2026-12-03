@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "수수료로 대체";
 "send.confirmation.replaced_transactions" = "대체된 거래";
 "send.confirmation.input" = "입력";
-"send.confirmation.comment" = "코멘트";
-"send.confirmation.action" = "작업";
-"send.confirmation.status" = "상태";
-"send.confirmation.status.failed" = "실패";
 "send.confirmation.send_to_own" = "交易将发送至自己的地址";
 "send.confirmation.send_to_shielded" = "내 보호 주소로";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "알 수 없는 트랜잭션";
 "transactions.unknown_transaction.description" = "트랜잭션을 구문 분석할 수 없습니다";
 
-"transactions.ton_transaction.title" = "Ton 거래";
 "transactions.pending.receiving" = "수신 중...";
 "transactions.pending.sending" = "전송 중...";
 "transactions.pending.approving" = "승인 중...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "블록체인";
 "add_token.already_added" = "이 토큰은 이미 코인 매니저 리스트에 있습니다.";
 "add_token.invalid_contract_address" = "잘못된 계약 주소";
-"add_token.invalid_ton_address" = "잘못된 [톤] 주소입니다";
 "add_token.contract_address_not_found" = "%@ 블록체인에서 계약 주소를 찾을 수 없습니다.";
-"add_token.jetton_master_not_found" = "Jetton Master를 %@ 블록체인에서 찾을 수 없습니다";
 "add_token.input_placeholder.contract_address" = "계약 주소";
 "add_token.input_placeholder.asset_id" = "자산 ID";
 "add_token.invalid_asset_id" = "유효하지 않은 자산 ID";
-"add_token.input_placeholder.jetton_master_address" = "제톤 마스터 주소";
 "add_token.coin_name" = "코인 이름";
 "add_token.symbol" = "기호";
 "add_token.decimals" = "소수점";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "새로운 연결";
-"ton_connect.list.no_connected_apps" = "연결된 앱 없음";
-"ton_connect.list.disconnect_app" = "앱 연결 해제";
-"ton_connect.list.disconnect_app.description" = "정말 \"%@\" 앱 연결을 해제하시겠습니까?";
-"ton_connect.list.disconnect_app.disconnect" = "연결 해제";
-"ton_connect.connect.url" = "URL 주소";
-"ton_connect.connect.wallet" = "지갑";
-"ton_connect.connect.no_eligible_wallets" = "사용 가능한 지갑 없음";
-"ton_connect.connect.warning" = "승인을 눌러 이 앱이 귀하의 공공 주소를 볼 수 있도록 허용하십시오. 이것은 잠재적인 피싱 위험으로부터 데이터를 보호하기 위한 중요한 보안 단계 입니다.";
-"ton_connect.connect.connect" = "연결";
-"ton_connect.connect.reject" = "거절";
-"ton_connect.invalid_transaction" = "잘못된 트랜잭션";
 
 // App Status
 

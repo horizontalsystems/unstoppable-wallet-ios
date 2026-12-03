@@ -9,7 +9,7 @@ struct TonConnectListView: View {
         ThemeView {
             BottomGradientWrapper {
                 if viewModel.items.isEmpty {
-                    PlaceholderViewNew(icon: "no_data", subtitle: "ton_connect.list.no_connected_apps".localized)
+                    PlaceholderViewNew(icon: "no_data", subtitle: String(localized: "ton_connect.list.no_connected_apps", bundle: .module))
                 } else {
                     ScrollView {
                         VStack(spacing: .margin24) {
@@ -41,7 +41,7 @@ struct TonConnectListView: View {
                     }
                 }
             } bottomContent: {
-                ThemeButton(text: "ton_connect.list.new_connection".localized) {
+                ThemeButton(text: String(localized: "ton_connect.list.new_connection", bundle: .module)) {
                     Coordinator.shared.present { isPresented in
                         ScanQrView(reportAfterDismiss: true, isPresented: isPresented) { deeplink in
                             viewModel.handle(deeplink: deeplink)
@@ -64,10 +64,10 @@ struct TonConnectListView: View {
         Coordinator.shared.present(type: .bottomSheet) { _ in
             BottomSheetView(
                 items: [
-                    .title(icon: ThemeImage.trash, title: "ton_connect.list.disconnect_app".localized),
-                    .text(text: "ton_connect.list.disconnect_app.description".localized(app.manifest.name)),
+                    .title(icon: ThemeImage.trash, title: String(localized: "ton_connect.list.disconnect_app", bundle: .module)),
+                    .text(text: String(localized: "ton_connect.list.disconnect_app.description \(app.manifest.name)", bundle: .module)),
                     .buttonGroup(.init(buttons: [
-                        .init(style: .secondary, title: "ton_connect.list.disconnect_app.disconnect".localized) {
+                        .init(style: .secondary, title: String(localized: "ton_connect.list.disconnect_app.disconnect", bundle: .module)) {
                             viewModel.disconnect(app: app)
 //                                                                tonConnectApp = nil
                         },

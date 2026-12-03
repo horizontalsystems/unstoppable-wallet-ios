@@ -12,7 +12,7 @@ struct TonConnectErrorView: View {
             ThemeView {
                 BottomGradientWrapper {
                     VStack {
-                        AlertCardView(.init(text: "ton_connect.invalid_transaction".localized, type: .critical, style: .inline))
+                        AlertCardView(.init(text: String(localized: "ton_connect.invalid_transaction", bundle: .module), type: .critical, style: .inline))
                         Spacer()
                     }
                     .padding(.top, .margin12)

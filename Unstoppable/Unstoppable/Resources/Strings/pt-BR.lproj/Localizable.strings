@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "Substituir pela taxa";
 "send.confirmation.replaced_transactions" = "Transações Substituídas";
 "send.confirmation.input" = "Entrada";
-"send.confirmation.comment" = "Comentário";
-"send.confirmation.action" = "Ação";
-"send.confirmation.status" = "Status";
-"send.confirmation.status.failed" = "Falhou";
 "send.confirmation.send_to_own" = "A transação será enviada para o próprio endereço";
 "send.confirmation.send_to_shielded" = "Para o seu endereço blindado";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "Transação Desconhecida";
 "transactions.unknown_transaction.description" = "Transação não pôde ser analisada";
 
-"transactions.ton_transaction.title" = "Ton Transação";
 "transactions.pending.receiving" = "Recebendo...";
 "transactions.pending.sending" = "Enviando...";
 "transactions.pending.approving" = "Aprovando...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "Este token já está na lista de moedas";
 "add_token.invalid_contract_address" = "Endereço do contrato inválido";
-"add_token.invalid_ton_address" = "Endereço Ton inválido";
 "add_token.contract_address_not_found" = "Endereço do contrato não encontrado em %@ blockchain";
-"add_token.jetton_master_not_found" = "Jetton Master não encontrado na blockchain %@";
 "add_token.input_placeholder.contract_address" = "Endereço do Contrato";
 "add_token.input_placeholder.asset_id" = "ID do ativo";
 "add_token.invalid_asset_id" = "ID de ativo inválido";
-"add_token.input_placeholder.jetton_master_address" = "Endereço do Mestre Jetton";
 "add_token.coin_name" = "Nome da Moeda";
 "add_token.symbol" = "Símbolo";
 "add_token.decimals" = "Decimais";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "Nova Conexão";
-"ton_connect.list.no_connected_apps" = "Nenhum Aplicativo Conectado";
-"ton_connect.list.disconnect_app" = "Desconectar o App";
-"ton_connect.list.disconnect_app.description" = "Tem certeza de que deseja desconectar de \"%@\"?";
-"ton_connect.list.disconnect_app.disconnect" = "Desconectar";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "Carteira";
-"ton_connect.connect.no_eligible_wallets" = "Nenhuma carteira elegível";
-"ton_connect.connect.warning" = "Ao clicar em aprovar, você permite que este aplicativo veja seu endereço público. Este é um importante passo de segurança para proteger seus dados de potenciais riscos de phishing.";
-"ton_connect.connect.connect" = "Conectar";
-"ton_connect.connect.reject" = "Rejeitar";
-"ton_connect.invalid_transaction" = "Transação Inválida";
 
 // App Status
 

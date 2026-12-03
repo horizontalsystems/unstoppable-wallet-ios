@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "Ersetzen durch Gebühr";
 "send.confirmation.replaced_transactions" = "Ersetzte Transaktionen";
 "send.confirmation.input" = "Eingabe";
-"send.confirmation.comment" = "Kommentar";
-"send.confirmation.action" = "Aktion";
-"send.confirmation.status" = "Status";
-"send.confirmation.status.failed" = "Fehlgeschlagen";
 "send.confirmation.send_to_own" = "Transaktion wird an eigene Adresse gesendet";
 "send.confirmation.send_to_shielded" = "An Ihre abgeschirmte Adresse";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "Unbekannte Transaktion";
 "transactions.unknown_transaction.description" = "Transaktion kann nicht analysiert werden";
 
-"transactions.ton_transaction.title" = "Ton Transaktion";
 "transactions.pending.receiving" = "Empfangen...";
 "transactions.pending.sending" = "Senden...";
 "transactions.pending.approving" = "Genehmigen...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "Dieser Token befindet sich bereits in der Coin-Verwaltungsliste";
 "add_token.invalid_contract_address" = "Ungültige Vertragsadresse";
-"add_token.invalid_ton_address" = "Ungültige Ton Adresse";
 "add_token.contract_address_not_found" = "Vertragsadresse in %@ Blockchain nicht gefunden";
-"add_token.jetton_master_not_found" = "Jetton Master nicht in %@ Blockchain gefunden";
 "add_token.input_placeholder.contract_address" = "Vertragsadresse";
 "add_token.input_placeholder.asset_id" = "Asset-ID";
 "add_token.invalid_asset_id" = "Ungültige Asset-ID";
-"add_token.input_placeholder.jetton_master_address" = "Jetton Hauptadresse";
 "add_token.coin_name" = "Münzname";
 "add_token.symbol" = "Symbol";
 "add_token.decimals" = "Dezimalen";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "Neue Verbindung";
-"ton_connect.list.no_connected_apps" = "Keine verbundenen Apps";
-"ton_connect.list.disconnect_app" = "App trennen";
-"ton_connect.list.disconnect_app.description" = "Möchten Sie die Verbindung zu „%@\" wirklich trennen?";
-"ton_connect.list.disconnect_app.disconnect" = "Verbindung trennen";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "Wallet";
-"ton_connect.connect.no_eligible_wallets" = "Keine geeigneten Wallets";
-"ton_connect.connect.warning" = "Indem Sie auf \"Genehmigen\" klicken, erlauben Sie dieser App, Ihre öffentliche Adresse anzuzeigen. Dies ist ein wichtiger Sicherheitsschritt, um Ihre Daten vor potenziellen Phishing-Risiken zu schützen.";
-"ton_connect.connect.connect" = "Verbinden";
-"ton_connect.connect.reject" = "Verwerfen";
-"ton_connect.invalid_transaction" = "Ungültige Transaktion";
 
 // App Status
 

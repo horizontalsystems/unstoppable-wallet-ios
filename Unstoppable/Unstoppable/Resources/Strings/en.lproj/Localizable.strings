@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "Replace by Fee";
 "send.confirmation.replaced_transactions" = "Replaced Transactions";
 "send.confirmation.input" = "Input";
-"send.confirmation.comment" = "Comment";
-"send.confirmation.action" = "Action";
-"send.confirmation.status" = "Status";
-"send.confirmation.status.failed" = "Failed";
 "send.confirmation.send_to_own" = "To own address";
 "send.confirmation.send_to_shielded" = "To your shielded address";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "Unknown Transaction";
 "transactions.unknown_transaction.description" = "Transaction can not be parsed";
 
-"transactions.ton_transaction.title" = "Ton Transaction";
 "transactions.pending.receiving" = "Receiving...";
 "transactions.pending.sending" = "Sending...";
 "transactions.pending.approving" = "Approving...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "This token is already in the Coin Manager list";
 "add_token.invalid_contract_address" = "Invalid contract address";
-"add_token.invalid_ton_address" = "Invalid Ton address";
 "add_token.contract_address_not_found" = "Contract address not found in %@ blockchain";
-"add_token.jetton_master_not_found" = "Jetton Master not found in %@ blockchain";
 "add_token.input_placeholder.contract_address" = "Contract Address";
 "add_token.input_placeholder.asset_id" = "Asset ID";
 "add_token.invalid_asset_id" = "Invalid asset ID";
-"add_token.input_placeholder.jetton_master_address" = "Jetton Master Address";
 "add_token.coin_name" = "Coin Name";
 "add_token.symbol" = "Symbol";
 "add_token.decimals" = "Decimals";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "New Connection";
-"ton_connect.list.no_connected_apps" = "No Connected Apps";
-"ton_connect.list.disconnect_app" = "Disconnect App";
-"ton_connect.list.disconnect_app.description" = "Are you sure you want to disconnect from \"%@\"?";
-"ton_connect.list.disconnect_app.disconnect" = "Disconnect";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "Wallet";
-"ton_connect.connect.no_eligible_wallets" = "No eligible wallets";
-"ton_connect.connect.warning" = "By clicking approve, you allow this app to view your public address. This is an important security step to protect your data from potential phishing risks.";
-"ton_connect.connect.connect" = "Connect";
-"ton_connect.connect.reject" = "Reject";
-"ton_connect.invalid_transaction" = "Invalid Transaction";
 
 // App Status
 

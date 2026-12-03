@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "Изменить комиссию";
 "send.confirmation.replaced_transactions" = "Замененные транзакции";
 "send.confirmation.input" = "Ввод";
-"send.confirmation.comment" = "Комментарий";
-"send.confirmation.action" = "Действие";
-"send.confirmation.status" = "Статус";
-"send.confirmation.status.failed" = "Не удалось";
 "send.confirmation.send_to_own" = "Транзакция будет отправлена на собственный адрес";
 "send.confirmation.send_to_shielded" = "На ваш shielded адрес";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "Неизвестная транзакция";
 "transactions.unknown_transaction.description" = "Транзакция не может быть обработана";
 
-"transactions.ton_transaction.title" = "Ton транзакция";
 "transactions.pending.receiving" = "Получение...";
 "transactions.pending.sending" = "Отправка...";
 "transactions.pending.approving" = "Одобрение...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Блокчейн";
 "add_token.already_added" = "Этот токен уже есть в списке";
 "add_token.invalid_contract_address" = "Недействительный адрес контракта";
-"add_token.invalid_ton_address" = "Неверный Ton адрес";
 "add_token.contract_address_not_found" = "Адрес контракта не найден в %@ блокчейне";
-"add_token.jetton_master_not_found" = "Jetton Master не найден в блокчейне %@";
 "add_token.input_placeholder.contract_address" = "Адрес контракта";
 "add_token.input_placeholder.asset_id" = "ID актива";
 "add_token.invalid_asset_id" = "Недопустимый ID актива";
-"add_token.input_placeholder.jetton_master_address" = "Jetton Master адрес";
 "add_token.coin_name" = "Название токена";
 "add_token.symbol" = "Символ";
 "add_token.decimals" = "Десятичные знаки";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "Новое соединение";
-"ton_connect.list.no_connected_apps" = "Нет подключенных приложений";
-"ton_connect.list.disconnect_app" = "Отвязать приложение";
-"ton_connect.list.disconnect_app.description" = "Вы уверены, что хотите отключиться от \"%@\"?";
-"ton_connect.list.disconnect_app.disconnect" = "Отсоединить";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "Кошелек";
-"ton_connect.connect.no_eligible_wallets" = "Нет подходящих кошельков";
-"ton_connect.connect.warning" = "Нажимая \"Подтвердить\", вы разрешаете этому приложению просматривать ваш общедоступный адрес. Это важный шаг для защиты ваших данных от потенциальных рисков фишинга.";
-"ton_connect.connect.connect" = "Подключиться";
-"ton_connect.connect.reject" = "Отклонить";
-"ton_connect.invalid_transaction" = "Недействительная транзакция";
 
 // App Status
 

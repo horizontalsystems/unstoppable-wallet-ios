@@ -17,7 +17,7 @@ extension TonPlugin: TransactionPresentationCapability {
             return nil
         }
         let chainRow = TransactionSummary.Kind.unsupported(
-            type: "transactions.completed".localized, chainTitle: "transactions.ton_transaction.title".localized, memo: nil
+            type: "transactions.completed".localized, chainTitle: String(localized: "transactions.ton_transaction.title", bundle: .module), memo: nil
         )
 
         return TransactionSummary(
@@ -51,7 +51,7 @@ extension TonPlugin: TransactionPresentationCapability {
         case let .contractCall(address, value, operation):
             return .valueCall(contract: address, value: value, operation: operation)
         case let .unsupported(type):
-            return .unsupported(type: type, chainTitle: "transactions.ton_transaction.title".localized, memo: nil, typeTitle: "Action")
+            return .unsupported(type: type, chainTitle: String(localized: "transactions.ton_transaction.title", bundle: .module), memo: nil, typeTitle: "Action")
         }
     }
 }

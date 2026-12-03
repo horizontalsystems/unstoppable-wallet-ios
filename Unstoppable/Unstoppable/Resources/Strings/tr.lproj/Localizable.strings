@@ -523,10 +523,6 @@
 "send.confirmation.replace_by_fee" = "Ücretle Değiştir";
 "send.confirmation.replaced_transactions" = "Değiştirilmiş İşlemler";
 "send.confirmation.input" = "Giriş";
-"send.confirmation.comment" = "Yorum";
-"send.confirmation.action" = "İşlem";
-"send.confirmation.status" = "Durum";
-"send.confirmation.status.failed" = "Başarısız";
 "send.confirmation.send_to_own" = "İşlem kendi adresinize gönderilecek";
 "send.confirmation.send_to_shielded" = "Shielded adresinize";
 
@@ -1484,7 +1480,6 @@
 "transactions.unknown_transaction.title" = "Bilinmeyen İşlem";
 "transactions.unknown_transaction.description" = "İşlem çözümlenemiyor";
 
-"transactions.ton_transaction.title" = "Ton İşlemi";
 "transactions.pending.receiving" = "Alınıyor...";
 "transactions.pending.sending" = "Gönderiliyor...";
 "transactions.pending.approving" = "Onaylanıyor...";
@@ -2002,13 +1997,10 @@
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "Bu token zaten kripto para yöneticisi listesindedir";
 "add_token.invalid_contract_address" = "Geçersiz sözleşme adresi";
-"add_token.invalid_ton_address" = "Geçersiz Ton adresi";
 "add_token.contract_address_not_found" = "Sözleşme adresi %@ blockchain'de bulunamadı";
-"add_token.jetton_master_not_found" = "Jetton Master %@ blockchain'inde bulunamadı";
 "add_token.input_placeholder.contract_address" = "Sözleşme Adresi";
 "add_token.input_placeholder.asset_id" = "Varlık ID";
 "add_token.invalid_asset_id" = "Geçersiz varlık ID";
-"add_token.input_placeholder.jetton_master_address" = "Jetton Ana Adresi";
 "add_token.coin_name" = "Kripto Para Adı";
 "add_token.symbol" = "Sembol";
 "add_token.decimals" = "Ondalıklar";
@@ -2114,18 +2106,6 @@
 
 // Ton Connect
 
-"ton_connect.list.new_connection" = "Yeni bağlantı";
-"ton_connect.list.no_connected_apps" = "Bağlı Uygulama Yok";
-"ton_connect.list.disconnect_app" = "Uygulamayı Bağlantıdan Çıkar";
-"ton_connect.list.disconnect_app.description" = "\"%@\" uygulamasının bağlantısını kesmek istediğinizden emin misiniz?";
-"ton_connect.list.disconnect_app.disconnect" = "Bağlantıyı Kes";
-"ton_connect.connect.url" = "URL";
-"ton_connect.connect.wallet" = "Cüzdanı";
-"ton_connect.connect.no_eligible_wallets" = "Uygun cüzdan bulunamadı";
-"ton_connect.connect.warning" = "Onayla butonunu tıklayarak, bu uygulamanın açık adresinizi görüntülemesine izin vermiş olursunuz. Bu, verilerinizi olası kimlik hırsızlığı risklerinden korumak için önemli bir güvenlik adımıdır.";
-"ton_connect.connect.connect" = "Bağlan";
-"ton_connect.connect.reject" = "Reddet";
-"ton_connect.invalid_transaction" = "Geçersiz İşlem";
 
 // App Status
 
