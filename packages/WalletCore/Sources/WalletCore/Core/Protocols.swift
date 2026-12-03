@@ -7,8 +7,6 @@ import GRDB
 import HsToolKit
 import MarketKit
 import RxSwift
-import TonKit
-import TonSwift
 import TronKit
 import UIKit
 import UniswapKit
@@ -141,10 +139,6 @@ public protocol ISendTronAdapter {
     var balanceData: BalanceData { get }
     func contract(amount: BigUInt, address: TronKit.Address, memo: String?) -> TronKit.Contract
     func accountActive(address: TronKit.Address) async -> Bool
-}
-
-protocol ISendTonAdapter {
-    func transferData(recipient: FriendlyAddress, amount: TonAdapter.SendAmount, comment: String?) throws -> TransferData
 }
 
 protocol IAllowanceAdapter {

@@ -5,7 +5,6 @@ import Foundation
 import MarketKit
 import MoneroKit
 import ThorChainKit
-import TonSwift
 import TronKit
 import ZODLSwiftWalletSDK
 
@@ -90,30 +89,6 @@ public struct UtxoExecutable: ISwapExecutable {
 public struct ZcashExecutable: ISwapExecutable {
     public let token: Token
     public let proposal: Proposal?
-}
-
-public struct TonExecutable: ISwapExecutable {
-    enum Kind {
-        /// Server-built TonConnect-style transaction: build the transfer from it and sign.
-        case param(SendTransactionParam)
-        /// Plain transfer to a deposit address, built locally through the send adapter.
-        case transfer(TonTransferExecution)
-    }
-
-    public let token: Token
-    let kind: Kind?
-}
-
-public struct TonTransferExecution {
-    public let recipient: FriendlyAddress
-    public let amount: Decimal
-    public let comment: String?
-
-    public init(recipient: FriendlyAddress, amount: Decimal, comment: String?) {
-        self.recipient = recipient
-        self.amount = amount
-        self.comment = comment
-    }
 }
 
 public struct ThorChainExecutable: ISwapExecutable {
