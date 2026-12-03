@@ -7,7 +7,7 @@ import TonSwift
 import TweetNacl
 import WalletCore
 
-public class TonKitManager {
+class TonKitManager {
     private let restoreStateManager: RestoreStateManager
     private let walletManager: WalletManager
     private let autoEnableTokensOnReceive: Bool

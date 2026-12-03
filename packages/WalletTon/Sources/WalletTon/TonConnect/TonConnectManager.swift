@@ -340,7 +340,7 @@ private extension String {
     static let returnDeepLink = "ret"
 }
 
-public struct TonConnectSendTransactionRequest {
+struct TonConnectSendTransactionRequest {
     let id: String
     let param: SendTransactionParam
     let app: TonConnectApp

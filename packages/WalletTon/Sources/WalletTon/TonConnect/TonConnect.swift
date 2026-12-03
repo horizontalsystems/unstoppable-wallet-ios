@@ -272,7 +272,7 @@ private extension Int {
     static let rawValueLength = 16
 }
 
-public struct SendTransactionParam: Decodable {
+struct SendTransactionParam: Decodable {
     let messages: [Message]
     let validUntil: TimeInterval?
     let from: TonSwift.Address?
@@ -286,7 +286,7 @@ public struct SendTransactionParam: Decodable {
         case network
     }
 
-    public init(from decoder: Decoder) throws {
+    init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         messages = try container.decode([Message].self, forKey: .messages)
         if container.contains(.validUntil) {
@@ -310,7 +310,7 @@ public struct SendTransactionParam: Decodable {
         self.network = network
     }
 
-    public struct Message: Decodable {
+    struct Message: Decodable {
         let address: TonSwift.Address
         let bounceable: Bool?
         let amount: Int64
@@ -325,7 +325,7 @@ public struct SendTransactionParam: Decodable {
             case payload
         }
 
-        public init(from decoder: Decoder) throws {
+        init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let containerAddress = try container.decode(String.self, forKey: .address)
             address = try TonSwift.Address.parse(containerAddress)
@@ -337,14 +337,14 @@ public struct SendTransactionParam: Decodable {
     }
 }
 
-public struct SendTransactionSignRequest: Decodable {
-    public let params: [SendTransactionParam]
+struct SendTransactionSignRequest: Decodable {
+    let params: [SendTransactionParam]
 
     enum CodingKeys: String, CodingKey {
         case params
     }
 
-    public init(from decoder: Decoder) throws {
+    init(from decoder: Decoder) throws {
         var container = try decoder.unkeyedContainer()
         var params = [SendTransactionParam]()
         while !container.isAtEnd {

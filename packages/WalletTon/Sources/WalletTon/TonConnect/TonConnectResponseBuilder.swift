@@ -2,7 +2,7 @@ import Foundation
 import TonSwift
 import WalletCore
 
-public enum TonConnectResponseBuilder {
+enum TonConnectResponseBuilder {
     static func buildConnectEventSuccesResponse(requestPayloadItems: [TonConnectRequestPayload.Item], contract: Contract, keyPair: KeyPair, manifest: TonConnectManifest) throws -> TonConnect.ConnectEventSuccess {
         let address = try contract.address()
 

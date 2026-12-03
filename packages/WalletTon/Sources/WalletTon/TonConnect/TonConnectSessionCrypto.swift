@@ -3,25 +3,25 @@ import TonSwift
 import TweetNacl
 import WalletCore
 
-public struct TonConnectSessionCrypto {
-    public let sessionId: String
-    public let keyPair: KeyPair
+struct TonConnectSessionCrypto {
+    let sessionId: String
+    let keyPair: KeyPair
 
-    public init() throws {
+    init() throws {
         let keyPair = try TweetNacl.NaclBox.keyPair()
         self.keyPair = KeyPair(publicKey: .init(data: keyPair.publicKey),
                                privateKey: .init(data: keyPair.secretKey))
         sessionId = keyPair.publicKey.hexString()
     }
 
-    public init(privateKey: PrivateKey) throws {
+    init(privateKey: PrivateKey) throws {
         let keyPair = try TweetNacl.NaclBox.keyPair(fromSecretKey: privateKey.data)
         self.keyPair = KeyPair(publicKey: .init(data: keyPair.publicKey),
                                privateKey: .init(data: keyPair.secretKey))
         sessionId = keyPair.publicKey.hexString()
     }
 
-    public func encrypt(message: Data, receiverPublicKey: Data) throws -> Data {
+    func encrypt(message: Data, receiverPublicKey: Data) throws -> Data {
         let nonce = try createNonce()
         let encrypted = try TweetNacl.NaclBox.box(
             message: message,
@@ -32,7 +32,7 @@ public struct TonConnectSessionCrypto {
         return nonce + encrypted
     }
 
-    public func decrypt(message: Data, senderPublicKey: Data) throws -> Data {
+    func decrypt(message: Data, senderPublicKey: Data) throws -> Data {
         guard message.count >= .nonceLength else {
             return Data()
         }
