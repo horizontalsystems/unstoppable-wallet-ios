@@ -59,6 +59,8 @@ let package = Package(
                 "WalletTon",
                 .product(name: "WalletCore", package: "WalletCore"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
+                .product(name: "TonKit", package: "TonKit.Swift"),
+                .product(name: "TonSwift", package: "ton-swift"),
             ]
         ),
     ]
