@@ -40,8 +40,13 @@ struct BottomAnchoredScrollContent<Content: View, Cards: View>: View {
     }
 
     var body: some View {
+        // `content` and the block keep their natural height: under the min height the stack shares the proposed height
+        // among its children, and a part that can give way vertically (a text that scales down) would be offered less
+        // than it needs even when everything fits. Only the spacer takes up the difference; when they do not fit, the
+        // stack grows past the min height and scrolls
         VStack(spacing: 0) {
             content
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
 
@@ -49,6 +54,7 @@ struct BottomAnchoredScrollContent<Content: View, Cards: View>: View {
                 VStack(spacing: .margin12) {
                     cards
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, .margin16)
                 .padding(.horizontal, .margin16)
                 .opacity(cardsVisible ? 1 : 0)
