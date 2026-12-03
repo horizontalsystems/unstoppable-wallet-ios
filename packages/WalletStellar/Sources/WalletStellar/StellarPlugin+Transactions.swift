@@ -14,7 +14,8 @@ extension StellarPlugin: TransactionPresentationCapability {
             kind: Self.kind(type: record.type, memo: record.operation.memo),
             // the fee is shown whoever paid it, as before the summary
             fee: record.fee,
-            signedByAccount: spamAddresses.outgoing != nil,
+            // the record does not know the account's own id; not consulted, as `spamAddresses` is set
+            signedByAccount: false,
             notProcessed: false,
             additionalKinds: record.additionalActions.map { Self.kind(type: $0, memo: nil) },
             spamAddresses: spamAddresses

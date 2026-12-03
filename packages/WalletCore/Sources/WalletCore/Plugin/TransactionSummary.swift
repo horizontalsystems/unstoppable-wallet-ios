@@ -73,7 +73,8 @@ public struct TransactionSummary {
     public let kind: Kind
     /// What the account paid for the transaction; nil when someone else paid.
     public let fee: AppValue?
-    /// The account signed it. Only then are its outgoing legs the account's own for the spam cache.
+    /// The account signed it. Only then are its outgoing legs the account's own for the spam cache. Not consulted when
+    /// `spamAddresses` is set.
     public let signedByAccount: Bool
     /// It never reached the chain (expired before inclusion): the status row reads "not processed".
     public let notProcessed: Bool
