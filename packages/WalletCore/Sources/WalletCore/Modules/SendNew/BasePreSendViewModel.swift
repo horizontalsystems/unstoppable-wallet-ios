@@ -235,11 +235,6 @@ public class BasePreSendViewModel: ObservableObject {
         amount
     }
 
-    /// Whether the fiat input may be converted to an amount with this price.
-    func canConvertFiat(coinPrice _: CoinPrice) -> Bool {
-        true
-    }
-
     /// A tab's own input error that blocks the send, checked once amount and address are in place
     var formError: String? {
         nil
@@ -292,6 +287,8 @@ public class BasePreSendViewModel: ObservableObject {
         return PreSendButtonState(title: title, disabled: disabled, showProgress: showProgress, progress: progress, style: style, identifier: identifier)
     }
 
+    /// Starts over with this token's price: a missing, expired or non-positive one is no rate. Accepted updates then
+    /// fill or replace it; the others are ignored, so a held rate stays until the token changes.
     func subscribeCoinPrice(token: Token?) {
         coinPriceCancellable = nil
 
@@ -300,8 +297,8 @@ public class BasePreSendViewModel: ObservableObject {
             return
         }
 
-        coinPrice = marketKit.coinPrice(coinUid: token.coin.uid, currencyCode: currency.code)
-        coinPriceCancellable = marketKit.coinPricePublisher(coinUid: token.coin.uid, currencyCode: currency.code)
+        coinPrice = marketKit.freshCoinPrice(coinUid: token.coin.uid, currencyCode: currency.code)
+        coinPriceCancellable = marketKit.freshCoinPricePublisher(coinUid: token.coin.uid, currencyCode: currency.code)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] price in self?.coinPrice = price }
     }
@@ -367,7 +364,7 @@ public class BasePreSendViewModel: ObservableObject {
             return
         }
 
-        guard let coinPrice, canConvertFiat(coinPrice: coinPrice), let fiatAmount else {
+        guard let coinPrice, let fiatAmount else {
             amount = nil
             return
         }

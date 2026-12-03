@@ -31,8 +31,8 @@ struct SendInputView<FocusField: Hashable>: View {
                 amountRow()
 
                 if token != nil {
-                    if let coinPrice {
-                        fiatRow(coinPrice: coinPrice)
+                    if coinPrice != nil {
+                        fiatRow()
                     } else {
                         FiatUnavailableView(currencySymbol: currency.symbol, identifier: fiatIdentifier)
                     }
@@ -103,7 +103,7 @@ struct SendInputView<FocusField: Hashable>: View {
         }
     }
 
-    private func fiatRow(coinPrice: CoinPrice) -> some View {
+    private func fiatRow() -> some View {
         ValidatedAmountInput(text: $fiatAmountString, maxDecimals: AmountInputValidator.fiatMaxDecimals) { text in
             HStack(spacing: 0) {
                 ThemeText(currency.symbol, style: .body, colorStyle: text.wrappedValue.isEmpty ? .andy : .secondary)
@@ -117,7 +117,6 @@ struct SendInputView<FocusField: Hashable>: View {
                     .keyboardType(.decimalPad)
                     .focused(focusedField, equals: fiatField)
                     .frame(height: AmountInputStyle.fiatRowHeight)
-                    .disabled(coinPrice.expired)
 
                 if let fiatIdentifier {
                     field.accessibilityIdentifier(fiatIdentifier)
@@ -129,10 +128,7 @@ struct SendInputView<FocusField: Hashable>: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
         .contentShape(Rectangle())
         .onTapGesture {
-            // an expired rate keeps the fiat field read-only
-            if !coinPrice.expired {
-                focusedField.wrappedValue = fiatField
-            }
+            focusedField.wrappedValue = fiatField
         }
     }
 }

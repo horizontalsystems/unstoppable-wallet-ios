@@ -114,10 +114,6 @@ final class CrossPayPreSendViewModel: BasePreSendViewModel {
         return amount.roundedDown(decimal: tokenOut.decimals)
     }
 
-    override func canConvertFiat(coinPrice: CoinPrice) -> Bool {
-        !coinPrice.expired && coinPrice.value > 0
-    }
-
     override func setAmountIn(percent _: Int) {}
 
     /// The amount leaving the wallet is the quoted pay amount, not the typed amount in the receive token.

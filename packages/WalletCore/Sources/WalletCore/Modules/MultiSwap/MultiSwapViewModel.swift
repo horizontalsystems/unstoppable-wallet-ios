@@ -110,8 +110,8 @@ public class MultiSwapViewModel: ObservableObject {
             }
 
             if let internalTokenIn {
-                coinPriceIn = marketKit.coinPrice(coinUid: internalTokenIn.coin.uid, currencyCode: currency.code)
-                rateInCancellable = marketKit.coinPricePublisher(coinUid: internalTokenIn.coin.uid, currencyCode: currency.code)
+                coinPriceIn = marketKit.freshCoinPrice(coinUid: internalTokenIn.coin.uid, currencyCode: currency.code)
+                rateInCancellable = marketKit.freshCoinPricePublisher(coinUid: internalTokenIn.coin.uid, currencyCode: currency.code)
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] price in self?.coinPriceIn = price }
             } else {
@@ -169,8 +169,8 @@ public class MultiSwapViewModel: ObservableObject {
             }
 
             if let internalTokenOut {
-                rateOut = marketKit.coinPrice(coinUid: internalTokenOut.coin.uid, currencyCode: currency.code)?.value
-                rateOutCancellable = marketKit.coinPricePublisher(coinUid: internalTokenOut.coin.uid, currencyCode: currency.code)
+                rateOut = marketKit.freshCoinPrice(coinUid: internalTokenOut.coin.uid, currencyCode: currency.code)?.value
+                rateOutCancellable = marketKit.freshCoinPricePublisher(coinUid: internalTokenOut.coin.uid, currencyCode: currency.code)
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] price in self?.rateOut = price.value }
             } else {
