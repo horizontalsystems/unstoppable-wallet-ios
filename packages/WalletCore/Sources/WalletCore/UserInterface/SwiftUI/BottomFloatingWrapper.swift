@@ -120,7 +120,7 @@ struct BottomFloatingWrapper<Content: View, BottomContent: View>: View {
                         proxy.size.height
                     } action: { height in
                         keyboardFreeHeight = height
-                        handleLayoutChange()
+                        handleKeyboardFreeHeightChange()
                     }
                     .ignoresSafeArea(.keyboard, edges: .bottom)
             }
@@ -129,7 +129,7 @@ struct BottomFloatingWrapper<Content: View, BottomContent: View>: View {
                 proxy.size
             } action: { newSize in
                 size = newSize
-                handleLayoutChange()
+                handleSizeChange()
             }
             .onChange(of: keyboard.isPresent) { _, isPresent in
                 if !isPresent {
@@ -143,22 +143,49 @@ struct BottomFloatingWrapper<Content: View, BottomContent: View>: View {
             }
     }
 
-    private func handleLayoutChange() {
+    /// A real dismissal changes only the wrapper's size (the keyboard-free height is measured with the keyboard's inset
+    /// ignored), so a size that leaves the keyboard no space means the keyboard is really leaving (or gone): `content`
+    /// gets its keyboard-down layout back at once, while the keyboard still covers the bottom and before it slides down
+    private func handleSizeChange() {
         scheduleLatch()
 
         if keyboardOverlap == 0 {
-            // the keyboard is really leaving (or gone): `content` gets its keyboard-down layout back at once, while the
-            // keyboard still covers the bottom and before it slides down
-            if keyboardShown {
-                keyboardShown = false
+            clearKeyboardShown()
+        } else {
+            scheduleMarkKeyboardShown()
+        }
+    }
+
+    /// A new keyboard-free height alone does not mean the keyboard is leaving: when the wrapper's frame shrinks, this
+    /// measurement can arrive before the new size of the same pass, and the new keyboard-free height against the old size
+    /// shows no keyboard space for a moment. So a zero overlap is checked again a main-queue turn later, by when both
+    /// measurements of the pass are stored
+    private func handleKeyboardFreeHeightChange() {
+        scheduleLatch()
+
+        if keyboardOverlap == 0 {
+            DispatchQueue.main.async {
+                if keyboardOverlap == 0 {
+                    clearKeyboardShown()
+                }
             }
         } else {
-            // the layout gave the keyboard space again with no will-show (an inset that dropped and came back), or the
-            // wrapper appeared under a keyboard that had already finished showing; decided a turn later, by when a
-            // will-show behind this layout has reset `showFinished`
-            DispatchQueue.main.async {
-                markKeyboardShownIfSettled()
-            }
+            scheduleMarkKeyboardShown()
+        }
+    }
+
+    private func clearKeyboardShown() {
+        if keyboardShown {
+            keyboardShown = false
+        }
+    }
+
+    /// The layout gave the keyboard space again with no will-show (an inset that dropped and came back), or the wrapper
+    /// appeared under a keyboard that had already finished showing; decided a turn later, by when a will-show behind this
+    /// layout has reset `showFinished`
+    private func scheduleMarkKeyboardShown() {
+        DispatchQueue.main.async {
+            markKeyboardShownIfSettled()
         }
     }
 
