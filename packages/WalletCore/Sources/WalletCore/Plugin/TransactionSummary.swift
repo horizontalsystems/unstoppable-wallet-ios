@@ -33,6 +33,17 @@ public struct TransactionSummary {
         /// A swap the chain settled on the account itself, with no exchange to name: the info screen shows both sides
         /// and the price in one section.
         case settledSwap(valueIn: AppValue, valueOut: AppValue, memo: String?)
+        /// Tokens minted to the account, rendered as a receipt from the zero address.
+        case mint(value: AppValue)
+        /// Tokens the account burned, rendered as a send to the zero address.
+        case burn(value: AppValue)
+        /// A swap through a router the chain names (`routerName`, else its shortened `routerAddress`): the info screen
+        /// shows both sides, the router and the price in one section.
+        case routedSwap(routerName: String?, routerAddress: String, valueIn: AppValue, valueOut: AppValue)
+        /// The deployment of a contract implementing `interfaces`.
+        case contractDeploy(interfaces: [String])
+        /// A call of `contract`'s `operation` with `value` attached from the account.
+        case valueCall(contract: String, value: AppValue, operation: String)
     }
 
     /// The addresses the spam cache takes from a transaction, given by a plugin whose chain has its own rule.
@@ -85,8 +96,16 @@ public struct TransactionSummary {
     public let additionalKinds: [Kind]
     /// The spam cache's addresses when the chain's rule is not the one the kinds imply; nil for that rule.
     public let spamAddresses: SpamAddresses?
+    /// The list row when it is not `kind`'s, as for a transaction of several actions; nil for `kind`'s.
+    public let listKind: Kind?
+    /// The positions in `[kind] + additionalKinds` of the actions the chain reports failed: the info screen ends the
+    /// last section of each with a failed status row.
+    public let failedActions: Set<Int>
 
-    public init(kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil) {
+    public init(
+        kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], additionalKinds: [Kind] = [],
+        spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = []
+    ) {
         self.kind = kind
         self.fee = fee
         self.signedByAccount = signedByAccount
@@ -94,5 +113,7 @@ public struct TransactionSummary {
         self.extraFields = extraFields
         self.additionalKinds = additionalKinds
         self.spamAddresses = spamAddresses
+        self.listKind = listKind
+        self.failedActions = failedActions
     }
 }

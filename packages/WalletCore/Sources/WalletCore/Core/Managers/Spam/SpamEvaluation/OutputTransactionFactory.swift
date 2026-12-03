@@ -79,7 +79,7 @@ class OutputTransactionFactory {
         case let .contractCall(_, _, _, outgoing): return outgoing.map(\.address)
         case .receive, .incomingTransfer: return []
         // no counterparty paid: nothing for the cache, and the record is scored like any other
-        case .trustLine, .unsupported, .swap, .unknown, .accountCreation, .trustLimit, .settledSwap: return nil
+        case .trustLine, .unsupported, .swap, .unknown, .accountCreation, .trustLimit, .settledSwap, .mint, .burn, .routedSwap, .contractDeploy, .valueCall: return nil
         }
     }
 
@@ -97,7 +97,7 @@ class OutputTransactionFactory {
         case let .unknown(incoming, outgoing):
             let senders = incoming.compactMap(\.address)
             return senders.isEmpty ? outgoing.compactMap(\.address) : senders
-        case .send, .outgoingTransfer, .trustLine, .unsupported, .swap, .accountCreation, .trustLimit, .settledSwap: return []
+        case .send, .outgoingTransfer, .trustLine, .unsupported, .swap, .accountCreation, .trustLimit, .settledSwap, .mint, .burn, .routedSwap, .contractDeploy, .valueCall: return []
         }
     }
 

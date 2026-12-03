@@ -1,7 +1,8 @@
 import Foundation
 import MarketKit
 
-protocol UriParser {
+/// Parses one form of payment link into an `AddressUri`.
+public protocol UriParser {
     func canHandle(scheme: String, components: URLComponents) -> Bool
     func parse(scheme: String, components: URLComponents) throws -> AddressUri
 }

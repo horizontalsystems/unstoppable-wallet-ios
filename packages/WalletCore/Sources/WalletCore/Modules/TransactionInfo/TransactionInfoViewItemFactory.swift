@@ -449,14 +449,58 @@ class TransactionInfoViewItemFactory {
                     }
 
                     sections.append(.init(viewItems + closing(memo: memo)))
+
+                case let .mint(value):
+                    let viewItems = receiveSection(appValue: value, from: zeroAddress, rates: item.rates, balanceHidden: balanceHidden)
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .burn(value):
+                    let viewItems = sendSection(appValue: value, to: zeroAddress, rates: item.rates, balanceHidden: balanceHidden)
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .routedSwap(routerName, routerAddress, valueIn, valueOut):
+                    var viewItems: [TransactionInfoModule.ViewItem] = [
+                        amount(title: youPayString(status: status), subtitle: fullBadge(appValue: valueIn), appValue: valueIn, rate: _rate(valueIn.coin), type: type(appValue: valueIn, .outgoing), balanceHidden: balanceHidden),
+                        amount(title: youGetString(status: status), subtitle: fullBadge(appValue: valueOut), appValue: valueOut, rate: _rate(valueOut.coin), type: type(appValue: valueOut, .incoming), balanceHidden: balanceHidden),
+                        .service(value: routerName ?? routerAddress.shortened),
+                    ]
+
+                    if let priceString = priceString(valueIn: valueIn, valueOut: valueOut, coinPriceIn: _rate(valueIn.coin)) {
+                        viewItems.append(.price(price: priceString))
+                    }
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .contractDeploy(interfaces):
+                    let viewItems: [TransactionInfoModule.ViewItem] = [
+                        .actionTitle(icon: nil, title: "transactions.contract_deploy".localized, subTitle: interfaces.joined(separator: ", ")),
+                    ]
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .valueCall(contract, value, operation):
+                    var viewItems: [TransactionInfoModule.ViewItem] = [
+                        .actionTitle(icon: .blockchain(record.source.blockchainType), title: "transactions.contract_call".localized, subTitle: operation),
+                        .to(value: contract, valueTitle: nil, contactAddress: nil),
+                    ]
+
+                    viewItems.append(contentsOf: sendSection(appValue: value, to: nil, rates: item.rates, balanceHidden: balanceHidden))
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
                 }
             }
 
-            appendSections(kind: summary.kind, extraFields: summary.extraFields)
+            // the transaction's actions, each in its own sections; a failed one ends with its status
+            for (index, kind) in ([summary.kind] + summary.additionalKinds).enumerated() {
+                let sectionCount = sections.count
 
-            // the transaction's other actions follow, each in its own sections
-            for kind in summary.additionalKinds {
-                appendSections(kind: kind, extraFields: [])
+                appendSections(kind: kind, extraFields: index == 0 ? summary.extraFields : [])
+
+                if summary.failedActions.contains(index), sections.count > sectionCount, let last = sections.popLast() {
+                    sections.append(.init(last.viewItems + [.status(status: .failed)], footer: last.footer))
+                }
             }
 
             feeViewItem = summary.fee.map { .fee(title: "tx_info.fee".localized, value: feeString(appValue: $0, rate: _rate($0.coin))) }

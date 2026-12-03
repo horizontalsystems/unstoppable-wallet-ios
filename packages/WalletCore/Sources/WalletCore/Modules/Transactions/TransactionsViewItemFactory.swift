@@ -159,7 +159,7 @@ class TransactionsViewItemFactory {
         }
 
         if let summary = registry.transactionSummary(record: item.record) {
-            switch summary.kind {
+            switch summary.listKind ?? summary.kind {
             case let .send(value, to, sentToSelf, _):
                 kind = sendKind(sentToSelf: sentToSelf)
                 tokens = [token(value: value)]
@@ -246,6 +246,33 @@ class TransactionsViewItemFactory {
                 tokens = swapTokens(valueIn: valueIn, valueOut: valueOut)
                 completedSubtitle = "transactions.swap".localized
                 (primaryValue, secondaryValue) = swapValues(valueIn: valueIn, valueOut: valueOut)
+            case let .mint(value):
+                kind = .contract(direction: .incoming)
+                tokens = [token(value: value)]
+                completedSubtitle = "transactions.mint".localized
+                primaryValue = incomingValue(value)
+                secondaryValue = fiatValue
+            case let .burn(value):
+                kind = .contract(direction: .outgoing)
+                tokens = [token(value: value)]
+                completedSubtitle = "transactions.burn".localized
+                primaryValue = outgoingValue(value)
+                secondaryValue = fiatValue
+            case let .routedSwap(_, _, valueIn, valueOut):
+                kind = .swap
+                tokens = swapTokens(valueIn: valueIn, valueOut: valueOut)
+                completedSubtitle = "transactions.swap".localized
+                (primaryValue, secondaryValue) = swapValues(valueIn: valueIn, valueOut: valueOut)
+            case .contractDeploy:
+                kind = .contract(direction: nil)
+                tokens = [chainToken(source: item.record.source, text: "transactions.contract_deploy".localized)]
+                completedSubtitle = "transactions.completed".localized
+            case let .valueCall(_, value, _):
+                kind = .contract(direction: .outgoing)
+                tokens = [token(value: value)]
+                completedSubtitle = "transactions.contract_call".localized
+                primaryValue = outgoingValue(value)
+                secondaryValue = fiatValue
             }
         } else {
             switch item.record {

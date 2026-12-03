@@ -12,6 +12,7 @@ public final class BlockchainRegistry {
     let swapCapabilities: [SwapCapability]
     let tokenCapabilities: [TokenCapability]
     let accountCapabilities: [AccountCapability]
+    let addressCapabilities: [AddressCapability]
     let walletConnectCapabilities: [WalletConnectCapability]
     let paymentCapabilities: [PaymentCapability]
 
@@ -45,6 +46,7 @@ public final class BlockchainRegistry {
         swapCapabilities = accepted.compactMap { $0 as? SwapCapability }
         tokenCapabilities = accepted.compactMap { $0 as? TokenCapability }
         accountCapabilities = accepted.compactMap { $0 as? AccountCapability }
+        addressCapabilities = accepted.compactMap { $0 as? AddressCapability }
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
     }

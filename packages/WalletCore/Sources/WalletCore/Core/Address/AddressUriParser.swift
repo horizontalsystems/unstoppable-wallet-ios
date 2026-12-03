@@ -5,17 +5,20 @@ class AddressUriParser {
     let blockchainType: BlockchainType?
     let tokenType: TokenType?
 
-    private let bypassParsers: [UriParser]
     private let chain: UriParserChain
 
     init(blockchainType: BlockchainType?, tokenType: TokenType?) {
         self.blockchainType = blockchainType
         self.tokenType = tokenType
-        bypassParsers = [TonTransferDeeplinkParser()]
         chain = UriParserChain(
             parsers: [Erc681Parser(), Bip21Parser()],
             enrichers: [InitFiltersEnricher(blockchainType: blockchainType, tokenType: tokenType)]
         )
+    }
+
+    /// The plugins' parsers, read per parse: a parser may be built before `Core` is.
+    private static var bypassParsers: [UriParser] {
+        [TonTransferDeeplinkParser()] + (Core.instance?.registry.addressCapabilities.flatMap(\.uriParsers) ?? [])
     }
 
     static func hasUriPrefix(text: String) -> Bool {
@@ -28,7 +31,7 @@ extension AddressUriParser {
         let (scheme, components) = try prelude(url: url, customSchemeHandling: customSchemeHandling)
 
         // Bypass parsers run before the chain and skip enrichment (master `handleDeepLink` precedence).
-        for parser in bypassParsers where parser.canHandle(scheme: scheme, components: components) {
+        for parser in Self.bypassParsers where parser.canHandle(scheme: scheme, components: components) {
             return try parser.parse(scheme: scheme, components: components)
         }
         return try chain.parse(scheme: scheme, components: components)

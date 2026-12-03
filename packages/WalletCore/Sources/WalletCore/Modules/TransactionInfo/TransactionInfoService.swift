@@ -56,6 +56,9 @@ class TransactionInfoService {
                     tokens.append(contentsOf: [valueIn.token, valueOut.token])
                 case let .unknown(incoming, outgoing):
                     tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
+                // no rates for these, as before the summary
+                case .mint, .burn, .routedSwap, .contractDeploy, .valueCall:
+                    ()
                 }
             }
         } else {
