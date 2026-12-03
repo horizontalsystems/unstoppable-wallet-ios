@@ -13,7 +13,7 @@ struct NumPadView: View {
     private static let backspaceIcon = "arrow_m_left"
 
     private static func playTapHaptic() {
-        HapticGenerator.instance.notification(.feedback(.soft))
+        HapticGenerator.instance.notification(.feedback(.medium))
     }
 
     var body: some View {
