@@ -12,7 +12,6 @@ enum BuiltInDescriptors {
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
         (id: "thorchain", descriptors: thorchain),
-        (id: "ton", descriptors: ton),
     ]
 
     static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(
@@ -234,21 +233,6 @@ enum BuiltInDescriptors {
             order: 9,
             memo: MemoPolicy(type: .onChainPublic, maxBytes: 250, ridesOpReturn: false),
             description: "CACAO"
-        ),
-    ]
-
-    static let ton: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .ton,
-            family: "ton",
-            order: 21,
-            // a TON comment, kept within one comment cell
-            memo: MemoPolicy(type: .onChainPublic, maxBytes: 120, ridesOpReturn: false),
-            uriScheme: "ton",
-            blockTime: 5,
-            description: "TON",
-            removesUriScheme: true,
-            flags: [.singleTransactionSource, .transactionContactFilter, .appStatusVisible]
         ),
     ]
 }

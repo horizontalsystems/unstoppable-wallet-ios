@@ -4,6 +4,7 @@ import WalletCore
 import WalletNear
 import WalletSolana
 import WalletStellar
+import WalletTon
 import WalletXrp
 
 /// The one file of the app that names blockchain plugins and gives each its chain-specific configuration.
@@ -13,7 +14,8 @@ enum AppRegistry {
         let builtIn = Dictionary(uniqueKeysWithValues: BuiltInPlugins.all().map { ($0.id, $0) })
         let ordered: [BlockchainPlugin?] = [
             builtIn["bitcoin"], builtIn["zcash"], builtIn["monero"], builtIn["zano"], builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
-            builtIn["thorchain"], builtIn["ton"],
+            builtIn["thorchain"],
+            TonPlugin(),
             StellarPlugin(),
             XrpPlugin(),
             NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey")),

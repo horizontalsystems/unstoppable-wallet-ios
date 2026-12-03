@@ -137,33 +137,6 @@ struct SwapExecutableTests {
         #expect(executable.proposal == nil)
     }
 
-    @Test func tonQuoteCarriesTransactionParam() throws {
-        let json = """
-        {"messages": [], "valid_until": 123, "from": "0:0000000000000000000000000000000000000000000000000000000000000000", "network": "-239"}
-        """
-        let param = try JSONDecoder().decode(SendTransactionParam.self, from: Data(json.utf8))
-        let quote = TonSwapFinalQuote(
-            amountIn: 1,
-            expectedAmountOut: 2,
-            recipient: nil,
-            slippage: 1,
-            transactionParam: param,
-            fee: 0.01,
-            transactionError: nil,
-            toAddress: "to"
-        )
-
-        let executable = try #require(quote.executable(tokenIn: Self.token(blockchainType: .ton)) as? TonExecutable)
-
-        guard case let .param(transactionParam)? = executable.kind else {
-            Issue.record("Expected a server-built param executable")
-            return
-        }
-
-        #expect(transactionParam.validUntil == 123)
-        #expect(transactionParam.messages.isEmpty)
-    }
-
     @Test func tronQuoteCarriesCreatedTransactionAndNilTransferIntent() throws {
         let created = try Mapper<CreatedTransactionResponse>().map(JSON: [
             "visible": false,
