@@ -27,7 +27,8 @@ public struct AppValue {
     }
 
     /// An asset of a chain that the coin list does not know. `id` identifies it on its chain; `unlimitedValue` is the
-    /// chain's "no cap" amount for it, nil for none.
+    /// chain's "no cap" amount for it, nil for none. Two such values are equal when their ids are, so `assetId` must be
+    /// unique across chains: prefix it with the chain, as in `"stellar:<asset id>"`.
     public init(assetId: String, name: String, code: String, decimals: Int, unlimitedValue: Decimal?, value: Decimal) {
         kind = .chainAsset(id: assetId, name: name, code: code, decimals: decimals, unlimitedValue: unlimitedValue)
         self.value = value
