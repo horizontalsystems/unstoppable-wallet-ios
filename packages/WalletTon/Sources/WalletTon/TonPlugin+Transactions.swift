@@ -21,7 +21,8 @@ extension TonPlugin: TransactionPresentationCapability {
         )
 
         return TransactionSummary(
-            kind: kinds.first ?? chainRow,
+            // an event with no action adds no section and no rate to the info screen; the list shows `chainRow`
+            kind: kinds.first ?? .unknown(incoming: [], outgoing: []),
             fee: record.fee,
             // not consulted, as `spamAddresses` is set
             signedByAccount: false,
