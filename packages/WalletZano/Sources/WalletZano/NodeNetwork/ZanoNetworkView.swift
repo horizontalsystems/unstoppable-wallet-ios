@@ -18,7 +18,7 @@ struct ZanoNetworkView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 32) {
-                            ThemeText("zano_network.description".localized, style: .subhead)
+                            ThemeText(String(localized: "zano_network.description", bundle: .module), style: .subhead)
                                 .padding(.horizontal, 16)
 
                             ListSection {
@@ -31,7 +31,7 @@ struct ZanoNetworkView: View {
 
                             if !viewModel.customItems.isEmpty {
                                 VStack(spacing: 0) {
-                                    ThemeText("zano_network.added".localized, style: .subheadSB, colorStyle: .secondary)
+                                    ThemeText(String(localized: "zano_network.added", bundle: .module), style: .subheadSB, colorStyle: .secondary)
                                         .padding(.horizontal, 16)
                                         .padding(.bottom, 12)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,7 +60,7 @@ struct ZanoNetworkView: View {
                                         ThemeImage("plus", size: 24)
                                     },
                                     middle: {
-                                        ThemeText("zano_network.add_new".localized, style: .body)
+                                        ThemeText(String(localized: "zano_network.add_new", bundle: .module), style: .body)
                                     },
                                     action: {
                                         Coordinator.shared.present { isPresented in

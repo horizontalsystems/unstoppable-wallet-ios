@@ -35,6 +35,9 @@ let package = Package(
                 .product(name: "RxRelay", package: "RxSwift"),
                 .product(name: "RxSwift", package: "RxSwift"),
                 .product(name: "ZanoKit", package: "MoneroKit.Swift"),
+            ],
+            resources: [
+                .process("Resources/Localizable.xcstrings"),
             ]
         ),
         .testTarget(

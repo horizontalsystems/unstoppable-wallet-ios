@@ -25,7 +25,7 @@ class AddZanoTokenBlockchainService {
 
 extension AddZanoTokenBlockchainService: IAddTokenBlockchainService {
     var placeholder: String {
-        "add_token.input_placeholder.asset_id".localized
+        String(localized: "add_token.input_placeholder.asset_id", bundle: .module)
     }
 
     func validate(reference: String) throws {
@@ -87,7 +87,7 @@ extension AddZanoTokenBlockchainService {
 
         var errorDescription: String? {
             switch self {
-            case .invalidAssetId: return "add_token.invalid_asset_id".localized
+            case .invalidAssetId: return String(localized: "add_token.invalid_asset_id", bundle: .module)
             case let .notFound(blockchainName): return "add_token.contract_address_not_found".localized(blockchainName)
             }
         }

@@ -19,7 +19,7 @@ struct AddZanoNodeView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ListSectionHeader(text: "add_zano_node.node_url".localized)
+                            ListSectionHeader(text: String(localized: "add_zano_node.node_url", bundle: .module))
 
                             ThemeInput(
                                 caution: viewModel.cautionState,
@@ -40,7 +40,7 @@ struct AddZanoNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: "add_zano_node.node_url".localized,
+                                    placeholder: String(localized: "add_zano_node.node_url", bundle: .module),
                                     text: $viewModel.url
                                 )
                                 .textInputAutocapitalization(.never)
@@ -59,7 +59,7 @@ struct AddZanoNodeView: View {
                     }
                 }
             }
-            .navigationTitle("add_zano_node.title".localized)
+            .navigationTitle(String(localized: "add_zano_node.title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

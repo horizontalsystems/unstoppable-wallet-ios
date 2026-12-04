@@ -1999,8 +1999,6 @@
 "add_token.invalid_contract_address" = "Недействительный адрес контракта";
 "add_token.contract_address_not_found" = "Адрес контракта не найден в %@ блокчейне";
 "add_token.input_placeholder.contract_address" = "Адрес контракта";
-"add_token.input_placeholder.asset_id" = "ID актива";
-"add_token.invalid_asset_id" = "Недопустимый ID актива";
 "add_token.coin_name" = "Название токена";
 "add_token.symbol" = "Символ";
 "add_token.decimals" = "Десятичные знаки";
@@ -2244,16 +2242,6 @@
 "add_monero_node.password" = "Пароль";
 "add_monero_node.warning.url_exists" = "Нода с таким URL уже существует";
 "add_monero_node.error.invalid_url" = "Введённый URL недействителен. Корректный URL должен использовать схему https";
-
-"zano_network.node" = "Нода";
-"zano_network.added" = "Добавлено";
-"zano_network.add_new" = "Добавить новый";
-"zano_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
-
-"add_zano_node.title" = "Добавить ноду";
-"add_zano_node.node_url" = "URL ноды";
-"add_zano_node.warning.url_exists" = "Нода с таким URL уже существует";
-"add_zano_node.error.invalid_url" = "Введённый URL недействителен";
 
 "zcash_network.node" = "Сервер";
 "zcash_network.added" = "Добавлен";

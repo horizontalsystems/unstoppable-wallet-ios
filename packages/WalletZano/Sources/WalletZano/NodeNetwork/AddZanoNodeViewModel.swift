@@ -34,12 +34,12 @@ final class AddZanoNodeViewModel: ObservableObject {
         do {
             parsedUrl = try ZanoNodeUrlValidator.validate(urlString: url)
         } catch {
-            cautionState = .caution(Caution(text: "add_zano_node.error.invalid_url".localized, type: .error))
+            cautionState = .caution(Caution(text: String(localized: "add_zano_node.error.invalid_url", bundle: .module), type: .error))
             return
         }
 
         guard !zanoNodeManager.allNodes(blockchainType: blockchainType).contains(where: { $0.url == parsedUrl }) else {
-            cautionState = .caution(Caution(text: "add_zano_node.warning.url_exists".localized, type: .warning))
+            cautionState = .caution(Caution(text: String(localized: "add_zano_node.warning.url_exists", bundle: .module), type: .warning))
             return
         }
 

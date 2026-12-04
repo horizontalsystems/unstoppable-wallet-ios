@@ -1999,8 +1999,6 @@
 "add_token.invalid_contract_address" = "Geçersiz sözleşme adresi";
 "add_token.contract_address_not_found" = "Sözleşme adresi %@ blockchain'de bulunamadı";
 "add_token.input_placeholder.contract_address" = "Sözleşme Adresi";
-"add_token.input_placeholder.asset_id" = "Varlık ID";
-"add_token.invalid_asset_id" = "Geçersiz varlık ID";
 "add_token.coin_name" = "Kripto Para Adı";
 "add_token.symbol" = "Sembol";
 "add_token.decimals" = "Ondalıklar";
@@ -2244,16 +2242,6 @@
 "add_monero_node.password" = "Şifre";
 "add_monero_node.warning.url_exists" = "Bu URL’ye sahip bir node zaten mevcut";
 "add_monero_node.error.invalid_url" = "Girilen URL geçersiz. Geçerli bir URL, https şemasına sahip olmalıdır";
-
-"zano_network.node" = "Düğüm";
-"zano_network.added" = "Eklendi";
-"zano_network.add_new" = "Yeni Ekle";
-"zano_network.description" = "Unstoppable uygulamasının cüzdan(lar)ı senkronize etmek için kullanacağı düğümü seçin.";
-
-"add_zano_node.title" = "Düğüm Ekle";
-"add_zano_node.node_url" = "Düğüm URL'si";
-"add_zano_node.warning.url_exists" = "Bu URL'ye sahip bir düğüm zaten mevcut";
-"add_zano_node.error.invalid_url" = "Girilen URL geçersiz";
 
 "zcash_network.node" = "Sunucu";
 "zcash_network.added" = "Eklendi";

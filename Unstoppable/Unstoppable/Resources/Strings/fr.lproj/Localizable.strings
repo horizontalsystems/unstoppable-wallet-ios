@@ -1999,8 +1999,6 @@
 "add_token.invalid_contract_address" = "Adresse du contrat invalide";
 "add_token.contract_address_not_found" = "Adresse du contrat introuvable dans la blockchain %@";
 "add_token.input_placeholder.contract_address" = "Adresse du contrat";
-"add_token.input_placeholder.asset_id" = "ID de l'actif";
-"add_token.invalid_asset_id" = "ID d'actif invalide";
 "add_token.coin_name" = "Nom de la pièce";
 "add_token.symbol" = "Symbole";
 "add_token.decimals" = "Decimales";
@@ -2244,16 +2242,6 @@
 "add_monero_node.password" = "Mot de passe";
 "add_monero_node.warning.url_exists" = "Un nœud avec cette URL existe déjà";
 "add_monero_node.error.invalid_url" = "L’URL saisie est invalide. L’URL doit utiliser le protocole https";
-
-"zano_network.node" = "Nœud";
-"zano_network.added" = "Ajouté";
-"zano_network.add_new" = "Ajouter nouveau";
-"zano_network.description" = "Choisissez le nœud que l'application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s).";
-
-"add_zano_node.title" = "Ajouter un nœud";
-"add_zano_node.node_url" = "URL du nœud";
-"add_zano_node.warning.url_exists" = "Un nœud avec cette URL existe déjà";
-"add_zano_node.error.invalid_url" = "L'URL saisie est invalide";
 
 "zcash_network.node" = "Serveur";
 "zcash_network.added" = "Ajouté";
