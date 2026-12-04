@@ -73,7 +73,6 @@ let package = Package(
                 .product(name: "LitecoinKit", package: "LitecoinKit.Swift"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
                 .product(name: "MoneroKit", package: "MoneroKit.Swift"),
-                .product(name: "ZanoKit", package: "MoneroKit.Swift"),
                 .product(name: "ObjectMapper", package: "ObjectMapper"),
                 .product(name: "OneInchKit", package: "OneInchKit.Swift"),
                 .product(name: "ReownWalletKit", package: "reown-swift"),

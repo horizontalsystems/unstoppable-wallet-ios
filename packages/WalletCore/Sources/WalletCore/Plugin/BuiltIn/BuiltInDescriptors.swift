@@ -8,7 +8,6 @@ enum BuiltInDescriptors {
         (id: "bitcoin", descriptors: bitcoin),
         (id: "zcash", descriptors: zcash),
         (id: "monero", descriptors: monero),
-        (id: "zano", descriptors: zano),
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
         (id: "thorchain", descriptors: thorchain),
@@ -141,22 +140,6 @@ enum BuiltInDescriptors {
             description: "XMR",
             removesUriScheme: true,
             flags: [.swapPrivateSendExcluded, .appStatusVisible]
-        ),
-    ]
-
-    static let zano: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .zano,
-            family: "zano",
-            order: 4,
-            restoreSettingTypes: [.birthdayHeight],
-            // ZanoKit passes the memo as the transfer's comment, encrypted on-chain
-            memo: MemoPolicy(type: .onChainPrivate, maxBytes: 120, ridesOpReturn: false),
-            uriScheme: "zano",
-            blockTime: 60,
-            description: "ZANO, confidential assets",
-            removesUriScheme: true,
-            flags: [.swapPrivateSendExcluded]
         ),
     ]
 

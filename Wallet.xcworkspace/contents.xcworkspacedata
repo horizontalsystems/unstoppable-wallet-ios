@@ -20,6 +20,9 @@
       location = "group:packages/WalletTon">
    </FileRef>
    <FileRef
+      location = "group:packages/WalletZano">
+   </FileRef>
+   <FileRef
       location = "group:packages/WalletXrp">
    </FileRef>
 </Workspace>

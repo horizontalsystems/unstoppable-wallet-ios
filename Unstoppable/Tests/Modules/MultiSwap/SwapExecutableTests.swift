@@ -236,28 +236,6 @@ struct SwapExecutableTests {
         #expect(executable.memo == "memo")
     }
 
-    @Test func zanoQuoteMapsAllSendArguments() throws {
-        let quote = ZanoSwapFinalQuote(
-            expectedAmountOut: 2,
-            recipient: nil,
-            slippage: nil,
-            amount: .value(4),
-            address: "zano-addr",
-            memo: "memo",
-            fee: 0.1,
-            transactionError: nil,
-            toAddress: "to"
-        )
-        let token = Self.token(blockchainType: .zano)
-
-        let executable = try #require(quote.executable(tokenIn: token) as? ZanoExecutable)
-
-        #expect(executable.token == token)
-        #expect(executable.address == "zano-addr")
-        #expect(executable.amount.value == 4)
-        #expect(executable.memo == "memo")
-    }
-
     @Test func baseQuoteReturnsUnsupportedExecutable() {
         let quote = SwapFinalQuote(
             expectedBuyAmount: 1,

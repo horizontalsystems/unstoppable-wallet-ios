@@ -913,12 +913,13 @@ public enum StorageMigrator {
             }
         }
 
+        // the table and column names of `ZanoNodeRecord` in WalletZano, written out: the record type left WalletCore
         migrator.registerMigration("Create ZanoNodeRecord") { db in
-            try db.create(table: ZanoNodeRecord.databaseTableName) { t in
-                t.column(ZanoNodeRecord.Columns.blockchainTypeUid.name, .text).notNull()
-                t.column(ZanoNodeRecord.Columns.url.name, .text).notNull()
+            try db.create(table: "zanoNodes") { t in
+                t.column("blockchainTypeUid", .text).notNull()
+                t.column("url", .text).notNull()
 
-                t.primaryKey([ZanoNodeRecord.Columns.blockchainTypeUid.name, ZanoNodeRecord.Columns.url.name], onConflict: .replace)
+                t.primaryKey(["blockchainTypeUid", "url"], onConflict: .replace)
             }
         }
 
