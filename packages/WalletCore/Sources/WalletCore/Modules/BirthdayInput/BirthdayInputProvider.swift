@@ -1,7 +1,6 @@
 import Foundation
 import MarketKit
 import MoneroKit
-import ZanoKit
 import ZODLSwiftWalletSDK
 
 protocol IBirthdayInputProvider {
@@ -46,19 +45,5 @@ class MoneroBirthdayInputProvider: IBirthdayInputProvider {
 
     func date(height: Int) -> Date {
         MoneroKit.RestoreHeight.getDate(height: Int64(height))
-    }
-}
-
-class ZanoBirthdayInputProvider: IBirthdayInputProvider {
-    var lastBlockHeight: Int {
-        height(date: Date())
-    }
-
-    func height(date: Date) -> Int {
-        Int(ZanoKit.RestoreHeight.getHeight(date: date))
-    }
-
-    func date(height: Int) -> Date {
-        ZanoKit.RestoreHeight.getDate(height: Int64(height))
     }
 }

@@ -112,10 +112,3 @@ public struct MoneroExecutable: ISwapExecutable {
     public let priority: SendPriority
     public let memo: String?
 }
-
-public struct ZanoExecutable: ISwapExecutable {
-    public let token: Token
-    public let address: String
-    public let amount: ZanoSendAmount
-    public let memo: String?
-}
