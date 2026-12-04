@@ -7,7 +7,6 @@ enum BuiltInDescriptors {
     static let families: [(id: String, descriptors: [BlockchainDescriptor])] = [
         (id: "bitcoin", descriptors: bitcoin),
         (id: "zcash", descriptors: zcash),
-        (id: "monero", descriptors: monero),
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
         (id: "thorchain", descriptors: thorchain),
@@ -124,23 +123,6 @@ enum BuiltInDescriptors {
             tokenSendToSelfAllowed: true,
             removesUriScheme: true,
             flags: [.transactionContactFilter, .swapPrivateSendExcluded, .appStatusVisible]
-        ),
-    ]
-
-    static let monero: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .monero,
-            family: "monero",
-            order: 2,
-            restoreSettingTypes: [.birthdayHeight],
-            // MoneroKit stores the memo as a local user note on this device's wallet cache; nothing is broadcast
-            memo: MemoPolicy(type: .local, maxBytes: 120, ridesOpReturn: false),
-            uriScheme: "monero",
-            blockTime: 120,
-            description: "XMR",
-            removesUriScheme: true,
-            flags: [.swapPrivateSendExcluded, .appStatusVisible],
-            uriAmountParameter: "tx_amount"
         ),
     ]
 

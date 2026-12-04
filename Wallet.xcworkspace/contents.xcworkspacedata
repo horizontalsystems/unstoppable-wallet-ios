@@ -8,6 +8,9 @@
       location = "group:packages/WalletCore">
    </FileRef>
    <FileRef
+      location = "group:packages/WalletMonero">
+   </FileRef>
+   <FileRef
       location = "group:packages/WalletNear">
    </FileRef>
    <FileRef

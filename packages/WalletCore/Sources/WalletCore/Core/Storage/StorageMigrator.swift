@@ -841,15 +841,16 @@ public enum StorageMigrator {
             }
         }
 
+        // the table and column names of `MoneroNodeRecord` in WalletMonero, written out: the record type left WalletCore
         migrator.registerMigration("Create MoneroNodeRecord") { db in
-            try db.create(table: MoneroNodeRecord.databaseTableName) { t in
-                t.column(MoneroNodeRecord.Columns.blockchainTypeUid.name, .text).notNull()
-                t.column(MoneroNodeRecord.Columns.url.name, .text).notNull()
-                t.column(MoneroNodeRecord.Columns.isTrusted.name, .text).notNull()
-                t.column(MoneroNodeRecord.Columns.login.name, .text)
-                t.column(MoneroNodeRecord.Columns.password.name, .text)
+            try db.create(table: "moneroNodes") { t in
+                t.column("blockchainTypeUid", .text).notNull()
+                t.column("url", .text).notNull()
+                t.column("isTrusted", .text).notNull()
+                t.column("login", .text)
+                t.column("password", .text)
 
-                t.primaryKey([MoneroNodeRecord.Columns.blockchainTypeUid.name, MoneroNodeRecord.Columns.url.name], onConflict: .replace)
+                t.primaryKey(["blockchainTypeUid", "url"], onConflict: .replace)
             }
         }
 

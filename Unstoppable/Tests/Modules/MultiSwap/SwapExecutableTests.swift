@@ -3,7 +3,6 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import MoneroKit
 import ObjectMapper
 import Testing
 import TronKit
@@ -208,32 +207,6 @@ struct SwapExecutableTests {
         #expect(executable.transferIntent?.token == intent.token)
         #expect(executable.transferIntent?.receiver == intent.receiver)
         #expect(executable.transferIntent?.value == intent.value)
-    }
-
-    @Test func moneroQuoteMapsAllSendArguments() throws {
-        let quote = MoneroSwapFinalQuote(
-            amountIn: 1,
-            expectedAmountOut: 2,
-            recipient: nil,
-            slippage: nil,
-            amount: .value(3),
-            address: "monero-addr",
-            memo: "memo",
-            token: Self.token(blockchainType: .monero),
-            priority: .low,
-            fee: 0.1,
-            transactionError: nil,
-            toAddress: "to"
-        )
-        let token = Self.token(blockchainType: .monero)
-
-        let executable = try #require(quote.executable(tokenIn: token) as? MoneroExecutable)
-
-        #expect(executable.token == token)
-        #expect(executable.address == "monero-addr")
-        #expect(executable.amount.value == 3)
-        #expect(executable.priority == .low)
-        #expect(executable.memo == "memo")
     }
 
     @Test func baseQuoteReturnsUnsupportedExecutable() {
