@@ -185,6 +185,87 @@ struct SettingsBackupWireFormatTests {
         }
     }
 
+    /// The device-to-file path of the Monero nodes: the app's backup of the nodes on the device, their passwords
+    /// encrypted into the file form. A case writes custom Monero nodes and a selection straight into the app database,
+    /// then deletes the seeded custom nodes and puts back a stored selection that is not a seeded node, removing the
+    /// selection otherwise; so the cases run one at a time.
+    /// The suite seeds fake Monero nodes, so it does not run on a host with an active Monero wallet or with custom Monero
+    /// nodes other than the seeded ones.
+    @Suite(.serialized, .enabled("Seeds fake Monero nodes: needs a host without an active Monero wallet or custom Monero nodes other than the seeded ones") { try MoneroNodeSeed.canSeed() })
+    struct MoneroDeviceToFile {
+        private static let moneroKey = "monero_nodes"
+
+        /// What the code before the plugin extraction wrote for the seeded nodes: the selected node, then every custom
+        /// node record, a password encrypted (the placeholder) and an empty one left out.
+        private static let expectedMoneroNodesJson = """
+        {
+          "selected": [{"blockchain_type_id": "monero", "url": "https://monero.node.example:18081"}],
+          "custom": [
+            {"blockchain_type_id": "monero", "url": "http://192.0.2.1:18089", "isTrusted": false},
+            {"blockchain_type_id": "monero", "url": "http://192.0.2.2:18089", "isTrusted": false, "login": "guest"},
+            {"blockchain_type_id": "monero", "url": "https://monero.node.example:18081", "isTrusted": true, "login": "user", "password": "encrypted"}
+          ]
+        }
+        """
+
+        /// What the code before the plugin extraction wrote without the custom RPC section.
+        private static let expectedEmptyMoneroNodesJson = """
+        {"selected": [], "custom": []}
+        """
+
+        @Test func fullBackupWritesTheDeviceMoneroNodes() throws {
+            let moneroNodes = try moneroNodes(sections: Set(BackupSection.allCases))
+
+            let custom = try #require(moneroNodes["custom"] as? [NSDictionary])
+            let password = try #require(custom.last?["password"])
+            #expect(try SettingsBackupWireFormatTests.decrypt(password: password) == MoneroNodeSeed.password)
+
+            // the password is encrypted with a fresh salt and vector, so only its plain value is comparable
+            #expect(try Self.replacingLastPassword(moneroNodes: moneroNodes) == SettingsBackupWireFormatTests.object(Data(Self.expectedMoneroNodesJson.utf8)))
+        }
+
+        @Test func fullBackupWithoutCustomRpcWritesEmptyMoneroNodes() throws {
+            let moneroNodes = try moneroNodes(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+
+            #expect(try moneroNodes == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyMoneroNodesJson.utf8)))
+        }
+
+        /// The `monero_nodes` object of a full backup of the seeded device, with `sections`.
+        private func moneroNodes(sections: Set<BackupSection>) throws -> NSDictionary {
+            let database = try MoneroNodeSeed.database()
+
+            let storedSelection = try MoneroNodeSeed.storedSelection(database: database)
+
+            defer {
+                do {
+                    try MoneroNodeSeed.cleanUp(database: database, storedSelection: storedSelection)
+                } catch {
+                    Issue.record(error)
+                }
+            }
+
+            try MoneroNodeSeed.seed(database: database)
+
+            let provider = Core.shared.appBackupProvider
+            let raw = try provider.fullBackup(accountIds: [], sections: sections)
+            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
+            let settings = try #require(object["settings"] as? NSDictionary)
+
+            return try #require(settings[Self.moneroKey] as? NSDictionary)
+        }
+
+        private static func replacingLastPassword(moneroNodes: NSDictionary) throws -> NSDictionary {
+            let result = try #require(moneroNodes.mutableCopy() as? NSMutableDictionary)
+            var custom = try #require(moneroNodes["custom"] as? [NSDictionary])
+            let last = try #require(custom.last?.mutableCopy() as? NSMutableDictionary)
+            last["password"] = "encrypted"
+            custom[custom.count - 1] = last
+            result["custom"] = custom
+            return result
+        }
+    }
+
     /// The settings object of a full backup decoded, decrypted, encrypted again and encoded by the app.
     private func roundTrip(settingsJson: String) throws -> NSDictionary {
         let provider = Core.shared.appBackupProvider
@@ -336,5 +417,103 @@ private enum ZanoNodeSeed {
 
     private static func seeded() throws -> NSDictionary {
         try #require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary)
+    }
+}
+
+/// The Monero nodes `SettingsBackupWireFormatTests.MoneroDeviceToFile` writes into the app database, and their cleanup.
+/// Written straight into the tables, so the seed does not depend on the code that owns the Monero section.
+private enum MoneroNodeSeed {
+    private static let nodeTable = "moneroNodes"
+    /// The `BlockchainSettingRecord` key the Monero node manager stores the selected node's URL under.
+    private static let selectionKey = "monero-node"
+    private static let selectedUrl = "https://monero.node.example:18081"
+
+    static let password = "node-secret"
+
+    /// The custom nodes, in URL order, which is also the order the table returns them in: `(url, isTrusted, login,
+    /// password)`. The second has an empty password, which the backup leaves out.
+    private static let nodes: [(url: String, isTrusted: Bool, login: String?, password: String?)] = [
+        ("http://192.0.2.1:18089", false, nil, nil),
+        ("http://192.0.2.2:18089", false, "guest", ""),
+        (selectedUrl, true, "user", password),
+    ]
+
+    private static var seededUrls: Set<String> {
+        Set(nodes.map(\.url))
+    }
+
+    /// Whether the host has no active Monero wallet and no custom Monero node besides the seeded ones, so the seed
+    /// touches nothing a user relies on and the frozen JSON holds.
+    /// Leftover seeded nodes from an interrupted run do not block it: the next run's cleanup removes them.
+    static func canSeed() throws -> Bool {
+        // a core that failed to boot fails this suite's condition with a recorded issue instead of trapping on
+        // `Core.shared` while the runner plans the tests
+        try #require(Core.instance != nil)
+
+        if Core.shared.walletManager.activeWallets.contains(where: { $0.token.blockchainType == .monero }) {
+            return false
+        }
+
+        return try deviceCustomUrls(database: database()).isSubset(of: seededUrls)
+    }
+
+    /// The app's database.
+    static func database() throws -> DatabaseQueue {
+        var configuration = Configuration()
+        configuration.busyMode = .timeout(10)
+        let url = Core.shared.databaseDirectoryURL.appendingPathComponent("bank.sqlite")
+        return try DatabaseQueue(path: url.path, configuration: configuration)
+    }
+
+    private static var selectionFilter: SQLExpression {
+        BlockchainSettingRecord.Columns.blockchainUid == BlockchainType.monero.uid && BlockchainSettingRecord.Columns.key == selectionKey
+    }
+
+    static func deviceCustomUrls(database: DatabaseQueue) throws -> Set<String> {
+        try database.read { db in
+            try String.fetchSet(db, Table(nodeTable).select(Column("url")))
+        }
+    }
+
+    /// Writes the custom nodes and selects `selectedUrl`.
+    static func seed(database: DatabaseQueue) throws {
+        try database.write { db in
+            for node in nodes {
+                try db.execute(
+                    sql: "INSERT OR REPLACE INTO \(nodeTable) (blockchainTypeUid, url, isTrusted, login, password) VALUES (?, ?, ?, ?, ?)",
+                    arguments: [BlockchainType.monero.uid, node.url, node.isTrusted, node.login, node.password]
+                )
+            }
+
+            try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+            try BlockchainSettingRecord(blockchainUid: BlockchainType.monero.uid, key: selectionKey, value: selectedUrl).insert(db)
+        }
+    }
+
+    /// The selection stored on the device before the seed, or nil when there is none or it is a seeded node left by an
+    /// interrupted run.
+    static func storedSelection(database: DatabaseQueue) throws -> BlockchainSettingRecord? {
+        let selection = try database.read { db in
+            try BlockchainSettingRecord.filter(selectionFilter).fetchOne(db)
+        }
+
+        return selection.flatMap { seededUrls.contains($0.value) ? nil : $0 }
+    }
+
+    /// Deletes the seeded custom nodes and puts `storedSelection` back, or removes the selection when it is nil.
+    /// The seeded nodes are deleted even when they were already on the device: their hosts are reserved for
+    /// documentation (`monero.node.example`, `192.0.2.x`), so in practice only a run of this suite that did not finish
+    /// its cleanup leaves them there.
+    static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
+        let seededUrls = seededUrls
+
+        try database.write { db in
+            try Table(nodeTable).filter(seededUrls.contains(Column("url"))).deleteAll(db)
+            try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+
+            if let storedSelection {
+                try storedSelection.insert(db)
+            }
+        }
     }
 }
