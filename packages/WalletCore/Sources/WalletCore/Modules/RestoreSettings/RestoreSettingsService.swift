@@ -1,14 +1,14 @@
 import Combine
 import MarketKit
 
-class RestoreSettingsService {
+public class RestoreSettingsService {
     private let manager: RestoreSettingsManager
 
     private let approveSettingsSubject = PassthroughSubject<TokenWithSettings, Never>()
     private let rejectApproveSettingsSubject = PassthroughSubject<Token, Never>()
     private let requestSubject = PassthroughSubject<Request, Never>()
 
-    init(manager: RestoreSettingsManager) {
+    public init(manager: RestoreSettingsManager) {
         self.manager = manager
     }
 }
@@ -63,11 +63,11 @@ extension RestoreSettingsService {
         rejectApproveSettingsSubject.send(token)
     }
 
-    func settings(accountId: String, blockchainType: BlockchainType) -> RestoreSettings {
+    public func settings(accountId: String, blockchainType: BlockchainType) -> RestoreSettings {
         manager.settings(accountId: accountId, blockchainType: blockchainType)
     }
 
-    func set(birthdayHeight: String, account: Account, blokcchainType: BlockchainType) {
+    public func set(birthdayHeight: String, account: Account, blokcchainType: BlockchainType) {
         var settings = RestoreSettings()
         settings[.birthdayHeight] = birthdayHeight
         save(settings: settings, account: account, blockchainType: blokcchainType)

@@ -24,7 +24,7 @@ enum TitledCautionState: Equatable {
     }
 }
 
-enum FieldCautionState: Equatable {
+public enum FieldCautionState: Equatable {
     case none
     case caution(CautionType)
 }

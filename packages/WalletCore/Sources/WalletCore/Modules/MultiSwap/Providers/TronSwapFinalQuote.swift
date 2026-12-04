@@ -45,7 +45,7 @@ public class TronSwapFinalQuote: SwapFinalQuote {
         )
     }
 
-    override var feeData: FeeData? {
+    override public var feeData: FeeData? {
         .tron(fees: fees)
     }
 

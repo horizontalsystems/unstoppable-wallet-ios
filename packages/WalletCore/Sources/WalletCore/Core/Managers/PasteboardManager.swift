@@ -11,8 +11,8 @@ class PasteboardManager {
     }
 }
 
-enum CopyHelper {
-    static func copyAndNotify(value: String) {
+public enum CopyHelper {
+    public static func copyAndNotify(value: String) {
         UIPasteboard.general.string = value
         HudHelper.instance.show(banner: .copied)
     }

@@ -1,13 +1,13 @@
 import SwiftUI
 
-struct KeyCardView: View {
+public struct KeyCardView: View {
     private let text: String
     private let hidden: Bool
     private let hint: String?
     private let alignment: TextAlignment
     private let onTap: (() -> Void)?
 
-    init(text: String, hidden: Bool = false, hint: String? = nil, alignment: TextAlignment = .leading, onTap: (() -> Void)? = nil) {
+    public init(text: String, hidden: Bool = false, hint: String? = nil, alignment: TextAlignment = .leading, onTap: (() -> Void)? = nil) {
         self.text = text
         self.hidden = hidden
         self.hint = hint
@@ -15,7 +15,7 @@ struct KeyCardView: View {
         self.onTap = onTap
     }
 
-    var body: some View {
+    public var body: some View {
         ZStack {
             ThemeText(text, style: .subhead, colorStyle: .primary)
                 .multilineTextAlignment(alignment)

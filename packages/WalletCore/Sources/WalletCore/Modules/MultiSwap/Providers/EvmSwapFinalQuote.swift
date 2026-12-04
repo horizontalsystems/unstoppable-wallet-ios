@@ -44,7 +44,7 @@ public class EvmSwapFinalQuote: SwapFinalQuote {
         )
     }
 
-    override var feeData: FeeData? {
+    override public var feeData: FeeData? {
         evmFeeData.map { .evm(evmFeeData: $0) }
     }
 

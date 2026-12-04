@@ -10,7 +10,7 @@ public struct ThemeInput<Content: View>: View {
 
     @State private var focusRequest = 0
 
-    init(
+    public init(
         kind: ThemeInputKind = .field,
         state: ThemeInputState = .normal,
         description: String? = nil,
@@ -153,7 +153,7 @@ public enum ThemeInputKind {
     case area
 }
 
-enum ThemeInputState: Equatable {
+public enum ThemeInputState: Equatable {
     case normal
     case error
     case warning

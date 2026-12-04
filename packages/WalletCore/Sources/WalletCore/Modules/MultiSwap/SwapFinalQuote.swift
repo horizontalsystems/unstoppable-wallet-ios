@@ -69,7 +69,7 @@ open class SwapFinalQuote {
         return minAmountOut ?? amountOut * (1 - slippage / 100)
     }
 
-    var feeData: FeeData? {
+    open var feeData: FeeData? {
         nil
     }
 

@@ -9,11 +9,11 @@ public struct BackupSectionCrypto {
         self.passphrase = passphrase
     }
 
-    func encrypt(data: Data) throws -> BackupCrypto {
+    public func encrypt(data: Data) throws -> BackupCrypto {
         try BackupCrypto.encrypt(data: data, passphrase: passphrase)
     }
 
-    func decrypt(crypto: BackupCrypto) throws -> Data {
+    public func decrypt(crypto: BackupCrypto) throws -> Data {
         try crypto.decrypt(passphrase: passphrase)
     }
 }

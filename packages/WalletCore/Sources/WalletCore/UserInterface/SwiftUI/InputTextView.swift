@@ -109,7 +109,7 @@ public struct InputTextView: View {
     }
 }
 
-extension InputTextView {
+public extension InputTextView {
     /// `isFocused` replaces `.focused(...)` for the masked field, which `@FocusState` cannot track
     func secure(_ secured: Binding<Bool>, identifier: String? = nil, isFocused: Binding<Bool>? = nil) -> InputTextView {
         var selfView = self

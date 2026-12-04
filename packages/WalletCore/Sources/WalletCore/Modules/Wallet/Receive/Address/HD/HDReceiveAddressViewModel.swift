@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-class HDReceiveAddressViewModel: BaseReceiveAddressViewModel {
+public class HDReceiveAddressViewModel: BaseReceiveAddressViewModel {
     private var cancellables = Set<AnyCancellable>()
 
     @Published private(set) var usedAddresses: DataStatus<[AddressChain: [UsedAddress]]?> = .loading
@@ -30,7 +30,7 @@ class HDReceiveAddressViewModel: BaseReceiveAddressViewModel {
     }
 }
 
-extension HDReceiveAddressViewModel {
+public extension HDReceiveAddressViewModel {
     enum AddressChain: Int, Comparable {
         case external
         case change
@@ -42,7 +42,7 @@ extension HDReceiveAddressViewModel {
             }
         }
 
-        static func < (lhs: AddressChain, rhs: AddressChain) -> Bool {
+        public static func < (lhs: AddressChain, rhs: AddressChain) -> Bool {
             lhs.rawValue < rhs.rawValue
         }
     }

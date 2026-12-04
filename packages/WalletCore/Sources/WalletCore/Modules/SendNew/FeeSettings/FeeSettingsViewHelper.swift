@@ -3,7 +3,9 @@ import Foundation
 import MarketKit
 import SwiftUI
 
-class FeeSettingsViewHelper {
+public class FeeSettingsViewHelper {
+    public init() {}
+
     func feeAmount(gasPrice: GasPrice?, evmFeeData: EvmFeeData, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> (FeeSettings.FeeValue, FeeSettings.FeeValue?, FeeSettings.FeeValue) {
         guard let l2AmountData = evmFeeData.l2AmountData(gasPrice: gasPrice, feeToken: feeToken, currency: currency, feeTokenRate: feeTokenRate) else {
             return (.none, nil, .none)
@@ -26,7 +28,7 @@ class FeeSettingsViewHelper {
         return (l2Value, l1Value, .value(primary: evmFeeData.gasLimit.description, secondary: nil))
     }
 
-    func feeAmount(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> FeeSettings.FeeValue {
+    public func feeAmount(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> FeeSettings.FeeValue {
         guard let fee else {
             return FeeSettings.FeeValue.none
         }
@@ -40,7 +42,7 @@ class FeeSettingsViewHelper {
         )
     }
 
-    func row(title: String, feeValue: FeeSettings.FeeValue, infoDescription: InfoDescription) -> some View {
+    public func row(title: String, feeValue: FeeSettings.FeeValue, infoDescription: InfoDescription) -> some View {
         Cell(
             middle: {
                 MiddleTextIcon(text: title)

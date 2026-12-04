@@ -52,7 +52,7 @@ public struct ThemeInputButton: Identifiable {
     }
 
     /// The id does not follow the eye_on / eye_off icon, so toggling keeps the button's identity
-    static func secureToggle(_ secured: Binding<Bool>, identifier: String? = nil) -> ThemeInputButton {
+    public static func secureToggle(_ secured: Binding<Bool>, identifier: String? = nil) -> ThemeInputButton {
         let icon = secured.wrappedValue ? "eye_off" : "eye_on"
 
         return ThemeInputButton(id: "secure_toggle", kind: .icon(icon), identifier: identifier) {

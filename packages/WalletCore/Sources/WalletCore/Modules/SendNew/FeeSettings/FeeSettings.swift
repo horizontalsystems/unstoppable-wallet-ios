@@ -1,5 +1,5 @@
-enum FeeSettings {
-    enum FeeValue {
+public enum FeeSettings {
+    public enum FeeValue {
         case spinner
         case none
         case value(primary: String, secondary: String?)

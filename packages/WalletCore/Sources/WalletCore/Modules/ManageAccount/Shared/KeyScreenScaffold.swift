@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct KeyScreenScaffold<Content: View>: View {
+public struct KeyScreenScaffold<Content: View>: View {
     private let title: String
     private let statPage: StatPage
     private let showsInfoButton: Bool
@@ -10,7 +10,7 @@ struct KeyScreenScaffold<Content: View>: View {
     private let onButtonTap: () -> Void
     private let content: Content
 
-    init(title: String, statPage: StatPage, showsInfoButton: Bool = true, buttonTitle: String = "button.copy".localized, buttonIdentifier: String? = nil, buttonDisabled: Bool = false, onButtonTap: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    public init(title: String, statPage: StatPage, showsInfoButton: Bool = true, buttonTitle: String = "button.copy".localized, buttonIdentifier: String? = nil, buttonDisabled: Bool = false, onButtonTap: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.title = title
         self.statPage = statPage
         self.showsInfoButton = showsInfoButton
@@ -21,7 +21,7 @@ struct KeyScreenScaffold<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View {
+    public var body: some View {
         ThemeView {
             BottomGradientWrapper {
                 ScrollView {

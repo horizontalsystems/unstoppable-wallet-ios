@@ -168,7 +168,7 @@ public extension WalletTokenTopView where Content == EmptyView, Status == Wallet
     }
 }
 
-extension WalletTokenTopView where Status == WalletTokenHeaderStatusView {
+public extension WalletTokenTopView where Status == WalletTokenHeaderStatusView {
     init(viewModel: WalletTokenViewModel, @ViewBuilder content: @escaping () -> Content) {
         self.init(
             viewModel: viewModel,

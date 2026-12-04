@@ -1,7 +1,9 @@
 import SwiftUI
 
-struct CellButtonStyle: ButtonStyle {
-    func makeBody(configuration: Self.Configuration) -> some View {
+public struct CellButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Self.Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
             .modifier(Modifier(isPressed: configuration.isPressed))

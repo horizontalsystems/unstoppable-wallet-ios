@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct IconButton: View {
+public struct IconButton: View {
     let icon: String
     var iconColorStyle: ColorStyle?
     var style: ThemeButton.Style = .primary
@@ -8,7 +8,19 @@ struct IconButton: View {
     var size: ThemeButton.Size = .medium
     let action: () -> Void
 
-    var body: some View {
+    public init(
+        icon: String, iconColorStyle: ColorStyle? = nil, style: ThemeButton.Style = .primary, mode: ThemeButton.Mode = .solid, size: ThemeButton.Size = .medium,
+        action: @escaping () -> Void
+    ) {
+        self.icon = icon
+        self.iconColorStyle = iconColorStyle
+        self.style = style
+        self.mode = mode
+        self.size = size
+        self.action = action
+    }
+
+    public var body: some View {
         Button(action: action) {
             Image(icon).buttonIcon(size: size.iconSize).foregroundColor(ifSet: iconColorStyle)
         }

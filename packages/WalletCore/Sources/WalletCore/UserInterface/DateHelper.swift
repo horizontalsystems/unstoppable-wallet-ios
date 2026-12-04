@@ -70,7 +70,7 @@ public class DateHelper {
         DateFormatter.cachedFormatter(format: "MM/dd/yy, HH:mm:ss").string(from: date)
     }
 
-    func formatShortDateOnly(date: Date) -> String {
+    public func formatShortDateOnly(date: Date) -> String {
         dateOnly(forDate: date).string(from: date)
     }
 

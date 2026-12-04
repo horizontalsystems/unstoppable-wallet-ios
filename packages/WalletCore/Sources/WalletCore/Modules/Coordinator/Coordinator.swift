@@ -202,7 +202,7 @@ extension Coordinator {
         }
     }
 
-    func presentCopyConfirmation(value: String, onCopy: (() -> Void)? = nil) {
+    public func presentCopyConfirmation(value: String, onCopy: (() -> Void)? = nil) {
         present(type: .bottomSheet) { isPresented in
             CopyConfirmationWrapperView(value: value, onCopy: onCopy, isPresented: isPresented)
         }

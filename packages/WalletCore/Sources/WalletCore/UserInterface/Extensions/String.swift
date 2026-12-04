@@ -1,7 +1,7 @@
 import Foundation
 
-extension String {
-    public func stripping(prefix: String?) -> String {
+public extension String {
+    func stripping(prefix: String?) -> String {
         if let prefix, hasPrefix(prefix) {
             return String(dropFirst(prefix.count))
         }
@@ -28,9 +28,9 @@ extension String {
         return String(prefix(extraPrefix + 4)) + "..." + String(suffix(4))
     }
 
-    public var pastedSingleLine: String {
+    var pastedSingleLine: String {
         replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static let placeholder = "----"
+    internal static let placeholder = "----"
 }

@@ -186,16 +186,16 @@ public class AdapterManager {
     }
 }
 
-extension AdapterManager {
-    var adapterData: AdapterData {
+public extension AdapterManager {
+    internal var adapterData: AdapterData {
         queue.sync { _adapterData }
     }
 
-    var adapterDataReadyPublisher: AnyPublisher<AdapterData, Never> {
+    internal var adapterDataReadyPublisher: AnyPublisher<AdapterData, Never> {
         adapterDataReadySubject.eraseToAnyPublisher()
     }
 
-    public func adapter(for wallet: Wallet) -> IAdapter? {
+    func adapter(for wallet: Wallet) -> IAdapter? {
         queue.sync { _adapterData.adapterMap[wallet] }
     }
 
@@ -208,7 +208,7 @@ extension AdapterManager {
         }
     }
 
-    public func adapter(for token: Token) -> IAdapter? {
+    func adapter(for token: Token) -> IAdapter? {
         queue.sync {
             guard let wallet = walletManager.activeWallets.first(where: { $0.token == token }) else {
                 return nil
@@ -218,11 +218,11 @@ extension AdapterManager {
         }
     }
 
-    public func balanceAdapter(for wallet: Wallet) -> IBalanceAdapter? {
+    func balanceAdapter(for wallet: Wallet) -> IBalanceAdapter? {
         queue.sync { _adapterData.adapterMap[wallet] as? IBalanceAdapter }
     }
 
-    public func depositAdapter(for wallet: Wallet) -> IDepositAdapter? {
+    func depositAdapter(for wallet: Wallet) -> IDepositAdapter? {
         queue.sync { _adapterData.adapterMap[wallet] as? IDepositAdapter }
     }
 
@@ -233,7 +233,7 @@ extension AdapterManager {
         initAdapters(wallets: activeWalletData.wallets, account: activeWalletData.account)
     }
 
-    public func recreateAdapter(blockchainType: BlockchainType) {
+    func recreateAdapter(blockchainType: BlockchainType) {
         Task {
             self.registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
@@ -251,7 +251,7 @@ extension AdapterManager {
         }
     }
 
-    func validateZcashEndpoint(_ url: URL) async throws {
+    internal func validateZcashEndpoint(_ url: URL) async throws {
         let endpoint = ZcashAdapter.endpoint(url: url)
         let adapter = zcashAdapter
 
@@ -270,7 +270,7 @@ extension AdapterManager {
         }
     }
 
-    func refresh() {
+    internal func refresh() {
         DispatchQueue.global(qos: .background).async {
             for blockchain in self.evmBlockchainManager.allBlockchains {
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchain.type).evmKitWrapper?.evmKit.refresh()
@@ -288,7 +288,7 @@ extension AdapterManager {
         }
     }
 
-    func refresh(wallet: Wallet) {
+    internal func refresh(wallet: Wallet) {
         DispatchQueue.global(qos: .background).async {
             if let capability = self.registry.adapterCapability(for: wallet.token.blockchainType) {
                 capability.refresh(wallet: wallet, adapter: self.adapter(for: wallet))

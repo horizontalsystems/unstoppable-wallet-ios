@@ -39,11 +39,16 @@ public enum ViewStyle {
     }
 }
 
-struct ScrollableThemeView<Content: View>: View {
+public struct ScrollableThemeView<Content: View>: View {
     var style: ViewStyle = .regular
     @ViewBuilder let content: Content
 
-    var body: some View {
+    public init(style: ViewStyle = .regular, @ViewBuilder content: () -> Content) {
+        self.style = style
+        self.content = content()
+    }
+
+    public var body: some View {
         ThemeView(style: style) {
             ScrollView {
                 content
@@ -98,12 +103,16 @@ struct EmptyThemeNavigationStack<Content: View>: View {
     }
 }
 
-struct ConfirmationButtonStyle: ViewModifier {
+public struct ConfirmationButtonStyle: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     var isActive: Bool = true
 
-    func body(content: Content) -> some View {
+    public init(isActive: Bool = true) {
+        self.isActive = isActive
+    }
+
+    public func body(content: Content) -> some View {
         if isActive, isEnabled {
             if #available(iOS 26, *) {
                 content

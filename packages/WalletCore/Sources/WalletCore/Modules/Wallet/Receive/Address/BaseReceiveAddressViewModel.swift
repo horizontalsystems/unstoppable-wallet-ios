@@ -82,7 +82,7 @@ extension BaseReceiveAddressViewModel {
         service.title
     }
 
-    var coinName: String {
+    public var coinName: String {
         service.coinName
     }
 

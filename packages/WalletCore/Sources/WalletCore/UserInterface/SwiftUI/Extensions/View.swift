@@ -35,7 +35,7 @@ extension View {
         }
     }
 
-    func disclosure() -> some View {
+    public func disclosure() -> some View {
         HStack(spacing: .margin8) {
             self
             Image.disclosure(colorStyle: .secondary)

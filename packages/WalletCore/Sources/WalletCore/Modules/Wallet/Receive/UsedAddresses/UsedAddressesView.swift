@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct UsedAddressesView: View {
+public struct UsedAddressesView: View {
     let coinName: String
     let title: String
     let description: String
@@ -8,11 +8,23 @@ struct UsedAddressesView: View {
     let usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]]
     var onDismiss: (() -> Void)?
 
+    public init(
+        coinName: String, title: String, description: String, hasChangeAddresses: Bool, usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]],
+        onDismiss: (() -> Void)? = nil
+    ) {
+        self.coinName = coinName
+        self.title = title
+        self.description = description
+        self.hasChangeAddresses = hasChangeAddresses
+        self.usedAddresses = usedAddresses
+        self.onDismiss = onDismiss
+    }
+
     @State private var currentTabIndex: Int = HDReceiveAddressViewModel.AddressChain.external.rawValue
 
     @Environment(\.presentationMode) private var presentationMode
 
-    var body: some View {
+    public var body: some View {
         ScrollableThemeView {
             VStack(spacing: .margin12) {
                 Text(description).textSubhead2().padding(.padding16)

@@ -1,15 +1,15 @@
 import SwiftUI
 
-struct ThemeToggle: View {
+public struct ThemeToggle: View {
     let isOn: Binding<Bool>
     let style: ThemeToggleStyle
 
-    init(isOn: Binding<Bool>, style: ThemeToggleStyle = .brand) {
+    public init(isOn: Binding<Bool>, style: ThemeToggleStyle = .brand) {
         self.isOn = isOn
         self.style = style
     }
 
-    init(isOn: Bool, style: ThemeToggleStyle = .brand, onToggle: @escaping (Bool) -> Void) {
+    public init(isOn: Bool, style: ThemeToggleStyle = .brand, onToggle: @escaping (Bool) -> Void) {
         self.isOn = Binding(
             get: { isOn },
             set: { onToggle($0) }
@@ -17,14 +17,14 @@ struct ThemeToggle: View {
         self.style = style
     }
 
-    var body: some View {
+    public var body: some View {
         Toggle(isOn: isOn) {}
             .toggleStyle(style.makeToggleStyle())
             .fixedSize()
     }
 }
 
-extension ThemeToggle {
+public extension ThemeToggle {
     enum ThemeToggleStyle: Equatable {
         case brand
 

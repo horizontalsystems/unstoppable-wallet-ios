@@ -2,7 +2,7 @@ import Kingfisher
 import SwiftUI
 
 public enum BSModule {
-    @ViewBuilder static func view(for item: Item) -> some View {
+    @ViewBuilder public static func view(for item: Item) -> some View {
         switch item {
         case let .title(showGrabber, icon, title, isPresented, showClose):
             BSTitleView(showGrabber: showGrabber, icon: icon, title: title, isPresented: isPresented, showClose: showClose)

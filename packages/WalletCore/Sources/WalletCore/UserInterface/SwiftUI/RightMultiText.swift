@@ -1,13 +1,24 @@
 import SwiftUI
 
-struct RightMultiText: View {
+public struct RightMultiText: View {
     var eyebrow: CustomStringConvertible?
     var title: CustomStringConvertible?
     var subtitleSB: CustomStringConvertible?
     var subtitle: CustomStringConvertible?
     var description: CustomStringConvertible?
 
-    var body: some View {
+    public init(
+        eyebrow: CustomStringConvertible? = nil, title: CustomStringConvertible? = nil, subtitleSB: CustomStringConvertible? = nil,
+        subtitle: CustomStringConvertible? = nil, description: CustomStringConvertible? = nil
+    ) {
+        self.eyebrow = eyebrow
+        self.title = title
+        self.subtitleSB = subtitleSB
+        self.subtitle = subtitle
+        self.description = description
+    }
+
+    public var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
             if let eyebrow {
                 ThemeText(eyebrow, style: .subhead)

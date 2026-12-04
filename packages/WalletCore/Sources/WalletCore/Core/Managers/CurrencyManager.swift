@@ -41,7 +41,7 @@ public class CurrencyManager {
         currencies.first(where: { $0.code == Self.defaultCurrencyCode }) ?? currencies[0]
     }
 
-    @PostPublished var baseCurrency: Currency {
+    @PostPublished public var baseCurrency: Currency {
         didSet {
             storage.set(value: baseCurrency.code, for: keyBaseCurrencyCode)
             WidgetCenter.shared.reloadAllTimelines()

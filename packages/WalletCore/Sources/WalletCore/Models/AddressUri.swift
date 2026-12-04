@@ -2,7 +2,7 @@ import Foundation
 import MarketKit
 
 public struct AddressUri: Equatable {
-    let scheme: String
+    public let scheme: String
     public var address: String = ""
 
     public var parameters: [Field: String] = [:]
