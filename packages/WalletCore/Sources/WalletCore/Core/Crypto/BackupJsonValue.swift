@@ -1,8 +1,8 @@
 import Foundation
 
 /// Any JSON value, kept as read so it is written back unchanged: a section of the settings backup that a plugin owns.
-/// Integers decode before doubles, as `Int64` and then, above `Int64.max`, as `UInt64`, so an integer is written back
-/// without a fraction or a loss of precision.
+/// Integers decode before doubles, as `Int64` and then, above `Int64.max`, as `UInt64`, so an integer from `Int64.min`
+/// to `UInt64.max` is written back without a fraction or a loss of precision.
 enum BackupJsonValue: Codable, Equatable {
     case null
     case bool(Bool)
