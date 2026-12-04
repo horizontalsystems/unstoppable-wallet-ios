@@ -195,6 +195,9 @@ public enum TestTags {
     static let sendClear = "send_clear"
     static let sendFiatInput = "send_fiat_input"
     static let sendCaution = "send_caution"
+    static func sendTab(_ tab: String) -> String {
+        "send_tab_\(tab)"
+    }
 
     static let enterAddressInput = "enter_address_input"
     static let enterAddressSubmit = "enter_address_submit"

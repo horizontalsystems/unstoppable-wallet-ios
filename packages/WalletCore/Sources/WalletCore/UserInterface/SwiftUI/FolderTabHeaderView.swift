@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Horizontally scrollable tab header where the active tab is drawn as a folder tab that merges into the
 /// content below. The header sits on a Tyler background and the content is expected to be Lawrence.
+/// On selection the old tab's background fades out and the new one fades in, while each tab settles by 1 pt
+/// (inactive tabs sit 1 pt lower).
 struct FolderTabHeaderView: View {
     private let tabs: [Tab]
 
@@ -31,28 +33,30 @@ struct FolderTabHeaderView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: -.margin4) {
                     ForEach(tabs.indices, id: \.self) { index in
                         tabItem(index: index)
                             .id(index)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, .margin16)
             }
             .onChange(of: currentTabIndex) { _, index in
-                proxy.scrollTo(index, anchor: .center)
+                withAnimation(FolderTab.fade) {
+                    proxy.scrollTo(index, anchor: .center)
+                }
             }
             .onFirstAppear {
                 proxy.scrollTo(currentTabIndex, anchor: .center)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, FolderTab.topInset)
         .background(Color.themeTyler)
     }
 
     @ViewBuilder private func tabItem(index: Int) -> some View {
         let tab = tabs[index]
-        let content = item(tab: tab, isActive: index == currentTabIndex)
+        let content = FolderButton(tab: tab, isActive: index == currentTabIndex)
             .onTapGesture {
                 currentTabIndex = index
             }
@@ -64,26 +68,6 @@ struct FolderTabHeaderView: View {
         } else {
             content
         }
-    }
-
-    private func item(tab: Tab, isActive: Bool) -> some View {
-        HStack(spacing: 6) {
-            if let icon = tab.icon {
-                ThemeImage(icon, size: 16, colorStyle: isActive ? .primary : .secondary)
-            }
-
-            ThemeText(tab.title, style: isActive ? .subheadSB : .subhead, colorStyle: isActive ? .primary : .secondary)
-        }
-        .padding(.leading, isActive ? 16 : 12)
-        .padding(.trailing, isActive ? 28 : 12)
-        .padding(.vertical, 12)
-        .background {
-            if isActive {
-                FolderTabShape(slantWidth: 12)
-                    .fill(Color.themeLawrence)
-            }
-        }
-        .contentShape(Rectangle())
     }
 }
 
@@ -101,29 +85,72 @@ extension FolderTabHeaderView {
     }
 }
 
-/// Rounded top-left corner, rounded top-right corner and a slanted right edge running down to the bottom.
+private enum FolderTab {
+    static let tabHeight: CGFloat = 43
+    static let topInset: CGFloat = 9
+    static let earWidth: CGFloat = 22
+    static let inactiveOffset: CGFloat = 1
+
+    static let fade = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.22)
+    static let shift = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.3)
+}
+
+/// One tab of the folder strip. Its width and layout do not depend on the state: the active tab only shows its
+/// background and brighter content, and sits 1 pt higher than an inactive one.
+private struct FolderButton: View {
+    let tab: FolderTabHeaderView.Tab
+    let isActive: Bool
+
+    private var colorStyle: ColorStyle {
+        isActive ? .primary : .secondary
+    }
+
+    var body: some View {
+        HStack(spacing: .margin6) {
+            if let icon = tab.icon {
+                ThemeImage(icon, size: .iconSize16, colorStyle: colorStyle)
+            }
+
+            ThemeText(tab.title, style: .subheadSB, colorStyle: colorStyle)
+        }
+        .padding(.leading, .margin16)
+        .padding(.trailing, .margin24)
+        .frame(height: FolderTab.tabHeight)
+        .background {
+            FolderTabShape()
+                .fill(Color.themeLawrence)
+                .opacity(isActive ? 1 : 0)
+        }
+        .animation(FolderTab.fade, value: isActive)
+        .offset(y: isActive ? 0 : FolderTab.inactiveOffset)
+        .animation(FolderTab.shift, value: isActive)
+        .contentShape(Rectangle())
+    }
+}
+
+/// One rounded top-left corner, a straight top edge and a curved "ear" on the right that rolls into a straight slant
+/// down to the bottom-right corner. The bottom edge is straight, so the tab merges into the content below.
 private struct FolderTabShape: Shape {
-    let slantWidth: CGFloat
-    var cornerRadius: CGFloat = 12
-
     func path(in rect: CGRect) -> Path {
-        let topRight = CGPoint(x: rect.maxX - slantWidth, y: rect.minY)
-        let bottomRight = CGPoint(x: rect.maxX, y: rect.maxY)
+        let cornerRadius: CGFloat = .cornerRadius8
+        let earX = rect.maxX - FolderTab.earWidth
+        let scaleY = rect.height / FolderTab.tabHeight
 
-        let slant = CGVector(dx: bottomRight.x - topRight.x, dy: bottomRight.y - topRight.y)
-        let slantLength = sqrt(slant.dx * slant.dx + slant.dy * slant.dy)
-        let slantStart = CGPoint(
-            x: topRight.x + slant.dx / slantLength * cornerRadius,
-            y: topRight.y + slant.dy / slantLength * cornerRadius
-        )
+        func ear(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: earX + x, y: rect.minY + y * scaleY)
+        }
 
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + cornerRadius))
-        path.addQuadCurve(to: CGPoint(x: rect.minX + cornerRadius, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: topRight.x - cornerRadius, y: rect.minY))
-        path.addQuadCurve(to: slantStart, control: topRight)
-        path.addLine(to: bottomRight)
+        path.addArc(
+            tangent1End: CGPoint(x: rect.minX, y: rect.minY),
+            tangent2End: CGPoint(x: rect.minX + cornerRadius, y: rect.minY),
+            radius: cornerRadius
+        )
+        path.addLine(to: ear(0.8905, 0))
+        path.addCurve(to: ear(12.4488, 8.7744), control1: ear(6.2756, 0), control2: ear(11.0012, 3.5875))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         path.closeSubpath()
         return path
     }

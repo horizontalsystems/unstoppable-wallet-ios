@@ -23,7 +23,9 @@ extension MainActivityView {
                             FolderTabHeaderView.Tab(title: $0.title, accessibilityIdentifier: TestTags.activityTab($0.rawValue))
                         }
 
-                        content(tab: viewModel.selectedTab)
+                        FolderTabContentView(items: ActivityTab.allCases, currentItem: viewModel.selectedTab) { tab in
+                            content(tab: tab)
+                        }
                     }
                 }
                 .navigationBarTitle("activity.title".localized)

@@ -384,6 +384,8 @@ public class MultiSwapViewModel: ObservableObject {
 
     @Published public var quoting = false
     @Published public var validatingProvider = false
+    private var validationTask: Task<Void, Never>?
+    private var validationId: UUID?
     private var nextQuoteTime: Double?
 
     @Published var priceImpact: Decimal?
@@ -1072,7 +1074,14 @@ public extension MultiSwapViewModel {
 
     /// Both callbacks receive the quote that was validated, so the confirmation opens on that route and
     /// never on a `currentQuote` an auto-refresh replaced while the check was running.
-    internal func validateAndProceed(onSuccess: @escaping (Quote) -> Void, onRiskDetected: @escaping (AmlRiskResult, Quote) -> Void) {
+    /// `onDiscarded` is called when the result is dropped because the inputs changed during the check, so the
+    /// caller can resume the auto quoting it stopped; it is not called for a cancelled or superseded run.
+    @MainActor
+    internal func validateAndProceed(
+        onSuccess: @escaping (Quote) -> Void,
+        onRiskDetected: @escaping (AmlRiskResult, Quote) -> Void,
+        onDiscarded: @escaping () -> Void = {}
+    ) {
         guard let currentQuote, let tokenIn = internalTokenIn else {
             return
         }
@@ -1082,16 +1091,21 @@ public extension MultiSwapViewModel {
         // changed is dropped (the user taps again on the fresh quote).
         let validatedInputs = (tokenIn: internalTokenIn, tokenOut: internalTokenOut, amountIn: amountIn, key: currentQuote.key)
 
+        // a run still in flight is superseded, by the debug shortcut too, so only one result is ever delivered
+        cancelValidation()
+
         if let debuggingResult = localStorage.debuggingAmlCheckResult {
             onRiskDetected(debuggingResult, validatedQuote)
             return
         }
 
+        let validationId = UUID()
+        self.validationId = validationId
         validatingProvider = true
         let amountIn = amountIn ?? 0
         let quote = currentQuote.quote
 
-        Task { [weak self, provider = currentQuote.provider] in
+        validationTask = Task { [weak self, provider = currentQuote.provider] in
             let hasNetworkError: Bool
             let inconclusive: Bool
             let trusted: Bool?
@@ -1112,41 +1126,61 @@ public extension MultiSwapViewModel {
                 inconclusive = false
             }
 
-            guard let self else { return }
+            // The task runs on the main actor: from here on there is no suspension point, so the id check,
+            // the state reset and the callbacks happen in one stretch.
+            // Cancelled or superseded: whoever did that already cleared the state.
+            guard let self, self.validationId == validationId else {
+                return
+            }
 
-            await MainActor.run {
-                self.validatingProvider = false
+            self.validationId = nil
+            validationTask = nil
+            validatingProvider = false
 
-                let currentInputs = (tokenIn: self.internalTokenIn, tokenOut: self.internalTokenOut, amountIn: self.amountIn, key: self.currentQuote?.key)
+            let currentInputs = (tokenIn: internalTokenIn, tokenOut: internalTokenOut, amountIn: self.amountIn, key: self.currentQuote?.key)
 
-                guard currentInputs.tokenIn == validatedInputs.tokenIn, currentInputs.tokenOut == validatedInputs.tokenOut,
-                      currentInputs.amountIn == validatedInputs.amountIn, currentInputs.key == validatedInputs.key
-                else {
-                    return
-                }
+            guard currentInputs.tokenIn == validatedInputs.tokenIn, currentInputs.tokenOut == validatedInputs.tokenOut,
+                  currentInputs.amountIn == validatedInputs.amountIn, currentInputs.key == validatedInputs.key
+            else {
+                onDiscarded()
+                return
+            }
 
-                guard !inconclusive else {
-                    onRiskDetected(.inconclusive, validatedQuote)
-                    return
-                }
+            guard !inconclusive else {
+                onRiskDetected(.inconclusive, validatedQuote)
+                return
+            }
 
-                guard !hasNetworkError else {
-                    onRiskDetected(.networkError, validatedQuote)
-                    return
-                }
+            guard !hasNetworkError else {
+                onRiskDetected(.networkError, validatedQuote)
+                return
+            }
 
-                guard let trusted else {
-                    onRiskDetected(.unprocessed, validatedQuote)
-                    return
-                }
+            guard let trusted else {
+                onRiskDetected(.unprocessed, validatedQuote)
+                return
+            }
 
-                if trusted {
-                    onSuccess(validatedQuote)
-                } else {
-                    onRiskDetected(.dirty, validatedQuote)
-                }
+            if trusted {
+                onSuccess(validatedQuote)
+            } else {
+                onRiskDetected(.dirty, validatedQuote)
             }
         }
+    }
+
+    /// Drops the running provider check, if any: its result never reaches the callbacks, and the button
+    /// leaves its validating state.
+    @MainActor
+    internal func cancelValidation() {
+        guard validationId != nil else {
+            return
+        }
+
+        validationTask?.cancel()
+        validationTask = nil
+        validationId = nil
+        validatingProvider = false
     }
 
     var sortedQuotes: [Quote] {

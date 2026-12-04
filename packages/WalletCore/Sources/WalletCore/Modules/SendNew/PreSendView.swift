@@ -19,12 +19,12 @@ struct PreSendView: View {
             VStack(spacing: 0) {
                 if viewModel.tabs.count > 1 {
                     FolderTabHeaderView(items: viewModel.tabs, currentItem: $viewModel.currentTab) {
-                        FolderTabHeaderView.Tab(title: $0.title, icon: $0.icon)
+                        FolderTabHeaderView.Tab(title: $0.title, icon: $0.icon, accessibilityIdentifier: $0.identifier)
                     }
                 }
 
-                Group {
-                    switch viewModel.currentTab {
+                FolderTabContentView(items: viewModel.tabs, currentItem: viewModel.currentTab) { tab in
+                    switch tab {
                     case .standard:
                         StandardPreSendTabView(viewModel: viewModel.standard, addressVisible: addressVisible, path: $path, isPresented: $isPresented)
                     case .privateSend:

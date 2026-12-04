@@ -12,6 +12,9 @@ struct MultiSwapView: View {
 
     @FocusState var focusedField: FocusField?
     @State var currentTab: MultiSwapTab = .standard
+    /// The Routes screen stops quoting and is the only such screen that can open while a provider check runs
+    /// (the button is disabled during the check): a dropped check result must not resume quoting under it
+    @State private var routesPresented = false
 
     private var isInputActive: Bool {
         focusedField != nil
@@ -30,10 +33,10 @@ struct MultiSwapView: View {
                     }
                 }
 
-                Group {
-                    switch currentTab {
-                    case .standard: tabView(vm: viewModel, privateSwap: false)
-                    case .privateSwap: tabView(vm: splitViewModel, privateSwap: true)
+                FolderTabContentView(items: MultiSwapTab.allCases, currentItem: currentTab) { tab in
+                    switch tab {
+                    case .standard: tabView(tab: tab, vm: viewModel, privateSwap: false)
+                    case .privateSwap: tabView(tab: tab, vm: splitViewModel, privateSwap: true)
                     }
                 }
             }
@@ -61,10 +64,16 @@ struct MultiSwapView: View {
         }
         .onFirstAppear {
             if autoFocus {
-                focusedField = .amount
+                focusedField = .amount(currentTab)
             }
         }
         .onDisappear {
+            // a check still running when the screen is left (another main tab, or the screen closed) is
+            // dropped: its result would open a confirmation or risk sheet over a screen that isn't shown.
+            // Every screen a result opens is opened after the check has ended, so this never drops one
+            // the user is still waiting on.
+            viewModel.cancelValidation()
+            splitViewModel.cancelValidation()
             viewModel.stopAutoQuoting()
             splitViewModel.stopAutoQuoting()
         }
@@ -73,7 +82,7 @@ struct MultiSwapView: View {
     /// Both tabs share the layout; the Split tab only adds the "Split Swap" alert card. The quote's cautions and that
     /// card form the block at the bottom of the form area, above the button, hidden while the keyboard is up (see
     /// BottomAnchoredScrollContent); the suggested-path banner stays under the form
-    private func tabView(vm: MultiSwapViewModel, privateSwap: Bool) -> some View {
+    private func tabView(tab: MultiSwapTab, vm: MultiSwapViewModel, privateSwap: Bool) -> some View {
         let cautions = vm.currentQuote?.quote.cautions() ?? []
 
         return BottomFloatingWrapper {
@@ -81,7 +90,7 @@ struct MultiSwapView: View {
                 BottomAnchoredScrollContent(hasCards: !cautions.isEmpty || privateSwap) {
                     VStack(spacing: 16) {
                         VStack(spacing: 0) {
-                            MultiSwapInputSection(viewModel: vm, focusedField: $focusedField, allowExternalReceive: true)
+                            MultiSwapInputSection(viewModel: vm, tab: tab, focusedField: $focusedField, allowExternalReceive: true)
 
                             if let currentQuote = vm.currentQuote {
                                 quoteList(quote: currentQuote, vm: vm)
@@ -116,14 +125,28 @@ struct MultiSwapView: View {
     private func onChange(tab: MultiSwapTab) {
         focusedField = nil
 
+        // the left tab's provider check is dropped: its result would open that tab's confirmation or risk
+        // sheet under the shown tab's header
         switch tab {
         case .standard:
+            splitViewModel.cancelValidation()
             splitViewModel.stopAutoQuoting()
             viewModel.autoQuoteIfRequired()
         case .privateSwap:
+            viewModel.cancelValidation()
             viewModel.stopAutoQuoting()
             resumeSplitQuoting()
         }
+    }
+
+    /// Resumes quoting on the view model a sheet was opened from, only while its tab is still shown:
+    /// a hidden tab's quoting stays stopped (see `onChange(tab:)`)
+    private func resumeQuoting(vm: MultiSwapViewModel) {
+        guard vm === activeViewModel else {
+            return
+        }
+
+        vm.autoQuoteIfRequired()
     }
 
     /// `autoQuoteIfRequired` only re-runs an interrupted or expired round: the first entry into the
@@ -167,7 +190,7 @@ struct MultiSwapView: View {
                 vm.syncSpendStep()
             }
         } onDismiss: {
-            vm.autoQuoteIfRequired()
+            resumeQuoting(vm: vm)
         }
     }
 
@@ -192,15 +215,28 @@ struct MultiSwapView: View {
                     }
 
                 } onDismiss: {
-                    activeViewModel.autoQuoteIfRequired()
+                    resumeQuoting(vm: vm)
                 }
             }
         } else {
-            vm.validateAndProceed(
-                onSuccess: { quote in showSwap(vm: vm, quote: quote) },
-                onRiskDetected: { result, quote in showRiskBottomSheet(result, vm: vm, quote: quote) }
-            )
+            validateAndProceed(vm: vm)
         }
+    }
+
+    private func validateAndProceed(vm: MultiSwapViewModel) {
+        vm.validateAndProceed(
+            onSuccess: { quote in showSwap(vm: vm, quote: quote) },
+            onRiskDetected: { result, quote in showRiskBottomSheet(result, vm: vm, quote: quote) },
+            onDiscarded: {
+                // the inputs changed during the check: nothing opens, so quoting resumes here, unless the
+                // Routes screen is open, whose dismissal resumes it
+                guard !routesPresented else {
+                    return
+                }
+
+                resumeQuoting(vm: vm)
+            }
+        )
     }
 
     /// One row: the route score with its dropdown opens the Routes screen, the rate flips its direction
@@ -221,7 +257,7 @@ struct MultiSwapView: View {
                 .onTapGesture {
                     vm.stopAutoQuoting()
 
-                    showSelectProvider()
+                    showSelectProvider(vm: vm)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
@@ -269,7 +305,7 @@ struct MultiSwapView: View {
             return
         }
 
-        guard viewModel.externalRecipientRequired, let tokenOut = viewModel.tokenOut else {
+        guard vm.externalRecipientRequired, let tokenOut = vm.tokenOut else {
             sendPresented = true
             return
         }
@@ -286,18 +322,18 @@ struct MultiSwapView: View {
         Coordinator.shared.present { isPresented in
             MultiSwapExternalRecipientView(
                 token: tokenOut,
-                initialAddress: viewModel.externalRecipient,
+                initialAddress: vm.externalRecipient,
                 allowsUnifiedZcash: allowsUnifiedZcash,
                 isPresented: isPresented
             ) { address in
-                viewModel.setExternalRecipient(address: address)
+                vm.setExternalRecipient(address: address)
 
                 DispatchQueue.main.async {
                     sendPresented = true
                 }
             }
         } onDismiss: {
-            viewModel.autoQuoteIfRequired()
+            resumeQuoting(vm: vm)
         }
     }
 
@@ -317,28 +353,34 @@ struct MultiSwapView: View {
                 ]
             )
         } onDismiss: {
-            activeViewModel.autoQuoteIfRequired()
+            // the retry button starts a new check before the sheet finishes closing: quoting stays stopped
+            // while it runs, as on the first tap, so a refresh can't replace the quote it checks. Its outcome
+            // resumes quoting: the next sheet's dismissal, or the return from the confirmation (`onAppear`)
+            guard !vm.validatingProvider else {
+                return
+            }
+
+            resumeQuoting(vm: vm)
         }
     }
 
     private func onTapResult(_ result: MultiSwapViewModel.AmlRiskResult, vm: MultiSwapViewModel, quote: MultiSwapViewModel.Quote) {
         switch result {
-        case .dirty, .inconclusive: showSelectProvider()
+        case .dirty, .inconclusive: showSelectProvider(vm: vm)
         case .unprocessed: showSwap(vm: vm, quote: quote)
-        case .networkError:
-            vm.validateAndProceed(
-                onSuccess: { quote in showSwap(vm: vm, quote: quote) },
-                onRiskDetected: { result, quote in showRiskBottomSheet(result, vm: vm, quote: quote) }
-            )
+        case .networkError: validateAndProceed(vm: vm)
         }
     }
 
-    private func showSelectProvider() {
+    private func showSelectProvider(vm: MultiSwapViewModel) {
+        routesPresented = true
+
         DispatchQueue.main.async {
             Coordinator.shared.present { isPresented in
-                MultiSwapQuotesView(viewModel: activeViewModel, isPresented: isPresented)
+                MultiSwapQuotesView(viewModel: vm, isPresented: isPresented)
             } onDismiss: {
-                activeViewModel.autoQuoteIfRequired()
+                routesPresented = false
+                resumeQuoting(vm: vm)
             }
         }
     }
@@ -416,9 +458,11 @@ struct MultiSwapView: View {
 }
 
 extension MultiSwapView {
-    enum FocusField {
-        case amount
-        case fiat
+    /// Carries its tab: the outgoing tab stays briefly in the hierarchy after a switch (see FolderTabContentView), and
+    /// its fields must never match a focus meant for the shown tab
+    enum FocusField: Hashable {
+        case amount(MultiSwapTab)
+        case fiat(MultiSwapTab)
     }
 }
 

@@ -5,6 +5,7 @@ import SwiftUI
 /// model. Shared by the Standard and Private tabs of MultiSwapView, each with its own view model.
 struct MultiSwapInputSection: View {
     @ObservedObject var viewModel: MultiSwapViewModel
+    let tab: MultiSwapTab
     var focusedField: FocusState<MultiSwapView.FocusField?>.Binding
     let allowExternalReceive: Bool
 
@@ -33,8 +34,8 @@ struct MultiSwapInputSection: View {
         }
         .onChange(of: viewModel.coinPriceIn == nil) { _, unavailable in
             // the rate is gone while the fiat amount is typed: the token amount takes the focus
-            if unavailable, focusedField.wrappedValue == .fiat {
-                focusedField.wrappedValue = .amount
+            if unavailable, focusedField.wrappedValue == .fiat(tab) {
+                focusedField.wrappedValue = .amount(tab)
             }
         }
     }
@@ -66,8 +67,8 @@ struct MultiSwapInputSection: View {
             coinPrice: viewModel.coinPriceIn,
             currency: viewModel.currency,
             focusedField: focusedField,
-            amountField: .amount,
-            fiatField: .fiat,
+            amountField: .amount(tab),
+            fiatField: .fiat(tab),
             amountIdentifier: TestTags.swapAmountIn,
             tokenIdentifier: TestTags.swapTokenIn,
             fiatIdentifier: TestTags.swapFiatIn

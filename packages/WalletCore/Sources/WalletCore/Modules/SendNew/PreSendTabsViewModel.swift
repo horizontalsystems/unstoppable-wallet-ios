@@ -92,4 +92,12 @@ enum PreSendTab: CaseIterable {
         default: return nil
         }
     }
+
+    var identifier: String {
+        switch self {
+        case .standard: return TestTags.sendTab("standard")
+        case .privateSend: return TestTags.sendTab("private")
+        case .crossPay: return TestTags.sendTab("crosspay")
+        }
+    }
 }
