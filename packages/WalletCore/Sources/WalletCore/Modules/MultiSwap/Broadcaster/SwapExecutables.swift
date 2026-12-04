@@ -3,7 +3,6 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import MoneroKit
 import ThorChainKit
 import TronKit
 import ZODLSwiftWalletSDK
@@ -103,12 +102,4 @@ public struct ThorChainExecutable: ISwapExecutable {
     let kind: Kind
     let amount: Decimal
     let memo: String
-}
-
-public struct MoneroExecutable: ISwapExecutable {
-    public let token: Token
-    public let address: String
-    public let amount: MoneroSendAmount
-    public let priority: SendPriority
-    public let memo: String?
 }
