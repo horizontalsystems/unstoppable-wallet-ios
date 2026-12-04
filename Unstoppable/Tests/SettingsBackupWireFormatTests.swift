@@ -78,6 +78,15 @@ struct SettingsBackupWireFormatTests {
         #expect(try Self.object(encoded) == Self.object(Data(json.utf8)))
     }
 
+    @Test func pluginSectionKeepsAnIntegerAboveInt64Max() throws {
+        let json = #"{"future_section": {"id": 18446744073709551615}}"#
+
+        let decoded = try JSONDecoder().decode(SettingsBackup.self, from: Data(json.utf8))
+        let encoded = try JSONEncoder().encode(decoded)
+
+        #expect(String(decoding: encoded, as: UTF8.self).contains(#""id":18446744073709551615"#))
+    }
+
     @Test func fullBackupRoundTripKeepsNodesAndMoneroCredentials() throws {
         let json = try Self.settingsJson(encryptedPassword: Self.encryptedMoneroPassword())
         let settings = try roundTrip(settingsJson: json)

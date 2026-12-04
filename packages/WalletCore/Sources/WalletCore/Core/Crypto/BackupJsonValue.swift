@@ -1,11 +1,13 @@
 import Foundation
 
 /// Any JSON value, kept as read so it is written back unchanged: a section of the settings backup that a plugin owns.
-/// Integers decode before doubles, so an integer is written back without a fraction.
+/// Integers decode before doubles, as `Int64` and then, above `Int64.max`, as `UInt64`, so an integer is written back
+/// without a fraction or a loss of precision.
 enum BackupJsonValue: Codable, Equatable {
     case null
     case bool(Bool)
     case int(Int64)
+    case uint(UInt64)
     case double(Double)
     case string(String)
     case array([BackupJsonValue])
@@ -20,6 +22,8 @@ enum BackupJsonValue: Codable, Equatable {
             self = .bool(value)
         } else if let value = try? container.decode(Int64.self) {
             self = .int(value)
+        } else if let value = try? container.decode(UInt64.self) {
+            self = .uint(value)
         } else if let value = try? container.decode(Double.self) {
             self = .double(value)
         } else if let value = try? container.decode(String.self) {
@@ -38,6 +42,7 @@ enum BackupJsonValue: Codable, Equatable {
         case .null: try container.encodeNil()
         case let .bool(value): try container.encode(value)
         case let .int(value): try container.encode(value)
+        case let .uint(value): try container.encode(value)
         case let .double(value): try container.encode(value)
         case let .string(value): try container.encode(value)
         case let .array(value): try container.encode(value)
