@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import WalletCore
 
@@ -98,6 +99,92 @@ struct SettingsBackupWireFormatTests {
         #expect(settings["monero_nodes"] as? NSDictionary == emptyNodes)
         #expect(settings["zano_nodes"] as? NSDictionary == emptyNodes)
         #expect(settings["thorchain_sync_source"] as? NSDictionary == ["blockchain_type_id": "thorchain"])
+    }
+
+    /// The device-to-file path every real backup takes: the app's backup of the nodes on the device, encrypted into the
+    /// file form. The device's custom Zano nodes and selection are replaced for the run and put back after it, so the
+    /// cases run one at a time.
+    @Suite(.serialized) struct DeviceToFile {
+        private static let zanoKey = "zano_nodes"
+        private static let zanoNodeTable = "zanoNodes"
+
+        /// The Zano nodes seeded on the device, in the plain section form. The custom nodes are seeded in URL order,
+        /// which is also the order the table returns them in.
+        private static let seededZanoNodesJson = """
+        {
+          "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
+          "custom": [
+            {"blockchain_type_id": "zano", "url": "http://10.0.0.2:10500"},
+            {"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}
+          ]
+        }
+        """
+
+        /// What the code before the plugin extraction wrote for the seeded nodes: the selected node, then every custom
+        /// node record.
+        private static let expectedZanoNodesJson = """
+        {
+          "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
+          "custom": [
+            {"blockchain_type_id": "zano", "url": "http://10.0.0.2:10500"},
+            {"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}
+          ]
+        }
+        """
+
+        /// What the code before the plugin extraction wrote without the custom RPC section.
+        private static let expectedEmptyZanoNodesJson = """
+        {"selected": [], "custom": []}
+        """
+
+        @Test func fullBackupWritesTheDeviceZanoNodes() throws {
+            let zanoNodes = try zanoNodes(sections: Set(BackupSection.allCases))
+
+            #expect(try zanoNodes == SettingsBackupWireFormatTests.object(Data(Self.expectedZanoNodesJson.utf8)))
+        }
+
+        @Test func fullBackupWithoutCustomRpcWritesEmptyZanoNodes() throws {
+            let zanoNodes = try zanoNodes(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+
+            #expect(try zanoNodes == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyZanoNodesJson.utf8)))
+        }
+
+        /// The `zano_nodes` object of a full backup of the seeded device, with `sections`.
+        private func zanoNodes(sections: Set<BackupSection>) throws -> NSDictionary {
+            let capability = try #require(Core.shared.registry.settingsBackupCapabilities.first { $0.settingsBackupKey == Self.zanoKey })
+            let database = try Self.database()
+
+            let deviceNodes = try capability.settingsBackupSection(includeCustomNodes: true)
+            defer {
+                try? Self.deleteCustomNodes(database: database)
+                capability.restoreSettingsBackupSection(deviceNodes)
+            }
+
+            try Self.deleteCustomNodes(database: database)
+            capability.restoreSettingsBackupSection(Data(Self.seededZanoNodesJson.utf8))
+
+            let provider = Core.shared.appBackupProvider
+            let raw = try provider.fullBackup(accountIds: [], sections: sections)
+            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
+            let settings = try #require(object["settings"] as? NSDictionary)
+
+            return try #require(settings[Self.zanoKey] as? NSDictionary)
+        }
+
+        /// The app's database: the backup section restores custom nodes but has no way to remove them.
+        private static func database() throws -> DatabaseQueue {
+            var configuration = Configuration()
+            configuration.busyMode = .timeout(10)
+            let url = Core.shared.databaseDirectoryURL.appendingPathComponent("bank.sqlite")
+            return try DatabaseQueue(path: url.path, configuration: configuration)
+        }
+
+        private static func deleteCustomNodes(database: DatabaseQueue) throws {
+            try database.write { db in
+                try db.execute(sql: "DELETE FROM \(zanoNodeTable)")
+            }
+        }
     }
 
     /// The settings object of a full backup decoded, decrypted, encrypted again and encoded by the app.
