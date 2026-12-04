@@ -105,8 +105,9 @@ struct SettingsBackupWireFormatTests {
     /// The device-to-file path every real backup takes: the app's backup of the nodes on the device, encrypted into the
     /// file form. A case seeds custom Zano nodes and a selection on the device, then deletes the custom nodes it added
     /// and puts the stored selection back, removing it when there was none; so the cases run one at a time.
-    /// The suite seeds fake Zano nodes, so it does not run on a host with a Zano wallet or with custom Zano nodes of its own.
-    @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without a Zano wallet or custom Zano nodes") { try ZanoNodeSeed.canSeed() })
+    /// The suite seeds fake Zano nodes, so it does not run on a host with an active Zano wallet or with custom Zano nodes
+    /// of its own.
+    @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without an active Zano wallet or custom Zano nodes") { try ZanoNodeSeed.canSeed() })
     struct DeviceToFile {
         private static let zanoKey = "zano_nodes"
 
@@ -144,20 +145,24 @@ struct SettingsBackupWireFormatTests {
             let capability = try #require(Core.shared.registry.settingsBackupCapabilities.first { $0.settingsBackupKey == Self.zanoKey })
             let database = try ZanoNodeSeed.database()
 
-            let addedUrls = try ZanoNodeSeed.seededCustomUrls().subtracting(ZanoNodeSeed.deviceCustomUrls(database: database))
-            let storedSelection = try database.read { db in
-                try BlockchainSettingRecord.filter(ZanoNodeSeed.selectionFilter).fetchOne(db)
-            }
+            let storedSelection = try ZanoNodeSeed.storedSelection(database: database)
 
             defer {
                 do {
-                    try ZanoNodeSeed.cleanUp(database: database, addedUrls: addedUrls, storedSelection: storedSelection)
+                    try ZanoNodeSeed.cleanUp(database: database, storedSelection: storedSelection)
                 } catch {
                     Issue.record(error)
                 }
             }
 
             capability.restoreSettingsBackupSection(Data(ZanoNodeSeed.json.utf8))
+
+            // `ZanoNodeSeed.selectionKey` is a copy of `ZanoNodeManager.nodeKey`: fails here if the two drift apart
+            let seededSelectedUrl = try ZanoNodeSeed.seededSelectedUrl()
+            let seededSelection = try database.read { db in
+                try BlockchainSettingRecord.filter(ZanoNodeSeed.selectionFilter).fetchOne(db)
+            }
+            try #require(seededSelection?.value == seededSelectedUrl)
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
@@ -246,7 +251,11 @@ private enum ZanoNodeSeed {
 
     /// Whether the host has no active Zano wallet and no custom Zano node besides the seeded ones, so the seed
     /// touches nothing a user relies on and the frozen JSON holds.
+    /// Leftover seeded nodes from an interrupted run do not block it: the next run's cleanup removes them.
     static func canSeed() throws -> Bool {
+        // a core that failed to boot fails this suite only, instead of crashing the run on `Core.shared`
+        try #require(Core.instance != nil)
+
         if Core.shared.walletManager.activeWallets.contains(where: { $0.token.blockchainType == .zano }) {
             return false
         }
@@ -268,9 +277,14 @@ private enum ZanoNodeSeed {
 
     /// The URLs of the custom nodes in `json`.
     static func seededCustomUrls() throws -> Set<String> {
-        let seeded = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary
-        let custom = seeded?["custom"] as? [NSDictionary] ?? []
+        let custom = try seeded()["custom"] as? [NSDictionary] ?? []
         return Set(custom.compactMap { $0["url"] as? String })
+    }
+
+    /// The URL of the selected node in `json`.
+    static func seededSelectedUrl() throws -> String {
+        let selected = try #require(seeded()["selected"] as? [NSDictionary])
+        return try #require(selected.first?["url"] as? String)
     }
 
     static func deviceCustomUrls(database: DatabaseQueue) throws -> Set<String> {
@@ -279,10 +293,25 @@ private enum ZanoNodeSeed {
         }
     }
 
-    /// Deletes the custom nodes the seed added and puts the stored selection back, or removes it when there was none.
-    static func cleanUp(database: DatabaseQueue, addedUrls: Set<String>, storedSelection: BlockchainSettingRecord?) throws {
+    /// The selection stored on the device before the seed, or nil when there is none or it is a seeded node left by an
+    /// interrupted run.
+    static func storedSelection(database: DatabaseQueue) throws -> BlockchainSettingRecord? {
+        let seededUrls = try seededCustomUrls().union([seededSelectedUrl()])
+        let selection = try database.read { db in
+            try BlockchainSettingRecord.filter(selectionFilter).fetchOne(db)
+        }
+
+        return selection.flatMap { seededUrls.contains($0.value) ? nil : $0 }
+    }
+
+    /// Deletes the seeded custom nodes and puts the stored selection back, or removes it when there was none.
+    /// The seeded nodes are deleted even when they were already on the device: their hosts are fake
+    /// (`zano.node.example`, `10.0.0.2`), so only an interrupted run of this suite can have left them there.
+    static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
+        let seededUrls = try seededCustomUrls()
+
         try database.write { db in
-            try Table(nodeTable).filter(addedUrls.contains(Column("url"))).deleteAll(db)
+            try Table(nodeTable).filter(seededUrls.contains(Column("url"))).deleteAll(db)
 
             if let storedSelection {
                 try storedSelection.insert(db)
@@ -290,5 +319,9 @@ private enum ZanoNodeSeed {
                 try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
             }
         }
+    }
+
+    private static func seeded() throws -> NSDictionary {
+        try #require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary)
     }
 }

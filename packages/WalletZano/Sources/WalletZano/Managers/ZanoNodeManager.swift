@@ -11,7 +11,7 @@ struct ZanoNode: Equatable {
 }
 
 class ZanoNodeManager {
-    /// The `BlockchainSettingsStorage` key of the selected node's URL.
+    /// The `BlockchainSettingsStorage` key of the selected node's URL. `SettingsBackupWireFormatTests` copies this value.
     private static let nodeKey = "zano-node"
 
     private let blockchainSettingsStorage: BlockchainSettingsStorage
