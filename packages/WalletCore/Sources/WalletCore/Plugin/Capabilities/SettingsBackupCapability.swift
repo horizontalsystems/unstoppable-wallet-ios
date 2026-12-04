@@ -18,6 +18,21 @@ public struct BackupSectionCrypto {
     }
 }
 
+/// Logging, interpolation and `dump` print a fixed text and no children, never the passphrase.
+extension BackupSectionCrypto: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String {
+        "BackupSectionCrypto(redacted)"
+    }
+
+    public var debugDescription: String {
+        "BackupSectionCrypto(redacted)"
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [])
+    }
+}
+
 /// Supplies the plugin's section of the full backup's settings: its node selection and custom nodes, as JSON under
 /// its own key. Android and other app versions read and write the same JSON, so a section keeps its key and shape.
 ///
