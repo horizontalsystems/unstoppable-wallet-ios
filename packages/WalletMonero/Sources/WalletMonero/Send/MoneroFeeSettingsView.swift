@@ -42,13 +42,13 @@ struct MoneroFeeSettingsView: View {
                             ListSection {
                                 Cell(
                                     middle: {
-                                        MiddleTextIcon(text: "monero.priority".localized)
+                                        MiddleTextIcon(text: String(localized: "monero.priority", bundle: .module))
                                     },
                                     right: {
                                         DropdownButton(text: viewModel.priority.description, mode: .transparent) {
                                             Coordinator.shared.present(type: .alert) { isPresented in
                                                 OptionAlertView(
-                                                    title: "monero.priority".localized,
+                                                    title: String(localized: "monero.priority", bundle: .module),
                                                     viewItems: MoneroKit.SendPriority.allCases.map {
                                                         AlertViewItem(text: $0.description, selected: $0 == viewModel.priority)
                                                     },

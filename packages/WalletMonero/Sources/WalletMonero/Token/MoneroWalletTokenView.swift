@@ -16,7 +16,7 @@ struct MoneroWalletTokenView: View {
                     VStack(spacing: 0) {
                         WalletTokenTopView(viewModel: walletTokenViewModel) {
                             if case .moneroWatchAccount = viewModel.wallet.account.type {
-                                AlertCardView(.init(text: "watch_address.monero_warning.description".localized))
+                                AlertCardView(.init(text: String(localized: "watch_address.monero_warning.description", bundle: .module)))
                                     .padding(16)
                             }
                         }
@@ -43,7 +43,7 @@ struct MoneroWalletTokenView: View {
     private func accountView() -> some View {
         Cell(
             middle: {
-                MiddleTextIcon(text: "monero.account".localized)
+                MiddleTextIcon(text: String(localized: "monero.account", bundle: .module))
             },
             right: {
                 RightTextIcon(text: viewModel.activeAccountTitle, icon: "arrow_b_right")

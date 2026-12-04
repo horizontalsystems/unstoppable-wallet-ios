@@ -17,13 +17,13 @@ struct MoneroNetworkView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 32) {
-                            ThemeText("monero_network.description".localized, style: .subhead)
+                            ThemeText(String(localized: "monero_network.description", bundle: .module), style: .subhead)
                                 .padding(.horizontal, 16)
 
                             ListSection {
                                 Cell(
                                     middle: {
-                                        MultiText(title: "monero_network.auto_select".localized, subtitle: "monero_network.auto_select.description".localized)
+                                        MultiText(title: String(localized: "monero_network.auto_select", bundle: .module), subtitle: String(localized: "monero_network.auto_select.description", bundle: .module))
                                     },
                                     right: {
                                         ThemeToggle(isOn: $viewModel.autoSelectEnabled)
@@ -39,7 +39,7 @@ struct MoneroNetworkView: View {
 
                             if !viewModel.customItems.isEmpty {
                                 VStack(spacing: 0) {
-                                    ThemeText("monero_network.added".localized, style: .subheadSB, colorStyle: .secondary)
+                                    ThemeText(String(localized: "monero_network.added", bundle: .module), style: .subheadSB, colorStyle: .secondary)
                                         .padding(.horizontal, 16)
                                         .padding(.bottom, 12)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,7 +66,7 @@ struct MoneroNetworkView: View {
                                         ThemeImage("plus", size: 24)
                                     },
                                     middle: {
-                                        ThemeText("monero_network.add_new".localized, style: .body)
+                                        ThemeText(String(localized: "monero_network.add_new", bundle: .module), style: .body)
                                     },
                                     action: {
                                         Coordinator.shared.present { isPresented in
@@ -142,7 +142,7 @@ struct MoneroNetworkView: View {
         case .loading:
             LoaderIcon(size: .iconSize20)
         case .unreachable:
-            Text("monero_network.unreachable".localized).font(.themeSubhead2).foregroundColor(.themeLucian)
+            Text(String(localized: "monero_network.unreachable", bundle: .module)).font(.themeSubhead2).foregroundColor(.themeLucian)
         case let .reachable(text, level):
             switch level {
             case .good: Text(text).font(.themeSubhead2).foregroundColor(.themeRemus)
@@ -166,14 +166,14 @@ struct MoneroNetworkNodeSettingsView: View {
     var body: some View {
         ThemeView(style: .list) {
             VStack(spacing: 0) {
-                BSModule.view(for: .title(title: "monero_network.settings.title".localized))
+                BSModule.view(for: .title(title: String(localized: "monero_network.settings.title", bundle: .module)))
 
-                BSModule.view(for: .text(text: "monero_network.settings.description".localized))
+                BSModule.view(for: .text(text: String(localized: "monero_network.settings.description", bundle: .module)))
 
                 ListSection {
                     Cell(
                         middle: {
-                            MultiText(title: "monero_network.settings.trust".localized, subtitle: name)
+                            MultiText(title: String(localized: "monero_network.settings.trust", bundle: .module), subtitle: name)
                         },
                         right: {
                             ThemeToggle(isOn: $isTrusted)

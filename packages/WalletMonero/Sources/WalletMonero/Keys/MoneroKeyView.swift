@@ -20,13 +20,13 @@ struct MoneroKeyView: View {
                 ListSection {
                     Cell(
                         middle: {
-                            ThemeText("monero.key_types".localized, style: .body)
+                            ThemeText(String(localized: "monero.key_types", bundle: .module), style: .body)
                         },
                         right: {
                             DropdownButton(text: viewModel.keyType.title, mode: .transparent) {
                                 Coordinator.shared.present(type: .alert) { isPresented in
                                     OptionAlertView(
-                                        title: "monero.key_types".localized,
+                                        title: String(localized: "monero.key_types", bundle: .module),
                                         viewItems: viewModel.keyTypeViewItems,
                                         onSelect: { index in
                                             viewModel.onSelectKeyType(index: index)
@@ -48,7 +48,7 @@ struct MoneroKeyView: View {
                     KeyCardView(
                         text: viewModel.key,
                         hidden: viewModel.showingPrivateKeys && viewModel.hidden,
-                        hint: "monero_private_key.tap_to_show".localized,
+                        hint: String(localized: "monero_private_key.tap_to_show", bundle: .module),
                         alignment: .center,
                         onTap: viewModel.showingPrivateKeys ? { viewModel.toggleHidden() } : nil
                     )

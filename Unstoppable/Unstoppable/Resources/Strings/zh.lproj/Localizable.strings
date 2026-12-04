@@ -238,10 +238,6 @@
 
 // Monero Key
 
-"monero_public_key.title" = "Monero 公钥";
-"monero_private_key.title" = "Monero 私钥";
-"monero_private_key.tap_to_show" = "点击显示私钥";
-"monero.key_types" = "类型";
 
 // Extended Key
 
@@ -429,8 +425,6 @@
 "receive_used_addresses.external" = "接收地址";
 "receive_used_addresses.change" = "找零地址";
 
-"deposit.subaddresses.title" = "子地址";
-"deposit.subaddresses.description" = "使用子地址来管理一个钱包中的多个独特地址——更容易组织起来，对您的隐私更安全。";
 "deposit.subaddresses.transactions_count" = "交易：%@";
 
 "deposit.warning" = "仅支持与网络兼容的代币，其他将会丧失。";
@@ -1521,7 +1515,6 @@
 "tx_info.recipient_hash" = "收款人";
 "tx_info.raw_transaction" = "原始交易";
 "tx_info.memo" = "备忘录";
-"tx_info.tx_secret_key" = "交易密钥";
 "tx_info.service" = "服务";
 "tx_info.view_on" = "查看于%@";
 "tx_info.you_pay" = "您支付";
@@ -2159,8 +2152,6 @@
 "public_keys.tron_address.description" = "允许以只读方式监控在 TRON 区块链上持有资产的钱包。";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "允许只读监视持有比特币和其他基于 UTXO 的加密钱包(即Liteco、 比特币现金、 破折号等)。";
-"public_keys.monero_public_key" = "Monero 公钥";
-"public_keys.monero_public_key.description" = "允许只读监控持有 Monero (XMR) 资产的钱包，但不授予支出权限。";
 "public_keys.zcash_viewing_key" = "Zcash 查看密钥";
 "public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK)。可显示 Zcash 钱包的余额和所有交易，但无法花费资金。";
 
@@ -2175,8 +2166,6 @@
 "private_keys.bip32_root_key.description" = "钱包的主私钥。可完全控制所有派生账户和资产。";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";
 "private_keys.account_extended_private_key.description" = "授予对本钱包中比特币及其他基于 UTXO 的资产（如莱特币、比特币现金、达世币）的完全控制权。";
-"private_keys.monero_private_key" = "Monero 私钥";
-"private_keys.monero_private_key.description" = "可完全控制本钱包中的 Monero (XMR) 资产并进行支出。";
 
 // Manage Account -> EVM Address
 
@@ -2215,33 +2204,9 @@
 
 // Monero Node
 
-"monero_network.node" = "节点";
-"monero_network.added" = "已添加";
-"monero_network.add_new" = "添加新的";
-"monero_network.description" = "选择 Unstoppable 应用用于同步钱包的节点。";
-"monero_network.auto_select" = "自动选择节点";
-"monero_network.auto_select.description" = "连接到最快的最新节点";
-"monero_network.unreachable" = "无法连接";
-"add_monero_node.error.port_required" = "URL 必须包含端口";
-"monero.account" = "账户";
-"monero.accounts.title" = "账户";
-"monero.accounts.description" = "账户是同一个门罗币钱包中的独立分区。显示的余额、地址和交易属于当前活跃账户。在账户之间转移资金需要进行链上交易。";
-"monero.accounts.new" = "新建账户";
-"monero.accounts.rename" = "重命名";
-"monero.accounts.name_placeholder" = "名称（可选）";
-"monero_network.settings.title" = "节点偏好设置";
-"monero_network.settings.description" = "受信节点 – 启用后，钱包将信任所选节点并接受其数据，无需额外验证。\n\n开启 → 交易在广播后立即显示为待处理（同步更快，但隐私性较低且更依赖节点）。\n\n关闭 → 交易仅在网络确认后才会显示（速度较慢，但更安全、更私密）。";
-"monero_network.settings.trust" = "信任";
 
 // Add RPC Source
 
-"add_monero_node.title" = "添加节点";
-"add_monero_node.name" = "名称";
-"add_monero_node.node_url" = "节点 URL";
-"add_monero_node.login" = "登录";
-"add_monero_node.password" = "密码";
-"add_monero_node.warning.url_exists" = "已存在相同 URL 的节点";
-"add_monero_node.error.invalid_url" = "输入的 URL 无效。有效的 URL 必须使用 https 协议";
 
 "zcash_network.node" = "服务器";
 "zcash_network.added" = "已添加";
@@ -2333,11 +2298,8 @@
 "watch_address.choose_blockchains" = "选择区块链";
 "watch_address.choose_coins" = "选择币种";
 "watch_address.view_key.placeholder" = "私有查看密钥";
-"watch_address.view_key.error.required" = "要监控 Monero 钱包，需要提供私有查看密钥。";
-"watch_address.view_key.error.invalid" = "查看密钥无效";
 "watch_address.birthday_height.placeholder" = "恢复高度 (0000000)";
 "watch_address.birthday_height.error.invalid" = "恢复高度无效";
-"watch_address.monero_warning.description" = "Monero 观察钱包仅显示接收的交易，显示的余额可能不准确。";
 
 // Subscription Info
 
@@ -2484,11 +2446,6 @@
 
 // Monero
 
-"monero.priority" = "发送优先级";
-"monero.priority.default" = "自动";
-"monero.priority.low" = "低";
-"monero.priority.medium" = "中";
-"monero.priority.high" = "高";
 
 // MEV Protection
 

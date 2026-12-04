@@ -498,13 +498,13 @@ extension MoneroKit.SendPriority {
     var description: String {
         switch self {
         case .default:
-            return "monero.priority.default".localized()
+            return String(localized: "monero.priority.default", bundle: .module)
         case .low:
-            return "monero.priority.low".localized()
+            return String(localized: "monero.priority.low", bundle: .module)
         case .medium:
-            return "monero.priority.medium".localized()
+            return String(localized: "monero.priority.medium", bundle: .module)
         case .high:
-            return "monero.priority.high".localized()
+            return String(localized: "monero.priority.high", bundle: .module)
         }
     }
 

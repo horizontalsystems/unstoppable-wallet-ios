@@ -22,7 +22,7 @@ struct AddMoneroNodeView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ListSectionHeader(text: "add_monero_node.node_url".localized)
+                            ListSectionHeader(text: String(localized: "add_monero_node.node_url", bundle: .module))
 
                             ThemeInput(
                                 caution: viewModel.urlCautionState,
@@ -43,7 +43,7 @@ struct AddMoneroNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: "add_monero_node.node_url".localized,
+                                    placeholder: String(localized: "add_monero_node.node_url", bundle: .module),
                                     text: $viewModel.url
                                 )
                                 .textInputAutocapitalization(.never)
@@ -53,7 +53,7 @@ struct AddMoneroNodeView: View {
                                 .accessibilityIdentifier(TestTags.moneroNodeUrlInput)
                             }
 
-                            ListSectionHeader(text: "add_monero_node.login".localized)
+                            ListSectionHeader(text: String(localized: "add_monero_node.login", bundle: .module))
                                 .padding(.top, .margin24)
 
                             ThemeInput(
@@ -71,7 +71,7 @@ struct AddMoneroNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: "add_monero_node.login".localized,
+                                    placeholder: String(localized: "add_monero_node.login", bundle: .module),
                                     text: $viewModel.login
                                 )
                                 .textInputAutocapitalization(.never)
@@ -80,7 +80,7 @@ struct AddMoneroNodeView: View {
                                 .accessibilityIdentifier(TestTags.moneroNodeLoginInput)
                             }
 
-                            ListSectionHeader(text: "add_monero_node.password".localized)
+                            ListSectionHeader(text: String(localized: "add_monero_node.password", bundle: .module))
                                 .padding(.top, .margin32)
 
                             ThemeInput(
@@ -98,7 +98,7 @@ struct AddMoneroNodeView: View {
                                 ) + [.secureToggle($passwordSecureLock, identifier: TestTags.moneroNodePasswordEye)]
                             ) {
                                 InputTextView(
-                                    placeholder: "add_monero_node.password".localized,
+                                    placeholder: String(localized: "add_monero_node.password", bundle: .module),
                                     text: $viewModel.password
                                 )
                                 .secure($passwordSecureLock, identifier: TestTags.moneroNodePasswordInput, isFocused: $passwordFocused)
@@ -116,7 +116,7 @@ struct AddMoneroNodeView: View {
                     }
                 }
             }
-            .navigationTitle("add_monero_node.title".localized)
+            .navigationTitle(String(localized: "add_monero_node.title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

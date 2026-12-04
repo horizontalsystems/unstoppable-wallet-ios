@@ -238,10 +238,6 @@
 
 // Monero Key
 
-"monero_public_key.title" = "Monero Genel Anahtarları";
-"monero_private_key.title" = "Monero Özel Anahtarları";
-"monero_private_key.tap_to_show" = "Özel anahtarı göstermek için dokunun";
-"monero.key_types" = "Tür";
 
 // Extended Key
 
@@ -429,8 +425,6 @@
 "receive_used_addresses.external" = "Alıcının adresi";
 "receive_used_addresses.change" = "Değişiklik Adresleri";
 
-"deposit.subaddresses.title" = "Alt adresler";
-"deposit.subaddresses.description" = "Tek bir cüzdanda birden fazla benzersiz adresi yönetmek için alt adresleri kullanın – düzenlemeyi kolaylaştırır, gizliliğinizi daha güvenli hale getirir.";
 "deposit.subaddresses.transactions_count" = "İşlemler: %@";
 
 "deposit.warning" = "Sadece ağ uyumlu jetonlar. Diğerleri kaybedilecek.";
@@ -1521,7 +1515,6 @@
 "tx_info.recipient_hash" = "Alıcı";
 "tx_info.raw_transaction" = "Ham işlem";
 "tx_info.memo" = "Not";
-"tx_info.tx_secret_key" = "Tx Secret Key";
 "tx_info.service" = "Hizmet";
 "tx_info.view_on" = "%@ ile görüntüle";
 "tx_info.you_pay" = "Ödediğiniz";
@@ -2159,8 +2152,6 @@
 "public_keys.tron_address.description" = "TRON blok zincirinde varlık tutan cüzdanların salt okunur izlenmesine olanak tanır.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "Bitcoin ve diğer UTXO tabanlı kriptoları (örneğin Litecoin, Bitcoin Cash, Dash vb.) tutan cüzdanların salt okunur olarak izlenmesine izin verir.";
-"public_keys.monero_public_key" = "Monero Genel Anahtarları";
-"public_keys.monero_public_key.description" = "Monero (XMR) varlıkları içeren cüzdanların yalnızca okuma modunda izlenmesine izin verir; harcama erişimi sağlamaz.";
 "public_keys.zcash_viewing_key" = "Zcash Görüntüleme Anahtarı";
 "public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Zcash cüzdanının bakiyesini ve tüm işlemlerini gösterir, ancak harcama yapamaz.";
 
@@ -2175,8 +2166,6 @@
 "private_keys.bip32_root_key.description" = "Cüzdanın ana özel anahtarı. Türev tüm hesaplar ve varlıklar üzerinde tam kontrol sağlar.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";
 "private_keys.account_extended_private_key.description" = "Bu cüzdan, Bitcoin ve diğer UTXO tabanlı varlıklar (örn. Litecoin, Bitcoin Cash, Dash) üzerinde tam kontrol sağlar.";
-"private_keys.monero_private_key" = "Monero Özel Anahtarları";
-"private_keys.monero_private_key.description" = "Bu cüzdan, Monero (XMR) varlıkları üzerinde tam kontrol sağlar; fon harcama yetkisi dâhil.";
 
 // Manage Account -> EVM Address
 
@@ -2215,33 +2204,9 @@
 
 // Monero Node
 
-"monero_network.node" = "Node";
-"monero_network.added" = "Eklendi";
-"monero_network.add_new" = "Yeni ekle";
-"monero_network.description" = "Unstoppable uygulamasının cüzdan(lar)ı senkronize etmek için kullanacağı node’u seçin.";
-"monero_network.auto_select" = "Düğümü Otomatik Seç";
-"monero_network.auto_select.description" = "En hızlı ve güncel düğüme bağlan";
-"monero_network.unreachable" = "Ulaşılamıyor";
-"add_monero_node.error.port_required" = "URL bir port içermelidir";
-"monero.account" = "Hesap";
-"monero.accounts.title" = "Hesaplar";
-"monero.accounts.description" = "Hesaplar, aynı Monero cüzdanı içindeki ayrı bölümlerdir. Gösterilen bakiyeler, adresler ve işlemler aktif hesaba aittir. Hesaplar arasında fon taşımak zincir üstü bir işlem gerektirir.";
-"monero.accounts.new" = "Yeni Hesap";
-"monero.accounts.rename" = "Yeniden Adlandır";
-"monero.accounts.name_placeholder" = "Ad (isteğe bağlı)";
-"monero_network.settings.title" = "Node Tercihleri";
-"monero_network.settings.description" = "Güvenilir düğüm – Etkinleştirildiğinde, cüzdan seçilen düğüme güvenir ve verilerini ek doğrulama olmadan kabul eder. \n\nAçık → İşlemler yayınlandıktan hemen sonra Beklemede olarak görünür (daha hızlı senkronizasyon, ancak daha düşük gizlilik ve düğüme daha fazla bağımlılık).\n\nKapalı → İşlemler yalnızca ağ onaylarından sonra görünür (daha yavaş, ancak daha güvenli ve daha gizli).";
-"monero_network.settings.trust" = "Güven";
 
 // Add RPC Source
 
-"add_monero_node.title" = "Node Ekle";
-"add_monero_node.name" = "İsim";
-"add_monero_node.node_url" = "Node URL’si";
-"add_monero_node.login" = "Giriş";
-"add_monero_node.password" = "Şifre";
-"add_monero_node.warning.url_exists" = "Bu URL’ye sahip bir node zaten mevcut";
-"add_monero_node.error.invalid_url" = "Girilen URL geçersiz. Geçerli bir URL, https şemasına sahip olmalıdır";
 
 "zcash_network.node" = "Sunucu";
 "zcash_network.added" = "Eklendi";
@@ -2333,11 +2298,8 @@
 "watch_address.choose_blockchains" = "Blok zincirlerini seç";
 "watch_address.choose_coins" = "Coinleri seç";
 "watch_address.view_key.placeholder" = "Özel Görüntüleme Anahtarı";
-"watch_address.view_key.error.required" = "Monero cüzdanlarını görüntülemek için Özel Görüntüleme Anahtarı gereklidir.";
-"watch_address.view_key.error.invalid" = "Geçersiz Görüntüleme Anahtarı";
 "watch_address.birthday_height.placeholder" = "Kurtarma Blok Yüksekliği (0000000)";
 "watch_address.birthday_height.error.invalid" = "Geçersiz Kurtarma Blok Yüksekliği";
-"watch_address.monero_warning.description" = "Monero yalnızca-izleme cüzdanı yalnızca gelen işlemleri gösterir. Görüntülenen bakiye doğru olmayabilir.";
 
 // Subscription Info
 
@@ -2484,11 +2446,6 @@
 
 // Monero
 
-"monero.priority" = "Gönderim Önceliği";
-"monero.priority.default" = "Oto";
-"monero.priority.low" = "Düşük";
-"monero.priority.medium" = "Orta";
-"monero.priority.high" = "Yüksek";
 
 // MEV Protection
 

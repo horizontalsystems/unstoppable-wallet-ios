@@ -23,7 +23,7 @@ extension MoneroPlugin: TransactionPresentationCapability {
                 // not consulted, as `spamAddresses` is set
                 signedByAccount: true,
                 notProcessed: false,
-                copyableFields: record.txSecretKey.map { [TransactionSummary.Field(title: "tx_info.tx_secret_key".localized, value: $0)] } ?? [],
+                copyableFields: record.txSecretKey.map { [TransactionSummary.Field(title: String(localized: "tx_info.tx_secret_key", bundle: .module), value: $0)] } ?? [],
                 spamAddresses: TransactionSummary.SpamAddresses(outgoing: nil, counterparties: [])
             )
 

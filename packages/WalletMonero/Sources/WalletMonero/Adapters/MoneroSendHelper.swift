@@ -48,7 +48,7 @@ class MoneroSendHelper {
         if priority != .default {
             fields.append(contentsOf: [
                 .levelValue(
-                    title: "monero.priority".localized,
+                    title: String(localized: "monero.priority", bundle: .module),
                     value: priority.description,
                     level: priority.level
                 ),

@@ -238,10 +238,6 @@
 
 // Monero Key
 
-"monero_public_key.title" = "Публичные ключи Monero";
-"monero_private_key.title" = "Приватные ключи Monero";
-"monero_private_key.tap_to_show" = "Нажмите, чтобы показать приватный ключ";
-"monero.key_types" = "Тип";
 
 // Extended Key
 
@@ -429,8 +425,6 @@
 "receive_used_addresses.external" = "Адреса для получения";
 "receive_used_addresses.change" = "Адрес-сдача";
 
-"deposit.subaddresses.title" = "Субадреса";
-"deposit.subaddresses.description" = "Используйте субадреса, чтобы управлять несколькими уникальными адресами в одном кошельке - это удобнее и надёжнее для вашей конфиденциальности.";
 "deposit.subaddresses.transactions_count" = "Транзакций: %@";
 
 "deposit.warning" = "Только совместимые с сетью токены. Другие будут потеряны.";
@@ -1521,7 +1515,6 @@
 "tx_info.recipient_hash" = "Получатель";
 "tx_info.raw_transaction" = "Неподтвержденная транзакция";
 "tx_info.memo" = "Мемо";
-"tx_info.tx_secret_key" = "Секретный ключ транзакции";
 "tx_info.service" = "Сервис";
 "tx_info.view_on" = "Просмотреть на %@";
 "tx_info.you_pay" = "Вы платите";
@@ -2159,8 +2152,6 @@
 "public_keys.tron_address.description" = "Позволяет отслеживать в режиме только для чтения кошельки с активами в блокчейне TRON.";
 "public_keys.account_extended_public_key" = "Расширенный публичный ключ аккаунта";
 "public_keys.account_extended_public_key.description" = "Позволяет осуществлять мониторинг кошельков, содержащих Bitcoin и другие криптовалюты на основе UTXO (например, Litecoin, Bitcoin Cash, Dash и т.д.), только для чтения.";
-"public_keys.monero_public_key" = "Публичные ключи Monero";
-"public_keys.monero_public_key.description" = "Позволяет в режиме «только для чтения» отслеживать кошельки с активами Monero (XMR), без возможности их тратить.";
 "public_keys.zcash_viewing_key" = "Ключ просмотра Zcash";
 "public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Показывает баланс и все транзакции кошелька Zcash, но не позволяет тратить средства.";
 
@@ -2175,8 +2166,6 @@
 "private_keys.bip32_root_key.description" = "Мастер-ключ кошелька. Предоставляет полный контроль над всеми производными аккаунтами и активами.";
 "private_keys.account_extended_private_key" = "Расширенный приватный ключ аккаунта";
 "private_keys.account_extended_private_key.description" = "Предоставляет полный контроль над Bitcoin и другими активами на основе UTXO (например, Litecoin, Bitcoin Cash, Dash) в данном кошельке.";
-"private_keys.monero_private_key" = "Приватные ключи Monero";
-"private_keys.monero_private_key.description" = "Предоставляет полный контроль над активами Monero (XMR) в данном кошельке, включая возможность тратить средства.";
 
 // Manage Account -> EVM Address
 
@@ -2215,33 +2204,9 @@
 
 // Monero Node
 
-"monero_network.node" = "Узел";
-"monero_network.added" = "Добавлен";
-"monero_network.add_new" = "Добавить новый";
-"monero_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
-"monero_network.auto_select" = "Автоматический выбор ноды";
-"monero_network.auto_select.description" = "Подключиться к самой быстрой актуальной ноде";
-"monero_network.unreachable" = "Недоступен";
-"add_monero_node.error.port_required" = "URL должен содержать порт";
-"monero.account" = "Аккаунт";
-"monero.accounts.title" = "Аккаунты";
-"monero.accounts.description" = "Аккаунты — это отдельные разделы внутри одного кошелька Monero. Отображаемые балансы, адреса и транзакции принадлежат активному аккаунту. Перевод средств между аккаунтами требует ончейн-транзакции.";
-"monero.accounts.new" = "Новый аккаунт";
-"monero.accounts.rename" = "Переименовать";
-"monero.accounts.name_placeholder" = "Имя (необязательно)";
-"monero_network.settings.title" = "Настройки узла";
-"monero_network.settings.description" = "Доверенная нода – При включении кошелёк доверяет выбранной ноде и принимает её данные без дополнительной проверки. \n\nВкл → Транзакции отображаются как ожидающие сразу после отправки (более быстрая синхронизация, но меньшая конфиденциальность и большая зависимость от ноды).\n\nВыкл → Транзакции отображаются только после подтверждений сети (медленнее, но безопаснее и конфиденциальнее).";
-"monero_network.settings.trust" = "Доверять узлу";
 
 // Add RPC Source
 
-"add_monero_node.title" = "Добавить ноду";
-"add_monero_node.name" = "Название";
-"add_monero_node.node_url" = "URL ноды";
-"add_monero_node.login" = "Логин";
-"add_monero_node.password" = "Пароль";
-"add_monero_node.warning.url_exists" = "Нода с таким URL уже существует";
-"add_monero_node.error.invalid_url" = "Введённый URL недействителен. Корректный URL должен использовать схему https";
 
 "zcash_network.node" = "Сервер";
 "zcash_network.added" = "Добавлен";
@@ -2333,11 +2298,8 @@
 "watch_address.choose_blockchains" = "Выбрать блокчейны";
 "watch_address.choose_coins" = "Выбрать монеты";
 "watch_address.view_key.placeholder" = "Приватный ключ просмотра";
-"watch_address.view_key.error.required" = "Для просмотра кошельков Monero требуется приватный ключ просмотра.";
-"watch_address.view_key.error.invalid" = "Недействительный ключ просмотра";
 "watch_address.birthday_height.placeholder" = "Высота восстановления (0000000)";
 "watch_address.birthday_height.error.invalid" = "Недействительная высота восстановления";
-"watch_address.monero_warning.description" = "Кошелёк Monero в режиме «только для просмотра» отображает только входящие транзакции. Отображаемый баланс может быть неточным.";
 
 // Subscription Info
 
@@ -2484,11 +2446,6 @@
 
 // Monero
 
-"monero.priority" = "Приоритет отправки";
-"monero.priority.default" = "По умолчанию";
-"monero.priority.low" = "Медленно";
-"monero.priority.medium" = "Средняя";
-"monero.priority.high" = "Быстро";
 
 // MEV Protection
 

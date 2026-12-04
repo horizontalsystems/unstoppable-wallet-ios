@@ -56,8 +56,8 @@ extension MoneroPlugin: AccountCapability {
 
         return [
             KeyScreenItem(
-                title: "private_keys.monero_private_key".localized,
-                description: "private_keys.monero_private_key.description".localized,
+                title: String(localized: "private_keys.monero_private_key", bundle: .module),
+                description: String(localized: "private_keys.monero_private_key.description", bundle: .module),
                 statPage: .moneroPrivateKeys,
                 testTag: TestTags.privateKeysMoneroPrivateKey,
                 placement: .end,
@@ -75,8 +75,8 @@ extension MoneroPlugin: AccountCapability {
 
         return [
             KeyScreenItem(
-                title: "public_keys.monero_public_key".localized,
-                description: "public_keys.monero_public_key.description".localized,
+                title: String(localized: "public_keys.monero_public_key", bundle: .module),
+                description: String(localized: "public_keys.monero_public_key.description", bundle: .module),
                 // logged by the screen itself, on page `.privateKeys` (parity with the UIKit screen)
                 statPage: nil,
                 testTag: TestTags.publicKeysMoneroPublicKey,

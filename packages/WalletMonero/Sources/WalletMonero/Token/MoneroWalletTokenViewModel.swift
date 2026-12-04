@@ -47,7 +47,7 @@ class MoneroWalletTokenViewModel: ObservableObject {
         if let account = adapter.accounts.first(where: { $0.index == index }), let label = account.label, !label.isEmpty {
             activeAccountTitle = "\(index). \(label)"
         } else {
-            activeAccountTitle = "\(index). " + "monero.account".localized
+            activeAccountTitle = "\(index). " + String(localized: "monero.account", bundle: .module)
         }
     }
 }

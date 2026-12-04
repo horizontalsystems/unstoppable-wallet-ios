@@ -29,15 +29,15 @@ struct MoneroReceiveAddressView: View {
                 NavigationLink(destination: {
                     UsedAddressesView(
                         coinName: viewModel.coinName,
-                        title: "deposit.subaddresses.title".localized,
-                        description: "deposit.subaddresses.description".localized,
+                        title: String(localized: "deposit.subaddresses.title", bundle: .module),
+                        description: String(localized: "deposit.subaddresses.description", bundle: .module),
                         hasChangeAddresses: false,
                         usedAddresses: [.external: subAddresses],
                         onDismiss: onDismiss ?? { presentationMode.wrappedValue.dismiss() }
                     )
                 }) {
                     Cell(
-                        middle: { ThemeText("deposit.subaddresses.title".localized, style: .subhead) },
+                        middle: { ThemeText(String(localized: "deposit.subaddresses.title", bundle: .module), style: .subhead) },
                         right: { Image.disclosureIcon }
                     )
                 }

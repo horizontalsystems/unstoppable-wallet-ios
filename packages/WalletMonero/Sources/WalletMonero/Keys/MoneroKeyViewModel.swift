@@ -34,7 +34,7 @@ class MoneroKeyViewModel: ObservableObject {
     }
 
     var title: String {
-        showingPrivateKeys ? "monero_private_key.title".localized : "monero_public_key.title".localized
+        showingPrivateKeys ? String(localized: "monero_private_key.title", bundle: .module) : String(localized: "monero_public_key.title", bundle: .module)
     }
 
     var statPage: StatPage {

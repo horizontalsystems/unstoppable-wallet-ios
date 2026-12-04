@@ -25,19 +25,19 @@ struct MoneroAccountsView: View {
                             }
                         }
 
-                        ThemeText("monero.accounts.description".localized, style: .subhead)
+                        ThemeText(String(localized: "monero.accounts.description", bundle: .module), style: .subhead)
                             .padding(.horizontal, 16)
                             .padding(.top, 12)
                     }
                     .padding(EdgeInsets(top: 12, leading: 16, bottom: 32, trailing: 16))
                 }
             }
-            .navigationTitle("monero.accounts.title".localized)
+            .navigationTitle(String(localized: "monero.accounts.title", bundle: .module))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: {
                         presentNameSheet(
-                            title: "monero.accounts.new".localized,
+                            title: String(localized: "monero.accounts.new", bundle: .module),
                             buttonTitle: "button.create".localized,
                             initialName: "",
                             requireName: false
@@ -94,7 +94,7 @@ struct MoneroAccountsView: View {
 
             IconButton(icon: "pen", style: .secondary, size: .small) {
                 presentNameSheet(
-                    title: "monero.accounts.rename".localized,
+                    title: String(localized: "monero.accounts.rename", bundle: .module),
                     buttonTitle: "button.save".localized,
                     initialName: item.label ?? "",
                     requireName: true
@@ -133,7 +133,7 @@ struct MoneroAccountNameSheet: View {
                 BSModule.view(for: .title(title: title))
 
                 ThemeInput {
-                    InputTextView(placeholder: "monero.accounts.name_placeholder".localized, text: $name)
+                    InputTextView(placeholder: String(localized: "monero.accounts.name_placeholder", bundle: .module), text: $name)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier(TestTags.moneroAccountNameInput)
                         .onChange(of: name) { _, newValue in
@@ -186,7 +186,7 @@ class MoneroAccountsViewModel: ObservableObject {
             if let label = account.label, !label.isEmpty {
                 title = "\(account.index). \(label)"
             } else {
-                title = "\(account.index). " + "monero.account".localized
+                title = "\(account.index). " + String(localized: "monero.account", bundle: .module)
             }
 
             let unlocked = Decimal(account.balance.unlocked) / pow(10, token.decimals)

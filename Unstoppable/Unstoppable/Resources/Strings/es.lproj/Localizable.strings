@@ -238,10 +238,6 @@
 
 // Monero Key
 
-"monero_public_key.title" = "Claves públicas de Monero";
-"monero_private_key.title" = "Claves privadas de Monero";
-"monero_private_key.tap_to_show" = "Toca para mostrar la clave privada";
-"monero.key_types" = "Tipo";
 
 // Extended Key
 
@@ -429,8 +425,6 @@
 "receive_used_addresses.external" = "Direcciones para recibir";
 "receive_used_addresses.change" = "Cambiar direcciones";
 
-"deposit.subaddresses.title" = "Subdirecciones";
-"deposit.subaddresses.description" = "Usa subdirecciones para gestionar múltiples direcciones únicas dentro de una misma wallet: más fácil de organizar y más seguro para tu privacidad.";
 "deposit.subaddresses.transactions_count" = "Transacciones: %@";
 
 "deposit.warning" = "Sólo tokens compatibles con la red. Otros se perderán.";
@@ -1521,7 +1515,6 @@
 "tx_info.recipient_hash" = "Destinatario";
 "tx_info.raw_transaction" = "Transacción sin procesar";
 "tx_info.memo" = "Memo";
-"tx_info.tx_secret_key" = "Tx Secret Key";
 "tx_info.service" = "Servicio";
 "tx_info.view_on" = "Ver en %@";
 "tx_info.you_pay" = "Usted paga";
@@ -2159,8 +2152,6 @@
 "public_keys.tron_address.description" = "Permite el monitoreo en modo de solo lectura de wallets que poseen activos en la blockchain de TRON.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "Permite el monitoreo de sólo lectura de carteras con cripto de Bitcoin y otros basados en UTXO (es decir, Litecoin, Bitcoin Cash, Dash, etc.).";
-"public_keys.monero_public_key" = "Claves públicas de Monero";
-"public_keys.monero_public_key.description" = "Permite la supervisión en modo solo lectura de wallets que contienen activos de Monero (XMR), sin conceder acceso para gastar.";
 "public_keys.zcash_viewing_key" = "Clave de visualización de Zcash";
 "public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Muestra el saldo y todas las transacciones de la billetera Zcash, pero no puede gastar fondos.";
 
@@ -2175,8 +2166,6 @@
 "private_keys.bip32_root_key.description" = "La clave privada maestra de la wallet. Confiere control total sobre todas las cuentas derivadas y sus activos.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";
 "private_keys.account_extended_private_key.description" = "Otorga control total sobre Bitcoin y otros activos basados en UTXO (por ejemplo, Litecoin, Bitcoin Cash, Dash) dentro de esta wallet.";
-"private_keys.monero_private_key" = "Claves privadas de Monero";
-"private_keys.monero_private_key.description" = "Otorga control total sobre los activos de Monero (XMR) en esta wallet, incluyendo la capacidad de gastar fondos.";
 
 // Manage Account -> EVM Address
 
@@ -2215,33 +2204,9 @@
 
 // Monero Node
 
-"monero_network.node" = "Nodo";
-"monero_network.added" = "Añadido";
-"monero_network.add_new" = "Añadir Nuevo";
-"monero_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
-"monero_network.auto_select" = "Selección automática de nodo";
-"monero_network.auto_select.description" = "Conectar al nodo más rápido y actualizado";
-"monero_network.unreachable" = "Inaccesible";
-"add_monero_node.error.port_required" = "La URL debe incluir un puerto";
-"monero.account" = "Cuenta";
-"monero.accounts.title" = "Cuentas";
-"monero.accounts.description" = "Las cuentas son compartimentos separados dentro de la misma wallet de Monero. Los saldos, direcciones y transacciones mostrados pertenecen a la cuenta activa. Mover fondos entre cuentas requiere una transacción en la cadena.";
-"monero.accounts.new" = "Nueva cuenta";
-"monero.accounts.rename" = "Renombrar";
-"monero.accounts.name_placeholder" = "Nombre (opcional)";
-"monero_network.settings.title" = "Preferencias de nodo";
-"monero_network.settings.description" = "Nodo de confianza – Cuando está habilitado, la wallet confía en el nodo seleccionado y acepta sus datos sin verificación adicional. \n\nActivado → Las transacciones aparecen como pendientes inmediatamente después de la transmisión (sincronización más rápida, pero menor privacidad y mayor dependencia del nodo).\n\nDesactivado → Las transacciones aparecen solo después de las confirmaciones de la red (más lento, pero más seguro y privado).";
-"monero_network.settings.trust" = "Confiar";
 
 // Add RPC Source
 
-"add_monero_node.title" = "Agregar nodo";
-"add_monero_node.name" = "Nombre";
-"add_monero_node.node_url" = "URL del nodo";
-"add_monero_node.login" = "Iniciar sesión";
-"add_monero_node.password" = "Contraseña";
-"add_monero_node.warning.url_exists" = "Ya existe un nodo con esta URL";
-"add_monero_node.error.invalid_url" = "La URL ingresada no es válida. La URL debe tener el esquema https";
 
 "zcash_network.node" = "Servidor";
 "zcash_network.added" = "Añadido";
@@ -2333,11 +2298,8 @@
 "watch_address.choose_blockchains" = "Elegir blockchains";
 "watch_address.choose_coins" = "Elegir monedas";
 "watch_address.view_key.placeholder" = "Clave de vista privada";
-"watch_address.view_key.error.required" = "Se requiere una clave de vista privada para visualizar wallets de Monero.";
-"watch_address.view_key.error.invalid" = "Clave de vista no válida";
 "watch_address.birthday_height.placeholder" = "Altura de restauración (0000000)";
 "watch_address.birthday_height.error.invalid" = "Altura de restauración no válida";
-"watch_address.monero_warning.description" = "Una wallet de solo visualización de Monero muestra únicamente las transacciones entrantes. El saldo mostrado puede ser inexacto.";
 
 // Subscription Info
 
@@ -2484,11 +2446,6 @@
 
 // Monero
 
-"monero.priority" = "Prioridad de envío";
-"monero.priority.default" = "Auto";
-"monero.priority.low" = "Lento";
-"monero.priority.medium" = "Medio";
-"monero.priority.high" = "Rápido";
 
 // MEV Protection
 

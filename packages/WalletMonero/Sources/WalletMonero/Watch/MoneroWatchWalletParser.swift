@@ -8,7 +8,7 @@ class MoneroWatchWalletParser {
         let viewKeyError: String?
         if viewKey.isEmpty {
             if forceRequiredFields {
-                viewKeyError = "watch_address.view_key.error.required".localized
+                viewKeyError = String(localized: "watch_address.view_key.error.required", bundle: .module)
             } else {
                 viewKeyError = nil
             }
@@ -24,7 +24,7 @@ class MoneroWatchWalletParser {
                 validViewKey = viewKey
                 viewKeyError = nil
             } else {
-                viewKeyError = "watch_address.view_key.error.invalid".localized
+                viewKeyError = String(localized: "watch_address.view_key.error.invalid", bundle: .module)
             }
         }
 

@@ -36,20 +36,20 @@ final class AddMoneroNodeViewModel: ObservableObject {
         do {
             parsedUrl = try MoneroNodeUrlValidator.validate(urlString: url)
         } catch MoneroNodeUrlValidator.ValidationError.portRequired {
-            urlCautionState = .caution(Caution(text: "add_monero_node.error.port_required".localized, type: .error))
+            urlCautionState = .caution(Caution(text: String(localized: "add_monero_node.error.port_required", bundle: .module), type: .error))
             return
         } catch {
-            urlCautionState = .caution(Caution(text: "add_monero_node.error.invalid_url".localized, type: .error))
+            urlCautionState = .caution(Caution(text: String(localized: "add_monero_node.error.invalid_url", bundle: .module), type: .error))
             return
         }
 
         guard let newCanonical = MoneroNodeUrlValidator.canonical(url: parsedUrl) else {
-            urlCautionState = .caution(Caution(text: "add_monero_node.error.invalid_url".localized, type: .error))
+            urlCautionState = .caution(Caution(text: String(localized: "add_monero_node.error.invalid_url", bundle: .module), type: .error))
             return
         }
 
         guard !moneroNodeManager.allNodes(blockchainType: blockchainType).contains(where: { MoneroNodeUrlValidator.canonical(url: $0.node.url) == newCanonical }) else {
-            urlCautionState = .caution(Caution(text: "add_monero_node.warning.url_exists".localized, type: .warning))
+            urlCautionState = .caution(Caution(text: String(localized: "add_monero_node.warning.url_exists", bundle: .module), type: .warning))
             return
         }
 
