@@ -59,6 +59,10 @@ struct BalanceErrorBottomView: View {
                         Coordinator.shared.present { isPresented in
                             ThorChainNetworkView(blockchain: blockchain, isPresented: isPresented)
                         }
+                    case let .plugin(destination):
+                        Coordinator.shared.present { isPresented in
+                            destination(isPresented)
+                        }
                     }
                 }
             )

@@ -71,6 +71,10 @@ public enum RestoreSettingType: String {
     case nearAccountId = "near_account_id"
 
     func createdAccountValue(blockchainType: BlockchainType) -> String? {
+        if let value = Core.instance?.registry.restoreSettingsCapability(for: blockchainType)?.createdAccountValue(type: self, blockchainType: blockchainType) {
+            return value
+        }
+
         switch self {
         case .birthdayHeight:
             switch blockchainType {

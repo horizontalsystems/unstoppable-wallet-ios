@@ -75,9 +75,9 @@ class OutputTransactionFactory {
 
         switch summary.kind {
         case let .send(_, to, sentToSelf, _): return sentToSelf ? [] : [to]
-        case let .outgoingTransfer(_, to, sentToSelf): return sentToSelf ? [] : (to.map { [$0] } ?? [])
+        case let .outgoingTransfer(_, to, sentToSelf), let .paymentSent(_, to, sentToSelf, _): return sentToSelf ? [] : (to.map { [$0] } ?? [])
         case let .contractCall(_, _, _, outgoing): return outgoing.map(\.address)
-        case .receive, .incomingTransfer: return []
+        case .receive, .incomingTransfer, .paymentReceived: return []
         // no counterparty paid: nothing for the cache, and the record is scored like any other
         case .trustLine, .unsupported, .swap, .unknown, .accountCreation, .trustLimit, .settledSwap, .mint, .burn, .routedSwap, .contractDeploy, .valueCall: return nil
         }
@@ -91,13 +91,13 @@ class OutputTransactionFactory {
 
         switch summary.kind {
         case let .receive(_, from, _): return [from]
-        case let .incomingTransfer(_, from): return from.map { [$0] } ?? []
+        case let .incomingTransfer(_, from), let .paymentReceived(_, from, _, _): return from.map { [$0] } ?? []
         case let .contractCall(_, _, incoming, outgoing): return sentElseReceived(outgoing: filterZeroPoisoningEvents(outgoing), incoming: incoming)
         // the senders, else the recipients, each as reported
         case let .unknown(incoming, outgoing):
             let senders = incoming.compactMap(\.address)
             return senders.isEmpty ? outgoing.compactMap(\.address) : senders
-        case .send, .outgoingTransfer, .trustLine, .unsupported, .swap, .accountCreation, .trustLimit, .settledSwap, .mint, .burn, .routedSwap, .contractDeploy, .valueCall: return []
+        case .send, .outgoingTransfer, .paymentSent, .trustLine, .unsupported, .swap, .accountCreation, .trustLimit, .settledSwap, .mint, .burn, .routedSwap, .contractDeploy, .valueCall: return []
         }
     }
 

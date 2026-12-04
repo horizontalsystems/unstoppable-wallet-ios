@@ -1,9 +1,30 @@
+/// A block of the App Status screen's "Blockchains" section: a title and the kit's status, as nested key-value pairs.
+public struct StatusBlock {
+    public let title: String
+    public let statusInfo: [(String, Any)]
+
+    public init(title: String, statusInfo: [(String, Any)]) {
+        self.title = title
+        self.statusInfo = statusInfo
+    }
+}
+
 /// App lifecycle hooks of the plugin's kits.
 ///
 /// - `didEnterBackground()` and `willEnterForeground()` are called on the thread `AppManager` is called on (main).
 /// - `clear(exceptAccountIds:)` is called on a background queue from `KitCleaner`.
+/// - `statusBlocks()` is called on a background task when the App Status screen opens.
 public protocol LifecycleCapability: BlockchainPlugin {
     func didEnterBackground()
     func willEnterForeground()
     func clear(exceptAccountIds: [String]) throws
+    /// The plugin's blocks of the App Status screen, shown after those of the wallets and the EVM kits; a wallet
+    /// whose descriptor has `.appStatusVisible` already gets its adapter's block.
+    func statusBlocks() -> [StatusBlock]
+}
+
+public extension LifecycleCapability {
+    func statusBlocks() -> [StatusBlock] {
+        []
+    }
 }

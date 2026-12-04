@@ -12,12 +12,10 @@ extension PredefinedBlockchainService {
     func prepareNew(account: Account, blockchainType: BlockchainType) {
         var restoreSettings: RestoreSettings = [:]
 
-        switch blockchainType {
-        case .zcash, .monero, .zano:
-            if let birthdayHeight = RestoreSettingType.birthdayHeight.createdAccountValue(blockchainType: blockchainType) {
-                restoreSettings[.birthdayHeight] = birthdayHeight
-            }
-        default: ()
+        if blockchainType.restoreSettingTypes.contains(.birthdayHeight),
+           let birthdayHeight = RestoreSettingType.birthdayHeight.createdAccountValue(blockchainType: blockchainType)
+        {
+            restoreSettings[.birthdayHeight] = birthdayHeight
         }
 
         if !restoreSettings.isEmpty {

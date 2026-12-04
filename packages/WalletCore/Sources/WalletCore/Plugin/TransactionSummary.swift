@@ -44,6 +44,14 @@ public struct TransactionSummary {
         case contractDeploy(interfaces: [String])
         /// A call of `contract`'s `operation` with `value` attached from the account.
         case valueCall(contract: String, value: AppValue, operation: String)
+        /// A payment the account received, rendered as most chains render a receipt except that the memo and
+        /// `extraFields` follow the amount in a section of their own. `from` nil reads as "from unknown", unless `to`
+        /// (the address it arrived at, when the chain reports it) names the payment in the list; the info screen shows
+        /// `to` under the amount.
+        case paymentReceived(value: AppValue, from: String?, to: String?, memo: String?)
+        /// A payment the account sent to `to` (nil when the chain does not report it), rendered as most chains render a
+        /// send except that the sent-to-self note, the memo and `extraFields` follow the amount in a section of their own.
+        case paymentSent(value: AppValue, to: String?, sentToSelf: Bool, memo: String?)
     }
 
     /// The addresses the spam cache takes from a transaction, given by a plugin whose chain has its own rule.

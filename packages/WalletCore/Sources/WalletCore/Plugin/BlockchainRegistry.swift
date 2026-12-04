@@ -15,6 +15,7 @@ public final class BlockchainRegistry {
     let addressCapabilities: [AddressCapability]
     let walletConnectCapabilities: [WalletConnectCapability]
     let paymentCapabilities: [PaymentCapability]
+    let settingsBackupCapabilities: [SettingsBackupCapability]
 
     private let descriptorsByType: [BlockchainType: BlockchainDescriptor]
     private let pluginsByType: [BlockchainType: BlockchainPlugin]
@@ -49,6 +50,7 @@ public final class BlockchainRegistry {
         addressCapabilities = accepted.compactMap { $0 as? AddressCapability }
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
+        settingsBackupCapabilities = accepted.compactMap { $0 as? SettingsBackupCapability }
     }
 
     public func descriptor(for type: BlockchainType) -> BlockchainDescriptor? {
@@ -83,6 +85,14 @@ public final class BlockchainRegistry {
 
     func accountCapability(for type: BlockchainType) -> AccountCapability? {
         pluginsByType[type] as? AccountCapability
+    }
+
+    func restoreSettingsCapability(for type: BlockchainType) -> RestoreSettingsCapability? {
+        pluginsByType[type] as? RestoreSettingsCapability
+    }
+
+    func networkSettingsCapability(for type: BlockchainType) -> NetworkSettingsCapability? {
+        pluginsByType[type] as? NetworkSettingsCapability
     }
 
     func receiveCapability(for type: BlockchainType) -> ReceiveCapability? {

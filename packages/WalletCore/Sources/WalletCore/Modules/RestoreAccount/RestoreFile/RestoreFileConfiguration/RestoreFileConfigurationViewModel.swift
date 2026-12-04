@@ -27,7 +27,7 @@ class RestoreFileConfigurationViewModel: ObservableObject {
         self.backupName = backupName
 
         walletItems = Self.buildWalletItems(rawBackup: rawBackup)
-        dataItems = Self.buildDataItems(rawBackup: rawBackup)
+        dataItems = Self.buildDataItems(rawBackup: rawBackup, appBackupProvider: appBackupProvider)
 
         selectedWalletIds = Set(walletItems.map(\.accountId))
         selectedDataSections = Set(dataItems.map(\.section))
@@ -49,7 +49,7 @@ class RestoreFileConfigurationViewModel: ObservableObject {
         }
     }
 
-    private static func buildDataItems(rawBackup: RawFullBackup) -> [BackupModule.DataItem] {
+    private static func buildDataItems(rawBackup: RawFullBackup, appBackupProvider: AppBackupProvider) -> [BackupModule.DataItem] {
         let sections = rawBackup.sections ?? Set(BackupSection.allCases)
         var items: [BackupModule.DataItem] = []
 
@@ -74,6 +74,7 @@ class RestoreFileConfigurationViewModel: ObservableObject {
                 + rawBackup.customMoneroNodes.count
                 + rawBackup.customZanoNodes.count
                 + rawBackup.customZcashNodes.count
+                + appBackupProvider.pluginCustomNodeCount(raw: rawBackup)
             if rpcCount > 0 {
                 items.append(.init(
                     section: .customRpc,

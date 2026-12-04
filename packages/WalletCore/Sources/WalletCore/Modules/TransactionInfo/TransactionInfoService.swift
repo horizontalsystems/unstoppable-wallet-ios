@@ -49,6 +49,8 @@ class TransactionInfoService {
                     ()
                 case let .incomingTransfer(value, _), let .outgoingTransfer(value, _, _), let .accountCreation(value, _, _, _, _):
                     tokens.append(value.token)
+                case let .paymentReceived(value, _, _, _), let .paymentSent(value, _, _, _):
+                    tokens.append(value.token)
                 case let .swap(_, valueIn, valueOut):
                     tokens.append(valueIn?.token)
                     tokens.append(valueOut?.token)

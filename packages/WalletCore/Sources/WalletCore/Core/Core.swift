@@ -411,7 +411,8 @@ public class Core {
             balanceHiddenManager: balanceHiddenManager,
             contactManager: contactManager,
             priceChangeModeManager: priceChangeModeManager,
-            walletButtonHiddenManager: walletButtonHiddenManager
+            walletButtonHiddenManager: walletButtonHiddenManager,
+            registry: registry
         )
         cloudBackupManager = CloudBackupManager(
             ubiquityContainerIdentifier: AppConfig.sharedCloudContainer,

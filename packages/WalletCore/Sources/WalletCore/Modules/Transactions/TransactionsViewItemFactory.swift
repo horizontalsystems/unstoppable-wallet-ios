@@ -273,6 +273,18 @@ class TransactionsViewItemFactory {
                 completedSubtitle = "transactions.contract_call".localized
                 primaryValue = outgoingValue(value)
                 secondaryValue = fiatValue
+            case let .paymentReceived(value, from, to, _):
+                kind = .receive
+                tokens = [token(value: value)]
+                completedSubtitle = receiveSubtitle(from: from, to: to, blockchainType: blockchainType)
+                primaryValue = incomingValue(value)
+                secondaryValue = fiatValue
+            case let .paymentSent(value, to, sentToSelf, _):
+                kind = sendKind(sentToSelf: sentToSelf)
+                tokens = [token(value: value)]
+                completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
+                primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
+                secondaryValue = fiatValue
             }
         } else {
             switch item.record {

@@ -11,6 +11,7 @@ class AppStatusViewModel: ObservableObject {
     private let evmBlockchainManager = Core.shared.evmBlockchainManager
     private let zanoKitManager = Core.shared.zanoKitManager
     private let marketKit = Core.shared.marketKit
+    private let registry = Core.shared.registry
 
     private let dateFormatter = DateFormatter()
     @Published private(set) var sections: DataStatus<[Section]> = .loading
@@ -99,6 +100,12 @@ class AppStatusViewModel: ObservableObject {
 
         if let kit = zanoKitManager.kit {
             blockchainBlocks.append(block(blockchain: "Zano", statusInfo: kit.statusInfo))
+        }
+
+        for capability in registry.lifecycleCapabilities {
+            for statusBlock in capability.statusBlocks() {
+                blockchainBlocks.append(block(blockchain: statusBlock.title, statusInfo: statusBlock.statusInfo))
+            }
         }
 
         if !blockchainBlocks.isEmpty {

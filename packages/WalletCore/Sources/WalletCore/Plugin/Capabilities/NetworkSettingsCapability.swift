@@ -28,4 +28,13 @@ public protocol NetworkSettingsCapability: BlockchainPlugin {
     func networkSettingsItems() -> [NetworkSettingsItem]
     /// May emit on any thread; the consumer hops to main.
     var networkSettingsUpdated: AnyPublisher<Void, Never> { get }
+    /// The screen the sync error sheet of the wallet offers to change its source; nil offers none.
+    /// Called on the main thread.
+    func changeSourceDestination(wallet: Wallet) -> ((Binding<Bool>) -> AnyView)?
+}
+
+public extension NetworkSettingsCapability {
+    func changeSourceDestination(wallet _: Wallet) -> ((Binding<Bool>) -> AnyView)? {
+        nil
+    }
 }

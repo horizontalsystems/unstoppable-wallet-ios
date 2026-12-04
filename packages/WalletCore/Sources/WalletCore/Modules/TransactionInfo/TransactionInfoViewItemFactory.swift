@@ -489,6 +489,23 @@ class TransactionInfoViewItemFactory {
                     viewItems.append(contentsOf: sendSection(appValue: value, to: nil, rates: item.rates, balanceHidden: balanceHidden))
 
                     sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .paymentReceived(value, from, to, memo):
+                    sections.append(.init(receiveSection(appValue: value, from: from, rates: item.rates, to: to, balanceHidden: balanceHidden)))
+
+                    let closingItems = closing(memo: memo)
+                    if !closingItems.isEmpty {
+                        sections.append(.init(closingItems))
+                    }
+
+                case let .paymentSent(value, to, sentToSelf, memo):
+                    sections.append(.init(sendSection(appValue: value, to: to, rates: item.rates, sentToSelf: sentToSelf, balanceHidden: balanceHidden)))
+
+                    let notes: [TransactionInfoModule.ViewItem] = sentToSelf ? [.sentToSelf] : []
+                    let closingItems = notes + closing(memo: memo)
+                    if !closingItems.isEmpty {
+                        sections.append(.init(closingItems))
+                    }
                 }
             }
 

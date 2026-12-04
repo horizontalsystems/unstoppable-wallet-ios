@@ -10,6 +10,7 @@ class BackupSelectContentViewModel: ObservableObject {
     private let zanoNodeManager = Core.shared.zanoNodeManager
     private let zcashNodeManager = Core.shared.zcashNodeManager
     private let cloudBackupManager = Core.shared.cloudBackupManager
+    private let registry = Core.shared.registry
 
     let walletItems: [BackupModule.WalletItem]
     let dataItems: [BackupModule.DataItem]
@@ -28,7 +29,8 @@ class BackupSelectContentViewModel: ObservableObject {
             evmSyncSourceManager: evmSyncSourceManager,
             moneroNodeManager: moneroNodeManager,
             zanoNodeManager: zanoNodeManager,
-            zcashNodeManager: zcashNodeManager
+            zcashNodeManager: zcashNodeManager,
+            settingsBackupCapabilities: registry.settingsBackupCapabilities
         )
 
         selectedWalletIds = selectedAccountIds.intersection(Set(walletItems.map(\.accountId)))
@@ -72,7 +74,8 @@ class BackupSelectContentViewModel: ObservableObject {
         evmSyncSourceManager: EvmSyncSourceManager,
         moneroNodeManager: MoneroNodeManager,
         zanoNodeManager: ZanoNodeManager,
-        zcashNodeManager: ZcashNodeManager
+        zcashNodeManager: ZcashNodeManager,
+        settingsBackupCapabilities: [SettingsBackupCapability]
     ) -> [BackupModule.DataItem] {
         var items: [BackupModule.DataItem] = []
 
@@ -98,6 +101,7 @@ class BackupSelectContentViewModel: ObservableObject {
             + moneroNodeManager.customNodes(blockchainType: nil).count
             + zanoNodeManager.customNodeRecords.count
             + zcashNodeManager.customNodeRecords.count
+            + settingsBackupCapabilities.map(\.customNodeCount).reduce(0, +)
         if rpcCount > 0 {
             items.append(.init(
                 section: .customRpc,

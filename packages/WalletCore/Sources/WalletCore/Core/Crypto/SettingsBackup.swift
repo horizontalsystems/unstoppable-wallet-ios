@@ -26,6 +26,10 @@ class SettingsBackup: Codable {
     let balanceAutoHide: Bool
     let appIcon: String
 
+    /// The sections plugins own (`SettingsBackupCapability`), in their file form, by key: every key of the JSON that is
+    /// not one of `CodingKeys`, written back as read.
+    let pluginSections: [String: BackupJsonValue]
+
     enum CodingKeys: String, CodingKey {
         case evmSyncSources = "evm_sync_sources"
         case moneroNodes = "monero_nodes"
@@ -72,7 +76,8 @@ class SettingsBackup: Codable {
         balanceHideButtons: Bool,
         balancePrimaryValue: BalancePrimaryValue,
         balanceAutoHide: Bool,
-        appIcon: String
+        appIcon: String,
+        pluginSections: [String: BackupJsonValue] = [:]
     ) {
         self.evmSyncSources = evmSyncSources
         self.moneroNodes = moneroNodes
@@ -95,6 +100,7 @@ class SettingsBackup: Codable {
         self.balancePrimaryValue = balancePrimaryValue
         self.balanceAutoHide = balanceAutoHide
         self.appIcon = appIcon
+        self.pluginSections = pluginSections
     }
 
     /// Android's Gson omits null fields entirely and the two platforms' key sets are not
@@ -124,6 +130,13 @@ class SettingsBackup: Codable {
         balancePrimaryValue = (try? container.decode(BalancePrimaryValue.self, forKey: .balancePrimaryValue)) ?? AppSettingManager.defaultBalancePrimaryValue
         balanceAutoHide = (try? container.decode(Bool.self, forKey: .balanceAutoHide)) ?? false
         appIcon = (try? container.decode(String.self, forKey: .appIcon)) ?? AppIconManager.defaultAppIcon.title
+
+        let sectionContainer = try decoder.container(keyedBy: SectionKey.self)
+        var pluginSections = [String: BackupJsonValue]()
+        for key in sectionContainer.allKeys where CodingKeys(stringValue: key.stringValue) == nil {
+            pluginSections[key.stringValue] = try? sectionContainer.decode(BackupJsonValue.self, forKey: key)
+        }
+        self.pluginSections = pluginSections
     }
 
     func encode(to encoder: Encoder) throws {
@@ -153,13 +166,19 @@ class SettingsBackup: Codable {
         try container.encode(balancePrimaryValue, forKey: .balancePrimaryValue)
         try container.encode(balanceAutoHide, forKey: .balanceAutoHide)
         try container.encode(appIcon, forKey: .appIcon)
+
+        var sectionContainer = encoder.container(keyedBy: SectionKey.self)
+        for (key, section) in pluginSections {
+            try sectionContainer.encode(section, forKey: SectionKey(key))
+        }
     }
 
     func withEncryptedCustom(
         evmSyncSources: EvmSyncSourceManager.SyncSourceBackup,
         moneroNodes: MoneroNodeManager.NodeBackup,
         zanoNodes: ZanoNodeManager.NodeBackup,
-        zcashEndpoints: ZcashNodeManager.NodeBackup
+        zcashEndpoints: ZcashNodeManager.NodeBackup,
+        pluginSections: [String: BackupJsonValue]
     ) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
@@ -182,12 +201,34 @@ class SettingsBackup: Codable {
             balanceHideButtons: balanceHideButtons,
             balancePrimaryValue: balancePrimaryValue,
             balanceAutoHide: balanceAutoHide,
-            appIcon: appIcon
+            appIcon: appIcon,
+            pluginSections: self.pluginSections.merging(pluginSections) { $1 }
         )
     }
 }
 
 extension SettingsBackup {
+    /// The key of a plugin's section.
+    struct SectionKey: CodingKey {
+        let stringValue: String
+
+        init(_ stringValue: String) {
+            self.stringValue = stringValue
+        }
+
+        init?(stringValue: String) {
+            self.stringValue = stringValue
+        }
+
+        var intValue: Int? {
+            nil
+        }
+
+        init?(intValue _: Int) {
+            nil
+        }
+    }
+
     struct DefaultProvider: Codable {
         let blockchainTypeId: String
         let provider: String

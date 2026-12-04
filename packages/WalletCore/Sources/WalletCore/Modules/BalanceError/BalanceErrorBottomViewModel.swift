@@ -1,18 +1,22 @@
 import Combine
 import MarketKit
+import SwiftUI
 
 class BalanceErrorBottomViewModel: ObservableObject {
     private let adapterManager = Core.shared.adapterManager
     private let btcBlockchainManager = Core.shared.btcBlockchainManager
     private let evmBlockchainManager = Core.shared.evmBlockchainManager
     private let reachabilityManager = Core.shared.reachabilityManager
+    private let registry = Core.shared.registry
 
     let item: Item
 
     init(wallet: Wallet, error: String) {
         var sourceType: SourceType?
 
-        if let blockchain = btcBlockchainManager.blockchain(token: wallet.token) {
+        if let destination = registry.networkSettingsCapability(for: wallet.token.blockchainType)?.changeSourceDestination(wallet: wallet) {
+            sourceType = .plugin(destination: destination)
+        } else if let blockchain = btcBlockchainManager.blockchain(token: wallet.token) {
             sourceType = .btc(blockchain: blockchain)
         } else if let blockchain = evmBlockchainManager.blockchain(token: wallet.token) {
             sourceType = .evm(blockchain: blockchain)
@@ -54,5 +58,6 @@ extension BalanceErrorBottomViewModel {
         case zano(blockchain: Blockchain)
         case zcash(blockchain: Blockchain)
         case thorChain(blockchain: Blockchain)
+        case plugin(destination: (Binding<Bool>) -> AnyView)
     }
 }

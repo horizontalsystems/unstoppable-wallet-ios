@@ -30,6 +30,7 @@ class AppBackupProvider {
     private let contactManager: ContactBookManager
     private let priceChangeModeManager: PriceChangeModeManager
     private let walletButtonHiddenManager: WalletButtonHiddenManager
+    private let settingsBackupCapabilities: [SettingsBackupCapability]
 
     init(accountManager: AccountManager,
          accountFactory: AccountFactory,
@@ -54,7 +55,8 @@ class AppBackupProvider {
          balanceHiddenManager: BalanceHiddenManager,
          contactManager: ContactBookManager,
          priceChangeModeManager: PriceChangeModeManager,
-         walletButtonHiddenManager: WalletButtonHiddenManager)
+         walletButtonHiddenManager: WalletButtonHiddenManager,
+         registry: BlockchainRegistry)
     {
         self.accountManager = accountManager
         self.accountFactory = accountFactory
@@ -80,6 +82,7 @@ class AppBackupProvider {
         self.contactManager = contactManager
         self.priceChangeModeManager = priceChangeModeManager
         self.walletButtonHiddenManager = walletButtonHiddenManager
+        settingsBackupCapabilities = registry.settingsBackupCapabilities
     }
 
     /// Parts of backups
@@ -164,6 +167,13 @@ class AppBackupProvider {
         )
     }
 
+    /// The custom nodes of the plugins' sections in a backup read from a file.
+    func pluginCustomNodeCount(raw: RawFullBackup) -> Int {
+        settingsBackupCapabilities
+            .compactMap { capability in raw.pluginSettingsSections[capability.settingsBackupKey].map { capability.customNodeCount(section: $0) } }
+            .reduce(0, +)
+    }
+
     func encrypt(accountIds: [String], passphrase: String) throws -> [CloudRestoreBackupListModule.RestoredBackup] {
         try accountIds.compactMap {
             accountManager.account(id: $0)
@@ -208,6 +218,11 @@ class AppBackupProvider {
             settingsBackup = defaultSettings(evmSyncSources: syncSources, moneroNodes: moneroNodeBackup, zanoNodes: zanoNodeBackup, zcashEndpoints: zcashNodeBackup, thorChainEndpoint: thorChainEndpointBackup)
         }
 
+        var pluginSettingsSections = [String: Data]()
+        for capability in settingsBackupCapabilities {
+            pluginSettingsSections[capability.settingsBackupKey] = try? capability.settingsBackupSection(includeCustomNodes: includeCustomRpc)
+        }
+
         let watchlistIds = sections.contains(.favourites) ? watchlistManager.coinUids : []
         let contacts = sections.contains(.contacts) ? (contactManager.backupContactBook?.contacts ?? []) : []
 
@@ -220,6 +235,7 @@ class AppBackupProvider {
             customMoneroNodes: includeCustomRpc ? moneroNodeManager.customNodeRecords : [],
             customZanoNodes: includeCustomRpc ? zanoNodeManager.customNodeRecords : [],
             customZcashNodes: includeCustomRpc ? zcashNodeManager.customNodeRecords : [],
+            pluginSettingsSections: pluginSettingsSections,
             sections: sections
         )
     }
@@ -301,6 +317,11 @@ extension AppBackupProvider {
             evmSyncSourceManager.restore(selected: raw.settings.evmSyncSources.selected, custom: raw.customSyncSources)
             moneroNodeManager.restore(selected: raw.settings.moneroNodes.selected, custom: raw.customMoneroNodes)
             zanoNodeManager.restore(selected: raw.settings.zanoNodes.selected, custom: raw.customZanoNodes)
+            for capability in settingsBackupCapabilities {
+                if let section = raw.pluginSettingsSections[capability.settingsBackupKey] {
+                    capability.restoreSettingsBackupSection(section)
+                }
+            }
             zcashNodeManager.restore(selected: raw.settings.zcashEndpoints.selected, custom: raw.customZcashNodes, autoSelect: raw.settings.zcashEndpoints.autoSelect)
             thorChainEndpointManager.restore(backup: raw.settings.thorChainEndpoint)
         }
@@ -378,6 +399,14 @@ extension AppBackupProvider {
         let customZanoNodes = zanoNodeManager.decode(nodes: fullBackup.settings.zanoNodes.custom)
         let customZcashNodes = zcashNodeManager.decode(nodes: fullBackup.settings.zcashEndpoints.custom)
 
+        // a section no registered plugin owns is not restored
+        let crypto = BackupSectionCrypto(passphrase: passphrase)
+        var pluginSettingsSections = [String: Data]()
+        for capability in settingsBackupCapabilities {
+            let section = try? fullBackup.settings.pluginSections[capability.settingsBackupKey]?.data()
+            pluginSettingsSections[capability.settingsBackupKey] = try capability.decryptSettingsBackupSection(section, crypto: crypto)
+        }
+
         return RawFullBackup(
             accounts: wallets,
             watchlistIds: fullBackup.watchlistIds,
@@ -387,6 +416,7 @@ extension AppBackupProvider {
             customMoneroNodes: customMoneroNodes,
             customZanoNodes: customZanoNodes,
             customZcashNodes: customZcashNodes,
+            pluginSettingsSections: pluginSettingsSections,
             sections: fullBackup.sections
         )
     }
@@ -402,11 +432,21 @@ extension AppBackupProvider {
         let customMoneroNode = try moneroNodeManager.encrypt(nodes: raw.customMoneroNodes, passphrase: passphrase)
         let customZanoNode = zanoNodeManager.encode(nodes: raw.customZanoNodes)
         let customZcashNode = zcashNodeManager.encode(nodes: raw.customZcashNodes)
+
+        let crypto = BackupSectionCrypto(passphrase: passphrase)
+        var pluginSections = [String: BackupJsonValue]()
+        for capability in settingsBackupCapabilities {
+            if let section = raw.pluginSettingsSections[capability.settingsBackupKey] {
+                pluginSections[capability.settingsBackupKey] = try BackupJsonValue(data: capability.encryptSettingsBackupSection(section, crypto: crypto))
+            }
+        }
+
         let settingsBackup = raw.settings.withEncryptedCustom(
             evmSyncSources: .init(selected: raw.settings.evmSyncSources.selected, custom: customEvmSyncSource),
             moneroNodes: .init(selected: raw.settings.moneroNodes.selected, custom: customMoneroNode),
             zanoNodes: .init(selected: raw.settings.zanoNodes.selected, custom: customZanoNode),
-            zcashEndpoints: .init(selected: raw.settings.zcashEndpoints.selected, custom: customZcashNode, autoSelect: raw.settings.zcashEndpoints.autoSelect)
+            zcashEndpoints: .init(selected: raw.settings.zcashEndpoints.selected, custom: customZcashNode, autoSelect: raw.settings.zcashEndpoints.autoSelect),
+            pluginSections: pluginSections
         )
 
         return FullBackup(
