@@ -53,7 +53,7 @@ struct WCSendSheetView: View {
             if let sendData = sendViewModel.sendData ?? previewData, let handler = sendViewModel.handler {
                 sectionViews(sendData: sendData, handler: handler)
             } else {
-                ProgressView()
+                LoaderIcon()
                     .padding(.vertical, .margin32)
             }
         case let .failed(error):

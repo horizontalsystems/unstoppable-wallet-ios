@@ -39,7 +39,7 @@ struct AddressSecurityCheckView: View {
             right: {
                 switch state {
                 case .checking:
-                    ProgressView()
+                    LoaderIcon(size: .iconSize20)
                 case .clear:
                     RightTextIcon(text: ComponentText(text: "send.address.check.clear".localized, colorStyle: .green))
                 case .detected:

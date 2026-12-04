@@ -174,7 +174,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
     @ViewBuilder private func buttonView() -> some View {
         let state = viewModel.buttonState
 
-        ThemeButton(text: state.title, spinner: state.showProgress, progress: state.progress, style: state.style) {
+        ThemeButton(text: state.title, spinner: state.showProgress, style: state.style) {
             // the wallet's own step comes first: its screen is the handler's, not the confirmation
             if case .required = viewModel.spendStep, let handler = viewModel.spendStepHandler {
                 focusField = nil

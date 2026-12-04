@@ -20,7 +20,7 @@ struct WCFeeField: SendFieldContent {
                     // reserve the loaded two-line (coin + fiat) height so the row does not grow when the fee lands
                     RightMultiText(eyebrow: ComponentText(text: " ", colorStyle: .primary), subtitle: " ")
                         .hidden()
-                        .overlay(ProgressView().progressViewStyle(.circular))
+                        .overlay(LoaderIcon(size: .iconSize20))
                 } else {
                     let formatted = amountData?.appValue.formattedFull()
                     // always render the fiat line (dash placeholder when the rate is missing) so its

@@ -13,7 +13,7 @@ public struct RightChecking: ViewModifier {
 
             switch state {
             case .idle: EmptyView()
-            case .loading: ProgressView()
+            case .loading: LoaderIcon(size: .iconSize20)
             case .checked:
                 ThemeImage("done_e_filled", size: .iconSize20, colorStyle: .green)
             }

@@ -49,7 +49,7 @@ class FeeSettingsViewHelper {
             right: {
                 switch feeValue {
                 case .spinner:
-                    ProgressView().progressViewStyle(.circular)
+                    LoaderIcon(size: .iconSize20)
                 case .none:
                     RightMultiText(
                         subtitleSB: "n/a".localized

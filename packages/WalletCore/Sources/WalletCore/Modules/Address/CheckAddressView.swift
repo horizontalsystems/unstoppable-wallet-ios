@@ -129,7 +129,7 @@ struct CheckAddressView: View {
             case .idle:
                 Text("-").textSubhead2()
             case .checking:
-                ProgressView()
+                LoaderIcon(size: .iconSize20)
             case .clear:
                 Text("send.address.check.clear".localized).textSubhead2(color: .themeRemus)
             case .detected:

@@ -140,7 +140,7 @@ struct MoneroNetworkView: View {
         // float the badge mid-cell instead of keeping it at the trailing edge
         switch state {
         case .loading:
-            ProgressView()
+            LoaderIcon(size: .iconSize20)
         case .unreachable:
             Text("monero_network.unreachable".localized).font(.themeSubhead2).foregroundColor(.themeLucian)
         case let .reachable(text, level):

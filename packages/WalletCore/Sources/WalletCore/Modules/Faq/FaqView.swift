@@ -9,7 +9,7 @@ struct FaqView: View {
         ThemeView {
             switch viewModel.state {
             case .loading:
-                ProgressView()
+                LoaderIcon()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .loaded(sections):
                 VStack(spacing: 0) {

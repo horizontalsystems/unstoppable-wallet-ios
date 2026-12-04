@@ -99,10 +99,8 @@ struct WalletView: View {
                 .accessibilityLabel("alert.no_internet".localized)
                 .accessibilityIdentifier(TestTags.balanceNoInternet)
         } else if viewModel.totalItem.state == .syncing {
-            ProgressView(value: 0.6)
-                .progressViewStyle(DeterminiteSpinnerStyle())
-                .frame(size: .iconSize20)
-                .spinning()
+            LoaderIcon(size: .iconSize20)
+                .accessibilityElement()
                 .accessibilityIdentifier(TestTags.balanceSyncIndicator)
         }
     }

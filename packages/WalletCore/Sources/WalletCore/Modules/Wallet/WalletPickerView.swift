@@ -48,7 +48,7 @@ struct WalletPickerView: View {
 
             switch itemState {
             case .loading:
-                VStack { ProgressView() }.frame(maxHeight: .infinity)
+                VStack { LoaderIcon() }.frame(maxHeight: .infinity)
             case .noTokens:
                 PlaceholderViewNew(icon: "wallet_in", subtitle: "balance.no_tokens".localized)
             case .empty:

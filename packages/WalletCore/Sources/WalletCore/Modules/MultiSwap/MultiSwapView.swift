@@ -160,9 +160,9 @@ struct MultiSwapView: View {
     }
 
     @ViewBuilder private func buttonView(vm: MultiSwapViewModel) -> some View {
-        let (title, style, disabled, showProgress, progress, preSwapStep, identifier) = buttonState(vm: vm)
+        let (title, style, disabled, showProgress, preSwapStep, identifier) = buttonState(vm: vm)
 
-        ThemeButton(text: title, spinner: showProgress, progress: progress, style: style) {
+        ThemeButton(text: title, spinner: showProgress, style: style) {
             if vm.tokenInWalletState == .notEnabled {
                 focusedField = nil
                 vm.enableTokenIn()
@@ -385,12 +385,11 @@ struct MultiSwapView: View {
         }
     }
 
-    private func buttonState(vm: MultiSwapViewModel) -> (String, ThemeButton.Style, Bool, Bool, Double?, MultiSwapPreSwapStep?, String) {
+    private func buttonState(vm: MultiSwapViewModel) -> (String, ThemeButton.Style, Bool, Bool, MultiSwapPreSwapStep?, String) {
         let title: String
         var style: ThemeButton.Style = .primary
         var disabled = true
         var showProgress = false
-        var progress: Double?
         var preSwapStep: MultiSwapPreSwapStep?
         var identifier = TestTags.swapNext
 
@@ -432,11 +431,10 @@ struct MultiSwapView: View {
                 title = stepTitle
                 style = .secondary
                 disabled = false
-            case let .pending(stepTitle, stepProgress):
+            case let .pending(stepTitle, _):
                 title = stepTitle
                 style = .secondary
-                showProgress = stepProgress == nil
-                progress = stepProgress
+                showProgress = true
             }
         } else if let availableBalance = vm.availableBalance, let amountIn = vm.amountIn, amountIn > availableBalance {
             title = "swap.insufficient_balance".localized
@@ -453,7 +451,7 @@ struct MultiSwapView: View {
             disabled = false
         }
 
-        return (title, style, disabled, showProgress, progress, preSwapStep, identifier)
+        return (title, style, disabled, showProgress, preSwapStep, identifier)
     }
 }
 

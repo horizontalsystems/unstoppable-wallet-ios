@@ -9,7 +9,7 @@ struct MarkdownContentView: View {
         Group {
             switch viewModel.state {
             case .loading:
-                ProgressView()
+                LoaderIcon()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .loaded(viewItems):
                 ScrollView {

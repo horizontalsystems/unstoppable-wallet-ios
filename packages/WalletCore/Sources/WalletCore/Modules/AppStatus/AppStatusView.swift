@@ -9,7 +9,7 @@ struct AppStatusView: View {
             case .loading:
                 ThemeView {
                     VStack(spacing: .margin12) {
-                        ProgressView()
+                        LoaderIcon()
                     }
                 }
             case .failed:

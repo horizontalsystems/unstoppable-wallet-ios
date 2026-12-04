@@ -5,8 +5,6 @@ public struct ThemeButton: View {
     var icon: String?
     var iconColorStyle: ColorStyle?
     var spinner: Bool = false
-    // a determinate spinner, as a transaction in progress shows in the transaction list
-    var progress: Double?
     var style: ThemeButton.Style = .primary
     var mode: ThemeButton.Mode = .solid
     var size: ThemeButton.Size = .medium
@@ -19,13 +17,12 @@ public struct ThemeButton: View {
         icon: String? = nil,
         iconColorStyle: ColorStyle? = nil,
         spinner: Bool = false,
-        progress: Double? = nil,
         style: ThemeButton.Style = .primary,
         mode: ThemeButton.Mode = .solid,
         size: ThemeButton.Size = .medium,
         action: @escaping () -> Void
     ) {
-        self.init(title: .verbatim(text), icon: icon, iconColorStyle: iconColorStyle, spinner: spinner, progress: progress, style: style, mode: mode, size: size, action: action)
+        self.init(title: .verbatim(text), icon: icon, iconColorStyle: iconColorStyle, spinner: spinner, style: style, mode: mode, size: size, action: action)
     }
 
     /// A key looked up in `bundle`'s strings, such as a chain package's own `Localizable.xcstrings`.
@@ -35,13 +32,12 @@ public struct ThemeButton: View {
         icon: String? = nil,
         iconColorStyle: ColorStyle? = nil,
         spinner: Bool = false,
-        progress: Double? = nil,
         style: ThemeButton.Style = .primary,
         mode: ThemeButton.Mode = .solid,
         size: ThemeButton.Size = .medium,
         action: @escaping () -> Void
     ) {
-        self.init(title: .localized(text, bundle: bundle), icon: icon, iconColorStyle: iconColorStyle, spinner: spinner, progress: progress, style: style, mode: mode, size: size, action: action)
+        self.init(title: .localized(text, bundle: bundle), icon: icon, iconColorStyle: iconColorStyle, spinner: spinner, style: style, mode: mode, size: size, action: action)
     }
 
     private init(
@@ -49,7 +45,6 @@ public struct ThemeButton: View {
         icon: String?,
         iconColorStyle: ColorStyle?,
         spinner: Bool,
-        progress: Double?,
         style: ThemeButton.Style,
         mode: ThemeButton.Mode,
         size: ThemeButton.Size,
@@ -59,7 +54,6 @@ public struct ThemeButton: View {
         self.icon = icon
         self.iconColorStyle = iconColorStyle
         self.spinner = spinner
-        self.progress = progress
         self.style = style
         self.mode = mode
         self.size = size
@@ -81,17 +75,8 @@ public struct ThemeButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: size.iconSpacing) {
-                if let progress {
-                    ProgressView(value: max(0.1, progress))
-                        .progressViewStyle(DeterminiteSpinnerStyle())
-                        .frame(size: size.iconSize)
-                        .spinning()
-                } else if spinner {
-                    // the design system's "icon / 24 / animated / loader": the pending ring of the transaction list,
-                    // its ring drawn inside the icon box as the Figma glyph is
-                    PendingLoaderRing()
-                        .frame(size: size.spinnerSize)
-                        .frame(size: size.iconSize)
+                if spinner {
+                    LoaderIcon(size: size.iconSize)
                 }
 
                 if let icon {
@@ -192,14 +177,6 @@ extension ThemeButton {
             switch self {
             case .medium: return .iconSize24
             case .small: return .iconSize20
-            }
-        }
-
-        /// the outer diameter of the loader ring inside the icon box: 20 of 24 in the Figma loader, scaled for small
-        var spinnerSize: CGFloat {
-            switch self {
-            case .medium: return .iconSize20
-            case .small: return .iconSize16
             }
         }
 

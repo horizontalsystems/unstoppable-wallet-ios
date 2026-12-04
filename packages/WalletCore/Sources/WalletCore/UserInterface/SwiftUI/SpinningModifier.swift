@@ -14,7 +14,7 @@ struct ContinuousSpinningModifier: ViewModifier {
 }
 
 public extension View {
-    func spinning(duration: Double = 2.0) -> some View {
+    func spinning(duration: Double) -> some View {
         modifier(ContinuousSpinningModifier(duration: duration))
     }
 }

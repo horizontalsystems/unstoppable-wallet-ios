@@ -13,7 +13,7 @@ struct CoinOverviewView: View {
         ThemeView {
             switch viewModel.state {
             case .loading:
-                ProgressView()
+                LoaderIcon()
             case let .loaded(overview):
                 content(overview: overview)
             case .failed:

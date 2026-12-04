@@ -69,18 +69,10 @@ struct TransactionInfoStatusRow: View {
 
     @ViewBuilder private var icon: some View {
         switch status {
-        case .pending: spinner(progress: 0.2)
-        case let .processing(progress): spinner(progress: progress * 0.8 + 0.2)
+        case .pending, .processing: LoaderIcon(size: .iconSize20)
         case .completed: ThemeImage("done_e_filled_full", size: .iconSize20, colorStyle: .green)
         case .failed: ThemeImage("warning_filled", size: .iconSize20, colorStyle: notProcessed ? .secondary : .red)
         }
-    }
-
-    private func spinner(progress: Double) -> some View {
-        ProgressView(value: progress)
-            .progressViewStyle(DeterminiteSpinnerStyle())
-            .frame(width: .iconSize20, height: .iconSize20)
-            .spinning()
     }
 }
 

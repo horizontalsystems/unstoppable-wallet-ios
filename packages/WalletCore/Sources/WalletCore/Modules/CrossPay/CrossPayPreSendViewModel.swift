@@ -191,8 +191,8 @@ final class CrossPayPreSendViewModel: BasePreSendViewModel {
             switch spendStep {
             case let .required(title):
                 return PreSendButtonState(title: title, disabled: false, showProgress: false, style: .secondary, identifier: TestTags.sendAction)
-            case let .pending(title, progress):
-                return PreSendButtonState(title: title, disabled: true, showProgress: progress == nil, progress: progress, identifier: TestTags.sendAction)
+            case let .pending(title, _):
+                return PreSendButtonState(title: title, disabled: true, showProgress: true, identifier: TestTags.sendAction)
             case nil:
                 if let availableBalance, payAmount > availableBalance {
                     return PreSendButtonState(title: "send.insufficient_balance".localized, disabled: true, showProgress: false)

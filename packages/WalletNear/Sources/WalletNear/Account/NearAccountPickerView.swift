@@ -18,7 +18,7 @@ struct NearAccountPickerView: View {
             ThemeView {
                 switch viewModel.state {
                 case .loading:
-                    ProgressView()
+                    LoaderIcon()
                 case let .loaded(rows):
                     list(rows: rows)
                 case .failed:

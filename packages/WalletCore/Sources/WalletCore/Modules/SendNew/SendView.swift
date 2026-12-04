@@ -22,7 +22,7 @@ public struct SendView: View {
                         dataView(sendData: sendData, handler: handler)
                     } else {
                         VStack(spacing: .margin12) {
-                            ProgressView()
+                            LoaderIcon()
 
                             if let syncingText = handler.syncingText {
                                 Text(syncingText).textSubhead2()

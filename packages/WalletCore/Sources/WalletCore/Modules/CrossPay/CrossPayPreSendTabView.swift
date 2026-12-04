@@ -23,7 +23,7 @@ struct CrossPayPreSendTabView: View {
             Spacer()
 
             if viewModel.quoteState == .loading {
-                ProgressView()
+                LoaderIcon(size: .iconSize20)
             } else {
                 ThemeText(formatted(amount: payAmount, token: viewModel.tokenIn), style: .subhead, colorStyle: .brand)
             }

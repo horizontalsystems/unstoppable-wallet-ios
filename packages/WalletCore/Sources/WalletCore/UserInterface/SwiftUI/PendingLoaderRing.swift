@@ -1,27 +1,36 @@
 import SwiftUI
 
-/// The indeterminate ring around a pending transaction glyph: a faint track and an amber arc
-/// fading out along its length, rotating continuously. The caller sets its frame.
+/// The shared indeterminate loader ring (pending transaction glyph, token container, `LoaderIcon`): a faint track
+/// and an arc, brand-coloured by default, fading out towards both ends, rotating continuously. The caller sets its frame.
 struct PendingLoaderRing: View {
     /// the 2pt stroke of the Figma "loader pending gradient"
     private let strokeWidth: CGFloat = .margin2
+    /// `Andy` at 0.2 in Figma's "loader pending gradient" (40 pt glyphs), at 0.5 in "icon / animated / loader"
+    private let trackOpacity: Double
+    /// the arc's solid colour; it fades to the same colour at zero opacity
+    private let arcColor: Color
+
+    init(trackOpacity: Double = 0.2, arcColor: Color = .themeBrand) {
+        self.trackOpacity = trackOpacity
+        self.arcColor = arcColor
+    }
 
     var body: some View {
         ZStack {
             Circle()
                 .inset(by: strokeWidth / 2)
-                .stroke(Color.themeAndy.opacity(0.2), lineWidth: strokeWidth)
+                .stroke(Color.themeAndy.opacity(trackOpacity), lineWidth: strokeWidth)
 
             // the Figma arc: 270 degrees from 3 o'clock, clockwise to 12 o'clock
             Circle()
                 .inset(by: strokeWidth / 2)
                 .trim(from: 0, to: 0.75)
                 .stroke(
-                    // the Figma gradient: Jacob from its 0.2026 stop, transparent from 0.5952, bottom-left to top-right
+                    // the Figma gradient: brand colour from its 0.2026 stop, transparent from 0.5952, bottom-left to top-right
                     LinearGradient(
                         stops: [
-                            .init(color: .themeBrand, location: 0.2026),
-                            .init(color: .themeBrand.opacity(0), location: 0.5952),
+                            .init(color: arcColor, location: 0.2026),
+                            .init(color: arcColor.opacity(0), location: 0.5952),
                         ],
                         startPoint: .bottomLeading,
                         endPoint: .topTrailing

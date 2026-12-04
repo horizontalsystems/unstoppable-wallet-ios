@@ -18,7 +18,7 @@ struct ReceiveAddressBodyView<Content: View>: View {
         VStack(spacing: 0) {
             switch viewModel.state {
             case .loading:
-                ProgressView()
+                LoaderIcon()
             case let .completed(viewItem):
                 VStack(spacing: .margin16) {
                     if let description = viewItem.highlightedDescription {

@@ -47,7 +47,7 @@ struct CryptoPaySendTokenListView: View {
         switch viewModel.state {
         case .loading:
             VStack {
-                ProgressView()
+                LoaderIcon()
             }
             .frame(maxHeight: .infinity)
         case let .failed(error):

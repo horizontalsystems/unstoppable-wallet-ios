@@ -72,9 +72,10 @@ public struct SlideButton: View {
                     .frame(width: styling.indicatorSize, height: styling.indicatorSize)
                     .overlay(content: {
                         ZStack {
-                            ProgressView().progressViewStyle(.circular)
-                                .tint(styling.indicatorIconColorStyle.color)
-                                .opacity(swipeState == .end ? 1 : 0)
+                            if swipeState == .end {
+                                LoaderIcon(colorStyle: styling.indicatorIconColorStyle)
+                                    .transition(.opacity)
+                            }
                             ThemeImage(styling.indicatorSuccess, size: .iconSize24, colorStyle: styling.indicatorIconColorStyle)
                                 .scaleEffect(swipeState == .success ? 1.0 : 0.1)
                                 .animation(.easeInOut, value: swipeState)

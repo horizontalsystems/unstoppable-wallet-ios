@@ -8,6 +8,10 @@ struct BalanceCoinIconView: View {
     let isReachable: Bool
     let onTapFailed: () -> Void
 
+    private let size: CGFloat = .iconSize40
+    /// the coin's opacity in Figma "Cell / Left / Token Container" `State=Syncing` and `State=Failed` (node 27971:12288)
+    private let dimmedOpacity: Double = 0.3
+
     var body: some View {
         Group {
             if !isReachable {
@@ -16,12 +20,7 @@ struct BalanceCoinIconView: View {
             } else {
                 switch state {
                 case .notSynced:
-                    ZStack {
-                        Circle().fill(Color.themeBlade)
-                        Image("warning_filled").themeIcon(color: .themeLucian)
-                    }
-                    .frame(size: 40)
-                    .onTapGesture(perform: onTapFailed)
+                    failedIconView()
                 default:
                     coinIconView()
                 }
@@ -44,25 +43,48 @@ struct BalanceCoinIconView: View {
     }
 
     private func coinIconView() -> some View {
-        CoinIconView(token: token, iconOpacity: state.syncing ? 0.5 : 1, iconOverlay: syncOverlay)
+        CoinIconView(token: token, size: size, iconOpacity: state.syncing ? dimmedOpacity : 1, iconOverlay: syncOverlay)
+    }
+
+    /// the coin without its network badge, with the error badge in the badge slot over an octagonal cut-out
+    private func failedIconView() -> some View {
+        let cutoutSize = IconView.BadgeSlot.cutoutSize(iconSize: size)
+        let cutoutOffset = IconView.BadgeSlot.cutoutOffset(iconSize: size)
+        let contentSize = IconView.BadgeSlot.contentSize(iconSize: size)
+        let contentOffset = IconView.BadgeSlot.contentOffset(iconSize: size)
+
+        return CoinIconView(coin: token.coin, placeholderImage: "placeholder_circle", size: size, iconOpacity: dimmedOpacity)
+            .mask(alignment: .bottomTrailing) {
+                ZStack(alignment: .bottomTrailing) {
+                    Rectangle()
+                        .padding(-size) // extend beyond icon bounds so the badge overflow is not clipped
+                    SyncFailedBadgeShape()
+                        .frame(size: cutoutSize)
+                        .offset(x: cutoutOffset, y: cutoutOffset)
+                        .blendMode(.destinationOut)
+                }
+                .compositingGroup()
+            }
+            .overlay(alignment: .bottomTrailing) {
+                ThemeImage("sync_failed_badge", size: contentSize, colorStyle: .red)
+                    .offset(x: contentOffset, y: contentOffset)
+            }
+            .onTapGesture(perform: onTapFailed)
+    }
+
+    /// the indeterminate ring of Figma "loader pending gradient", flush with the coin's edge
+    private var ring: some View {
+        PendingLoaderRing().frame(size: size)
     }
 
     private var syncOverlay: AnyView? {
         switch state {
         case .connecting:
-            return AnyView(
-                ProgressView(value: 0.1)
-                    .progressViewStyle(DeterminiteSpinnerStyle())
-                    .frame(width: 44, height: 44)
-                    .spinning()
-            )
+            return AnyView(ring)
         case let .syncing(progress, _, _), let .customSyncing(_, _, progress):
             return AnyView(
                 ZStack(alignment: .center) {
-                    ProgressView(value: max(0.1, Float(progress ?? 10) / 100))
-                        .progressViewStyle(DeterminiteSpinnerStyle())
-                        .frame(width: 44, height: 44)
-                        .spinning()
+                    ring
 
                     if let progress {
                         ThemeText(progress.description + "%", style: .captionSB, colorStyle: .primary)
@@ -72,6 +94,29 @@ struct BalanceCoinIconView: View {
         default:
             return nil
         }
+    }
+}
+
+/// The failed sync badge's backing: a solid octagon filling its rect, cut out of the coin behind the badge
+private struct SyncFailedBadgeShape: Shape {
+    /// the corner cut to the side: 4.5 of 16 in Figma "chain badge" of `State=Failed` (node 27971:53754)
+    private static let cornerRatio: CGFloat = 4.5 / 16
+
+    func path(in rect: CGRect) -> Path {
+        let cutX = rect.width * Self.cornerRatio
+        let cutY = rect.height * Self.cornerRatio
+
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + cutX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - cutX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + cutY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - cutY))
+        path.addLine(to: CGPoint(x: rect.maxX - cutX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + cutX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - cutY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + cutY))
+        path.closeSubpath()
+        return path
     }
 }
 
@@ -156,8 +201,8 @@ public struct IconView: View {
                         Rectangle()
                             .padding(-size) // extend beyond icon bounds so oversized overlays are not clipped
                         RoundedRectangle(cornerRadius: size * 6 / 40)
-                            .frame(size: size * 18 / 40)
-                            .offset(x: size * 3 / 40, y: size * 3 / 40)
+                            .frame(size: BadgeSlot.cutoutSize(iconSize: size))
+                            .offset(x: BadgeSlot.cutoutOffset(iconSize: size), y: BadgeSlot.cutoutOffset(iconSize: size))
                             .blendMode(.destinationOut)
                     }
                     .compositingGroup()
@@ -166,9 +211,9 @@ public struct IconView: View {
                     KFImage.url(URL(string: maskImageUrl))
                         .placeholder { RoundedRectangle(cornerRadius: size * 5 / 40).fill(Color.themeBlade) }
                         .resizable()
-                        .frame(size: size * 16 / 40)
+                        .frame(size: BadgeSlot.contentSize(iconSize: size))
                         .clipShape(RoundedRectangle(cornerRadius: size * 5 / 40))
-                        .offset(x: size * 2 / 40, y: size * 2 / 40)
+                        .offset(x: BadgeSlot.contentOffset(iconSize: size), y: BadgeSlot.contentOffset(iconSize: size))
                 }
         } else {
             base
@@ -205,6 +250,28 @@ public struct IconView: View {
             case .squircle:
                 return RoundedRectangle(cornerRadius: .cornerRadius4, style: .continuous).path(in: rect)
             }
+        }
+    }
+}
+
+extension IconView {
+    /// The badge slot at the coin's bottom-trailing corner, from Figma "Cell / Left / Token Container" (node 27971:12288):
+    /// an 18 pt cut-out at (25, 25) and a 16 pt badge at (26, 26) on a 40 pt coin, both overflowing it
+    enum BadgeSlot {
+        static func cutoutSize(iconSize: CGFloat) -> CGFloat {
+            iconSize * 18 / 40
+        }
+
+        static func cutoutOffset(iconSize: CGFloat) -> CGFloat {
+            iconSize * 3 / 40
+        }
+
+        static func contentSize(iconSize: CGFloat) -> CGFloat {
+            iconSize * 16 / 40
+        }
+
+        static func contentOffset(iconSize: CGFloat) -> CGFloat {
+            iconSize * 2 / 40
         }
     }
 }

@@ -245,7 +245,6 @@ public class BasePreSendViewModel: ObservableObject {
         var style: ThemeButton.Style = .primary
         var disabled = true
         var showProgress = false
-        var progress: Double?
         var identifier = TestTags.sendNext
 
         if !isReachable {
@@ -267,10 +266,9 @@ public class BasePreSendViewModel: ObservableObject {
                 style = .secondary
                 identifier = TestTags.sendAction
                 disabled = false
-            case let .pending(stepTitle, stepProgress):
+            case let .pending(stepTitle, _):
                 title = stepTitle
-                showProgress = stepProgress == nil
-                progress = stepProgress
+                showProgress = true
                 identifier = TestTags.sendAction
             }
         } else if let availableBalance, let amount, amount > availableBalance {
@@ -284,7 +282,7 @@ public class BasePreSendViewModel: ObservableObject {
             disabled = sendData == nil
         }
 
-        return PreSendButtonState(title: title, disabled: disabled, showProgress: showProgress, progress: progress, style: style, identifier: identifier)
+        return PreSendButtonState(title: title, disabled: disabled, showProgress: showProgress, style: style, identifier: identifier)
     }
 
     /// Starts over with this token's price: a missing, expired or non-positive one is no rate. Accepted updates then
@@ -418,7 +416,6 @@ struct PreSendButtonState {
     let title: String
     let disabled: Bool
     let showProgress: Bool
-    var progress: Double?
     /// the wallet's own step (shield ZEC) is secondary like "Enable coin", not the primary Next
     var style: ThemeButton.Style = .primary
     var identifier: String = TestTags.sendNext
