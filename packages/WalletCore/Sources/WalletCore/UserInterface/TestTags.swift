@@ -159,6 +159,7 @@ public enum TestTags {
     static let tokenSend = "token_send"
     static let tokenSwap = "token_swap"
     static let tokenTronViewAddress = "token_tron_view_address"
+    public static let tokenBirthdayHeight = "token_birthday_height"
 
     static let receiveAddress = "receive_address"
     static let receiveNetwork = "receive_network"
