@@ -107,7 +107,7 @@ struct SettingsBackupWireFormatTests {
     /// puts back a stored selection that is not a seeded node, removing the selection otherwise; so the cases run one
     /// at a time.
     /// The suite seeds fake Zano nodes, so it does not run on a host with an active Zano wallet or with custom Zano nodes
-    /// of its own.
+    /// other than the seeded ones.
     @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without an active Zano wallet or custom Zano nodes") { try ZanoNodeSeed.canSeed() })
     struct DeviceToFile {
         private static let zanoKey = "zano_nodes"
@@ -118,7 +118,7 @@ struct SettingsBackupWireFormatTests {
         {
           "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
           "custom": [
-            {"blockchain_type_id": "zano", "url": "http://10.0.0.2:10500"},
+            {"blockchain_type_id": "zano", "url": "http://192.0.2.1:10500"},
             {"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}
           ]
         }
@@ -158,8 +158,8 @@ struct SettingsBackupWireFormatTests {
 
             capability.restoreSettingsBackupSection(Data(ZanoNodeSeed.json.utf8))
 
-            // `ZanoNodeSeed.selectionKey` is a copy of `ZanoNodeManager.nodeKey`: fails here if the two drift apart or the seed
-            // did not select its node
+            // `ZanoNodeSeed.selectionKey` is a copy of `ZanoNodeManager.nodeKey`: fails here if the two drift apart
+            // or the seed did not select its node
             let seededSelectedUrl = try ZanoNodeSeed.seededSelectedUrl()
             let seededSelection = try database.read { db in
                 try BlockchainSettingRecord.filter(ZanoNodeSeed.selectionFilter).fetchOne(db)
@@ -245,7 +245,7 @@ private enum ZanoNodeSeed {
     {
       "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
       "custom": [
-        {"blockchain_type_id": "zano", "url": "http://10.0.0.2:10500"},
+        {"blockchain_type_id": "zano", "url": "http://192.0.2.1:10500"},
         {"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}
       ]
     }
@@ -307,10 +307,9 @@ private enum ZanoNodeSeed {
         return selection.flatMap { seededUrls.contains($0.value) ? nil : $0 }
     }
 
-    /// Deletes the seeded custom nodes and puts the stored selection back, or removes it when there was none.
-    /// The seeded nodes are deleted even when they were already on the device: their hosts are a reserved example
-    /// domain and a private test address no real setup is expected to use (`zano.node.example`, `10.0.0.2`), so in
-    /// practice only an interrupted run of this suite leaves them there.
+    /// Deletes the seeded custom nodes and puts `storedSelection` back, or removes the selection when it is nil.
+    /// The seeded nodes are deleted even when they were already on the device: their hosts are reserved for documentation
+    /// (`zano.node.example`, `192.0.2.1`), so only an interrupted run of this suite can have left them there.
     static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
         let seededCustomUrls = try Self.seededCustomUrls()
 
