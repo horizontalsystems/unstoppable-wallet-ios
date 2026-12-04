@@ -4,12 +4,13 @@ import SwiftUI
 struct CrossPayPreSendTabView: View {
     @ObservedObject var viewModel: CrossPayPreSendViewModel
     let addressVisible: Bool
+    var autoFocus = false
 
     @Binding var path: NavigationPath
     @Binding var isPresented: Bool
 
     var body: some View {
-        PreSendFormView(viewModel: viewModel, addressVisible: addressVisible, path: $path, isPresented: $isPresented, onSelectToken: presentTokenSelect) { _ in
+        PreSendFormView(viewModel: viewModel, addressVisible: addressVisible, autoFocus: autoFocus, path: $path, isPresented: $isPresented, onSelectToken: presentTokenSelect) { _ in
             payView()
         } footer: {
             infoCard()

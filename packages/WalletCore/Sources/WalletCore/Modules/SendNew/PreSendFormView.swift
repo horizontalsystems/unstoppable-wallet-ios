@@ -7,6 +7,7 @@ import SwiftUI
 struct PreSendFormView<Fields: View, Footer: View>: View {
     @ObservedObject var viewModel: BasePreSendViewModel
     let addressVisible: Bool
+    let autoFocus: Bool
 
     @Binding var path: NavigationPath
     @Binding var isPresented: Bool
@@ -27,6 +28,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
     init(
         viewModel: BasePreSendViewModel,
         addressVisible: Bool,
+        autoFocus: Bool,
         path: Binding<NavigationPath>,
         isPresented: Binding<Bool>,
         onSelectToken: (() -> Void)? = nil,
@@ -35,6 +37,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
     ) {
         self.viewModel = viewModel
         self.addressVisible = addressVisible
+        self.autoFocus = autoFocus
         _path = path
         _isPresented = isPresented
         self.onSelectToken = onSelectToken
@@ -107,6 +110,12 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         .onChange(of: viewModel.coinPrice == nil) { _, unavailable in
             // the rate is gone while the fiat amount is typed: the token amount takes the focus
             if unavailable, focusField == .fiatAmount {
+                focusField = .amount
+            }
+        }
+        .onFirstAppear {
+            // a prefilled amount (payment link) needs no typing: the keyboard stays closed
+            if autoFocus, viewModel.amountString.isEmpty {
                 focusField = .amount
             }
         }
@@ -262,12 +271,13 @@ extension PreSendFormView where Footer == EmptyView {
     init(
         viewModel: BasePreSendViewModel,
         addressVisible: Bool,
+        autoFocus: Bool,
         path: Binding<NavigationPath>,
         isPresented: Binding<Bool>,
         onSelectToken: (() -> Void)? = nil,
         @ViewBuilder fields: @escaping (FocusState<PreSendFocusField?>.Binding) -> Fields
     ) {
-        self.init(viewModel: viewModel, addressVisible: addressVisible, path: path, isPresented: isPresented, onSelectToken: onSelectToken, fields: fields) {
+        self.init(viewModel: viewModel, addressVisible: addressVisible, autoFocus: autoFocus, path: path, isPresented: isPresented, onSelectToken: onSelectToken, fields: fields) {
             EmptyView()
         }
     }
