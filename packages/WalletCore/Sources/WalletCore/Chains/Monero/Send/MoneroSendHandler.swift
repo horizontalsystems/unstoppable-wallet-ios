@@ -4,8 +4,8 @@ import MoneroKit
 
 class MoneroSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .monero(token, amount, address, memo, selectedKeyImages) = sendData else { return nil }
-        return instance(token: token, amount: amount, address: address, memo: memo, selectedKeyImages: selectedKeyImages)
+        guard let payload = sendData.moneroPayload else { return nil }
+        return instance(token: payload.token, amount: payload.amount, address: payload.address, memo: payload.memo, selectedKeyImages: payload.selectedKeyImages)
     }
 
     private let token: Token
@@ -192,7 +192,7 @@ extension MoneroSendHandler {
 
 extension MoneroSendHandler {
     static func instance(token: Token, amount: MoneroSendAmount, address: String, memo: String?, selectedKeyImages: [String]? = nil) -> MoneroSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? MoneroAdapter else {
+        guard let adapter = MoneroPlugin.shared.adapterManager.adapter(for: token) as? MoneroAdapter else {
             return nil
         }
 

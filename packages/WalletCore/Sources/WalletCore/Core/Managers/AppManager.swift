@@ -22,7 +22,6 @@ public class AppManager {
     private let statManager: StatManager
     private let registry: BlockchainRegistry
     private let swapHistoryManager: SwapHistoryManager
-    private let moneroNodeManager: MoneroNodeManager
     private let zcashNodeAutoSelector: NodeAutoSelector
 
     private let didBecomeActiveSubjectOld = PublishSubject<Void>()
@@ -41,7 +40,7 @@ public class AppManager {
          logRecordManager: LogRecordManager, deeplinkStorage: DeeplinkStorage,
          evmLabelManager: EvmLabelManager, balanceHiddenManager: BalanceHiddenManager, statManager: StatManager,
          registry: BlockchainRegistry,
-         swapHistoryManager: SwapHistoryManager, moneroNodeManager: MoneroNodeManager, zcashNodeAutoSelector: NodeAutoSelector)
+         swapHistoryManager: SwapHistoryManager, zcashNodeAutoSelector: NodeAutoSelector)
     {
         self.widgetRefresher = widgetRefresher
         self.accountManager = accountManager
@@ -61,7 +60,6 @@ public class AppManager {
         self.statManager = statManager
         self.registry = registry
         self.swapHistoryManager = swapHistoryManager
-        self.moneroNodeManager = moneroNodeManager
         self.zcashNodeAutoSelector = zcashNodeAutoSelector
     }
 
@@ -84,12 +82,7 @@ public extension AppManager {
 
         rateAppManager.onLaunch()
 
-        if moneroNodeManager.isResolvingFastestNode {
-            Task { [moneroNodeManager, adapterManager] in
-                await moneroNodeManager.autoSelectFastestNodeOnStartup()
-                adapterManager.initMissingAdapters()
-            }
-        }
+        registry.lifecycleCapabilities.forEach { $0.didFinishLaunching() }
 
         // Fire-and-forget, no adapter deferral: the adapter starts on the stored node and the
         // probe switches it in place only when a faster node wins. Gated on a ZEC wallet existing.

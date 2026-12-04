@@ -134,7 +134,8 @@ struct ZcashViewingKeyAccountTests {
         #expect(!viewingKey.showEvmAddress)
         #expect(!viewingKey.showTronAddress)
         #expect(!viewingKey.showAccountExtendedPublicKey)
-        #expect(!viewingKey.showMoneroPublicKey)
+        #expect(viewingKey.pluginItems.isEmpty)
+        #expect(viewingKey.endPluginItems.isEmpty)
 
         #expect(PublicKeysViewModel(account: Self.account(.mnemonic(words: Self.words, salt: "", bip39Compliant: true))).showZcashViewingKey)
         #expect(!PublicKeysViewModel(account: Self.account(.moneroWatchAccount(address: "4addr", viewKey: "key"))).showZcashViewingKey)

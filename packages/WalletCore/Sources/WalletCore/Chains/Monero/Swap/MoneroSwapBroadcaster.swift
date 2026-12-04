@@ -17,7 +17,7 @@ class MoneroSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let adapter = adapterManager.adapter(for: executable.token) as? MoneroAdapter else {
-            throw MultiSwapSendHandler.SendError.noMoneroAdapter
+            throw MoneroSwapError.noMoneroAdapter
         }
 
         try adapter.send(
@@ -37,6 +37,6 @@ extension MoneroSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return MoneroSwapBroadcaster(adapterManager: Core.shared.adapterManager)
+        return MoneroSwapBroadcaster(adapterManager: MoneroPlugin.shared.adapterManager)
     }
 }

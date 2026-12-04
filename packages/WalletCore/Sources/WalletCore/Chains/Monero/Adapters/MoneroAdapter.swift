@@ -34,11 +34,15 @@ class MoneroAdapter {
     let birthdayHeight: Int
     private let transactionSource: TransactionSource
     private let accountId: String
+    private let activeAccountStorage: MoneroActiveAccountStorage
     private let accountsSubject = PublishSubject<[MoneroKit.AccountInfo]>()
 
-    init(wallet: Wallet, restoreSettings: RestoreSettings, node: Node) throws {
-        let logger = Core.shared.logger.scoped(with: "MoneroKit")
-        let activeAccount = UInt32(Core.shared.localStorage.moneroActiveAccount(accountId: wallet.account.id))
+    init(
+        wallet: Wallet, restoreSettings: RestoreSettings, node: Node, activeAccountStorage: MoneroActiveAccountStorage, logger: Logger,
+        reachabilityManager: ReachabilityManager
+    ) throws {
+        let logger = logger.scoped(with: "MoneroKit")
+        let activeAccount = UInt32(activeAccountStorage.activeAccount(accountId: wallet.account.id))
         birthdayHeight = restoreSettings.birthdayHeight ?? 0
 
         switch wallet.account.type {
@@ -50,7 +54,7 @@ class MoneroAdapter {
                 walletId: wallet.account.id,
                 node: node,
                 networkType: Self.networkType,
-                reachabilityManager: Core.shared.reachabilityManager,
+                reachabilityManager: reachabilityManager,
                 logger: logger
             )
 
@@ -62,7 +66,7 @@ class MoneroAdapter {
                 walletId: wallet.account.id,
                 node: node,
                 networkType: Self.networkType,
-                reachabilityManager: Core.shared.reachabilityManager,
+                reachabilityManager: reachabilityManager,
                 logger: logger
             )
 
@@ -74,7 +78,7 @@ class MoneroAdapter {
                 walletId: wallet.account.id,
                 node: node,
                 networkType: Self.networkType,
-                reachabilityManager: Core.shared.reachabilityManager,
+                reachabilityManager: reachabilityManager,
                 logger: logger
             )
 
@@ -85,6 +89,7 @@ class MoneroAdapter {
         token = wallet.token
         transactionSource = wallet.transactionSource
         accountId = wallet.account.id
+        self.activeAccountStorage = activeAccountStorage
 
         balanceState = .notSynced(error: AppError.unknownError.localizedDescription)
         kit.delegate = self
@@ -263,7 +268,7 @@ extension MoneroAdapter {
     func setActiveAccount(index: UInt32) {
         guard index != kit.activeAccount else { return }
 
-        Core.shared.localStorage.setMoneroActiveAccount(accountId: accountId, index: Int(index))
+        activeAccountStorage.setActiveAccount(accountId: accountId, index: Int(index))
         // The deposit address re-emits through the kit's subAddressesUpdated callback on its
         // serial event queue - nothing may be sent into the subjects from this thread.
         kit.setActiveAccount(index)

@@ -3,8 +3,8 @@ import Foundation
 import RxSwift
 
 class MoneroWalletTokenViewModel: ObservableObject {
-    private let adapterManager = Core.shared.adapterManager
-    private let restoreSettingsService = RestoreSettingsService(manager: Core.shared.restoreSettingsManager)
+    private let adapterManager = MoneroPlugin.shared.adapterManager
+    private let restoreSettingsService = RestoreSettingsService(manager: MoneroPlugin.shared.restoreSettingsManager)
     private let disposeBag = DisposeBag()
 
     let wallet: Wallet
@@ -18,7 +18,7 @@ class MoneroWalletTokenViewModel: ObservableObject {
 
     init(wallet: Wallet) {
         self.wallet = wallet
-        adapter = Core.shared.adapterManager.adapter(for: wallet) as? MoneroAdapter
+        adapter = MoneroPlugin.shared.adapterManager.adapter(for: wallet) as? MoneroAdapter
 
         // A wallet enabled without a stored height still syncs from somewhere (the kit takes 0);
         // showing that height keeps the rescan entry point reachable for it.

@@ -92,7 +92,8 @@ extension TransactionInfoModule {
         case sentToSelf
         case rawTransaction
         case memo(text: String)
-        case txSecretKey(text: String)
+        /// A value with a copy button, as a transaction's secret key.
+        case copyableValue(title: String, value: String)
         case service(value: String)
         case value(title: String, value: String)
         case explorer(title: String, url: String?)

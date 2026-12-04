@@ -3,7 +3,6 @@ import Foundation
 
 class SettingsBackup: Codable {
     let evmSyncSources: EvmSyncSourceManager.SyncSourceBackup
-    var moneroNodes: MoneroNodeManager.NodeBackup
     var zcashEndpoints: ZcashNodeManager.NodeBackup
     let thorChainEndpoint: ThorChainEndpointManager.EndpointBackup
     let btcModes: [BtcBlockchainManager.BtcRestoreModeBackup]
@@ -31,7 +30,6 @@ class SettingsBackup: Codable {
 
     enum CodingKeys: String, CodingKey {
         case evmSyncSources = "evm_sync_sources"
-        case moneroNodes = "monero_nodes"
         case zcashEndpoints = "zcash_endpoints"
         // Android's key and schema ({blockchain_type_id, name}) — see EndpointBackup
         case thorChainEndpoint = "thorchain_sync_source"
@@ -55,7 +53,6 @@ class SettingsBackup: Codable {
 
     init(
         evmSyncSources: EvmSyncSourceManager.SyncSourceBackup,
-        moneroNodes: MoneroNodeManager.NodeBackup,
         zcashEndpoints: ZcashNodeManager.NodeBackup,
         thorChainEndpoint: ThorChainEndpointManager.EndpointBackup,
         btcModes: [BtcBlockchainManager.BtcRestoreModeBackup],
@@ -77,7 +74,6 @@ class SettingsBackup: Codable {
         pluginSections: [String: BackupJsonValue] = [:]
     ) {
         self.evmSyncSources = evmSyncSources
-        self.moneroNodes = moneroNodes
         self.zcashEndpoints = zcashEndpoints
         self.thorChainEndpoint = thorChainEndpoint
         self.btcModes = btcModes
@@ -106,7 +102,6 @@ class SettingsBackup: Codable {
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         evmSyncSources = (try? container.decode(EvmSyncSourceManager.SyncSourceBackup.self, forKey: .evmSyncSources)) ?? .init(selected: [], custom: [])
-        moneroNodes = (try? container.decode(MoneroNodeManager.NodeBackup.self, forKey: .moneroNodes)) ?? .init(selected: [], custom: [])
         zcashEndpoints = (try? container.decode(ZcashNodeManager.NodeBackup.self, forKey: .zcashEndpoints)) ?? .init(selected: [], custom: [], autoSelect: nil)
         thorChainEndpoint = (try? container.decode(ThorChainEndpointManager.EndpointBackup.self, forKey: .thorChainEndpoint)) ?? .init(familyId: nil)
         btcModes = (try? container.decode([BtcBlockchainManager.BtcRestoreModeBackup].self, forKey: .btcModes)) ?? []
@@ -137,7 +132,6 @@ class SettingsBackup: Codable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(evmSyncSources, forKey: .evmSyncSources)
-        try container.encode(moneroNodes, forKey: .moneroNodes)
         try container.encode(zcashEndpoints, forKey: .zcashEndpoints)
         try container.encode(thorChainEndpoint, forKey: .thorChainEndpoint)
         try container.encode(btcModes, forKey: .btcModes)
@@ -169,13 +163,11 @@ class SettingsBackup: Codable {
 
     func withEncryptedCustom(
         evmSyncSources: EvmSyncSourceManager.SyncSourceBackup,
-        moneroNodes: MoneroNodeManager.NodeBackup,
         zcashEndpoints: ZcashNodeManager.NodeBackup,
         pluginSections: [String: BackupJsonValue]
     ) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
-            moneroNodes: moneroNodes,
             zcashEndpoints: zcashEndpoints,
             thorChainEndpoint: thorChainEndpoint,
             btcModes: btcModes,

@@ -81,7 +81,6 @@ public extension SendHandlerFactory {
         MigrationSendHandler.self,
         TronSendHandler.self,
         ThorChainSendHandler.self,
-        MoneroSendHandler.self,
         MultiSwapSendHandler.self,
         SplitSwapSendHandler.self,
     ]
@@ -92,6 +91,5 @@ public extension SendHandlerFactory {
         ZcashPreSendHandler.self,
         TronPreSendHandler.self,
         ThorChainPreSendHandler.self,
-        MoneroPreSendHandler.self,
     ]
 }

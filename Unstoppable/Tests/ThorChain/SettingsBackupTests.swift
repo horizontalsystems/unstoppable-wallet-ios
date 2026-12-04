@@ -25,7 +25,6 @@ struct SettingsBackupTests {
     private func backup(thorChainEndpoint: ThorChainEndpointManager.EndpointBackup) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: .init(selected: [], custom: []),
-            moneroNodes: .init(selected: [], custom: []),
             zcashEndpoints: .init(selected: [], custom: [], autoSelect: nil),
             thorChainEndpoint: thorChainEndpoint,
             btcModes: [],

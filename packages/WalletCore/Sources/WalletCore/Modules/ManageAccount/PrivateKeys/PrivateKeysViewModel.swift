@@ -2,11 +2,12 @@ struct PrivateKeysViewModel {
     let account: Account
     let showEvmPrivateKey: Bool
     let showTronPrivateKey: Bool
-    /// The plugins' rows, shown after the Tron row
+    /// The plugins' `.standard` rows, shown after the Tron row
     let pluginItems: [KeyScreenItem]
     let showBip32RootKey: Bool
     let showAccountExtendedPrivateKey: Bool
-    let showMoneroPrivateKey: Bool
+    /// The plugins' `.end` rows, shown last
+    let endPluginItems: [KeyScreenItem]
 
     init(account: Account) {
         self.account = account
@@ -21,15 +22,12 @@ struct PrivateKeysViewModel {
         default: showTronPrivateKey = false
         }
 
-        pluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.privateKeyItems(account: account) }
+        let allPluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.privateKeyItems(account: account) }
+        pluginItems = allPluginItems.filter { $0.placement == .standard }
+        endPluginItems = allPluginItems.filter { $0.placement == .end }
 
         showBip32RootKey = Self.showBip32RootKey(accountType: account.type)
         showAccountExtendedPrivateKey = Self.showAccountExtendedPrivateKey(accountType: account.type)
-
-        switch account.type {
-        case .mnemonic: showMoneroPrivateKey = true
-        default: showMoneroPrivateKey = false
-        }
     }
 
     var accountType: AccountType {

@@ -6,7 +6,7 @@ import RxSwift
 
 class MoneroNetworkViewModel: ObservableObject {
     let blockchain: Blockchain
-    private let moneroNodeManager = Core.shared.moneroNodeManager
+    private let moneroNodeManager = MoneroPlugin.shared.nodeManager
     private var disposeBag = DisposeBag()
 
     @Published var defaultItems: [NodeItem] = []

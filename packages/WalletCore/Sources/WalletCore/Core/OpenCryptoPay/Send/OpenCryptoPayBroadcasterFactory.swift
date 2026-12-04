@@ -33,6 +33,5 @@ extension OpenCryptoPayBroadcasterFactory {
         EvmHexBroadcaster.self,
         TronHashBroadcaster.self,
         BitcoinHexBroadcaster.self,
-        MoneroHashBroadcaster.self,
     ]
 }

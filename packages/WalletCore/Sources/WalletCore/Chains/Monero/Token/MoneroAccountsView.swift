@@ -204,7 +204,7 @@ class MoneroAccountsViewModel: ObservableObject {
             self?.adapter.setActiveAccount(index: index)
 
             DispatchQueue.main.async {
-                Core.shared.adapterManager.reloadAdapterData()
+                MoneroPlugin.shared.adapterManager.reloadAdapterData()
             }
         }
     }

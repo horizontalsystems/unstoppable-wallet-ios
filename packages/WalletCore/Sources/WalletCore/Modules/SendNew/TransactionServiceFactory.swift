@@ -38,7 +38,6 @@ public extension TransactionServiceFactory {
         EvmTransactionService.self,
         BitcoinResendTransactionService.self,
         UtxoTransactionService.self,
-        MoneroTransactionService.self,
         ZcashTransactionService.self,
     ]
 }

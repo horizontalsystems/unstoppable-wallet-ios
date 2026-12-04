@@ -99,6 +99,8 @@ public struct TransactionSummary {
     public let notProcessed: Bool
     /// Shown on the info screen after the kind's own rows and before the memo.
     public let extraFields: [Field]
+    /// Shown on the info screen after the memo, each with a copy button, such as a transaction's secret key.
+    public let copyableFields: [Field]
     /// The other actions of a transaction that carries several: the list shows `kind` only, the info screen a section
     /// for `kind` and then one for each of these, in order.
     public let additionalKinds: [Kind]
@@ -111,14 +113,15 @@ public struct TransactionSummary {
     public let failedActions: Set<Int>
 
     public init(
-        kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], additionalKinds: [Kind] = [],
-        spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = []
+        kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], copyableFields: [Field] = [],
+        additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = []
     ) {
         self.kind = kind
         self.fee = fee
         self.signedByAccount = signedByAccount
         self.notProcessed = notProcessed
         self.extraFields = extraFields
+        self.copyableFields = copyableFields
         self.additionalKinds = additionalKinds
         self.spamAddresses = spamAddresses
         self.listKind = listKind

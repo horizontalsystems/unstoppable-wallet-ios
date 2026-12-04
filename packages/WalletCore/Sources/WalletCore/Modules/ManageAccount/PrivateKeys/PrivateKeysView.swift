@@ -24,16 +24,7 @@ struct PrivateKeysView: View {
                     }
                 }
 
-                ForEach(viewModel.pluginItems, id: \.testTag) { item in
-                    option(title: item.title, description: item.description, identifier: item.testTag) {
-                        item.destination()
-                            .onFirstAppear {
-                                if let page = item.statPage {
-                                    stat(page: .privateKeys, event: .open(page: page))
-                                }
-                            }
-                    }
-                }
+                pluginOptions(items: viewModel.pluginItems)
 
                 if viewModel.showBip32RootKey {
                     option(title: "private_keys.bip32_root_key".localized, description: "private_keys.bip32_root_key.description".localized) {
@@ -49,16 +40,24 @@ struct PrivateKeysView: View {
                     }
                 }
 
-                if viewModel.showMoneroPrivateKey {
-                    option(title: "private_keys.monero_private_key".localized, description: "private_keys.monero_private_key.description".localized) {
-                        MoneroKeyView(accountType: viewModel.accountType, mode: .privateKeys)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPrivateKeys)) }
-                    }
-                }
+                pluginOptions(items: viewModel.endPluginItems)
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }
         .navigationTitle("private_keys.title".localized)
+    }
+
+    private func pluginOptions(items: [KeyScreenItem]) -> some View {
+        ForEach(items, id: \.testTag) { item in
+            option(title: item.title, description: item.description, identifier: item.testTag) {
+                item.destination()
+                    .onFirstAppear {
+                        if let page = item.statPage {
+                            stat(page: .privateKeys, event: .open(page: page))
+                        }
+                    }
+            }
+        }
     }
 
     private func option(title: String, description: String, identifier: String? = nil, @ViewBuilder destination: () -> some View) -> some View {

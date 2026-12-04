@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import MarketKit
 import MoneroKit
@@ -8,7 +9,10 @@ public class MoneroNodeManager {
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let moneroNodeStorage: MoneroNodeStorage
 
-    private let nodeRelay = PublishRelay<BlockchainType>()
+    private static let keyNode = "monero-node"
+    private static let keyAutoSelect = "monero-auto-select"
+
+    private let nodeSubject = PassthroughSubject<BlockchainType, Never>()
     private let nodeUpdatedRelay = PublishRelay<BlockchainType>()
 
     // Set at construction time: while true the Monero adapter is not created, so the wallet
@@ -47,12 +51,12 @@ public class MoneroNodeManager {
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.moneroNodeStorage = moneroNodeStorage
 
-        _isResolvingFastestNode = blockchainSettingsStorage.moneroAutoSelectEnabled(blockchainType: .monero)
+        _isResolvingFastestNode = Self.autoSelectEnabled(blockchainSettingsStorage: blockchainSettingsStorage)
     }
 
     private func saveCurrent(nodeUrl: URL, blockchainType: BlockchainType) {
-        blockchainSettingsStorage.save(moneroNodeUrl: nodeUrl.absoluteString, blockchainType: blockchainType)
-        nodeRelay.accept(blockchainType)
+        blockchainSettingsStorage.save(value: nodeUrl.absoluteString, blockchainType: blockchainType, key: Self.keyNode)
+        nodeSubject.send(blockchainType)
     }
 
     private func saveNode(blockchainType: BlockchainType, url: URL, isTrusted: Bool, login: String? = nil, password: String? = nil) {
@@ -130,8 +134,12 @@ public class MoneroNodeManager {
 
 extension MoneroNodeManager {
     var autoSelectEnabled: Bool {
-        get { blockchainSettingsStorage.moneroAutoSelectEnabled(blockchainType: .monero) }
-        set { blockchainSettingsStorage.save(moneroAutoSelectEnabled: newValue, blockchainType: .monero) }
+        get { Self.autoSelectEnabled(blockchainSettingsStorage: blockchainSettingsStorage) }
+        set { blockchainSettingsStorage.save(value: newValue ? "true" : "false", blockchainType: .monero, key: Self.keyAutoSelect) }
+    }
+
+    private static func autoSelectEnabled(blockchainSettingsStorage: BlockchainSettingsStorage) -> Bool {
+        blockchainSettingsStorage.value(blockchainType: .monero, key: keyAutoSelect).map { $0 == "true" } ?? false
     }
 
     func pingNodes(blockchainType: BlockchainType) async -> [NodePingResult] {
@@ -170,7 +178,7 @@ extension MoneroNodeManager {
         return allNodes(blockchainType: blockchainType).first { $0.node.url == fastest.node.url }
     }
 
-    /// Startup path: persists the winner WITHOUT firing nodeRelay - the Monero adapter was
+    /// Startup path: persists the winner WITHOUT firing nodeSubject - the Monero adapter was
     /// deferred while this ran, so there is nothing to tear down; the adapter is then created
     /// once, already pointing at the fastest node.
     func autoSelectFastestNodeOnStartup() async {
@@ -182,11 +190,11 @@ extension MoneroNodeManager {
 
         guard let fastest = fastestNode(results: results, blockchainType: .monero) else { return }
 
-        blockchainSettingsStorage.save(moneroNodeUrl: fastest.node.url.absoluteString, blockchainType: .monero)
+        blockchainSettingsStorage.save(value: fastest.node.url.absoluteString, blockchainType: .monero, key: Self.keyNode)
     }
 
-    var nodeObservable: Observable<BlockchainType> {
-        nodeRelay.asObservable()
+    var nodePublisher: AnyPublisher<BlockchainType, Never> {
+        nodeSubject.eraseToAnyPublisher()
     }
 
     var nodesUpdatedObservable: Observable<BlockchainType> {
@@ -250,7 +258,7 @@ extension MoneroNodeManager {
     func node(blockchainType: BlockchainType) -> MoneroNode {
         let nodes = allNodes(blockchainType: blockchainType)
 
-        if let urlString = blockchainSettingsStorage.moneroNodeUrl(blockchainType: blockchainType),
+        if let urlString = blockchainSettingsStorage.value(blockchainType: blockchainType, key: Self.keyNode),
            let node = nodes.first(where: { $0.node.url.absoluteString == urlString })
         {
             return node
@@ -280,7 +288,7 @@ extension MoneroNodeManager {
         try? moneroNodeStorage.delete(blockchainTypeUid: blockchainType.uid, url: node.node.url.absoluteString)
 
         if isCurrent {
-            nodeRelay.accept(blockchainType)
+            nodeSubject.send(blockchainType)
         }
 
         nodeUpdatedRelay.accept(blockchainType)
@@ -304,10 +312,10 @@ extension MoneroNodeManager {
 }
 
 extension MoneroNodeManager {
-    func decrypt(nodes: [CustomNode], passphrase: String) throws -> [MoneroNodeRecord] {
+    func decrypt(nodes: [CustomNode], crypto backupCrypto: BackupSectionCrypto) throws -> [MoneroNodeRecord] {
         try nodes.map { node in
             let password = try node.password
-                .flatMap { try $0.decrypt(passphrase: passphrase) }
+                .flatMap { try backupCrypto.decrypt(crypto: $0) }
                 .flatMap { String(data: $0, encoding: .utf8) }
 
             return MoneroNodeRecord(
@@ -320,12 +328,12 @@ extension MoneroNodeManager {
         }
     }
 
-    func encrypt(nodes: [MoneroNodeRecord], passphrase: String) throws -> [CustomNode] {
+    func encrypt(nodes: [MoneroNodeRecord], crypto backupCrypto: BackupSectionCrypto) throws -> [CustomNode] {
         try nodes.map { node in
             let crypto = try node.password
                 .flatMap { $0.isEmpty ? nil : $0 }
                 .flatMap { $0.data(using: .utf8) }
-                .flatMap { try BackupCrypto.encrypt(data: $0, passphrase: passphrase) }
+                .flatMap { try backupCrypto.encrypt(data: $0) }
 
             return CustomNode(
                 blockchainTypeUid: node.blockchainTypeUid,
@@ -356,7 +364,7 @@ extension MoneroNodeManager {
         }
 
         for blockchainType in blockchainTypes {
-            nodeRelay.accept(blockchainType)
+            nodeSubject.send(blockchainType)
         }
     }
 }
@@ -391,5 +399,40 @@ extension MoneroNodeManager {
     struct NodeBackup: Codable {
         let selected: [SelectedNode]
         let custom: [CustomNode]
+    }
+
+    /// A custom node of the plain section: its password as text.
+    struct PlainCustomNode: Codable {
+        let blockchainTypeUid: String
+        let url: String
+        let isTrusted: Bool
+        let login: String?
+        let password: String?
+
+        enum CodingKeys: String, CodingKey {
+            case blockchainTypeUid = "blockchain_type_id"
+            case url
+            case isTrusted
+            case login
+            case password
+        }
+
+        init(record: MoneroNodeRecord) {
+            blockchainTypeUid = record.blockchainTypeUid
+            url = record.url
+            isTrusted = record.isTrusted
+            login = record.login
+            password = record.password
+        }
+
+        var record: MoneroNodeRecord {
+            MoneroNodeRecord(blockchainTypeUid: blockchainTypeUid, url: url, isTrusted: isTrusted, login: login, password: password)
+        }
+    }
+
+    /// The plain section, which the app holds between reading a backup file and restoring it.
+    struct PlainNodeBackup: Codable {
+        let selected: [SelectedNode]
+        let custom: [PlainCustomNode]
     }
 }

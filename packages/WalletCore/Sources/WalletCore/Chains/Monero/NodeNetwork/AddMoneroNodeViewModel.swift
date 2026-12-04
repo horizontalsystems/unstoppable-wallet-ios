@@ -20,7 +20,7 @@ final class AddMoneroNodeViewModel: ObservableObject {
 
     private let finishSubject = PassthroughSubject<Void, Never>()
 
-    init(blockchainType: BlockchainType, moneroNodeManager: MoneroNodeManager = Core.shared.moneroNodeManager) {
+    init(blockchainType: BlockchainType, moneroNodeManager: MoneroNodeManager = MoneroPlugin.shared.nodeManager) {
         self.blockchainType = blockchainType
         self.moneroNodeManager = moneroNodeManager
     }

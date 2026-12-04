@@ -3,6 +3,12 @@ import SwiftUI
 
 class FeeSettingsViewFactory {
     static func createSettingsView(transactionService: ITransactionService, feeData: FeeData, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AnyView? {
+        for capability in Core.shared.registry.sendCapabilities {
+            if let view = capability.feeSettingsView(transactionService: transactionService, feeData: feeData, feeToken: feeToken, currency: currency, feeTokenRate: feeTokenRate) {
+                return view
+            }
+        }
+
         switch transactionService {
         case let service as UtxoTransactionService:
             if case let .bitcoin(params) = feeData {
@@ -39,19 +45,6 @@ class FeeSettingsViewFactory {
 
                     return AnyView(view)
                 }
-            }
-        case let service as MoneroTransactionService:
-            if case let .monero(amount, address) = feeData {
-                let view = MoneroFeeSettingsView(
-                    service: service,
-                    amount: amount,
-                    address: address,
-                    feeToken: feeToken,
-                    currency: currency,
-                    feeTokenRate: feeTokenRate
-                )
-
-                return AnyView(view)
             }
         case is ZcashTransactionService:
             // RESEARCH SHIM: upstream has no custom zip317 fee (HS delta, replayed in step 3).

@@ -390,20 +390,6 @@ class TransactionsViewItemFactory {
                     locked = lockState.locked
                 }
 
-            case let record as MoneroIncomingTransactionRecord:
-                kind = .receive
-                tokens = [token(value: record.value)]
-                completedSubtitle = receiveSubtitle(from: record.from, to: record.to, blockchainType: blockchainType)
-                primaryValue = incomingValue(record.value)
-                secondaryValue = fiatValue
-
-            case let record as MoneroOutgoingTransactionRecord:
-                kind = sendKind(sentToSelf: record.sentToSelf)
-                tokens = [token(value: record.value)]
-                completedSubtitle = sendSubtitle(to: record.to, sentToSelf: record.sentToSelf)
-                primaryValue = outgoingValue(record.value, sentToSelf: record.sentToSelf)
-                secondaryValue = fiatValue
-
             case let record as TronIncomingTransactionRecord:
                 kind = .receive
                 tokens = [token(value: record.value)]

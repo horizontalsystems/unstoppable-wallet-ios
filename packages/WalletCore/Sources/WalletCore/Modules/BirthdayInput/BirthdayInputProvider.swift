@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import MoneroKit
 import ZODLSwiftWalletSDK
 
 /// The heights and dates of a blockchain whose wallets scan from a birthday height.
@@ -18,7 +17,6 @@ enum BirthdayInputProviderFactory {
 
         switch blockchainType {
         case .zcash: return ZCashBirthdayInputProvider()
-        case .monero: return MoneroBirthdayInputProvider()
         default: return nil
         }
     }

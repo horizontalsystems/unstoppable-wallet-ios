@@ -72,6 +72,9 @@ public struct BlockchainDescriptor {
     /// The amount that stands for "no cap" in a token limit (a trust line's), shown as unlimited; nil when the
     /// chain uses the 256-bit maximum.
     let unlimitedTokenValue: Decimal?
+    /// The query parameter of a payment URI that carries the amount (such as `tx_amount`); nil for the generic one
+    /// (`value` on an EVM chain, `amount` elsewhere). It must be a field `AddressUri` knows.
+    let uriAmountParameter: String?
 
     public init(type: BlockchainType, family: String) {
         self.init(type: type, family: family, order: .max)
@@ -94,7 +97,8 @@ public struct BlockchainDescriptor {
         tokenSendToSelfAllowed: Bool? = nil,
         removesUriScheme: Bool = false,
         flags: Flags = [],
-        unlimitedTokenValue: Decimal? = nil
+        unlimitedTokenValue: Decimal? = nil,
+        uriAmountParameter: String? = nil
     ) {
         let nativeTokenQuery = TokenQuery(blockchainType: type, tokenType: .native)
 
@@ -115,5 +119,6 @@ public struct BlockchainDescriptor {
         self.removesUriScheme = removesUriScheme
         self.flags = flags
         self.unlimitedTokenValue = unlimitedTokenValue
+        self.uriAmountParameter = uriAmountParameter
     }
 }

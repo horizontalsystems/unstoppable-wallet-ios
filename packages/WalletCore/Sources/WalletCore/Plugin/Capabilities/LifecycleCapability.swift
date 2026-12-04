@@ -14,6 +14,8 @@ public struct StatusBlock {
 /// - `didEnterBackground()` and `willEnterForeground()` are called on the thread `AppManager` is called on (main).
 /// - `clear(exceptAccountIds:)` is called on a background queue from `KitCleaner`.
 /// - `statusBlocks()` is called on a background task when the App Status screen opens.
+/// - `didFinishLaunching()` is called on the main thread from `AppManager.didFinishLaunching()`, after the wallets are
+///   preloaded and the kits cleaned.
 public protocol LifecycleCapability: BlockchainPlugin {
     func didEnterBackground()
     func willEnterForeground()
@@ -21,10 +23,14 @@ public protocol LifecycleCapability: BlockchainPlugin {
     /// The plugin's blocks of the App Status screen, shown after those of the wallets and the EVM kits; a wallet
     /// whose descriptor has `.appStatusVisible` already gets its adapter's block.
     func statusBlocks() -> [StatusBlock]
+    /// Launch work of the plugin's kits, such as resolving a node before the adapters are created. It must not block.
+    func didFinishLaunching()
 }
 
 public extension LifecycleCapability {
     func statusBlocks() -> [StatusBlock] {
         []
     }
+
+    func didFinishLaunching() {}
 }

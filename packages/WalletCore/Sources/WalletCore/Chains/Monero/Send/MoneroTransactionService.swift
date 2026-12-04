@@ -6,7 +6,7 @@ import SwiftUI
 class MoneroTransactionService: TransactionService {
     override class func instance(sendData _: SendData, baseToken: Token, initialTransactionSettings _: InitialTransactionSettings?) -> ITransactionService? {
         guard baseToken.blockchainType == .monero,
-              let adapter = Core.shared.adapterManager.adapter(for: baseToken) as? MoneroAdapter
+              let adapter = MoneroPlugin.shared.adapterManager.adapter(for: baseToken) as? MoneroAdapter
         else { return nil }
         return MoneroTransactionService(adapter: adapter)
     }

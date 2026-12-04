@@ -15,20 +15,72 @@ public struct WatchAddressSupport {
 
 /// A row of the Private Keys or Public Keys screen that opens a key screen of the plugin's blockchains.
 public struct KeyScreenItem {
+    /// Where the row sits on its screen.
+    public enum Placement {
+        /// After the built-in rows that precede the plugin rows: the EVM and Tron rows on Private Keys, the account
+        /// extended public key row on Public Keys.
+        case standard
+        /// After every `.standard` plugin row: at the end of Private Keys (after the account extended private key
+        /// row), and before the Zcash viewing key row on Public Keys.
+        case end
+    }
+
     public let title: String
     /// The footer under the row.
     public let description: String
     /// The page the keys screen logs as opened when the row's screen first appears; nil logs nothing.
     public let statPage: StatPage?
     public let testTag: String
+    public let placement: Placement
     public let destination: () -> AnyView
 
-    public init(title: String, description: String, statPage: StatPage?, testTag: String, destination: @escaping () -> AnyView) {
+    public init(title: String, description: String, statPage: StatPage?, testTag: String, placement: Placement = .standard, destination: @escaping () -> AnyView) {
         self.title = title
         self.description = description
         self.statPage = statPage
         self.testTag = testTag
+        self.placement = placement
         self.destination = destination
+    }
+}
+
+/// A mnemonic word list of a plugin's own, which the restore screen accepts besides BIP39 (such as a chain's legacy
+/// seed phrase). Pure; called on the main thread.
+public protocol MnemonicWordList {
+    /// The number of words of a phrase of this list: a phrase whose words are all in both lists is this list's when it
+    /// has this many words.
+    var wordCount: Int { get }
+    func isValid(word: String, partial: Bool) -> Bool
+    /// The words that start with `prefix`.
+    func suggestions(prefix: String) -> [String]
+    /// Throws when the phrase's checksum does not hold.
+    func validateChecksum(words: [String]) throws
+    /// The account the phrase restores; `passphrase` is empty when the user entered none.
+    func accountType(words: [String], passphrase: String) -> AccountType
+}
+
+/// The state of a watch input that needs a view key besides the address: the account it opens, once the view key is
+/// valid, and the error the view key field shows.
+public struct WatchViewKeyResult {
+    public let accountType: AccountType?
+    public let viewKeyError: String?
+
+    public init(accountType: AccountType?, viewKeyError: String?) {
+        self.accountType = accountType
+        self.viewKeyError = viewKeyError
+    }
+}
+
+/// A watch link of a plugin's (such as `monero_wallet:`), read into the address, its view key and the birthday height.
+public struct WatchLink {
+    public let address: Address
+    public let viewKey: String
+    public let birthdayHeight: Int?
+
+    public init(address: Address, viewKey: String, birthdayHeight: Int?) {
+        self.address = address
+        self.viewKey = viewKey
+        self.birthdayHeight = birthdayHeight
     }
 }
 
@@ -54,6 +106,20 @@ public protocol AccountCapability: BlockchainPlugin {
     /// material; secrets belong in `privateKeyItems(account:)`.
     /// Called on the main thread, from the screen's view builder (not actor-isolated, as it is).
     func publicKeyItems(account: Account) -> [KeyScreenItem]
+
+    /// The plugin's own mnemonic word list, which the restore screen accepts besides BIP39; nil for none. The screen
+    /// takes the first plugin's. A constant.
+    var mnemonicWordList: MnemonicWordList? { get }
+    /// Whether a watch address of `blockchainType` needs a view key besides it: the watch screen then shows the view
+    /// key field and asks `watchAccountType(address:viewKey:viewKeyRequired:)`. Pure; called on the main thread.
+    func watchRequiresViewKey(blockchainType: BlockchainType) -> Bool
+    /// The state of a watch address of the plugin's and its view key; nil when the address is not the plugin's.
+    /// `viewKeyRequired` is true once the user tried to proceed, so an empty view key shows an error.
+    /// Pure; called on the main thread.
+    func watchAccountType(address: Address, viewKey: String, viewKeyRequired: Bool) -> WatchViewKeyResult?
+    /// A watch link of the plugin's, which the watch screen reads before the address parsers; nil when `uri` is not one.
+    /// Pure; called on the main thread.
+    func watchLink(uri: AddressUri) -> WatchLink?
 }
 
 public extension AccountCapability {
@@ -67,5 +133,21 @@ public extension AccountCapability {
 
     func publicKeyItems(account _: Account) -> [KeyScreenItem] {
         []
+    }
+
+    var mnemonicWordList: MnemonicWordList? {
+        nil
+    }
+
+    func watchRequiresViewKey(blockchainType _: BlockchainType) -> Bool {
+        false
+    }
+
+    func watchAccountType(address _: Address, viewKey _: String, viewKeyRequired _: Bool) -> WatchViewKeyResult? {
+        nil
+    }
+
+    func watchLink(uri _: AddressUri) -> WatchLink? {
+        nil
     }
 }

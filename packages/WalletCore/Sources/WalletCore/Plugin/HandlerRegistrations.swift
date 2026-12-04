@@ -15,8 +15,8 @@ struct HandlerRegistrations {
     /// The legacy lists with the plugins' handlers, in `plugins` order. Chain handlers claim disjoint inputs
     /// (each matches only its own `SendData` case, adapter type or blockchain type), so only the generic
     /// providers' positions are load-bearing: plugin send handlers go in front of the generic swap handlers,
-    /// which must follow every chain send handler; pre-send handlers, swap broadcasters and OpenCryptoPay
-    /// broadcasters are all chain-specific, so plugin ones are appended. A provider the app prepends after
+    /// which must follow every chain send handler; pre-send handlers, transaction services, swap broadcasters and
+    /// OpenCryptoPay broadcasters are all chain-specific, so plugin ones are appended. A provider the app prepends after
     /// `Core.initApp` still precedes everything.
     static func builtIn(plugins: [BlockchainPlugin]) -> HandlerRegistrations {
         let send = plugins.compactMap { $0 as? SendCapability }
@@ -29,7 +29,7 @@ struct HandlerRegistrations {
             sendHandlers: inserting(send.flatMap(\.sendHandlers), into: SendHandlerFactory.unstoppableHandlers, before: { $0 == MultiSwapSendHandler.self }),
             preSendHandlers: SendHandlerFactory.unstoppablePreSendHandlers + send.flatMap(\.preSendHandlers),
             nodeNetworkHandlers: NodeNetworkHandlerFactory.unstoppableHandlers + networkSettings.flatMap(\.nodeNetworkHandlers),
-            transactionServices: TransactionServiceFactory.unstoppableTransactionServices,
+            transactionServices: TransactionServiceFactory.unstoppableTransactionServices + send.flatMap(\.transactionServices),
             swapBroadcasters: SwapBroadcasterFactory.unstoppableBroadcasters + swap.flatMap(\.swapBroadcasters),
             restoreSettingsHandlers: RestoreSettingsHandlerFactory.unstoppableHandlers + restoreSettings.flatMap(\.restoreSettingsHandlers),
             spendStepHandlers: SpendStepHandlerFactory.unstoppableHandlers,

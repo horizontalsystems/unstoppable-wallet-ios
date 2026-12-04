@@ -52,7 +52,7 @@ class MoneroKeyViewModel: ObservableObject {
     func onSelectKeyType(index: Int) {
         keyType = KeyType.allCases[index]
         hidden = true
-        stat(page: statPage, event: .select(entity: .moneroKeyType))
+        stat(page: statPage, event: .selectMoneroKeyType)
     }
 
     func toggleHidden() {
@@ -65,11 +65,11 @@ class MoneroKeyViewModel: ObservableObject {
 
         if showingPrivateKeys {
             Coordinator.shared.presentCopyConfirmation(value: key) {
-                stat(page: statPage, event: .copy(entity: .moneroKey))
+                stat(page: statPage, event: .copyMoneroKey)
             }
         } else {
             CopyHelper.copyAndNotify(value: key)
-            stat(page: statPage, event: .copy(entity: .moneroKey))
+            stat(page: statPage, event: .copyMoneroKey)
         }
     }
 }

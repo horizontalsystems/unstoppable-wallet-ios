@@ -7,7 +7,7 @@ import SwiftUI
 
 class MoneroPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? MoneroAdapter else { return nil }
+        guard let adapter = MoneroPlugin.shared.adapterManager.adapter(for: wallet) as? MoneroAdapter else { return nil }
         return MoneroPreSendHandler(token: wallet.token, adapter: adapter)
     }
 
@@ -16,7 +16,7 @@ class MoneroPreSendHandler: PreSendHandler {
 
     // syncOutputs runs only on this queue so two refreshes can never interleave; the lock
     // guards the stored state because SwiftUI view models read it from the main thread.
-    private let syncQueue = DispatchQueue(label: "\(AppConfig.label).monero-pre-send-handler", qos: .userInitiated)
+    private let syncQueue = DispatchQueue(label: "\(MoneroPlugin.shared.appLabel).monero-pre-send-handler", qos: .userInitiated)
     private let stateLock = NSLock()
     private var _allOutputs = [MoneroKit.UnspentOutput]()
     private var _transactionTimestamps = [String: Int]()
@@ -62,7 +62,7 @@ class MoneroPreSendHandler: PreSendHandler {
             .disposed(by: disposeBag)
 
         adapter.balanceDataUpdatedObservable
-            .observeOn(SerialDispatchQueueScheduler(queue: syncQueue, internalSerialQueueName: "\(AppConfig.label).monero-pre-send-handler-rx"))
+            .observeOn(SerialDispatchQueueScheduler(queue: syncQueue, internalSerialQueueName: "\(MoneroPlugin.shared.appLabel).monero-pre-send-handler-rx"))
             .subscribe { [weak self] _ in
                 self?.syncOutputs()
                 if let self {

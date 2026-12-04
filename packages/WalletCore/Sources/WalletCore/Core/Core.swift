@@ -109,7 +109,6 @@ public class Core {
 
     let btcBlockchainManager: BtcBlockchainManager
     public let evmSyncSourceManager: EvmSyncSourceManager
-    let moneroNodeManager: MoneroNodeManager
     let zcashNodeManager: ZcashNodeManager
     let zcashNodeAutoSelector: NodeAutoSelector
     private let zcashNodeUpdateSignalProvider: ZcashNodeUpdateSignalProvider
@@ -267,9 +266,6 @@ public class Core {
         let evmSyncSourceStorage = EvmSyncSourceStorage(dbPool: dbPool)
         evmSyncSourceManager = EvmSyncSourceManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, evmSyncSourceStorage: evmSyncSourceStorage)
 
-        let moneroNodeStorage = MoneroNodeStorage(dbPool: dbPool)
-        moneroNodeManager = MoneroNodeManager(blockchainSettingsStorage: blockchainSettingsStorage, moneroNodeStorage: moneroNodeStorage)
-
         let zcashNodeStorage = ZcashNodeStorage(dbPool: dbPool)
         zcashNodeManager = ZcashNodeManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, zcashNodeStorage: zcashNodeStorage)
 
@@ -334,7 +330,8 @@ public class Core {
             userDefaultsStorage: userDefaultsStorage,
             logger: logger,
             reachabilityManager: reachabilityManager,
-            balanceHiddenManager: balanceHiddenManager
+            balanceHiddenManager: balanceHiddenManager,
+            currencyManager: currencyManager
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry
@@ -343,7 +340,6 @@ public class Core {
         let adapterFactory = AdapterFactory(
             evmBlockchainManager: evmBlockchainManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            moneroNodeManager: moneroNodeManager,
             zcashNodeManager: zcashNodeManager,
             btcBlockchainManager: btcBlockchainManager,
             tronKitManager: tronKitManager,
@@ -362,7 +358,6 @@ public class Core {
             tronKitManager: tronKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
-            moneroNodeManager: moneroNodeManager,
             zcashNodeManager: zcashNodeManager,
             thorChainKitManager: thorChainKitManager,
             mayaChainKitManager: mayaChainKitManager
@@ -384,7 +379,6 @@ public class Core {
             walletManager: walletManager,
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            moneroNodeManager: moneroNodeManager,
             zcashNodeManager: zcashNodeManager,
             thorChainEndpointManager: thorChainEndpointManager,
             btcBlockchainManager: btcBlockchainManager,
@@ -487,7 +481,6 @@ public class Core {
             statManager: statManager,
             registry: registry,
             swapHistoryManager: swapHistoryManager,
-            moneroNodeManager: moneroNodeManager,
             zcashNodeAutoSelector: zcashNodeAutoSelector
         )
 

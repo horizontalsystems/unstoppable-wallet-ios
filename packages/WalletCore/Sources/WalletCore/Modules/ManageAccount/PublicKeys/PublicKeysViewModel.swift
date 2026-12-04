@@ -3,9 +3,10 @@ struct PublicKeysViewModel {
     let showEvmAddress: Bool
     let showTronAddress: Bool
     let showAccountExtendedPublicKey: Bool
-    let showMoneroPublicKey: Bool
-    /// The plugins' rows, shown after the account extended public key row
+    /// The plugins' `.standard` rows, shown after the account extended public key row
     let pluginItems: [KeyScreenItem]
+    /// The plugins' `.end` rows, shown after the `.standard` ones
+    let endPluginItems: [KeyScreenItem]
     let showZcashViewingKey: Bool
 
     init(account: Account) {
@@ -27,12 +28,9 @@ struct PublicKeysViewModel {
         default: showAccountExtendedPublicKey = false
         }
 
-        pluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.publicKeyItems(account: account) }
-
-        switch account.type {
-        case .mnemonic: showMoneroPublicKey = true
-        default: showMoneroPublicKey = false
-        }
+        let allPluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.publicKeyItems(account: account) }
+        pluginItems = allPluginItems.filter { $0.placement == .standard }
+        endPluginItems = allPluginItems.filter { $0.placement == .end }
 
         switch account.type {
         case .mnemonic, .zcashViewingKey: showZcashViewingKey = true

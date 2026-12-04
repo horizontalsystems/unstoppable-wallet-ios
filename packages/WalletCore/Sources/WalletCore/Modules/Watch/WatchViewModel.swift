@@ -16,7 +16,6 @@ class WatchViewModel: ObservableObject {
     private let accountFactory = Core.shared.accountFactory
     private let restoreSettingsManager = Core.shared.restoreSettingsManager
     private let registry = Core.shared.registry
-    private let moneroParser = MoneroWatchWalletParser()
     private let addressUriParser = AddressParserFactory.parser(blockchainType: nil, tokenType: nil)
     private let addressParserChain = AddressParserChain()
     private var disposeBag = DisposeBag()
@@ -112,10 +111,10 @@ class WatchViewModel: ObservableObject {
     }
 
     private func parseAddressUri(addressUri: AddressUri) {
-        if let (address, viewKey, height) = moneroParser.parse(uri: addressUri) {
-            self.address = address
-            self.viewKey = viewKey
-            birthdayHeight = Int(height)
+        if let link = registry.accountCapabilities.lazy.compactMap({ $0.watchLink(uri: addressUri) }).first {
+            address = link.address
+            viewKey = link.viewKey
+            birthdayHeight = link.birthdayHeight
         } else {
             parseAddress(text: addressUri.address)
         }
@@ -174,10 +173,20 @@ class WatchViewModel: ObservableObject {
     }
 
     private func sync(address: Address, forceRequiredFields: Bool = false) {
-        if address.blockchainType == .monero {
+        let viewKeyCapability = address.blockchainType.flatMap { type in
+            registry.accountCapability(for: type).flatMap { $0.watchRequiresViewKey(blockchainType: type) ? $0 : nil }
+        }
+
+        if viewKeyCapability != nil {
             requiredFields = [.viewKey]
         } else {
             clearRequiredFields()
+        }
+
+        if let result = viewKeyCapability?.watchAccountType(address: address, viewKey: viewKey, viewKeyRequired: forceRequiredFields) {
+            state = result.accountType.map { .ready(accountType: $0) } ?? .incomplete
+            viewKeyCaution = result.viewKeyError.map { .caution(Caution(text: $0, type: .error)) } ?? .none
+            return
         }
 
         do {
@@ -197,11 +206,6 @@ class WatchViewModel: ObservableObject {
                     accountType = try .thorChainAddress(address: ThorChainKit.Address(address.raw, network: .mainnet).raw)
                 case .mayaChain:
                     accountType = try .mayaChainAddress(address: ThorChainKit.Address(address.raw, network: .mayaMainnet).raw)
-                case .monero:
-                    (state, viewKeyCaution) = moneroParser.parseAndValidate(
-                        address: address, viewKey: viewKey, forceRequiredFields: forceRequiredFields
-                    )
-                    return
                 default: return
                 }
             }
@@ -403,7 +407,6 @@ extension WatchViewModel {
         // accepts about one in twelve thor1/maya1 addresses (Android WatchAddressModule keeps Solana last too)
         (500, [WatchParserEntry(blockchainType: .thorChain, withEns: true)]),
         (600, [WatchParserEntry(blockchainType: .mayaChain, withEns: true)]),
-        (1100, [WatchParserEntry(blockchainType: .monero, withEns: true)]),
     ]
 
     /// The order the watch screen tries its address parsers in: the legacy chains at fixed priorities and the

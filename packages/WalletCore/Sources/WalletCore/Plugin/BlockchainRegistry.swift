@@ -16,6 +16,7 @@ public final class BlockchainRegistry {
     let walletConnectCapabilities: [WalletConnectCapability]
     let paymentCapabilities: [PaymentCapability]
     let settingsBackupCapabilities: [SettingsBackupCapability]
+    let sendCapabilities: [SendCapability]
 
     private let descriptorsByType: [BlockchainType: BlockchainDescriptor]
     private let pluginsByType: [BlockchainType: BlockchainPlugin]
@@ -50,6 +51,7 @@ public final class BlockchainRegistry {
         addressCapabilities = accepted.compactMap { $0 as? AddressCapability }
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
+        sendCapabilities = accepted.compactMap { $0 as? SendCapability }
 
         let (settingsBackupAccepted, settingsBackupConflicts) = Self.resolve(settingsBackupCapabilities: accepted.compactMap { $0 as? SettingsBackupCapability })
 

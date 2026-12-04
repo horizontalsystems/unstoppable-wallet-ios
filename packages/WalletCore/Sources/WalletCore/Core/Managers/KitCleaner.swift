@@ -23,7 +23,6 @@ public extension KitCleaner {
             try? EvmAdapter.clear(except: accountIds)
             try? ZcashAdapter.clear(except: accountIds)
             try? TronAdapter.clear(except: accountIds)
-            try? MoneroAdapter.clear(except: accountIds)
             for capability in lifecycleCapabilities {
                 try? capability.clear(exceptAccountIds: accountIds)
             }

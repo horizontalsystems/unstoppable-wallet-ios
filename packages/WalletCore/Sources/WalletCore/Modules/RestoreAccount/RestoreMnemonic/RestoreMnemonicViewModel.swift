@@ -1,10 +1,11 @@
 import Combine
 import Foundation
 import HdWalletKit
-import MoneroKit
 
 class RestoreMnemonicViewModel: ObservableObject {
     private let accountFactory = Core.shared.accountFactory
+    /// A plugin's own word list (such as Monero's 25-word phrase), accepted besides BIP39.
+    private let pluginWordList: MnemonicWordList? = Core.shared.registry.accountCapabilities.lazy.compactMap(\.mnemonicWordList).first
 
     // MARK: - Mnemonic state
 
@@ -79,11 +80,11 @@ class RestoreMnemonicViewModel: ObservableObject {
             return (String(text[range]).lowercased(), match.range)
         }
 
-        // The BIP39 and Monero wordlists overlap; the first finished word that belongs to
+        // The BIP39 and plugin wordlists overlap; the first finished word that belongs to
         // exactly one of them fixes the wordlist. The word under the cursor is still being typed.
         wordListKind = words
             .filter { !hasCursor(range: $0.range) }
-            .compactMap { Self.exclusiveWordListKind(word: $0.word, bip39WordList: wordList) }
+            .compactMap { Self.exclusiveWordListKind(word: $0.word, bip39WordList: wordList, pluginWordList: pluginWordList) }
             .first
 
         mnemonicItems = words.map { word, range in
@@ -105,12 +106,16 @@ class RestoreMnemonicViewModel: ObservableObject {
         partial ? wordList.contains { $0.hasPrefix(word) } : wordList.contains(word)
     }
 
-    private static func exclusiveWordListKind(word: String, bip39WordList: [String]) -> WordListKind? {
-        switch (isBip39Word(word, wordList: bip39WordList, partial: false), MoneroMnemonic.isValid(word: word)) {
+    private static func exclusiveWordListKind(word: String, bip39WordList: [String], pluginWordList: MnemonicWordList?) -> WordListKind? {
+        switch (isBip39Word(word, wordList: bip39WordList, partial: false), pluginWordList?.isValid(word: word, partial: false) ?? false) {
         case (true, false): return .bip39
-        case (false, true): return .monero
+        case (false, true): return .plugin
         default: return nil
         }
+    }
+
+    private func isPluginWord(_ word: String, partial: Bool) -> Bool {
+        pluginWordList?.isValid(word: word, partial: partial) ?? false
     }
 
     static func replacingWord(in text: String, range: NSRange, with word: String) -> CaretText? {
@@ -128,19 +133,19 @@ class RestoreMnemonicViewModel: ObservableObject {
     private func isValidWord(_ word: String, partial: Bool) -> Bool {
         switch wordListKind {
         case .bip39: return Self.isBip39Word(word, wordList: wordList, partial: partial)
-        case .monero: return MoneroMnemonic.isValid(word: word, partial: partial)
-        case nil: return Self.isBip39Word(word, wordList: wordList, partial: partial) || MoneroMnemonic.isValid(word: word, partial: partial)
+        case .plugin: return isPluginWord(word, partial: partial)
+        case nil: return Self.isBip39Word(word, wordList: wordList, partial: partial) || isPluginWord(word, partial: partial)
         }
     }
 
     private func possibleMnemonicWords(string: String) -> [String] {
         let bip39Words = wordList.filter { $0.hasPrefix(string) }
-        let moneroWords = MoneroMnemonic.suggestions(prefix: string)
+        let pluginWords = pluginWordList?.suggestions(prefix: string) ?? []
 
         switch wordListKind {
         case .bip39: return bip39Words
-        case .monero: return moneroWords
-        case nil: return bip39Words + moneroWords.filter { !bip39Words.contains($0) }
+        case .plugin: return pluginWords
+        case nil: return bip39Words + pluginWords.filter { !bip39Words.contains($0) }
         }
     }
 
@@ -190,29 +195,20 @@ class RestoreMnemonicViewModel: ObservableObject {
         )
     }
 
-    private func resolveMoneroAccountType(words: [String]) throws -> AccountType {
-        let invalidItems = mnemonicItems.filter { !MoneroMnemonic.isValid(word: $0.word) }
+    private func resolvePluginAccountType(words: [String], wordList pluginWordList: MnemonicWordList) throws -> AccountType {
+        let invalidItems = mnemonicItems.filter { !pluginWordList.isValid(word: $0.word, partial: false) }
         guard invalidItems.isEmpty else {
             invalidRanges = invalidItems.map(\.range)
-            throw MoneroRestoreError.invalidChecksum
+            throw ChecksumError.invalidChecksum
         }
 
         do {
-            try MoneroMnemonic.validateChecksum(words: words)
+            try pluginWordList.validateChecksum(words: words)
         } catch {
-            throw MoneroRestoreError.invalidChecksum
+            throw ChecksumError.invalidChecksum
         }
 
-        let rawPassphrase = advanced ? passphrase : ""
-        // A whitespace-only passphrase collapses to empty: backup serialization drops blank
-        // passphrases, so a whitespace-only seed offset would silently restore a different
-        // wallet after a backup round-trip. Matches the Android implementation.
-        let resolvedPassphrase = rawPassphrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : rawPassphrase
-
-        return .moneroMnemonic(
-            words: words.map(\.decomposedStringWithCompatibilityMapping),
-            passphrase: resolvedPassphrase
-        )
+        return pluginWordList.accountType(words: words, passphrase: advanced ? passphrase : "")
     }
 }
 
@@ -264,22 +260,22 @@ extension RestoreMnemonicViewModel {
             let words = mnemonicItems.map(\.word)
 
             let accountType: AccountType
-            switch wordListKind {
-            case .monero:
-                accountType = try resolveMoneroAccountType(words: words)
-            case .bip39:
+            switch (wordListKind, pluginWordList) {
+            case let (.plugin, pluginWordList?):
+                accountType = try resolvePluginAccountType(words: words, wordList: pluginWordList)
+            case (.bip39, _), (.plugin, nil):
                 accountType = try resolveAccountType(words: words)
-            case nil:
+            case let (nil, pluginWordList):
                 // Every word is in both wordlists, so only the count tells: BIP39 tops out at 24
-                if words.count == MoneroMnemonic.wordCount {
-                    accountType = try resolveMoneroAccountType(words: words)
+                if let pluginWordList, words.count == pluginWordList.wordCount {
+                    accountType = try resolvePluginAccountType(words: words, wordList: pluginWordList)
                 } else {
                     accountType = try resolveAccountType(words: words)
                 }
             }
 
             proceedSubject.send((resolvedName, accountType))
-        } catch MoneroRestoreError.invalidChecksum {
+        } catch ChecksumError.invalidChecksum {
             mnemonicCaution = .caution(Caution(text: "restore.checksum_error".localized, type: .error))
         } catch {
             mnemonicCaution = .caution(Caution(text: error.convertedError.smartDescription, type: .error))
@@ -292,10 +288,11 @@ extension RestoreMnemonicViewModel {
 extension RestoreMnemonicViewModel {
     enum WordListKind {
         case bip39
-        case monero
+        /// The word list of a plugin's (`pluginWordList`).
+        case plugin
     }
 
-    enum MoneroRestoreError: Error {
+    enum ChecksumError: Error {
         case invalidChecksum
     }
 

@@ -165,10 +165,10 @@ struct TransactionInfoView: View {
                         .multilineTextAlignment(.trailing)
                 }
             )
-        case let .txSecretKey(text):
+        case let .copyableValue(title, text):
             Cell(
                 middle: {
-                    MiddleTextIcon(text: "tx_info.tx_secret_key".localized)
+                    MiddleTextIcon(text: title)
                         .fixedSize(horizontal: true, vertical: false)
                 },
                 right: {

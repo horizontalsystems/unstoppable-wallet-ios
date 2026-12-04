@@ -139,7 +139,8 @@ enum BuiltInDescriptors {
             blockTime: 120,
             description: "XMR",
             removesUriScheme: true,
-            flags: [.swapPrivateSendExcluded, .appStatusVisible]
+            flags: [.swapPrivateSendExcluded, .appStatusVisible],
+            uriAmountParameter: "tx_amount"
         ),
     ]
 

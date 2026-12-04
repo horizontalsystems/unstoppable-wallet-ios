@@ -1,3 +1,11 @@
 /// What a chain's pre-send handler hands to its send handler through `SendData.chain`.
 /// A value type owned by the chain; it carries no key material.
 public protocol ChainSendPayload {}
+
+/// What a chain's send handler gives its fee settings screen through `FeeData.chain`.
+/// A value type owned by the chain; it carries no key material.
+public protocol ChainFeePayload {}
+
+/// The fee setting a chain's transaction service gives its send handler through `TransactionSettings.chain`.
+/// A value type owned by the chain; it carries no key material.
+public protocol ChainTransactionSettingsPayload {}

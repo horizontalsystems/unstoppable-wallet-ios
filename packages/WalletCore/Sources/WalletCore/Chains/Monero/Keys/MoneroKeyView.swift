@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct MoneroKeyView: View {
@@ -40,7 +41,7 @@ struct MoneroKeyView: View {
 
                 VStack(spacing: .margin12) {
                     if viewModel.showingPrivateKeys {
-                        AlertCardView(.init(text: "recovery_phrase.warning".localized(AppConfig.appName), type: .caution, style: .inline))
+                        AlertCardView(.init(text: "recovery_phrase.warning".localized(Self.appName), type: .caution, style: .inline))
                     }
 
                     KeyCardView(
@@ -53,5 +54,10 @@ struct MoneroKeyView: View {
                 }
             }
         }
+    }
+
+    /// The app's bundle name, as the other key screens name the app.
+    private static var appName: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? ""
     }
 }

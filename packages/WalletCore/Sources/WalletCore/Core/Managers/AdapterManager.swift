@@ -17,7 +17,6 @@ public class AdapterManager {
     private let evmBlockchainManager: EvmBlockchainManager
     private let tronKitManager: TronKitManager
     private let registry: BlockchainRegistry
-    private let moneroNodeManager: MoneroNodeManager
     private let zcashNodeManager: ZcashNodeManager
     private let thorChainKitManager: ThorChainKitManager
     private let mayaChainKitManager: ThorChainKitManager
@@ -31,14 +30,13 @@ public class AdapterManager {
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
          tronKitManager: TronKitManager, registry: BlockchainRegistry,
-         btcBlockchainManager: BtcBlockchainManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
+         btcBlockchainManager: BtcBlockchainManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
     {
         self.adapterFactory = adapterFactory
         self.walletManager = walletManager
         self.evmBlockchainManager = evmBlockchainManager
         self.tronKitManager = tronKitManager
         self.registry = registry
-        self.moneroNodeManager = moneroNodeManager
         self.zcashNodeManager = zcashNodeManager
         self.thorChainKitManager = thorChainKitManager
         self.mayaChainKitManager = mayaChainKitManager
@@ -56,7 +54,6 @@ public class AdapterManager {
             }
         }
         subscribe(disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] in self?.handleUpdatedRestoreMode(blockchainType: $0) }
-        subscribe(disposeBag, moneroNodeManager.nodeObservable) { [weak self] in self?.recreateAdapter(blockchainType: $0) }
         zcashNodeManager.nodeUpdatedPublisher
             .receive(on: DispatchQueue.global(qos: .userInitiated))
             .sink { [weak self] in
@@ -230,7 +227,7 @@ extension AdapterManager {
     }
 
     /// Re-runs adapter creation for active wallets that don't have an adapter yet
-    /// (e.g. Monero, deferred until the fastest node was resolved).
+    /// (e.g. one a plugin deferred until its fastest node was resolved).
     func initMissingAdapters() {
         let activeWalletData = walletManager.activeWalletData
         initAdapters(wallets: activeWalletData.wallets, account: activeWalletData.account)
@@ -299,8 +296,6 @@ extension AdapterManager {
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchainType).evmKitWrapper?.evmKit.refresh()
             } else if wallet.token.blockchainType == .tron {
                 self.tronKitManager.tronKitWrapper?.tronKit.refresh()
-            } else if wallet.token.blockchainType == .monero {
-                (self._adapterData.adapterMap[wallet] as? MoneroAdapter)?.restart()
             } else {
                 self._adapterData.adapterMap[wallet]?.refresh()
             }

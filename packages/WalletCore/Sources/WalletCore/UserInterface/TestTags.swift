@@ -416,18 +416,6 @@ public enum TestTags {
     static let evmSourceAuthClear = "evm_source_auth_clear"
     static let evmSourceAuthEye = "evm_source_auth_eye"
 
-    static let moneroNodeUrlInput = "monero_node_url_input"
-    static let moneroNodeUrlScan = "monero_node_url_scan"
-    static let moneroNodeUrlPaste = "monero_node_url_paste"
-    static let moneroNodeUrlClear = "monero_node_url_clear"
-    static let moneroNodeLoginInput = "monero_node_login_input"
-    static let moneroNodeLoginPaste = "monero_node_login_paste"
-    static let moneroNodeLoginClear = "monero_node_login_clear"
-    static let moneroNodePasswordInput = "monero_node_password_input"
-    static let moneroNodePasswordPaste = "monero_node_password_paste"
-    static let moneroNodePasswordClear = "monero_node_password_clear"
-    static let moneroNodePasswordEye = "monero_node_password_eye"
-
     static let zcashNodeUrlInput = "zcash_node_url_input"
     static let zcashNodeUrlScan = "zcash_node_url_scan"
     static let zcashNodeUrlPaste = "zcash_node_url_paste"
@@ -438,10 +426,7 @@ public enum TestTags {
     static let addTokenPaste = "add_token_paste"
     static let addTokenClear = "add_token_clear"
 
-    static let moneroAccountNameInput = "monero_account_name_input"
-
     static let showExtendedKeyPurpose = "show_extended_key_purpose"
     static let showExtendedKeyBlockchain = "show_extended_key_blockchain"
     static let showExtendedKeyAccount = "show_extended_key_account"
-    static let showMoneroKeyType = "show_monero_key_type"
 }

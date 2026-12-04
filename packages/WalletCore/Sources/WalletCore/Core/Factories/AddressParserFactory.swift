@@ -99,9 +99,7 @@ enum AddressParserFactory {
             }
 
             return handlers
-        case .monero:
-            return [MoneroAddressParserItem()]
-        case .zano, .ton, .solana, .stellar, .xrp, .near, .unsupported: return []
+        case .monero, .zano, .ton, .solana, .stellar, .xrp, .near, .unsupported: return []
         }
     }
 

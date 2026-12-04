@@ -317,10 +317,11 @@ class TransactionInfoViewItemFactory {
         }
 
         if let summary {
-            /// a kind's sections: its own rows, then `extraFields`, then the memo
-            func appendSections(kind: TransactionSummary.Kind, extraFields: [TransactionSummary.Field]) {
+            /// a kind's sections: its own rows, then `extraFields`, then the memo, then `copyableFields`
+            func appendSections(kind: TransactionSummary.Kind, extraFields: [TransactionSummary.Field], copyableFields: [TransactionSummary.Field]) {
                 func closing(memo: String?) -> [TransactionInfoModule.ViewItem] {
                     extraFields.map { .value(title: $0.title, value: $0.value) } + (memo.map { [.memo(text: $0)] } ?? [])
+                        + copyableFields.map { .copyableValue(title: $0.title, value: $0.value) }
                 }
 
                 switch kind {
@@ -513,7 +514,7 @@ class TransactionInfoViewItemFactory {
             for (index, kind) in ([summary.kind] + summary.additionalKinds).enumerated() {
                 let sectionCount = sections.count
 
-                appendSections(kind: kind, extraFields: index == 0 ? summary.extraFields : [])
+                appendSections(kind: kind, extraFields: index == 0 ? summary.extraFields : [], copyableFields: index == 0 ? summary.copyableFields : [])
 
                 if summary.failedActions.contains(index), sections.count > sectionCount, let last = sections.popLast() {
                     sections.append(.init(last.viewItems + [.status(status: .failed)], footer: last.footer))
@@ -765,34 +766,6 @@ class TransactionInfoViewItemFactory {
                         .option(option: .resend(type: .speedUp)),
                         .option(option: .resend(type: .cancel)),
                     ], footer: "tx_info.resend_description".localized))
-                }
-
-            case let record as MoneroIncomingTransactionRecord:
-                sections.append(.init(receiveSection(appValue: record.value, from: record.from, rates: item.rates, to: record.to, balanceHidden: balanceHidden)))
-
-            case let record as MoneroOutgoingTransactionRecord:
-                sections.append(.init(sendSection(appValue: record.value, to: record.to, rates: item.rates, sentToSelf: record.sentToSelf, balanceHidden: balanceHidden)))
-
-                var additionalViewItems = [TransactionInfoModule.ViewItem]()
-
-                if let memo = record.memo {
-                    additionalViewItems.append(.memo(text: memo))
-                }
-
-                if let txSecretKey = record.txSecretKey {
-                    additionalViewItems.insert(.txSecretKey(text: txSecretKey), at: additionalViewItems.endIndex)
-                }
-
-                if record.sentToSelf {
-                    additionalViewItems.insert(.sentToSelf, at: 0)
-                }
-
-                if !additionalViewItems.isEmpty {
-                    sections.append(.init(additionalViewItems))
-                }
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
                 }
 
             case let record as ZcashShieldingTransactionRecord:

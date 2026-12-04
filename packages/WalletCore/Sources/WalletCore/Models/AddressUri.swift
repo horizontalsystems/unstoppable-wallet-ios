@@ -70,8 +70,8 @@ public extension AddressUri {
             if blockchainType.isEvm {
                 return .value
             }
-            if blockchainType == .monero {
-                return .txAmount
+            if let parameter = blockchainType.descriptor?.uriAmountParameter, let field = Field(rawValue: parameter) {
+                return field
             }
             return .amount
         }

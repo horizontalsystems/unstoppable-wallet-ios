@@ -86,9 +86,9 @@ class MoneroOutputSelectorViewModel: ObservableObject {
     init(handler: MoneroPreSendHandler) {
         self.handler = handler
 
-        let currency = Core.shared.currencyManager.baseCurrency
-        rate = Core.shared.marketKit.coinPrice(coinUid: handler.token.coin.uid, currencyCode: currency.code)?.value
-        rateCancellable = Core.shared.marketKit.coinPricePublisher(coinUid: handler.token.coin.uid, currencyCode: currency.code)
+        let currency = MoneroPlugin.shared.currencyManager.baseCurrency
+        rate = MoneroPlugin.shared.marketKit.coinPrice(coinUid: handler.token.coin.uid, currencyCode: currency.code)?.value
+        rateCancellable = MoneroPlugin.shared.marketKit.coinPricePublisher(coinUid: handler.token.coin.uid, currencyCode: currency.code)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] price in
                 self?.rate = price.value
@@ -127,7 +127,7 @@ class MoneroOutputSelectorViewModel: ObservableObject {
 
         let appValue = appValue(piconeroValue: nil, decimalValue: handler.availableBalance)
         let currencyValue = rate.flatMap {
-            CurrencyValue(currency: Core.shared.currencyManager.baseCurrency, value: appValue.value * $0)
+            CurrencyValue(currency: MoneroPlugin.shared.currencyManager.baseCurrency, value: appValue.value * $0)
         }
 
         availableBalanceCoinValue = appValue.formattedFull() ?? "n/a".localized
@@ -137,7 +137,7 @@ class MoneroOutputSelectorViewModel: ObservableObject {
     private func viewItem(unspentOutput: MoneroKit.UnspentOutput) -> OutputViewItem {
         let appValue = appValue(piconeroValue: unspentOutput.amount, decimalValue: nil)
         let currencyValue = rate.flatMap {
-            CurrencyValue(currency: Core.shared.currencyManager.baseCurrency, value: appValue.value * $0)
+            CurrencyValue(currency: MoneroPlugin.shared.currencyManager.baseCurrency, value: appValue.value * $0)
         }
 
         let date = handler.transactionTimestamps[unspentOutput.txHash].map {

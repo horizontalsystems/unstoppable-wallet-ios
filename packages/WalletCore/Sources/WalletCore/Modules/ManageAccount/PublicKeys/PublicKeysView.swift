@@ -32,24 +32,8 @@ struct PublicKeysView: View {
                     }
                 }
 
-                ForEach(viewModel.pluginItems, id: \.testTag) { item in
-                    option(title: item.title, description: item.description, identifier: item.testTag) {
-                        item.destination()
-                            .onFirstAppear {
-                                if let page = item.statPage {
-                                    stat(page: .publicKeys, event: .open(page: page))
-                                }
-                            }
-                    }
-                }
-
-                if viewModel.showMoneroPublicKey {
-                    option(title: "public_keys.monero_public_key".localized, description: "public_keys.monero_public_key.description".localized) {
-                        // logs page `.privateKeys` intentionally (parity with the UIKit screen)
-                        MoneroKeyView(accountType: viewModel.accountType, mode: .publicKeys)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPublicKeys)) }
-                    }
-                }
+                pluginOptions(items: viewModel.pluginItems)
+                pluginOptions(items: viewModel.endPluginItems)
 
                 if viewModel.showZcashViewingKey {
                     option(title: "public_keys.zcash_viewing_key".localized, description: "public_keys.zcash_viewing_key.description".localized, identifier: TestTags.publicKeysZcashViewingKey) {
@@ -61,6 +45,19 @@ struct PublicKeysView: View {
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }
         .navigationTitle("public_keys.title".localized)
+    }
+
+    private func pluginOptions(items: [KeyScreenItem]) -> some View {
+        ForEach(items, id: \.testTag) { item in
+            option(title: item.title, description: item.description, identifier: item.testTag) {
+                item.destination()
+                    .onFirstAppear {
+                        if let page = item.statPage {
+                            stat(page: .publicKeys, event: .open(page: page))
+                        }
+                    }
+            }
+        }
     }
 
     private func option(title: String, description: String, identifier: String? = nil, @ViewBuilder destination: () -> some View) -> some View {

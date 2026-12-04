@@ -13,7 +13,7 @@ class MoneroHashBroadcaster: IOpenCryptoPayBroadcaster {
         guard let moneroData = data as? MoneroSendHandler.SendData else {
             throw OpenCryptoPayBroadcastError.dataMismatch
         }
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? MoneroAdapter else {
+        guard let adapter = MoneroPlugin.shared.adapterManager.adapter(for: token) as? MoneroAdapter else {
             throw OpenCryptoPayBroadcastError.noAdapter
         }
         let hashes = try adapter.send(

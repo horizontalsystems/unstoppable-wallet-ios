@@ -15,7 +15,7 @@ final class USwapMoneroFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? MoneroAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noMoneroAdapter
+            throw MoneroSwapQuoteError.noMoneroAdapter
         }
         guard let deposit = input.deposit else {
             throw USwapMultiSwapProvider.SwapError.noTransactionData

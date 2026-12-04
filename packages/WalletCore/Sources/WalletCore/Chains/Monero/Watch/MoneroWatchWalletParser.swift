@@ -1,15 +1,15 @@
 import MoneroKit
 
 class MoneroWatchWalletParser {
-    func parseAndValidate(address: Address, viewKey: String, forceRequiredFields: Bool) -> (WatchViewModel.State, CautionState) {
+    func parseAndValidate(address: Address, viewKey: String, forceRequiredFields: Bool) -> WatchViewKeyResult {
         var validViewKey: String?
 
-        let viewKeyCautionState: CautionState
+        let viewKeyError: String?
         if viewKey.isEmpty {
             if forceRequiredFields {
-                viewKeyCautionState = CautionState.caution(.init(text: "watch_address.view_key.error.required".localized, type: .error))
+                viewKeyError = "watch_address.view_key.error.required".localized
             } else {
-                viewKeyCautionState = .none
+                viewKeyError = nil
             }
         } else {
             let isValidViewKey = MoneroKit.Kit.isValid(
@@ -21,29 +21,25 @@ class MoneroWatchWalletParser {
 
             if isValidViewKey {
                 validViewKey = viewKey
-                viewKeyCautionState = .none
+                viewKeyError = nil
             } else {
-                viewKeyCautionState = .caution(.init(text: "watch_address.view_key.error.invalid".localized, type: .error))
+                viewKeyError = "watch_address.view_key.error.invalid".localized
             }
         }
 
-        if let validViewKey {
-            let accountType = AccountType.moneroWatchAccount(address: address.raw, viewKey: validViewKey)
-            return (.ready(accountType: accountType), viewKeyCautionState)
-        } else {
-            return (.incomplete, viewKeyCautionState)
-        }
+        let accountType = validViewKey.map { AccountType.moneroWatchAccount(address: address.raw, viewKey: $0) }
+        return WatchViewKeyResult(accountType: accountType, viewKeyError: viewKeyError)
     }
 
-    func parse(uri: AddressUri) -> (Address, String, String)? {
+    func parse(uri: AddressUri) -> WatchLink? {
         guard uri.scheme == "monero_wallet", MoneroKit.Kit.isValid(address: uri.address, networkType: MoneroAdapter.networkType) else {
             return nil
         }
 
         let address = Address(raw: uri.address, domain: nil, blockchainType: .monero)
         let viewKey = uri.unhandledParameters["view_key"] ?? ""
-        let birthdayHeight = uri.unhandledParameters["height"].map { String(Int($0) ?? 0) } ?? ""
+        let birthdayHeight = uri.unhandledParameters["height"].map { Int($0) ?? 0 }
 
-        return (address, viewKey, birthdayHeight)
+        return WatchLink(address: address, viewKey: viewKey, birthdayHeight: birthdayHeight)
     }
 }

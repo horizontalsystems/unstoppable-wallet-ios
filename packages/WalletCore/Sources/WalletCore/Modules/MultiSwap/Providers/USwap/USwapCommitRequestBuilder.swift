@@ -95,7 +95,7 @@ public final class USwapCommitRequestBuilder {
             default:
                 return nil
             }
-        case .bitcoinResend, .monero, .aa, .zcash, .none:
+        case .bitcoinResend, .aa, .zcash, .chain, .none:
             return nil
         }
     }
