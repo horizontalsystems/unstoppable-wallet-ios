@@ -51,6 +51,11 @@ public final class BlockchainRegistry {
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
         settingsBackupCapabilities = accepted.compactMap { $0 as? SettingsBackupCapability }
+
+        assert(
+            Self.settingsBackupKeyConflicts(capabilities: settingsBackupCapabilities).isEmpty,
+            "Conflicting settings backup keys: \(Self.settingsBackupKeyConflicts(capabilities: settingsBackupCapabilities))"
+        )
     }
 
     public func descriptor(for type: BlockchainType) -> BlockchainDescriptor? {
@@ -149,5 +154,19 @@ extension BlockchainRegistry {
         }
 
         return (accepted, conflicts)
+    }
+
+    /// The settings backup keys claimed twice, or claimed by a plugin while a core section of `SettingsBackup` owns them.
+    static func settingsBackupKeyConflicts(capabilities: [SettingsBackupCapability]) -> [String] {
+        var conflicts = [String]()
+        var claimedKeys = Set<String>()
+
+        for key in capabilities.map(\.settingsBackupKey) {
+            if SettingsBackup.CodingKeys(stringValue: key) != nil || !claimedKeys.insert(key).inserted {
+                conflicts.append(key)
+            }
+        }
+
+        return conflicts
     }
 }
