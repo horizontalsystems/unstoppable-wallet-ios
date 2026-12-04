@@ -56,7 +56,7 @@ class TransactionInfoService {
                     tokens.append(contentsOf: [valueIn.token, valueOut.token])
                 case let .unknown(incoming, outgoing):
                     tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
-                // rated only through `mainValue` (a single-action event), as before the summary; a routed swap's legs get no rate
+                // rated only through `mainValue`, when the event has a single action; a contract deploy has no value, and a routed swap's legs get no rate
                 case .mint, .burn, .routedSwap, .contractDeploy, .valueCall:
                     ()
                 }
