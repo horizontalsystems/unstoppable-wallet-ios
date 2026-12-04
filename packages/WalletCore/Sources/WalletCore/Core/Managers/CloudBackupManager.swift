@@ -175,7 +175,7 @@ extension CloudBackupManager {
     }
 
     private func data(accountIds: [String], passphrase: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> Data {
-        let rawBackup = appBackupProvider.fullBackup(accountIds: accountIds, sections: sections)
+        let rawBackup = try appBackupProvider.fullBackup(accountIds: accountIds, sections: sections)
         let backup = try appBackupProvider.encrypt(raw: rawBackup, passphrase: passphrase, sections: sections)
         return try JSONEncoder().encode(backup)
     }

@@ -178,7 +178,7 @@ class AppBackupProvider {
         }
     }
 
-    func fullBackup(accountIds: [String], sections: Set<BackupSection> = Set(BackupSection.allCases)) -> RawFullBackup {
+    func fullBackup(accountIds: [String], sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> RawFullBackup {
         let accounts = accountIds
             .compactMap { accountManager.account(id: $0) }
             .compactMap { RawWalletBackup(account: $0, enabledWallets: enabledWallets(account: $0)) }
@@ -212,7 +212,7 @@ class AppBackupProvider {
 
         var pluginSettingsSections = [String: Data]()
         for capability in settingsBackupCapabilities {
-            pluginSettingsSections[capability.settingsBackupKey] = try? capability.settingsBackupSection(includeCustomNodes: includeCustomRpc)
+            pluginSettingsSections[capability.settingsBackupKey] = try capability.settingsBackupSection(includeCustomNodes: includeCustomRpc)
         }
 
         let watchlistIds = sections.contains(.favourites) ? watchlistManager.coinUids : []
