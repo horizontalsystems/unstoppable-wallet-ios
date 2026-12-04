@@ -108,7 +108,7 @@ struct SettingsBackupWireFormatTests {
     /// at a time.
     /// The suite seeds fake Zano nodes, so it does not run on a host with an active Zano wallet or with custom Zano nodes
     /// other than the seeded ones.
-    @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without an active Zano wallet or custom Zano nodes") { try ZanoNodeSeed.canSeed() })
+    @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without an active Zano wallet or custom Zano nodes other than the seeded ones") { try ZanoNodeSeed.canSeed() })
     struct DeviceToFile {
         private static let zanoKey = "zano_nodes"
 
@@ -308,8 +308,9 @@ private enum ZanoNodeSeed {
     }
 
     /// Deletes the seeded custom nodes and puts `storedSelection` back, or removes the selection when it is nil.
-    /// The seeded nodes are deleted even when they were already on the device: their hosts are reserved for documentation
-    /// (`zano.node.example`, `192.0.2.1`), so only an interrupted run of this suite can have left them there.
+    /// The seeded nodes are deleted even when they were already on the device: their hosts are reserved for
+    /// documentation (`zano.node.example`, `192.0.2.1`), so in practice only a run of this suite that did not finish its
+    /// cleanup leaves them there.
     static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
         let seededCustomUrls = try Self.seededCustomUrls()
 
