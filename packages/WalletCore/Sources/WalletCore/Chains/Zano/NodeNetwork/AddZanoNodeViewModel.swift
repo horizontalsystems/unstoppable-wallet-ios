@@ -18,7 +18,7 @@ final class AddZanoNodeViewModel: ObservableObject {
 
     private let finishSubject = PassthroughSubject<Void, Never>()
 
-    init(blockchainType: BlockchainType, zanoNodeManager: ZanoNodeManager = Core.shared.zanoNodeManager) {
+    init(blockchainType: BlockchainType, zanoNodeManager: ZanoNodeManager = ZanoPlugin.shared.nodeManager) {
         self.blockchainType = blockchainType
         self.zanoNodeManager = zanoNodeManager
     }

@@ -5,7 +5,7 @@ import RxSwift
 
 class ZanoNetworkViewModel: ObservableObject {
     let blockchain: Blockchain
-    private let zanoNodeManager = Core.shared.zanoNodeManager
+    private let zanoNodeManager = ZanoPlugin.shared.nodeManager
     private var disposeBag = DisposeBag()
 
     @Published var defaultItems: [NodeItem] = []

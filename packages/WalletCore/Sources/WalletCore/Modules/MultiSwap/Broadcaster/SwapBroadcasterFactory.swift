@@ -34,7 +34,6 @@ public extension SwapBroadcasterFactory {
         ZcashSwapBroadcaster.self,
         TronSwapBroadcaster.self,
         MoneroSwapBroadcaster.self,
-        ZanoSwapBroadcaster.self,
         ThorChainSwapBroadcaster.self,
     ]
 }

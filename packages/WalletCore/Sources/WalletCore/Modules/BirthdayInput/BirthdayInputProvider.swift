@@ -19,7 +19,6 @@ enum BirthdayInputProviderFactory {
         switch blockchainType {
         case .zcash: return ZCashBirthdayInputProvider()
         case .monero: return MoneroBirthdayInputProvider()
-        case .zano: return ZanoBirthdayInputProvider()
         default: return nil
         }
     }

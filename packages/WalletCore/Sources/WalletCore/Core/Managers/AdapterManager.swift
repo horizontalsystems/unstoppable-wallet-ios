@@ -16,10 +16,8 @@ public class AdapterManager {
     private let walletManager: WalletManager
     private let evmBlockchainManager: EvmBlockchainManager
     private let tronKitManager: TronKitManager
-    private let zanoKitManager: ZanoKitManager
     private let registry: BlockchainRegistry
     private let moneroNodeManager: MoneroNodeManager
-    private let zanoNodeManager: ZanoNodeManager
     private let zcashNodeManager: ZcashNodeManager
     private let thorChainKitManager: ThorChainKitManager
     private let mayaChainKitManager: ThorChainKitManager
@@ -32,17 +30,15 @@ public class AdapterManager {
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
-         tronKitManager: TronKitManager, zanoKitManager: ZanoKitManager, registry: BlockchainRegistry,
-         btcBlockchainManager: BtcBlockchainManager, moneroNodeManager: MoneroNodeManager, zanoNodeManager: ZanoNodeManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
+         tronKitManager: TronKitManager, registry: BlockchainRegistry,
+         btcBlockchainManager: BtcBlockchainManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
     {
         self.adapterFactory = adapterFactory
         self.walletManager = walletManager
         self.evmBlockchainManager = evmBlockchainManager
         self.tronKitManager = tronKitManager
-        self.zanoKitManager = zanoKitManager
         self.registry = registry
         self.moneroNodeManager = moneroNodeManager
-        self.zanoNodeManager = zanoNodeManager
         self.zcashNodeManager = zcashNodeManager
         self.thorChainKitManager = thorChainKitManager
         self.mayaChainKitManager = mayaChainKitManager
@@ -61,7 +57,6 @@ public class AdapterManager {
         }
         subscribe(disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] in self?.handleUpdatedRestoreMode(blockchainType: $0) }
         subscribe(disposeBag, moneroNodeManager.nodeObservable) { [weak self] in self?.recreateAdapter(blockchainType: $0) }
-        subscribe(disposeBag, zanoNodeManager.nodeObservable) { [weak self] in self?.recreateAdapter(blockchainType: $0) }
         zcashNodeManager.nodeUpdatedPublisher
             .receive(on: DispatchQueue.global(qos: .userInitiated))
             .sink { [weak self] in
@@ -243,10 +238,6 @@ extension AdapterManager {
 
     func recreateAdapter(blockchainType: BlockchainType) {
         Task {
-            if blockchainType == .zano {
-                self.zanoKitManager.recreateKit()
-            }
-
             self.registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
             let wallets = queue.sync { _adapterData.adapterMap.keys }
@@ -293,7 +284,6 @@ extension AdapterManager {
             }
 
             self.tronKitManager.tronKitWrapper?.tronKit.refresh()
-            self.zanoKitManager.kit?.refresh()
 
             for capability in self.registry.adapterCapabilities {
                 capability.refreshAll()
@@ -311,8 +301,6 @@ extension AdapterManager {
                 self.tronKitManager.tronKitWrapper?.tronKit.refresh()
             } else if wallet.token.blockchainType == .monero {
                 (self._adapterData.adapterMap[wallet] as? MoneroAdapter)?.restart()
-            } else if wallet.token.blockchainType == .zano {
-                self.zanoKitManager.kit?.restart()
             } else {
                 self._adapterData.adapterMap[wallet]?.refresh()
             }

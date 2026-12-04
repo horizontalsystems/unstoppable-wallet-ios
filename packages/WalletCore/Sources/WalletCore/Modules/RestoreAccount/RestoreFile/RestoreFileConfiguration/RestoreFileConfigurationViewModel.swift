@@ -72,7 +72,6 @@ class RestoreFileConfigurationViewModel: ObservableObject {
         if sections.contains(.customRpc) {
             let rpcCount = rawBackup.customSyncSources.count
                 + rawBackup.customMoneroNodes.count
-                + rawBackup.customZanoNodes.count
                 + rawBackup.customZcashNodes.count
                 + appBackupProvider.pluginCustomNodeCount(raw: rawBackup)
             if rpcCount > 0 {

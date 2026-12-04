@@ -955,7 +955,6 @@ extension USwapMultiSwapProvider {
         case amlCheckUnprocessed
         case noZcashAdapter
         case noMoneroAdapter
-        case noZanoAdapter
         case noTronAdapter
         case noEvmAdapter
 

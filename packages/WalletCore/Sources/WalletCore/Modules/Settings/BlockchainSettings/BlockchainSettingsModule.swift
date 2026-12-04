@@ -7,7 +7,6 @@ enum BlockchainSettingsModule {
             evmBlockchainManager: Core.shared.evmBlockchainManager,
             evmSyncSourceManager: Core.shared.evmSyncSourceManager,
             moneroNodeManager: Core.shared.moneroNodeManager,
-            zanoNodeManager: Core.shared.zanoNodeManager,
             zcashNodeManager: Core.shared.zcashNodeManager,
             registry: Core.shared.registry,
             thorChainEndpointManager: Core.shared.thorChainEndpointManager,

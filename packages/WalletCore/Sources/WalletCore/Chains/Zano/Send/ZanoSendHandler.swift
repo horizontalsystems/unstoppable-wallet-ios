@@ -13,14 +13,11 @@ extension ZanoAdapter: ZanoSendable {}
 
 class ZanoSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        switch sendData {
-        case let .zano(token, amount, address, memo):
-            return instance(token: token, feeToken: token, amount: amount, address: address, memo: memo)
-        case let .zanoAsset(token, baseToken, amount, address, memo):
-            return instance(token: token, feeToken: baseToken, amount: amount, address: address, memo: memo)
-        default:
+        guard let payload = sendData.zanoPayload else {
             return nil
         }
+
+        return instance(token: payload.token, feeToken: payload.feeToken, amount: payload.amount, address: payload.address, memo: payload.memo)
     }
 
     private let token: Token
@@ -222,7 +219,7 @@ extension ZanoSendHandler {
 
 extension ZanoSendHandler {
     static func instance(token: Token, feeToken: Token, amount: ZanoSendAmount, address: String, memo: String?) -> ZanoSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZanoAdapter else {
+        guard let adapter = ZanoPlugin.shared.adapterManager.adapter(for: token) as? ZanoAdapter else {
             return nil
         }
 

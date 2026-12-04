@@ -47,10 +47,6 @@ struct BalanceErrorBottomView: View {
                         Coordinator.shared.present { isPresented in
                             MoneroNetworkView(blockchain: blockchain, isPresented: isPresented)
                         }
-                    case let .zano(blockchain):
-                        Coordinator.shared.present { isPresented in
-                            ZanoNetworkView(blockchain: blockchain, isPresented: isPresented)
-                        }
                     case let .zcash(blockchain):
                         Coordinator.shared.present { isPresented in
                             NodeNetworkView(blockchain: blockchain, isPresented: isPresented)

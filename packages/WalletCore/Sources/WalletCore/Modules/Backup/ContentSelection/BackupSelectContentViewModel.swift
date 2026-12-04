@@ -7,7 +7,6 @@ class BackupSelectContentViewModel: ObservableObject {
     private let watchlistManager = Core.shared.watchlistManager
     private let evmSyncSourceManager = Core.shared.evmSyncSourceManager
     private let moneroNodeManager = Core.shared.moneroNodeManager
-    private let zanoNodeManager = Core.shared.zanoNodeManager
     private let zcashNodeManager = Core.shared.zcashNodeManager
     private let cloudBackupManager = Core.shared.cloudBackupManager
     private let registry = Core.shared.registry
@@ -28,7 +27,6 @@ class BackupSelectContentViewModel: ObservableObject {
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
             moneroNodeManager: moneroNodeManager,
-            zanoNodeManager: zanoNodeManager,
             zcashNodeManager: zcashNodeManager,
             settingsBackupCapabilities: registry.settingsBackupCapabilities
         )
@@ -73,7 +71,6 @@ class BackupSelectContentViewModel: ObservableObject {
         watchlistManager: WatchlistManager,
         evmSyncSourceManager: EvmSyncSourceManager,
         moneroNodeManager: MoneroNodeManager,
-        zanoNodeManager: ZanoNodeManager,
         zcashNodeManager: ZcashNodeManager,
         settingsBackupCapabilities: [SettingsBackupCapability]
     ) -> [BackupModule.DataItem] {
@@ -99,7 +96,6 @@ class BackupSelectContentViewModel: ObservableObject {
 
         let rpcCount = evmSyncSourceManager.customSyncSources(blockchainType: nil).count
             + moneroNodeManager.customNodes(blockchainType: nil).count
-            + zanoNodeManager.customNodeRecords.count
             + zcashNodeManager.customNodeRecords.count
             + settingsBackupCapabilities.map(\.customNodeCount).reduce(0, +)
         if rpcCount > 0 {

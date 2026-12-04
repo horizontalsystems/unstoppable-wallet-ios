@@ -17,7 +17,7 @@ class ZanoSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let adapter = adapterManager.adapter(for: executable.token) as? ZanoAdapter else {
-            throw MultiSwapSendHandler.SendError.noZanoAdapter
+            throw ZanoSwapError.noZanoAdapter
         }
 
         try adapter.send(to: executable.address, amount: executable.amount, memo: executable.memo)
@@ -32,6 +32,6 @@ extension ZanoSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return ZanoSwapBroadcaster(adapterManager: Core.shared.adapterManager)
+        return ZanoSwapBroadcaster(adapterManager: ZanoPlugin.shared.adapterManager)
     }
 }

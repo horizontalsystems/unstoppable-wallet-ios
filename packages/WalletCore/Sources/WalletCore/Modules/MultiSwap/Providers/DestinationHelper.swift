@@ -167,8 +167,6 @@ public enum DestinationHelper {
             address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
         case .monero:
             address = MoneroAdapter.address(accountType: account.type)
-        case .zano:
-            address = ZanoAdapter.address(accountType: account.type)
         case .thorChain:
             address = try AccountAddress.thorChainAddress(account: account, network: .mainnet).raw
         case .mayaChain:

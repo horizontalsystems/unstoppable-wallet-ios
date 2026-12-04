@@ -427,10 +427,6 @@ public enum TestTags {
     static let moneroNodePasswordClear = "monero_node_password_clear"
     static let moneroNodePasswordEye = "monero_node_password_eye"
 
-    static let zanoNodeUrlInput = "zano_node_url_input"
-    static let zanoNodeUrlScan = "zano_node_url_scan"
-    static let zanoNodeUrlPaste = "zano_node_url_paste"
-    static let zanoNodeUrlClear = "zano_node_url_clear"
     static let zcashNodeUrlInput = "zcash_node_url_input"
     static let zcashNodeUrlScan = "zcash_node_url_scan"
     static let zcashNodeUrlPaste = "zcash_node_url_paste"

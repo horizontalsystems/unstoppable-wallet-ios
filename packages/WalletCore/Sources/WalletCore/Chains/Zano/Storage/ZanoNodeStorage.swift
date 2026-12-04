@@ -1,9 +1,9 @@
 import GRDB
 
-public class ZanoNodeStorage {
+class ZanoNodeStorage {
     private let dbPool: DatabasePool
 
-    public init(dbPool: DatabasePool) {
+    init(dbPool: DatabasePool) {
         self.dbPool = dbPool
     }
 }

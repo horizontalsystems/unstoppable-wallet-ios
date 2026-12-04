@@ -10,7 +10,6 @@ public class BlockchainSettingsStorage {
     private let keyThorChainEndpointFamily = "thorchain-endpoint-family"
     private let keyMoneroNode = "monero-node"
     private let keyMoneroAutoSelect = "monero-auto-select"
-    private let keyZanoNode = "zano-node"
     private let keyZcashNode = "zcash-node"
     private let keyEndpointAutoSelect = "endpoint-auto-select"
 
@@ -89,15 +88,6 @@ extension BlockchainSettingsStorage {
 
     func save(moneroAutoSelectEnabled: Bool, blockchainType: BlockchainType) {
         let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: keyMoneroAutoSelect, value: moneroAutoSelectEnabled ? "true" : "false")
-        try? storage.save(record: record)
-    }
-
-    func zanoNodeUrl(blockchainType: BlockchainType) -> String? {
-        try? storage.record(blockchainUid: blockchainType.uid, key: keyZanoNode).map(\.value)
-    }
-
-    func save(zanoNodeUrl: String, blockchainType: BlockchainType) {
-        let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: keyZanoNode, value: zanoNodeUrl)
         try? storage.save(record: record)
     }
 

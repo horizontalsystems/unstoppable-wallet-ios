@@ -15,7 +15,7 @@ final class USwapZanoFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
         guard let adapter = adapterManager.adapter(for: input.tokenIn) as? ZanoAdapter else {
-            throw USwapMultiSwapProvider.SwapError.noZanoAdapter
+            throw ZanoSwapQuoteError.noZanoAdapter
         }
         guard let deposit = input.deposit else {
             throw USwapMultiSwapProvider.SwapError.noTransactionData

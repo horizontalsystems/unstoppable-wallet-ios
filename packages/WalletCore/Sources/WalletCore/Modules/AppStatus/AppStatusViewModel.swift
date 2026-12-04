@@ -9,7 +9,6 @@ class AppStatusViewModel: ObservableObject {
     private let adapterManager = Core.shared.adapterManager
     private let logRecordManager = Core.shared.logRecordManager
     private let evmBlockchainManager = Core.shared.evmBlockchainManager
-    private let zanoKitManager = Core.shared.zanoKitManager
     private let marketKit = Core.shared.marketKit
     private let registry = Core.shared.registry
 
@@ -96,10 +95,6 @@ class AppStatusViewModel: ObservableObject {
             if let evmKitWrapper = try? evmBlockchainManager.evmKitManager(blockchainType: blockchain.type).evmKitWrapper {
                 blockchainBlocks.append(block(blockchain: blockchain.name, statusInfo: evmKitWrapper.evmKit.statusInfo()))
             }
-        }
-
-        if let kit = zanoKitManager.kit {
-            blockchainBlocks.append(block(blockchain: "Zano", statusInfo: kit.statusInfo))
         }
 
         for capability in registry.lifecycleCapabilities {

@@ -432,7 +432,6 @@ extension MultiSwapSendHandler {
         case noSendParameters
         case noZcashAdapter
         case noMoneroAdapter
-        case noZanoAdapter
         case noProposal
         case noActiveAccount
 

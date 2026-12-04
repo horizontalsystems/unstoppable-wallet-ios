@@ -29,8 +29,6 @@ public struct StatPage: RawRepresentable, Hashable, Sendable {
     public static let blockchainSettingsEvmAdd = StatPage(rawValue: "blockchain_settings_evm_add")
     public static let blockchainSettingsMonero = StatPage(rawValue: "blockchain_settings_monero")
     public static let blockchainSettingsMoneroAdd = StatPage(rawValue: "blockchain_settings_monero_add")
-    public static let blockchainSettingsZano = StatPage(rawValue: "blockchain_settings_zano")
-    public static let blockchainSettingsZanoAdd = StatPage(rawValue: "blockchain_settings_zano_add")
     public static let blockchainSettingsZcash = StatPage(rawValue: "blockchain_settings_zcash")
     public static let blockchainSettingsZcashAdd = StatPage(rawValue: "blockchain_settings_zcash_add")
     public static let blockchainSettingsTron = StatPage(rawValue: "blockchain_settings_tron")
@@ -194,7 +192,6 @@ public enum StatEvent {
     case add(entity: StatEntity)
     case addEvmSource(chainUid: String)
     case addMoneroNode(chainUid: String)
-    case addZanoNode(chainUid: String)
     case addZcashNode(chainUid: String)
     case addTronRpcSource(chainUid: String)
     case addToken(token: Token)
@@ -212,7 +209,6 @@ public enum StatEvent {
     case delete(entity: StatEntity)
     case deleteCustomEvmSource(chainUid: String)
     case deleteCustomMoneroNode(chainUid: String)
-    case deleteCustomZanoNode(chainUid: String)
     case deleteCustomZcashNode(chainUid: String)
     case deleteCustomTronRpcSource(chainUid: String)
     case disableToken(token: Token)
@@ -227,12 +223,10 @@ public enum StatEvent {
     case openBlockchainSettingsBtc(chainUid: String)
     case openBlockchainSettingsEvm(chainUid: String)
     case openBlockchainSettingsMonero
-    case openBlockchainSettingsZano
     case openBlockchainSettingsZcash
     case openBlockchainSettingsTron
     case openBlockchainSettingsEvmAdd(chainUid: String)
     case openBlockchainSettingsMoneroAdd(chainUid: String)
-    case openBlockchainSettingsZanoAdd(chainUid: String)
     case openBlockchainSettingsZcashAdd(chainUid: String)
     case openBlockchainSettingsTronAdd(chainUid: String)
     case openCategory(categoryUid: String)
@@ -273,7 +267,6 @@ public enum StatEvent {
     case switchEvmSource(chainUid: String, name: String)
     case switchField(field: StatField)
     case switchMoneroNode(chainUid: String, name: String)
-    case switchZanoNode(chainUid: String, name: String)
     case switchZcashNode(chainUid: String, name: String)
     case switchTronRpcSource(chainUid: String, name: String)
     case switchMarketTypeFilter(type: String)
@@ -302,7 +295,6 @@ public enum StatEvent {
         case .add, .addToken: return "add"
         case .addEvmSource: return "add_evm_source"
         case .addMoneroNode: return "add_monero_node"
-        case .addZanoNode: return "add_zano_node"
         case .addZcashNode: return "add_zcash_node"
         case .addTronRpcSource: return "add_tron_rpc_source"
         case .addToWallet: return "add_to_wallet"
@@ -318,7 +310,6 @@ public enum StatEvent {
         case .delete: return "delete"
         case .deleteCustomEvmSource: return "delete_custom_evm_source"
         case .deleteCustomMoneroNode: return "delete_custom_monero_node"
-        case .deleteCustomZanoNode: return "delete_custom_zano_node"
         case .deleteCustomZcashNode: return "delete_custom_zcash_node"
         case .deleteCustomTronRpcSource: return "delete_custom_tron_rpc_source"
         case .disableToken: return "disable_token"
@@ -330,8 +321,8 @@ public enum StatEvent {
         case .importFull: return "import_full"
         case .importWallet: return "import_wallet"
         case .open, .openCategory, .openCoin, .openPlatform, .openReceive, .openResend, .openSector, .openSend, .openSendTokenList, .openTokenPage,
-             .openBlockchainSettingsBtc, .openBlockchainSettingsEvm, .openBlockchainSettingsMonero, .openBlockchainSettingsZano, .openBlockchainSettingsZcash, .openBlockchainSettingsTron,
-             .openBlockchainSettingsEvmAdd, .openBlockchainSettingsMoneroAdd, .openBlockchainSettingsZanoAdd, .openBlockchainSettingsZcashAdd, .openBlockchainSettingsTronAdd: return "open_page"
+             .openBlockchainSettingsBtc, .openBlockchainSettingsEvm, .openBlockchainSettingsMonero, .openBlockchainSettingsZcash, .openBlockchainSettingsTron,
+             .openBlockchainSettingsEvmAdd, .openBlockchainSettingsMoneroAdd, .openBlockchainSettingsZcashAdd, .openBlockchainSettingsTronAdd: return "open_page"
         case .openPremium: return "open_premium_from"
         case .openTokenInfo: return "open_token_info"
         case .paste: return "paste"
@@ -363,7 +354,6 @@ public enum StatEvent {
         case .switchChartPeriod: return "switch_chart_period"
         case .switchEvmSource: return "switch_evm_source"
         case .switchMoneroNode: return "switch_monero_node"
-        case .switchZanoNode: return "switch_zano_node"
         case .switchZcashNode: return "switch_zcash_node"
         case .switchTronRpcSource: return "switch_tron_rpc_source"
         case .switchField: return "switch_field"
@@ -413,7 +403,6 @@ public enum StatEvent {
         case let .openBlockchainSettingsBtc(chainUid: chainUid): return [.page: StatPage.blockchainSettingsBtc.rawValue, .chainUid: chainUid]
         case let .openBlockchainSettingsEvm(chainUid: chainUid): return [.page: StatPage.blockchainSettingsEvm.rawValue, .chainUid: chainUid]
         case .openBlockchainSettingsMonero: return [.page: StatPage.blockchainSettingsMonero.rawValue]
-        case .openBlockchainSettingsZano: return [.page: StatPage.blockchainSettingsZano.rawValue]
         case .openBlockchainSettingsZcash: return [.page: StatPage.blockchainSettingsZcash.rawValue]
         case .openBlockchainSettingsTron: return [.page: StatPage.blockchainSettingsTron.rawValue]
         case let .openBlockchainSettingsEvmAdd(chainUid: chainUid): return [.page: StatPage.blockchainSettingsEvmAdd.rawValue, .chainUid: chainUid]

@@ -101,16 +101,7 @@ enum AddressParserFactory {
             return handlers
         case .monero:
             return [MoneroAddressParserItem()]
-        case .zano:
-            var handlers: [IAddressParserItem] = [ZanoAddressParserItem()]
-            // aliases are a name service: only where ENS runs, as on Android (ZanoChainPlugin.domainAddressHandlers)
-            if withEns {
-                let aliasResolver = ZanoAliasResolver(zanoNodeManager: Core.shared.zanoNodeManager, networkManager: Core.shared.networkManager)
-                handlers.append(ZanoAliasAddressParserItem(resolver: aliasResolver))
-            }
-
-            return handlers
-        case .ton, .solana, .stellar, .xrp, .near, .unsupported: return []
+        case .zano, .ton, .solana, .stellar, .xrp, .near, .unsupported: return []
         }
     }
 

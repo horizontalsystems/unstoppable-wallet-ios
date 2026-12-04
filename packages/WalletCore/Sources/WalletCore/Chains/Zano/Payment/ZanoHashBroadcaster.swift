@@ -13,7 +13,7 @@ class ZanoHashBroadcaster: IOpenCryptoPayBroadcaster {
         guard let zanoData = data as? ZanoSendHandler.SendData else {
             throw OpenCryptoPayBroadcastError.dataMismatch
         }
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZanoAdapter else {
+        guard let adapter = ZanoPlugin.shared.adapterManager.adapter(for: token) as? ZanoAdapter else {
             throw OpenCryptoPayBroadcastError.noAdapter
         }
         let hash = try adapter.send(to: zanoData.address, amount: zanoData.amount, memo: zanoData.memo)

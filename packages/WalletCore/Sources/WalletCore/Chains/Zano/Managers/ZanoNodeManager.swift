@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import MarketKit
 import RxRelay
@@ -8,21 +9,24 @@ struct ZanoNode: Equatable {
     let url: URL
 }
 
-public class ZanoNodeManager {
+class ZanoNodeManager {
+    /// The `BlockchainSettingsStorage` key of the selected node's URL.
+    private static let nodeKey = "zano-node"
+
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let zanoNodeStorage: ZanoNodeStorage
 
-    private let nodeRelay = PublishRelay<BlockchainType>()
+    private let nodeSubject = PassthroughSubject<BlockchainType, Never>()
     private let nodeUpdatedRelay = PublishRelay<BlockchainType>()
 
-    public init(blockchainSettingsStorage: BlockchainSettingsStorage, zanoNodeStorage: ZanoNodeStorage) {
+    init(blockchainSettingsStorage: BlockchainSettingsStorage, zanoNodeStorage: ZanoNodeStorage) {
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.zanoNodeStorage = zanoNodeStorage
     }
 
     private func saveCurrent(nodeUrl: URL, blockchainType: BlockchainType) {
-        blockchainSettingsStorage.save(zanoNodeUrl: nodeUrl.absoluteString, blockchainType: blockchainType)
-        nodeRelay.accept(blockchainType)
+        blockchainSettingsStorage.save(value: nodeUrl.absoluteString, blockchainType: blockchainType, key: Self.nodeKey)
+        nodeSubject.send(blockchainType)
     }
 
     private func defaultNodes(blockchainType: BlockchainType) -> [ZanoNode] {
@@ -40,8 +44,9 @@ public class ZanoNodeManager {
 }
 
 extension ZanoNodeManager {
-    var nodeObservable: Observable<BlockchainType> {
-        nodeRelay.asObservable()
+    /// Emits the blockchain whose selected node changed, on the thread that changed it.
+    var nodePublisher: AnyPublisher<BlockchainType, Never> {
+        nodeSubject.eraseToAnyPublisher()
     }
 
     var nodesUpdatedObservable: Observable<BlockchainType> {
@@ -79,7 +84,7 @@ extension ZanoNodeManager {
     func node(blockchainType: BlockchainType) -> ZanoNode {
         let nodes = allNodes(blockchainType: blockchainType)
 
-        if let urlString = blockchainSettingsStorage.zanoNodeUrl(blockchainType: blockchainType),
+        if let urlString = blockchainSettingsStorage.value(blockchainType: blockchainType, key: Self.nodeKey),
            let node = nodes.first(where: { $0.url.absoluteString == urlString })
         {
             return node
@@ -104,7 +109,7 @@ extension ZanoNodeManager {
         try? zanoNodeStorage.delete(blockchainTypeUid: blockchainType.uid, url: node.url.absoluteString)
 
         if isCurrent {
-            nodeRelay.accept(blockchainType)
+            nodeSubject.send(blockchainType)
         }
 
         nodeUpdatedRelay.accept(blockchainType)
@@ -159,7 +164,7 @@ extension ZanoNodeManager {
         }
 
         for blockchainType in blockchainTypes {
-            nodeRelay.accept(blockchainType)
+            nodeSubject.send(blockchainType)
         }
     }
 }

@@ -15,7 +15,6 @@ public class AdapterFactory {
     private let tronKitManager: TronKitManager
     private let thorChainKitManager: ThorChainKitManager
     private let mayaChainKitManager: ThorChainKitManager
-    private let zanoKitManager: ZanoKitManager
     private let registry: BlockchainRegistry
     private let restoreSettingsManager: RestoreSettingsManager
     private let coinManager: CoinManager
@@ -24,7 +23,7 @@ public class AdapterFactory {
 
     public convenience init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
                             btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager,
-                            zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
+                            registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
                             spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
         self.init(
@@ -41,7 +40,6 @@ public class AdapterFactory {
                 endpointManager: ThorChainEndpointManager(endpointProvider: MayaChainEndpointConfigurationProvider(), blockchainType: .mayaChain),
                 network: .mayaMainnet
             ),
-            zanoKitManager: zanoKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
             coinManager: coinManager,
@@ -52,7 +50,7 @@ public class AdapterFactory {
 
     init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager,
          btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager,
-         zanoKitManager: ZanoKitManager, registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
+         registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
          spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
         self.evmBlockchainManager = evmBlockchainManager
@@ -63,7 +61,6 @@ public class AdapterFactory {
         self.tronKitManager = tronKitManager
         self.thorChainKitManager = thorChainKitManager
         self.mayaChainKitManager = mayaChainKitManager
-        self.zanoKitManager = zanoKitManager
         self.registry = registry
         self.restoreSettingsManager = restoreSettingsManager
         self.coinManager = coinManager
@@ -243,25 +240,6 @@ extension AdapterFactory {
             let restoreSettings = restoreSettingsManager.settings(accountId: wallet.account.id, blockchainType: .monero)
             let moneroNode = moneroNodeManager.node(blockchainType: .monero)
             return try? MoneroAdapter(wallet: wallet, restoreSettings: restoreSettings, node: moneroNode.node)
-
-        case (.native, .zano):
-            if let kit = try? zanoKitManager.kit(account: wallet.account) {
-                return ZanoAdapter(kit: kit, wallet: wallet, zanoKitManager: zanoKitManager)
-            }
-
-        case let (.zanoAsset(assetId), .zano):
-            if let kit = try? zanoKitManager.kit(account: wallet.account),
-               let baseToken = try? coinManager.token(query: .init(blockchainType: .zano, tokenType: .native))
-            {
-                return ZanoAdapter(
-                    kit: kit,
-                    assetId: assetId,
-                    token: wallet.token,
-                    baseToken: baseToken,
-                    transactionSource: wallet.transactionSource,
-                    zanoKitManager: zanoKitManager
-                )
-            }
 
         case (.native, .ethereum), (.native, .binanceSmartChain), (.native, .polygon), (.native, .avalanche), (.native, .optimism), (.native, .arbitrumOne), (.native, .gnosis), (.native, .fantom), (.native, .base), (.native, .zkSync), (.native, .robinhood), (.native, .arc):
             return evmAdapter(wallet: wallet)

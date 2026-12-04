@@ -110,7 +110,6 @@ public class Core {
     let btcBlockchainManager: BtcBlockchainManager
     public let evmSyncSourceManager: EvmSyncSourceManager
     let moneroNodeManager: MoneroNodeManager
-    let zanoNodeManager: ZanoNodeManager
     let zcashNodeManager: ZcashNodeManager
     let zcashNodeAutoSelector: NodeAutoSelector
     private let zcashNodeUpdateSignalProvider: ZcashNodeUpdateSignalProvider
@@ -120,7 +119,6 @@ public class Core {
     public let evmBlockchainManager: EvmBlockchainManager
     let evmLabelManager: EvmLabelManager
     public let tronAccountManager: TronAccountManager
-    let zanoKitManager: ZanoKitManager
 
     let restoreSettingsManager: RestoreSettingsManager
     let predefinedBlockchainService: PredefinedBlockchainService
@@ -272,9 +270,6 @@ public class Core {
         let moneroNodeStorage = MoneroNodeStorage(dbPool: dbPool)
         moneroNodeManager = MoneroNodeManager(blockchainSettingsStorage: blockchainSettingsStorage, moneroNodeStorage: moneroNodeStorage)
 
-        let zanoNodeStorage = ZanoNodeStorage(dbPool: dbPool)
-        zanoNodeManager = ZanoNodeManager(blockchainSettingsStorage: blockchainSettingsStorage, zanoNodeStorage: zanoNodeStorage)
-
         let zcashNodeStorage = ZcashNodeStorage(dbPool: dbPool)
         zcashNodeManager = ZcashNodeManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, zcashNodeStorage: zcashNodeStorage)
 
@@ -308,7 +303,6 @@ public class Core {
         let restoreSettingsStorage = RestoreSettingsStorage(dbPool: dbPool)
         restoreSettingsManager = RestoreSettingsManager(storage: restoreSettingsStorage)
 
-        zanoKitManager = ZanoKitManager(restoreSettingsManager: restoreSettingsManager, walletManager: walletManager, zanoNodeManager: zanoNodeManager)
         predefinedBlockchainService = PredefinedBlockchainService(restoreSettingsManager: restoreSettingsManager)
 
         feeCoinProvider = FeeCoinProvider(marketKit: marketKit)
@@ -355,7 +349,6 @@ public class Core {
             tronKitManager: tronKitManager,
             thorChainKitManager: thorChainKitManager,
             mayaChainKitManager: mayaChainKitManager,
-            zanoKitManager: zanoKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
             coinManager: coinManager,
@@ -367,11 +360,9 @@ public class Core {
             walletManager: walletManager,
             evmBlockchainManager: evmBlockchainManager,
             tronKitManager: tronKitManager,
-            zanoKitManager: zanoKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
             moneroNodeManager: moneroNodeManager,
-            zanoNodeManager: zanoNodeManager,
             zcashNodeManager: zcashNodeManager,
             thorChainKitManager: thorChainKitManager,
             mayaChainKitManager: mayaChainKitManager
@@ -394,7 +385,6 @@ public class Core {
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
             moneroNodeManager: moneroNodeManager,
-            zanoNodeManager: zanoNodeManager,
             zcashNodeManager: zcashNodeManager,
             thorChainEndpointManager: thorChainEndpointManager,
             btcBlockchainManager: btcBlockchainManager,

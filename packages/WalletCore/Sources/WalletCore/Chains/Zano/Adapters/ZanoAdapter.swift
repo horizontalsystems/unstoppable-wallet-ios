@@ -15,7 +15,7 @@ class ZanoAdapter {
 
     private let kit: ZanoKit.Kit
     private let disposeBag = DisposeBag()
-    private let queue = DispatchQueue(label: "\(AppConfig.label).zano-adapter", qos: .background)
+    private let queue: DispatchQueue
 
     private let balanceStateRelay: BehaviorRelay<AdapterState>
     private let balanceDataSubject = PublishSubject<BalanceData>()
@@ -45,6 +45,7 @@ class ZanoAdapter {
         self.assetId = assetId
         self.coinRate = coinRate
         self.transactionSource = transactionSource
+        queue = DispatchQueue(label: "\(zanoKitManager.appLabel).zano-adapter", qos: .background)
 
         // Custom assets (added by asset id) are unknown to the wallet's whitelist until pinned;
         // without this their balance never appears in getbalance. Idempotent, retried by the kit.
@@ -54,7 +55,7 @@ class ZanoAdapter {
 
         balanceStateRelay = BehaviorRelay(value: Self.adapterState(kitState: kit.walletState))
 
-        let scheduler = SerialDispatchQueueScheduler(queue: queue, internalSerialQueueName: "\(AppConfig.label).zano-adapter")
+        let scheduler = SerialDispatchQueueScheduler(queue: queue, internalSerialQueueName: "\(zanoKitManager.appLabel).zano-adapter")
 
         zanoKitManager.walletStateSubject
             .observeOn(scheduler)
@@ -370,7 +371,7 @@ extension ZanoAdapter {
     }
 }
 
-public enum ZanoSendAmount {
+enum ZanoSendAmount {
     case value(Decimal)
     case all(Decimal)
 

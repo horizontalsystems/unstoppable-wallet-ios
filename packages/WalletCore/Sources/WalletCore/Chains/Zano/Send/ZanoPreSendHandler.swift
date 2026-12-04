@@ -7,7 +7,7 @@ import ZanoKit
 
 class ZanoPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ZanoAdapter else { return nil }
+        guard let adapter = ZanoPlugin.shared.adapterManager.adapter(for: wallet) as? ZanoAdapter else { return nil }
         return ZanoPreSendHandler(token: wallet.token, baseToken: adapter.baseToken, adapter: adapter)
     }
 

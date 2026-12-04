@@ -29,8 +29,6 @@ public enum SendData {
     case splitSwap(tokenIn: Token, tokenOut: Token, amountIn: Decimal, provider: ISplitSwapProvider, quote: SplitMultiSwapQuote, recipients: [SplitRecipient])
     indirect case walletConnect(inner: SendData?, request: WCRequest)
     case monero(token: Token, amount: MoneroSendAmount, address: String, memo: String?, selectedKeyImages: [String]?)
-    case zano(token: Token, amount: ZanoSendAmount, address: String, memo: String?)
-    case zanoAsset(token: Token, baseToken: Token, amount: ZanoSendAmount, address: String, memo: String?)
     case thorChain(token: Token, amount: ThorChainKit.SendAmount, recipient: ThorChainKit.Address, memo: String?)
     indirect case openCryptoPay(payment: OpenCryptoPayPayment, entry: OpenCryptoPayPayment.Entry, inner: SendData)
     indirect case payment(info: PaymentInfo, inner: SendData)

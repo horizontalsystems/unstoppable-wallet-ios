@@ -11,7 +11,6 @@ class BlockchainSettingsViewModel: ObservableObject {
     private let evmBlockchainManager: EvmBlockchainManager
     private let evmSyncSourceManager: EvmSyncSourceManager
     private let moneroNodeManager: MoneroNodeManager
-    private let zanoNodeManager: ZanoNodeManager
     private let zcashNodeManager: ZcashNodeManager
     private let registry: BlockchainRegistry
     private let thorChainEndpointManager: ThorChainEndpointManager
@@ -26,12 +25,11 @@ class BlockchainSettingsViewModel: ObservableObject {
     @Published var thorChainItem: Item?
     @Published var mayaChainItem: Item?
 
-    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zanoNodeManager: ZanoNodeManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, thorChainEndpointManager: ThorChainEndpointManager, mayaChainEndpointManager: ThorChainEndpointManager, marketKit: MarketKit.Kit) {
+    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, moneroNodeManager: MoneroNodeManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, thorChainEndpointManager: ThorChainEndpointManager, mayaChainEndpointManager: ThorChainEndpointManager, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
         self.moneroNodeManager = moneroNodeManager
-        self.zanoNodeManager = zanoNodeManager
         self.zcashNodeManager = zcashNodeManager
         self.registry = registry
         self.thorChainEndpointManager = thorChainEndpointManager
@@ -47,7 +45,6 @@ class BlockchainSettingsViewModel: ObservableObject {
             }
         }
         subscribe(MainScheduler.instance, disposeBag, moneroNodeManager.nodeObservable) { [weak self] _ in self?.syncBtcItems() }
-        subscribe(MainScheduler.instance, disposeBag, zanoNodeManager.nodeObservable) { [weak self] _ in self?.syncBtcItems() }
         zcashNodeManager.nodeUpdatedPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -82,11 +79,6 @@ class BlockchainSettingsViewModel: ObservableObject {
         if let blockchain = try? marketKit.blockchain(uid: BlockchainType.monero.uid) {
             let moneroNode = moneroNodeManager.node(blockchainType: .monero)
             items.append(.init(blockchain: blockchain, type: .monero(node: moneroNode)))
-        }
-
-        if let blockchain = try? marketKit.blockchain(uid: BlockchainType.zano.uid) {
-            let zanoNode = zanoNodeManager.node(blockchainType: .zano)
-            items.append(.init(blockchain: blockchain, type: .zano(node: zanoNode)))
         }
 
         if let blockchain = try? marketKit.blockchain(uid: BlockchainType.zcash.uid) {
@@ -155,7 +147,6 @@ extension BlockchainSettingsViewModel {
             case let .evm(syncSource): return syncSource.name
             case let .btc(restoreMode): return restoreMode.title(blockchain: blockchain)
             case let .monero(node): return node.name
-            case let .zano(node): return node.name
             case let .zcash(node): return node.name
             case let .plugin(item): return item.title
             case let .thorChain(endpointFamily): return endpointFamily.id
@@ -167,7 +158,6 @@ extension BlockchainSettingsViewModel {
         case evm(syncSource: EvmSyncSource)
         case btc(restoreMode: BtcRestoreMode)
         case monero(node: MoneroNode)
-        case zano(node: ZanoNode)
         case zcash(node: ZcashNode)
         case plugin(NetworkSettingsItem)
         case thorChain(endpointFamily: ThorChainKit.EndpointFamilyDescriptor)

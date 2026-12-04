@@ -49,16 +49,6 @@ enum AddTokenModule {
             }
         }
 
-        if let blockchain = try? Core.shared.marketKit.blockchain(uid: BlockchainType.zano.uid), blockchain.type.supports(accountType: account.type) {
-            let service: IAddTokenBlockchainService = AddZanoTokenBlockchainService(
-                blockchain: blockchain,
-                networkManager: Core.shared.networkManager,
-                zanoNodeManager: Core.shared.zanoNodeManager
-            )
-            let item = Item(blockchain: blockchain, service: service)
-            items.append(item)
-        }
-
         return items
     }
 }

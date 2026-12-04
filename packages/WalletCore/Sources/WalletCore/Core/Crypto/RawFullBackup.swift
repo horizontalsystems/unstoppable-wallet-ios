@@ -8,7 +8,6 @@ struct RawFullBackup {
     let settings: SettingsBackup
     let customSyncSources: [EvmSyncSourceRecord]
     let customMoneroNodes: [MoneroNodeRecord]
-    let customZanoNodes: [ZanoNodeRecord]
     let customZcashNodes: [ZcashNodeRecord]
     /// The plugins' settings sections in their plain form, by key: one per registered `SettingsBackupCapability`
     let pluginSettingsSections: [String: Data]
