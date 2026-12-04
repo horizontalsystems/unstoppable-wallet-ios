@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import MarketKit
 import Testing
 @testable import WalletCore
 
@@ -102,23 +103,12 @@ struct SettingsBackupWireFormatTests {
     }
 
     /// The device-to-file path every real backup takes: the app's backup of the nodes on the device, encrypted into the
-    /// file form. The device's custom Zano nodes and selection are replaced for the run and put back after it, so the
-    /// cases run one at a time.
-    @Suite(.serialized) struct DeviceToFile {
+    /// file form. A case seeds custom Zano nodes and a selection on the device, then deletes the custom nodes it added
+    /// and puts the stored selection back, removing it when there was none; so the cases run one at a time.
+    /// The suite seeds fake Zano nodes, so it does not run on a host with a Zano wallet or with custom Zano nodes of its own.
+    @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without a Zano wallet or custom Zano nodes") { try ZanoNodeSeed.canSeed() })
+    struct DeviceToFile {
         private static let zanoKey = "zano_nodes"
-        private static let zanoNodeTable = "zanoNodes"
-
-        /// The Zano nodes seeded on the device, in the plain section form. The custom nodes are seeded in URL order,
-        /// which is also the order the table returns them in.
-        private static let seededZanoNodesJson = """
-        {
-          "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
-          "custom": [
-            {"blockchain_type_id": "zano", "url": "http://10.0.0.2:10500"},
-            {"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}
-          ]
-        }
-        """
 
         /// What the code before the plugin extraction wrote for the seeded nodes: the selected node, then every custom
         /// node record.
@@ -152,16 +142,22 @@ struct SettingsBackupWireFormatTests {
         /// The `zano_nodes` object of a full backup of the seeded device, with `sections`.
         private func zanoNodes(sections: Set<BackupSection>) throws -> NSDictionary {
             let capability = try #require(Core.shared.registry.settingsBackupCapabilities.first { $0.settingsBackupKey == Self.zanoKey })
-            let database = try Self.database()
+            let database = try ZanoNodeSeed.database()
 
-            let deviceNodes = try capability.settingsBackupSection(includeCustomNodes: true)
-            defer {
-                try? Self.deleteCustomNodes(database: database)
-                capability.restoreSettingsBackupSection(deviceNodes)
+            let addedUrls = try ZanoNodeSeed.seededCustomUrls().subtracting(ZanoNodeSeed.deviceCustomUrls(database: database))
+            let storedSelection = try database.read { db in
+                try BlockchainSettingRecord.filter(ZanoNodeSeed.selectionFilter).fetchOne(db)
             }
 
-            try Self.deleteCustomNodes(database: database)
-            capability.restoreSettingsBackupSection(Data(Self.seededZanoNodesJson.utf8))
+            defer {
+                do {
+                    try ZanoNodeSeed.cleanUp(database: database, addedUrls: addedUrls, storedSelection: storedSelection)
+                } catch {
+                    Issue.record(error)
+                }
+            }
+
+            capability.restoreSettingsBackupSection(Data(ZanoNodeSeed.json.utf8))
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
@@ -170,20 +166,6 @@ struct SettingsBackupWireFormatTests {
             let settings = try #require(object["settings"] as? NSDictionary)
 
             return try #require(settings[Self.zanoKey] as? NSDictionary)
-        }
-
-        /// The app's database: the backup section restores custom nodes but has no way to remove them.
-        private static func database() throws -> DatabaseQueue {
-            var configuration = Configuration()
-            configuration.busyMode = .timeout(10)
-            let url = Core.shared.databaseDirectoryURL.appendingPathComponent("bank.sqlite")
-            return try DatabaseQueue(path: url.path, configuration: configuration)
-        }
-
-        private static func deleteCustomNodes(database: DatabaseQueue) throws {
-            try database.write { db in
-                try db.execute(sql: "DELETE FROM \(zanoNodeTable)")
-            }
         }
     }
 
@@ -240,5 +222,73 @@ struct SettingsBackupWireFormatTests {
         moneroNodes["custom"] = custom
         result["monero_nodes"] = moneroNodes
         return result
+    }
+}
+
+/// The Zano nodes `SettingsBackupWireFormatTests.DeviceToFile` seeds on the device, and their cleanup. Outside the suite
+/// so that its enabling trait can read it.
+private enum ZanoNodeSeed {
+    private static let nodeTable = "zanoNodes"
+    /// The `BlockchainSettingRecord` key `ZanoNodeManager` stores the selected node's URL under.
+    private static let selectionKey = "zano-node"
+
+    /// The Zano nodes seeded on the device, in the plain section form. The custom nodes are seeded in URL order,
+    /// which is also the order the table returns them in.
+    static let json = """
+    {
+      "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
+      "custom": [
+        {"blockchain_type_id": "zano", "url": "http://10.0.0.2:10500"},
+        {"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}
+      ]
+    }
+    """
+
+    /// Whether the host has no active Zano wallet and no custom Zano node besides the seeded ones, so the seed
+    /// touches nothing a user relies on and the frozen JSON holds.
+    static func canSeed() throws -> Bool {
+        if Core.shared.walletManager.activeWallets.contains(where: { $0.token.blockchainType == .zano }) {
+            return false
+        }
+
+        return try deviceCustomUrls(database: database()).isSubset(of: seededCustomUrls())
+    }
+
+    /// The app's database: the backup section restores custom nodes but has no way to remove them.
+    static func database() throws -> DatabaseQueue {
+        var configuration = Configuration()
+        configuration.busyMode = .timeout(10)
+        let url = Core.shared.databaseDirectoryURL.appendingPathComponent("bank.sqlite")
+        return try DatabaseQueue(path: url.path, configuration: configuration)
+    }
+
+    static var selectionFilter: SQLExpression {
+        BlockchainSettingRecord.Columns.blockchainUid == BlockchainType.zano.uid && BlockchainSettingRecord.Columns.key == selectionKey
+    }
+
+    /// The URLs of the custom nodes in `json`.
+    static func seededCustomUrls() throws -> Set<String> {
+        let seeded = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary
+        let custom = seeded?["custom"] as? [NSDictionary] ?? []
+        return Set(custom.compactMap { $0["url"] as? String })
+    }
+
+    static func deviceCustomUrls(database: DatabaseQueue) throws -> Set<String> {
+        try database.read { db in
+            try String.fetchSet(db, Table(nodeTable).select(Column("url")))
+        }
+    }
+
+    /// Deletes the custom nodes the seed added and puts the stored selection back, or removes it when there was none.
+    static func cleanUp(database: DatabaseQueue, addedUrls: Set<String>, storedSelection: BlockchainSettingRecord?) throws {
+        try database.write { db in
+            try Table(nodeTable).filter(addedUrls.contains(Column("url"))).deleteAll(db)
+
+            if let storedSelection {
+                try storedSelection.insert(db)
+            } else {
+                try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+            }
+        }
     }
 }
