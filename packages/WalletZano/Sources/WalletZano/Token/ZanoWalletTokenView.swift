@@ -56,5 +56,6 @@ struct ZanoWalletTokenView: View {
                 }
             }
         )
+        .accessibilityIdentifier(TestTags.tokenBirthdayHeight)
     }
 }
