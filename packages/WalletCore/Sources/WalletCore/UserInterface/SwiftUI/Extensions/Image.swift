@@ -40,7 +40,7 @@ extension Image {
         Image("arrow_b_right").icon(size: .iconSize20, colorStyle: colorStyle)
     }
 
-    static var checkIcon: some View {
+    public static var checkIcon: some View {
         ThemeImage("check", size: .iconSize20, colorStyle: .brand)
     }
 

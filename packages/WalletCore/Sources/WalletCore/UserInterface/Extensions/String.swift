@@ -28,7 +28,7 @@ extension String {
         return String(prefix(extraPrefix + 4)) + "..." + String(suffix(4))
     }
 
-    var pastedSingleLine: String {
+    public var pastedSingleLine: String {
         replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

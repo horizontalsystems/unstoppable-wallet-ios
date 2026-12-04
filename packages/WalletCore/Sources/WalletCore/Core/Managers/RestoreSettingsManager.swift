@@ -39,7 +39,7 @@ extension RestoreSettingsManager {
         }
     }
 
-    func save(settings: RestoreSettings, account: Account, blockchainType: BlockchainType) {
+    public func save(settings: RestoreSettings, account: Account, blockchainType: BlockchainType) {
         let records = settings.map { type, value in
             RestoreSettingRecord(accountId: account.id, blockchainUid: blockchainType.uid, key: type.rawValue, value: value)
         }
@@ -97,7 +97,7 @@ public enum RestoreSettingType: String {
 
 public typealias RestoreSettings = [RestoreSettingType: String]
 
-extension RestoreSettings {
+public extension RestoreSettings {
     var birthdayHeight: Int? {
         // a negative value would trap in UInt64() when an adapter starts; treat it as absent
         self[.birthdayHeight].flatMap { Int($0) }.flatMap { $0 >= 0 ? $0 : nil }

@@ -21,7 +21,7 @@ public struct Wallet {
         token.badge
     }
 
-    var transactionSource: TransactionSource {
+    public var transactionSource: TransactionSource {
         TransactionSource(
             blockchainType: token.blockchainType,
             meta: token.type.meta

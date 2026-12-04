@@ -1,7 +1,7 @@
 import MarketKit
 import SwiftUI
 
-struct BirthdayInputView: View {
+public struct BirthdayInputView: View {
     @StateObject private var viewModel: BirthdayInputViewModel
     @Environment(\.presentationMode) private var presentationMode
 
@@ -9,12 +9,12 @@ struct BirthdayInputView: View {
 
     @FocusState private var inputFocused: Bool
 
-    init(blockchain: Blockchain, initialHeight: Int? = nil, provider: IBirthdayInputProvider, onEnterBirthdayHeight: @escaping (Int) -> Void) {
+    public init(blockchain: Blockchain, initialHeight: Int? = nil, provider: IBirthdayInputProvider, onEnterBirthdayHeight: @escaping (Int) -> Void) {
         _viewModel = StateObject(wrappedValue: BirthdayInputViewModel(initialHeight: initialHeight, provider: provider, onEnterBirthdayHeight: onEnterBirthdayHeight))
         self.blockchain = blockchain
     }
 
-    var body: some View {
+    public var body: some View {
         ThemeNavigationStack {
             ThemeView {
                 BottomGradientWrapper {

@@ -36,7 +36,7 @@ public struct ThemeInputButton: Identifiable {
         }
     }
 
-    static func scan(options: ScanQrModule.Options = [.paste, .picker], identifier: String? = nil, onScan: @escaping @MainActor (String) -> Void) -> ThemeInputButton {
+    public static func scan(options: ScanQrModule.Options = [.paste, .picker], identifier: String? = nil, onScan: @escaping @MainActor (String) -> Void) -> ThemeInputButton {
         .icon("scan", identifier: identifier) {
             Coordinator.shared.present { isPresented in
                 ScanQrView(options: options, isPresented: isPresented) { text in

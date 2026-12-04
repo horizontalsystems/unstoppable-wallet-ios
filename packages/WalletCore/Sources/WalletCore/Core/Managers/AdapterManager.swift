@@ -236,7 +236,7 @@ extension AdapterManager {
         initAdapters(wallets: activeWalletData.wallets, account: activeWalletData.account)
     }
 
-    func recreateAdapter(blockchainType: BlockchainType) {
+    public func recreateAdapter(blockchainType: BlockchainType) {
         Task {
             self.registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 

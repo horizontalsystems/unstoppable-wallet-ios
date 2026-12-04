@@ -87,11 +87,16 @@ struct BlockchainSettingsView: View {
     }
 }
 
-struct BlockchainIcon: View {
+public struct BlockchainIcon: View {
     let blockchainType: BlockchainType
     var size: CGFloat = .iconSize32
 
-    var body: some View {
+    public init(blockchainType: BlockchainType, size: CGFloat = .iconSize32) {
+        self.blockchainType = blockchainType
+        self.size = size
+    }
+
+    public var body: some View {
         // the corners keep their proportion to the icon: 8 at the default 32
         let shape = RoundedRectangle(cornerRadius: size / 4)
 
