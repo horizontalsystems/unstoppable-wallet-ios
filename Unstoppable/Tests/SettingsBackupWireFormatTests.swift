@@ -103,8 +103,9 @@ struct SettingsBackupWireFormatTests {
     }
 
     /// The device-to-file path every real backup takes: the app's backup of the nodes on the device, encrypted into the
-    /// file form. A case seeds custom Zano nodes and a selection on the device, then deletes the custom nodes it added
-    /// and puts the stored selection back, removing it when there was none; so the cases run one at a time.
+    /// file form. A case seeds custom Zano nodes and a selection on the device, then deletes the seeded custom nodes and
+    /// puts back a stored selection that is not a seeded node, removing the selection otherwise; so the cases run one
+    /// at a time.
     /// The suite seeds fake Zano nodes, so it does not run on a host with an active Zano wallet or with custom Zano nodes
     /// of its own.
     @Suite(.serialized, .enabled("Seeds fake Zano nodes: needs a host without an active Zano wallet or custom Zano nodes") { try ZanoNodeSeed.canSeed() })
@@ -157,7 +158,8 @@ struct SettingsBackupWireFormatTests {
 
             capability.restoreSettingsBackupSection(Data(ZanoNodeSeed.json.utf8))
 
-            // `ZanoNodeSeed.selectionKey` is a copy of `ZanoNodeManager.nodeKey`: fails here if the two drift apart
+            // `ZanoNodeSeed.selectionKey` is a copy of `ZanoNodeManager.nodeKey`: fails here if the two drift apart or the seed
+            // did not select its node
             let seededSelectedUrl = try ZanoNodeSeed.seededSelectedUrl()
             let seededSelection = try database.read { db in
                 try BlockchainSettingRecord.filter(ZanoNodeSeed.selectionFilter).fetchOne(db)
@@ -253,7 +255,8 @@ private enum ZanoNodeSeed {
     /// touches nothing a user relies on and the frozen JSON holds.
     /// Leftover seeded nodes from an interrupted run do not block it: the next run's cleanup removes them.
     static func canSeed() throws -> Bool {
-        // a core that failed to boot fails this suite only, instead of crashing the run on `Core.shared`
+        // a core that failed to boot fails this suite's condition with a recorded issue instead of trapping on
+        // `Core.shared` while the runner plans the tests
         try #require(Core.instance != nil)
 
         if Core.shared.walletManager.activeWallets.contains(where: { $0.token.blockchainType == .zano }) {
@@ -305,13 +308,14 @@ private enum ZanoNodeSeed {
     }
 
     /// Deletes the seeded custom nodes and puts the stored selection back, or removes it when there was none.
-    /// The seeded nodes are deleted even when they were already on the device: their hosts are fake
-    /// (`zano.node.example`, `10.0.0.2`), so only an interrupted run of this suite can have left them there.
+    /// The seeded nodes are deleted even when they were already on the device: their hosts are a reserved example
+    /// domain and a private test address no real setup is expected to use (`zano.node.example`, `10.0.0.2`), so in
+    /// practice only an interrupted run of this suite leaves them there.
     static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
-        let seededUrls = try seededCustomUrls()
+        let seededCustomUrls = try Self.seededCustomUrls()
 
         try database.write { db in
-            try Table(nodeTable).filter(seededUrls.contains(Column("url"))).deleteAll(db)
+            try Table(nodeTable).filter(seededCustomUrls.contains(Column("url"))).deleteAll(db)
 
             if let storedSelection {
                 try storedSelection.insert(db)
