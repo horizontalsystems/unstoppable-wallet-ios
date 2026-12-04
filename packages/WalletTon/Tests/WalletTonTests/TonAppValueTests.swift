@@ -5,7 +5,7 @@ import TonSwift
 @testable import WalletCore
 @testable import WalletTon
 
-/// The jetton case of the app's `AppValueUnlimitedParityTests`: a jetton value keeps the identity of its jetton.
+/// Pairs with the app's `AppValueUnlimitedParityTests`: a jetton value keeps the identity of its jetton.
 struct TonAppValueTests {
     /// Encodes as `Jetton`, which has no public initializer
     private struct JettonFields: Encodable {
