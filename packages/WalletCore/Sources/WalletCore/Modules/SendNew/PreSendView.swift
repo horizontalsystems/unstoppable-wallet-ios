@@ -7,6 +7,8 @@ struct PreSendView: View {
     @Binding var path: NavigationPath
     @Binding var isPresented: Bool
 
+    @State private var tabSwitched = false
+
     init(wallet: Wallet, predefinedAddress: ResolvedAddress? = nil, amount: Decimal? = nil, memo: String? = nil, destinationTag: String? = nil, addressVisible: Bool = true, path: Binding<NavigationPath>, isPresented: Binding<Bool>) {
         _viewModel = StateObject(wrappedValue: PreSendTabsViewModel(wallet: wallet, predefinedAddress: predefinedAddress, amount: amount, memo: memo, destinationTag: destinationTag, crossPayVisible: addressVisible))
         self.addressVisible = addressVisible
@@ -26,14 +28,18 @@ struct PreSendView: View {
                 FolderTabContentView(items: viewModel.tabs, currentItem: viewModel.currentTab) { tab in
                     switch tab {
                     case .standard:
-                        StandardPreSendTabView(viewModel: viewModel.standard, addressVisible: addressVisible, path: $path, isPresented: $isPresented)
+                        StandardPreSendTabView(viewModel: viewModel.standard, addressVisible: addressVisible, autoFocus: !tabSwitched, path: $path, isPresented: $isPresented)
                     case .privateSend:
-                        PrivatePreSendTabView(viewModel: viewModel.privateSend, addressVisible: addressVisible, path: $path, isPresented: $isPresented)
+                        PrivatePreSendTabView(viewModel: viewModel.privateSend, addressVisible: addressVisible, autoFocus: !tabSwitched, path: $path, isPresented: $isPresented)
                     case .crossPay:
-                        CrossPayPreSendTabView(viewModel: viewModel.crossPay, addressVisible: addressVisible, path: $path, isPresented: $isPresented)
+                        CrossPayPreSendTabView(viewModel: viewModel.crossPay, addressVisible: addressVisible, autoFocus: !tabSwitched, path: $path, isPresented: $isPresented)
                     }
                 }
             }
+        }
+        .onChange(of: viewModel.currentTab) {
+            // the keyboard opens with the screen only: a tab shown by a switch does not take the focus
+            tabSwitched = true
         }
         .navigationDestination(for: ConfirmationData.self) { data in
             RegularSendView(sendData: data.sendData, address: data.address) {
