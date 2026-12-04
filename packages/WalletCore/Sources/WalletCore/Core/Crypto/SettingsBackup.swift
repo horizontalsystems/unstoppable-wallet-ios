@@ -162,7 +162,7 @@ class SettingsBackup: Codable {
         try container.encode(appIcon, forKey: .appIcon)
 
         var sectionContainer = encoder.container(keyedBy: SectionKey.self)
-        for (key, section) in pluginSections {
+        for (key, section) in pluginSections where CodingKeys(stringValue: key) == nil {
             try sectionContainer.encode(section, forKey: SectionKey(key))
         }
     }

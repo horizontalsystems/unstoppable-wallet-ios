@@ -50,12 +50,14 @@ public final class BlockchainRegistry {
         addressCapabilities = accepted.compactMap { $0 as? AddressCapability }
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
-        settingsBackupCapabilities = accepted.compactMap { $0 as? SettingsBackupCapability }
 
-        assert(
-            Self.settingsBackupKeyConflicts(capabilities: settingsBackupCapabilities).isEmpty,
-            "Conflicting settings backup keys: \(Self.settingsBackupKeyConflicts(capabilities: settingsBackupCapabilities))"
-        )
+        let (settingsBackupAccepted, settingsBackupConflicts) = Self.resolve(settingsBackupCapabilities: accepted.compactMap { $0 as? SettingsBackupCapability })
+
+        if !settingsBackupConflicts.isEmpty {
+            assertionFailure("Conflicting settings backup keys dropped: \(settingsBackupConflicts)")
+        }
+
+        settingsBackupCapabilities = settingsBackupAccepted
     }
 
     public func descriptor(for type: BlockchainType) -> BlockchainDescriptor? {
@@ -156,17 +158,24 @@ extension BlockchainRegistry {
         return (accepted, conflicts)
     }
 
-    /// The settings backup keys claimed twice, or claimed by a plugin while a core section of `SettingsBackup` owns them.
-    static func settingsBackupKeyConflicts(capabilities: [SettingsBackupCapability]) -> [String] {
+    /// Walks `capabilities` in order and drops one whose settings backup key a core section of `SettingsBackup` owns,
+    /// or an accepted capability already claimed: the first one wins. The conflicts are the dropped keys.
+    static func resolve(settingsBackupCapabilities capabilities: [SettingsBackupCapability]) -> (accepted: [SettingsBackupCapability], conflicts: [String]) {
+        var accepted = [SettingsBackupCapability]()
         var conflicts = [String]()
         var claimedKeys = Set<String>()
 
-        for key in capabilities.map(\.settingsBackupKey) {
+        for capability in capabilities {
+            let key = capability.settingsBackupKey
+
             if SettingsBackup.CodingKeys(stringValue: key) != nil || !claimedKeys.insert(key).inserted {
                 conflicts.append(key)
+                continue
             }
+
+            accepted.append(capability)
         }
 
-        return conflicts
+        return (accepted, conflicts)
     }
 }
