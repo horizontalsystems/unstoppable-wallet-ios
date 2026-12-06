@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Combine
 
 final class ZcashViewingKeyViewModel: ObservableObject {
@@ -19,3 +20,4 @@ final class ZcashViewingKeyViewModel: ObservableObject {
         stat(page: .zcashViewingKey, event: .copy(entity: .zcashViewingKey))
     }
 }
+#endif

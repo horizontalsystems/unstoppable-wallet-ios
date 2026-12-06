@@ -34,11 +34,18 @@ public enum TransactionServiceFactory {
 }
 
 public extension TransactionServiceFactory {
-    static let unstoppableTransactionServices: [TransactionService.Type] = [
-        EvmTransactionService.self,
-        BitcoinResendTransactionService.self,
-        UtxoTransactionService.self,
-        MoneroTransactionService.self,
-        ZcashTransactionService.self,
-    ]
+    static let unstoppableTransactionServices: [TransactionService.Type] = {
+        var services: [TransactionService.Type] = [
+            EvmTransactionService.self,
+            BitcoinResendTransactionService.self,
+            UtxoTransactionService.self,
+        ]
+        #if canImport(MoneroKit)
+            services.append(MoneroTransactionService.self)
+        #endif
+        #if canImport(ZODLSwiftWalletSDK)
+            services.append(ZcashTransactionService.self)
+        #endif
+        return services
+    }()
 }

@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import BitcoinCore
 import Foundation
 import ZODLSwiftWalletSDK
@@ -14,3 +15,4 @@ class ZcashSendHelper {
         }
     }
 }
+#endif

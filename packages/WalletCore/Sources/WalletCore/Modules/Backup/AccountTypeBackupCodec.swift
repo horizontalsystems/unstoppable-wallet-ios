@@ -206,21 +206,28 @@ extension AccountTypeBackupCodec {
         return Decoded(accountType, restoreSettings: [.monero: [.birthdayHeight: String(height)]])
     }
 
-    private static func zcashViewingKey(string: String) -> Decoded? {
-        let components = string.components(separatedBy: "|")
+    #if canImport(ZODLSwiftWalletSDK)
+        private static func zcashViewingKey(string: String) -> Decoded? {
+            let components = string.components(separatedBy: "|")
 
-        // a key the SDK cannot decode would restore an account that never syncs
-        guard components.count == 2, !components[0].isEmpty,
-              ZcashAdapter.isValidViewingKey(components[0])
-        else {
-            return nil
+            // a key the SDK cannot decode would restore an account that never syncs
+            guard components.count == 2, !components[0].isEmpty,
+                  ZcashAdapter.isValidViewingKey(components[0])
+            else {
+                return nil
+            }
+
+            // an unusable height restores from 0, which the adapter raises to Sapling activation
+            let height = restoreHeight(components[1]) ?? 0
+
+            return Decoded(.zcashViewingKey(ufvk: components[0]), restoreSettings: [.zcash: [.birthdayHeight: String(height)]])
         }
-
-        // an unusable height restores from 0, which the adapter raises to Sapling activation
-        let height = restoreHeight(components[1]) ?? 0
-
-        return Decoded(.zcashViewingKey(ufvk: components[0]), restoreSettings: [.zcash: [.birthdayHeight: String(height)]])
-    }
+    #else
+        // no Zcash SDK on Mac Catalyst to check the key: a Zcash viewing-key account is not restored on Mac
+        private static func zcashViewingKey(string _: String) -> Decoded? {
+            nil
+        }
+    #endif
 
     private static func split(_ string: String, separator: String) -> (String, String) {
         if let index = string.firstIndex(of: Character(separator)) {

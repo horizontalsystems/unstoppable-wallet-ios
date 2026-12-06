@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct ZcashWalletTokenView: View {
@@ -161,3 +162,4 @@ struct ZcashWalletTokenView: View {
             : .fullAmount(.init(kind: .token(token: viewModel.wallet.token), value: value))
     }
 }
+#endif

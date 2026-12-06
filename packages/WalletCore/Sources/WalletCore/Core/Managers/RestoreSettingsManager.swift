@@ -1,7 +1,11 @@
 import Foundation
 import MarketKit
-import MoneroKit
-import ZODLSwiftWalletSDK
+#if canImport(MoneroKit)
+    import MoneroKit
+#endif
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 public class RestoreSettingsManager {
     private let storage: RestoreSettingsStorage
@@ -77,8 +81,12 @@ public enum RestoreSettingType: String {
         switch self {
         case .birthdayHeight:
             switch blockchainType {
-            case .zcash: return "\(ZcashAdapter.newBirthdayHeight(network: ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)))"
-            case .monero: return "\(MoneroKit.RestoreHeight.getHeight(date: Date()))"
+            #if canImport(ZODLSwiftWalletSDK)
+                case .zcash: return "\(ZcashAdapter.newBirthdayHeight(network: ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)))"
+            #endif
+            #if canImport(MoneroKit)
+                case .monero: return "\(MoneroKit.RestoreHeight.getHeight(date: Date()))"
+            #endif
             default: return nil
             }
         case .nearAccountId:

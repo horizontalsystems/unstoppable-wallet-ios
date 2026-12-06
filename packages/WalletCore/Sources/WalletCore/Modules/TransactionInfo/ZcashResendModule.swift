@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import ZODLSwiftWalletSDK
 
@@ -53,3 +54,4 @@ enum ZcashResendModule {
         return abs(record.value.value)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import MarketKit
@@ -209,3 +210,4 @@ extension MoneroNetworkViewModel {
         }
     }
 }
+#endif

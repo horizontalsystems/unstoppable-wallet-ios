@@ -2,7 +2,7 @@ import UIKit
 
 class JailbreakTestManager {
     var isJailbroken: Bool {
-        #if targetEnvironment(simulator)
+        #if targetEnvironment(simulator) || targetEnvironment(macCatalyst) // a Mac has /bin/bash etc., which this check reads as a jailbreak
             return false
         #else
             // Check 1 : existence of files that are common for jailbroken devices

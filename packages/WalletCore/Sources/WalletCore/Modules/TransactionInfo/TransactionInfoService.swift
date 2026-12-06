@@ -97,7 +97,9 @@ class TransactionInfoService {
                 tokens.append(tx.value.token)
             case let tx as MoneroIncomingTransactionRecord: tokens.append(tx.value.token)
             case let tx as MoneroOutgoingTransactionRecord: tokens.append(tx.value.token)
-            case let tx as ZcashShieldingTransactionRecord: tokens.append(tx.value.token)
+            #if canImport(ZODLSwiftWalletSDK)
+                case let tx as ZcashShieldingTransactionRecord: tokens.append(tx.value.token)
+            #endif
             default: ()
             }
         }

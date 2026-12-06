@@ -43,20 +43,24 @@ struct PublicKeysView: View {
                     }
                 }
 
-                if viewModel.showMoneroPublicKey {
-                    option(title: "public_keys.monero_public_key".localized, description: "public_keys.monero_public_key.description".localized) {
-                        // logs page `.privateKeys` intentionally (parity with the UIKit screen)
-                        MoneroKeyView(accountType: viewModel.accountType, mode: .publicKeys)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPublicKeys)) }
+                #if canImport(MoneroKit)
+                    if viewModel.showMoneroPublicKey {
+                        option(title: "public_keys.monero_public_key".localized, description: "public_keys.monero_public_key.description".localized) {
+                            // logs page `.privateKeys` intentionally (parity with the UIKit screen)
+                            MoneroKeyView(accountType: viewModel.accountType, mode: .publicKeys)
+                                .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPublicKeys)) }
+                        }
                     }
-                }
+                #endif
 
-                if viewModel.showZcashViewingKey {
-                    option(title: "public_keys.zcash_viewing_key".localized, description: "public_keys.zcash_viewing_key.description".localized, identifier: TestTags.publicKeysZcashViewingKey) {
-                        ZcashViewingKeyView(accountType: viewModel.accountType)
-                            .onFirstAppear { stat(page: .publicKeys, event: .open(page: .zcashViewingKey)) }
+                #if canImport(ZODLSwiftWalletSDK)
+                    if viewModel.showZcashViewingKey {
+                        option(title: "public_keys.zcash_viewing_key".localized, description: "public_keys.zcash_viewing_key.description".localized, identifier: TestTags.publicKeysZcashViewingKey) {
+                            ZcashViewingKeyView(accountType: viewModel.accountType)
+                                .onFirstAppear { stat(page: .publicKeys, event: .open(page: .zcashViewingKey)) }
+                        }
                     }
-                }
+                #endif
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }

@@ -1,7 +1,9 @@
 import Combine
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 public class ZcashNodeManager {
     private let testNetManager: TestNetManager
@@ -148,7 +150,11 @@ extension ZcashNodeManager {
     /// nil responseTime = unreachable or failed chain validation — the selector skips those.
     func pingNodes(blockchainType: BlockchainType) async -> [NodeAutoSelector.PingResult] {
         let nodes = allNodes(blockchainType: blockchainType)
-        let validated = await validatedProbe(nodes: nodes)
+        #if canImport(ZODLSwiftWalletSDK)
+            let validated = await validatedProbe(nodes: nodes)
+        #else
+            let validated: [(node: ZcashNode, responseTime: TimeInterval, height: Int)] = [] // no Zcash SDK on Mac: every node reads unreachable
+        #endif
 
         return nodes.map { node in
             let probe = validated.first { $0.node == node }
@@ -160,6 +166,7 @@ extension ZcashNodeManager {
         }
     }
 
+    #if canImport(ZODLSwiftWalletSDK)
     private func validatedProbe(nodes: [ZcashNode]) async -> [(node: ZcashNode, responseTime: TimeInterval, height: BlockHeight)] {
         let network = ZcashNetworkBuilder.network(for: testNetManager.testNetEnabled ? .testnet : .mainnet)
         let expectedChainName = network.networkType == .mainnet ? "main" : "test"
@@ -180,6 +187,7 @@ extension ZcashNodeManager {
             return (node: node, responseTime: result.responseTime, height: result.blockHeight)
         }
     }
+    #endif
 
     var customNodeRecords: [ZcashNodeRecord] {
         (try? zcashNodeStorage.getAll()) ?? []

@@ -4,3 +4,9 @@ PRODUCT_BUNDLE_IDENTIFIER = io.horizontalsystems.bank-wallet.dev.widget
 CODE_SIGN_ENTITLEMENTS = Unstoppable/Configuration/App/Widget-Dev.entitlements
 PROVISIONING_PROFILE_SPECIFIER[config=Debug-Dev] = match Development io.horizontalsystems.bank-wallet.dev.widget
 PROVISIONING_PROFILE_SPECIFIER[config=Release-Dev] = match AdHoc io.horizontalsystems.bank-wallet.dev.widget
+
+// Native Mac app (Mac Catalyst)
+SUPPORTS_MACCATALYST = YES
+TARGETED_DEVICE_FAMILY[sdk=macosx*] = 1,2  // Mac Catalyst needs the iPad family; iOS builds keep the default
+DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO

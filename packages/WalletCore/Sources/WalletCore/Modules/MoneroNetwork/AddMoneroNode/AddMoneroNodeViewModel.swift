@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import MarketKit
@@ -67,3 +68,4 @@ final class AddMoneroNodeViewModel: ObservableObject {
         finishSubject.send()
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 
 class MoneroKeyViewModel: ObservableObject {
@@ -90,3 +91,4 @@ extension MoneroKeyViewModel {
         }
     }
 }
+#endif

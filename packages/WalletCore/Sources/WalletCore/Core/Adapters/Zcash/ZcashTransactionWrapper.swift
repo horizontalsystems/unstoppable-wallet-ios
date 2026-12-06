@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import HsExtensions
 import ZODLSwiftWalletSDK
@@ -176,3 +177,4 @@ extension ZcashTransactionWrapper {
         "TX(Zcash) === hash:\(transactionHash) : \(recipientAddress?.prefix(6) ?? "N/A") : \(transactionIndex) height: \(minedHeight?.description ?? "N/A") timestamp \(timestamp.description)"
     }
 }
+#endif

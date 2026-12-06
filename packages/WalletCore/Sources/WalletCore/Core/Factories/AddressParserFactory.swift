@@ -1,11 +1,15 @@
 import BitcoinCashKit
 import BitcoinCore
 import BitcoinKit
-import DashKit
+#if canImport(DashKit)
+    import DashKit
+#endif
 import ECashKit
 import LitecoinKit
 import MarketKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 enum AddressParserFactory {
     static func parser(blockchainType: BlockchainType?, tokenType: TokenType?) -> AddressUriParser {
@@ -25,8 +29,12 @@ enum AddressParserFactory {
             let network: INetwork
             switch blockchainType {
             case .dash:
-                network = DashKit.MainNet()
-                specificAddressConverter = nil
+                #if canImport(DashKit)
+                    network = DashKit.MainNet()
+                    specificAddressConverter = nil
+                #else
+                    return [] // no DashKit on Mac Catalyst
+                #endif
             case .litecoin:
                 network = LitecoinKit.MainNet()
                 specificAddressConverter = SegWitBech32AddressConverter(prefix: network.bech32PrefixPattern, scriptConverter: scriptConverter)
@@ -80,27 +88,35 @@ enum AddressParserFactory {
         case .mayaChain:
             return [ThorChainAddressParserItem(blockchainType: .mayaChain, network: .mayaMainnet)]
         case .zcash:
-            let network = ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)
-            let validator = ZcashAddressValidator(network: network)
+            #if !canImport(ZODLSwiftWalletSDK)
+                return [] // no Zcash SDK on Mac Catalyst
+            #else
+                let network = ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)
+                let validator = ZcashAddressValidator(network: network)
 
-            let addressType = filter.flatMap {
-                switch $0 {
-                case let .zCashTypes(type): return type
+                let addressType = filter.flatMap {
+                    switch $0 {
+                    case let .zCashTypes(type): return type
 //                default: return nil
+                    }
                 }
-            }
-            let zcashParserItem = ZcashAddressParserItem(parserType: .validator(validator), addressType: addressType)
+                let zcashParserItem = ZcashAddressParserItem(parserType: .validator(validator), addressType: addressType)
 
-            var handlers: [IAddressParserItem] = [zcashParserItem]
-            // name services only where ENS runs (send, contacts), as on Android; the ZNS indexer is mainnet only
-            if withEns, ZcashAdapter.networkType == .mainnet {
-                let resolver = ZnsResolver(networkManager: Core.shared.networkManager)
-                handlers.append(ZnsAddressParserItem(resolver: resolver, rawAddressParserItem: zcashParserItem))
-            }
+                var handlers: [IAddressParserItem] = [zcashParserItem]
+                // name services only where ENS runs (send, contacts), as on Android; the ZNS indexer is mainnet only
+                if withEns, ZcashAdapter.networkType == .mainnet {
+                    let resolver = ZnsResolver(networkManager: Core.shared.networkManager)
+                    handlers.append(ZnsAddressParserItem(resolver: resolver, rawAddressParserItem: zcashParserItem))
+                }
 
-            return handlers
+                return handlers
+            #endif
         case .monero:
-            return [MoneroAddressParserItem()]
+            #if canImport(MoneroKit)
+                return [MoneroAddressParserItem()]
+            #else
+                return [] // no MoneroKit on Mac Catalyst
+            #endif
         case .zano, .ton, .solana, .stellar, .xrp, .near, .unsupported: return []
         }
     }
@@ -121,9 +137,11 @@ enum AddressParserFactory {
 
 extension AddressParserFactory {
     enum ParserFilter {
-        static let zCashTransparentOnly: Self = .zCashTypes(.transparent)
+        #if canImport(ZODLSwiftWalletSDK)
+            static let zCashTransparentOnly: Self = .zCashTypes(.transparent)
 
-        case zCashTypes(ZcashAdapter.AddressType)
+            case zCashTypes(ZcashAdapter.AddressType)
+        #endif
         // can be updated with btc addresses (like Only Legacy or SegWit)
     }
 }

@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 
@@ -37,3 +38,4 @@ extension MoneroHashBroadcaster: IOpenCryptoPayBroadcasterType {
         return MoneroHashBroadcaster(token: token)
     }
 }
+#endif

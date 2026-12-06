@@ -1,9 +1,13 @@
 import BigInt
 import EvmKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 public enum InitialTransactionSettings {
     case evm(gasPrice: GasPrice?, nonce: Int?)
     case aa(maxFeePerGas: BigUInt?, maxPriorityFeePerGas: BigUInt?, nonce: BigUInt?)
-    case zcash(zip317MarginalFee: Zatoshi?)
+    #if canImport(ZODLSwiftWalletSDK)
+        case zcash(zip317MarginalFee: Zatoshi?)
+    #endif
 }

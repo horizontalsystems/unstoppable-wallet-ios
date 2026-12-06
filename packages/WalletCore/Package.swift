@@ -6,6 +6,7 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
+        .macCatalyst(.v17),
     ],
     products: [
         .library(name: "WalletCore", targets: ["WalletCore"]),
@@ -57,7 +58,7 @@ let package = Package(
                 .product(name: "Chart", package: "Chart.Swift"),
                 .product(name: "Checkpoints", package: "Checkpoints"),
                 .product(name: "CryptoSwift", package: "CryptoSwift"),
-                .product(name: "DashKit", package: "DashKit.Swift"),
+                .product(name: "DashKit", package: "DashKit.Swift", condition: .when(platforms: [.iOS])), // no Mac Catalyst build of this library
                 .product(name: "Down", package: "Down"),
                 .product(name: "ECashKit", package: "ECashKit.Swift"),
                 .product(name: "Eip20Kit", package: "Eip20Kit.Swift"),
@@ -72,7 +73,7 @@ let package = Package(
                 .product(name: "Kingfisher", package: "Kingfisher"),
                 .product(name: "LitecoinKit", package: "LitecoinKit.Swift"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
-                .product(name: "MoneroKit", package: "MoneroKit.Swift"),
+                .product(name: "MoneroKit", package: "MoneroKit.Swift", condition: .when(platforms: [.iOS])), // no Mac Catalyst build of this library
                 .product(name: "ObjectMapper", package: "ObjectMapper"),
                 .product(name: "OneInchKit", package: "OneInchKit.Swift"),
                 .product(name: "ReownWalletKit", package: "reown-swift"),
@@ -85,7 +86,7 @@ let package = Package(
                 .product(name: "TronKit", package: "TronKit.Swift"),
                 .product(name: "UIExtensions", package: "UIExtensions.Swift"),
                 .product(name: "UniswapKit", package: "UniswapKit.Swift"),
-                .product(name: "ZODLSwiftWalletSDK", package: "zodl-swift-wallet-sdk"),
+                .product(name: "ZODLSwiftWalletSDK", package: "zodl-swift-wallet-sdk", condition: .when(platforms: [.iOS])), // no Mac Catalyst build of this library
             ],
             resources: [
                 .process("Resources/Localizable.xcstrings"),

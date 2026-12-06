@@ -4,14 +4,22 @@ import MarketKit
 /// The descriptors of the chains still inside `WalletCore`, one list per family. `families` is in the order
 /// of `BlockchainType.supported` before any chain moved out, so registering them in this order keeps it.
 enum BuiltInDescriptors {
-    static let families: [(id: String, descriptors: [BlockchainDescriptor])] = [
-        (id: "bitcoin", descriptors: bitcoin),
-        (id: "zcash", descriptors: zcash),
-        (id: "monero", descriptors: monero),
-        (id: BlockchainDescriptor.evmFamily, descriptors: evm),
-        (id: "tron", descriptors: tron),
-        (id: "thorchain", descriptors: thorchain),
-    ]
+    static let families: [(id: String, descriptors: [BlockchainDescriptor])] = {
+        var families: [(id: String, descriptors: [BlockchainDescriptor])] = [(id: "bitcoin", descriptors: bitcoin)]
+        // Zcash and Monero libraries have no Mac Catalyst build: the Mac app leaves both chains out
+        #if canImport(ZODLSwiftWalletSDK)
+            families.append((id: "zcash", descriptors: zcash))
+        #endif
+        #if canImport(MoneroKit)
+            families.append((id: "monero", descriptors: monero))
+        #endif
+        families += [
+            (id: BlockchainDescriptor.evmFamily, descriptors: evm),
+            (id: "tron", descriptors: tron),
+            (id: "thorchain", descriptors: thorchain),
+        ]
+        return families
+    }()
 
     static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(
         families.flatMap { $0.descriptors.map { ($0.type, $0) } },
@@ -35,7 +43,7 @@ enum BuiltInDescriptors {
         let bitcoinQueries = derivedQueries(.bitcoin)
         let litecoinQueries = derivedQueries(.litecoin)
 
-        return [
+        var descriptors = [
             BlockchainDescriptor(
                 type: .bitcoin,
                 family: family,
@@ -93,19 +101,26 @@ enum BuiltInDescriptors {
                 removesUriScheme: true,
                 flags: [.appStatusVisible]
             ),
-            BlockchainDescriptor(
-                type: .dash,
-                family: family,
-                order: 17,
-                memo: MemoPolicy(type: .onChainPublic, maxBytes: 80, ridesOpReturn: true),
-                uriScheme: "dash",
-                feePriceScale: .satoshi,
-                blockTime: 150,
-                description: "DASH",
-                removesUriScheme: true,
-                flags: [.appStatusVisible]
-            ),
         ]
+        // DashKit has no Mac Catalyst build: the Mac app leaves Dash out
+        #if canImport(DashKit)
+            descriptors.append(
+                BlockchainDescriptor(
+                    type: .dash,
+                    family: family,
+                    order: 17,
+                    memo: MemoPolicy(type: .onChainPublic, maxBytes: 80, ridesOpReturn: true),
+                    uriScheme: "dash",
+                    feePriceScale: .satoshi,
+                    blockTime: 150,
+                    description: "DASH",
+                    removesUriScheme: true,
+                    flags: [.appStatusVisible]
+                )
+            )
+        #endif
+
+        return descriptors
     }()
 
     static let zcash: [BlockchainDescriptor] = [

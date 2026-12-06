@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 
@@ -40,3 +41,4 @@ extension ZcashSwapBroadcaster: ISwapBroadcasterType {
         return ZcashSwapBroadcaster(adapterManager: Core.shared.adapterManager)
     }
 }
+#endif

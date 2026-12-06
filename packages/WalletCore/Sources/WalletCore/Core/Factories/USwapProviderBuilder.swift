@@ -42,7 +42,7 @@ enum USwapProviderBuilder {
     private static func finalQuoteFactory(dependencies: Dependencies) -> USwapFinalQuoteFactory {
         let adapterManager = dependencies.adapterManager
 
-        let legacyBuilders: [USwapFinalQuoteBuilder] = [
+        var legacyBuilders: [USwapFinalQuoteBuilder] = [
             USwapEvmFinalQuoteBuilder(
                 evmBlockchainManager: dependencies.evmBlockchainManager,
                 evmFeeEstimator: EvmFeeEstimator(),
@@ -53,10 +53,14 @@ enum USwapProviderBuilder {
                 tronKitManager: dependencies.tronKitManager,
                 adapterManager: adapterManager
             ),
-            USwapZcashFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapMoneroFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapThorChainFinalQuoteBuilder(adapterManager: adapterManager),
         ]
+        #if canImport(ZODLSwiftWalletSDK)
+            legacyBuilders.append(USwapZcashFinalQuoteBuilder(adapterManager: adapterManager))
+        #endif
+        #if canImport(MoneroKit)
+            legacyBuilders.append(USwapMoneroFinalQuoteBuilder(adapterManager: adapterManager))
+        #endif
+        legacyBuilders.append(USwapThorChainFinalQuoteBuilder(adapterManager: adapterManager))
         let pluginBuilders = dependencies.registry.swapCapabilities.flatMap { $0.uSwapFinalQuoteBuilders(adapterManager: adapterManager) }
 
         return USwapFinalQuoteFactory(builders: legacyBuilders + pluginBuilders)

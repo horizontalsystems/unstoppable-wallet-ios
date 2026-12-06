@@ -487,27 +487,29 @@ class TransactionsViewItemFactory {
                 tokens = [chainToken(source: record.source, text: record.transaction.type.capitalized)]
                 completedSubtitle = record.transaction.memo.flatMap { $0.isEmpty ? nil : $0 } ?? "transactions.unknown_transaction.description".localized()
 
-            case let record as ZcashShieldingTransactionRecord:
-                switch record.direction {
-                case .shield:
-                    kind = .shield
-                    completedSubtitle = "transactions.shielded".localized
-                case .unshield:
-                    kind = .unshield
-                    completedSubtitle = "transactions.unshielded".localized
-                case .migrate:
-                    kind = .migrate
-                    completedSubtitle = "transactions.migrate.to_ironwood".localized
-                }
+            #if canImport(ZODLSwiftWalletSDK)
+                case let record as ZcashShieldingTransactionRecord:
+                    switch record.direction {
+                    case .shield:
+                        kind = .shield
+                        completedSubtitle = "transactions.shielded".localized
+                    case .unshield:
+                        kind = .unshield
+                        completedSubtitle = "transactions.unshielded".localized
+                    case .migrate:
+                        kind = .migrate
+                        completedSubtitle = "transactions.migrate.to_ironwood".localized
+                    }
 
-                tokens = [token(value: record.value)]
-                primaryValue = Value(text: coinString(from: record.value, signType: .never), type: .neutral)
-                secondaryValue = fiatValue
+                    tokens = [token(value: record.value)]
+                    primaryValue = Value(text: coinString(from: record.value, signType: .never), type: .neutral)
+                    secondaryValue = fiatValue
 
-                doubleSpend = record.conflictingHash != nil
-                if let lockState = item.transactionItem.lockState {
-                    locked = lockState.locked
-                }
+                    doubleSpend = record.conflictingHash != nil
+                    if let lockState = item.transactionItem.lockState {
+                        locked = lockState.locked
+                    }
+            #endif
 
             default:
                 kind = .unknown

@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 class MoneroReceiveAddressService: BaseReceiveAddressService {
     var moneroAdapter: MoneroAdapter? {
         super.adapter as? MoneroAdapter
@@ -34,3 +35,4 @@ extension MoneroReceiveAddressService {
         }
     }
 }
+#endif

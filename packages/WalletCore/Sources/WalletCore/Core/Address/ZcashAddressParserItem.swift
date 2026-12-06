@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 import RxSwift
@@ -81,3 +82,4 @@ extension ZcashAddressParserItem {
         }
     }
 }
+#endif

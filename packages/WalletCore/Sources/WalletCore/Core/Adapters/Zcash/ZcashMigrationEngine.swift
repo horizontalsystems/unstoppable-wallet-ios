@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import ZODLSwiftWalletSDK
 
@@ -66,3 +67,4 @@ final class ZcashMigrationEngine: IZcashMigrationEngine {
         return mapped.txIds.first
     }
 }
+#endif

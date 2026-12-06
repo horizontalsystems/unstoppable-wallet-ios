@@ -1,6 +1,8 @@
 import Foundation
 import MarketKit
-import MoneroKit
+#if canImport(MoneroKit)
+    import MoneroKit
+#endif
 import RxRelay
 import RxSwift
 

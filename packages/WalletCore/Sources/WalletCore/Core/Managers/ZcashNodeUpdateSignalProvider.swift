@@ -53,19 +53,21 @@ class ZcashNodeUpdateSignalProvider {
         adapterCancellables = []
         queue.async { [weak self] in self?.reset() }
 
-        let zcashAdapter = adapterData.adapterMap.first { wallet, _ in wallet.token.blockchainType == .zcash }?.value as? ZcashAdapter
-        guard let zcashAdapter else { return }
+        #if canImport(ZODLSwiftWalletSDK)
+            let zcashAdapter = adapterData.adapterMap.first { wallet, _ in wallet.token.blockchainType == .zcash }?.value as? ZcashAdapter
+            guard let zcashAdapter else { return }
 
-        zcashAdapter.balanceStateUpdatedPublisher
-            .sink { [weak self] state in
-                self?.queue.async { [weak self] in self?.handle(state: state) }
-            }
-            .store(in: &adapterCancellables)
+            zcashAdapter.balanceStateUpdatedPublisher
+                .sink { [weak self] state in
+                    self?.queue.async { [weak self] in self?.handle(state: state) }
+                }
+                .store(in: &adapterCancellables)
 
-        // engine-reported stall: probe right away, no debounce
-        zcashAdapter.stallSignalPublisher
-            .sink { [weak self] in self?.updateSignalSubject.send() }
-            .store(in: &adapterCancellables)
+            // engine-reported stall: probe right away, no debounce
+            zcashAdapter.stallSignalPublisher
+                .sink { [weak self] in self?.updateSignalSubject.send() }
+                .store(in: &adapterCancellables)
+        #endif
     }
 
     private func handle(state: AdapterState) {

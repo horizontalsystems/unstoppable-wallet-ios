@@ -1,15 +1,23 @@
 import BigInt
 import EvmKit
-import MoneroKit
-import ZODLSwiftWalletSDK
+#if canImport(MoneroKit)
+    import MoneroKit
+#endif
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 public enum TransactionSettings {
     case evm(gasPriceData: GasPriceData, nonce: Int?)
     case bitcoin(satoshiPerByte: Int)
     case bitcoinResend(minFee: Int, recommendedFee: Int? = nil)
-    case monero(priority: MoneroKit.SendPriority)
+#if canImport(MoneroKit)
+        case monero(priority: MoneroKit.SendPriority)
+    #endif
     case aa(maxFeePerGas: BigUInt, maxPriorityFeePerGas: BigUInt, nonce: BigUInt)
-    case zcash(zip317MarginalFee: Zatoshi)
+#if canImport(ZODLSwiftWalletSDK)
+        case zcash(zip317MarginalFee: Zatoshi)
+    #endif
 
     var gasPriceData: GasPriceData? {
         switch self {
@@ -32,17 +40,21 @@ public enum TransactionSettings {
         }
     }
 
-    var moneroPriority: MoneroKit.SendPriority? {
-        switch self {
-        case let .monero(priority): return priority
-        default: return nil
+    #if canImport(MoneroKit)
+        var moneroPriority: MoneroKit.SendPriority? {
+            switch self {
+            case let .monero(priority): return priority
+            default: return nil
+            }
         }
-    }
+    #endif
 
-    var zcashZip317MarginalFee: Zatoshi? {
-        switch self {
-        case let .zcash(zip317MarginalFee): return zip317MarginalFee
-        default: return nil
+    #if canImport(ZODLSwiftWalletSDK)
+        var zcashZip317MarginalFee: Zatoshi? {
+            switch self {
+            case let .zcash(zip317MarginalFee): return zip317MarginalFee
+            default: return nil
+            }
         }
-    }
+    #endif
 }

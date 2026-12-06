@@ -223,23 +223,29 @@ extension AdapterFactory {
             let syncMode = btcBlockchainManager.syncMode(blockchainType: .litecoin, accountOrigin: wallet.account.origin)
             return try? LitecoinAdapter(wallet: wallet, syncMode: syncMode)
 
-        case (.native, .dash):
-            let syncMode = btcBlockchainManager.syncMode(blockchainType: .dash, accountOrigin: wallet.account.origin)
-            return try? DashAdapter(wallet: wallet, syncMode: syncMode)
+        #if canImport(DashKit)
+            case (.native, .dash):
+                let syncMode = btcBlockchainManager.syncMode(blockchainType: .dash, accountOrigin: wallet.account.origin)
+                return try? DashAdapter(wallet: wallet, syncMode: syncMode)
+        #endif
 
-        case (.native, .zcash):
-            let restoreSettings = restoreSettingsManager.settings(accountId: wallet.account.id, blockchainType: .zcash)
-            let zcashEndpoint = ZcashAdapter.endpoint(url: zcashNodeManager.node(blockchainType: .zcash).url)
-            return try? ZcashAdapter(wallet: wallet, restoreSettings: restoreSettings, endpoint: zcashEndpoint)
+        #if canImport(ZODLSwiftWalletSDK)
+            case (.native, .zcash):
+                let restoreSettings = restoreSettingsManager.settings(accountId: wallet.account.id, blockchainType: .zcash)
+                let zcashEndpoint = ZcashAdapter.endpoint(url: zcashNodeManager.node(blockchainType: .zcash).url)
+                return try? ZcashAdapter(wallet: wallet, restoreSettings: restoreSettings, endpoint: zcashEndpoint)
+        #endif
 
-        case (.native, .monero):
-            // Deferred while startup auto-select resolves the fastest node, so the wallet never
-            // connects to a stale stored node; created via initMissingAdapters right after.
-            guard !moneroNodeManager.isResolvingFastestNode else { return nil }
+        #if canImport(MoneroKit)
+            case (.native, .monero):
+                // Deferred while startup auto-select resolves the fastest node, so the wallet never
+                // connects to a stale stored node; created via initMissingAdapters right after.
+                guard !moneroNodeManager.isResolvingFastestNode else { return nil }
 
-            let restoreSettings = restoreSettingsManager.settings(accountId: wallet.account.id, blockchainType: .monero)
-            let moneroNode = moneroNodeManager.node(blockchainType: .monero)
-            return try? MoneroAdapter(wallet: wallet, restoreSettings: restoreSettings, node: moneroNode.node)
+                let restoreSettings = restoreSettingsManager.settings(accountId: wallet.account.id, blockchainType: .monero)
+                let moneroNode = moneroNodeManager.node(blockchainType: .monero)
+                return try? MoneroAdapter(wallet: wallet, restoreSettings: restoreSettings, node: moneroNode.node)
+        #endif
 
         case (.native, .ethereum), (.native, .binanceSmartChain), (.native, .polygon), (.native, .avalanche), (.native, .optimism), (.native, .arbitrumOne), (.native, .gnosis), (.native, .fantom), (.native, .base), (.native, .zkSync), (.native, .robinhood), (.native, .arc):
             return evmAdapter(wallet: wallet)

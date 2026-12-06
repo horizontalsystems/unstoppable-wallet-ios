@@ -1,6 +1,8 @@
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 /// A Zcash receiver as the server names it in `addressRules.unified.receivers` / `requiresOneOf`.
 enum ZcashReceiver: String, Equatable {
@@ -114,90 +116,111 @@ enum USwapZcashAddressPolicy {
         }
     }
 
-    /// What the recipient field accepts, as close to `validateRecipient` as the parser can express:
-    /// transparent only for a transparent rule; shielded only for a unified rule that refuses transparent
-    /// (`transparent: false`); anything otherwise. The parser cannot tell a Sapling address from a unified
-    /// one, so `validateRecipient` stays the final client gate for that (and for `requiresOneOf`).
-    static func recipientParserFilter(kind: ZcashAddressKind, acceptsTransparent: Bool) -> AddressParserFactory.ParserFilter? {
-        switch kind {
-        case .transparent: return .zCashTransparentOnly
-        case .unified: return acceptsTransparent ? nil : .zCashTypes(.shielded)
+    #if canImport(ZODLSwiftWalletSDK)
+        /// What the recipient field accepts, as close to `validateRecipient` as the parser can express:
+        /// transparent only for a transparent rule; shielded only for a unified rule that refuses transparent
+        /// (`transparent: false`); anything otherwise. The parser cannot tell a Sapling address from a unified
+        /// one, so `validateRecipient` stays the final client gate for that (and for `requiresOneOf`).
+        static func recipientParserFilter(kind: ZcashAddressKind, acceptsTransparent: Bool) -> AddressParserFactory.ParserFilter? {
+            switch kind {
+            case .transparent: return .zCashTransparentOnly
+            case .unified: return acceptsTransparent ? nil : .zCashTypes(.shielded)
+            }
         }
-    }
+    #else
+        // no Zcash SDK on Mac Catalyst: the Mac app has no Zcash wallet and parses no ZEC address
+        static func recipientParserFilter(kind _: ZcashAddressKind, acceptsTransparent _: Bool) -> AddressParserFactory.ParserFilter? {
+            nil
+        }
+    #endif
 
-    /// Checks a typed ZEC recipient against the route's destination rule before it is previewed:
-    /// a transparent rule takes `t1…` / `t3…` (and `tex1…` when the rule allows it); a unified rule takes
-    /// a unified address carrying one of `requiresOneOf` (when the SDK can read its receivers) or a
-    /// transparent address; `transparent: false` refuses transparent and TEX addresses. A Sapling
-    /// address fits no rule.
-    static func validateRecipient(
-        _ address: String,
-        kind: ZcashAddressKind,
-        acceptsTex: Bool,
-        acceptsTransparent: Bool,
-        network: NetworkType = ZcashAdapter.networkType
-    ) throws {
-        guard let recipient = try? Recipient(address, network: network) else {
+    #if canImport(ZODLSwiftWalletSDK)
+        /// Checks a typed ZEC recipient against the route's destination rule before it is previewed:
+        /// a transparent rule takes `t1…` / `t3…` (and `tex1…` when the rule allows it); a unified rule takes
+        /// a unified address carrying one of `requiresOneOf` (when the SDK can read its receivers) or a
+        /// transparent address; `transparent: false` refuses transparent and TEX addresses. A Sapling
+        /// address fits no rule.
+        static func validateRecipient(
+            _ address: String,
+            kind: ZcashAddressKind,
+            acceptsTex: Bool,
+            acceptsTransparent: Bool,
+            network: NetworkType = ZcashAdapter.networkType
+        ) throws {
+            guard let recipient = try? Recipient(address, network: network) else {
+                throw ZcashRecipientMismatch.unparseable
+            }
+
+            switch (recipient, kind) {
+            case (.transparent, _):
+                guard acceptsTransparent else {
+                    throw ZcashRecipientMismatch.transparentNotAccepted
+                }
+            case (.tex, _):
+                guard acceptsTransparent else {
+                    throw ZcashRecipientMismatch.transparentNotAccepted
+                }
+                guard acceptsTex else {
+                    throw ZcashRecipientMismatch.shieldedOnTransparentRoute
+                }
+            case (.sapling, .transparent), (.unified, .transparent):
+                throw ZcashRecipientMismatch.shieldedOnTransparentRoute
+            case (.sapling, .unified):
+                throw ZcashRecipientMismatch.saplingNotAccepted
+            case let (.unified(unifiedAddress), .unified(_, requiresOneOf)):
+                let required = requiresOneOf.compactMap { ZcashReceiver(rawValue: $0.lowercased()) }
+
+                // No requirement, or receivers the SDK cannot read: the server's preview check decides.
+                guard !required.isEmpty, let typecodes = try? unifiedAddress.availableReceiverTypecodes() else {
+                    return
+                }
+
+                let carried = Set(typecodes.compactMap(receiver(typecode:)))
+
+                guard required.contains(where: carried.contains) else {
+                    throw ZcashRecipientMismatch.missingRequiredReceiver
+                }
+            }
+        }
+    #else
+        static func validateRecipient(_: String, kind _: ZcashAddressKind, acceptsTex _: Bool, acceptsTransparent _: Bool) throws {
             throw ZcashRecipientMismatch.unparseable
         }
+    #endif
 
-        switch (recipient, kind) {
-        case (.transparent, _):
-            guard acceptsTransparent else {
-                throw ZcashRecipientMismatch.transparentNotAccepted
-            }
-        case (.tex, _):
-            guard acceptsTransparent else {
-                throw ZcashRecipientMismatch.transparentNotAccepted
-            }
-            guard acceptsTex else {
-                throw ZcashRecipientMismatch.shieldedOnTransparentRoute
-            }
-        case (.sapling, .transparent), (.unified, .transparent):
-            throw ZcashRecipientMismatch.shieldedOnTransparentRoute
-        case (.sapling, .unified):
-            throw ZcashRecipientMismatch.saplingNotAccepted
-        case let (.unified(unifiedAddress), .unified(_, requiresOneOf)):
-            let required = requiresOneOf.compactMap { ZcashReceiver(rawValue: $0.lowercased()) }
-
-            // No requirement, or receivers the SDK cannot read: the server's preview check decides.
-            guard !required.isEmpty, let typecodes = try? unifiedAddress.availableReceiverTypecodes() else {
-                return
+    #if canImport(ZODLSwiftWalletSDK)
+        /// Whether a resolved ZEC destination is a transparent (`t1…` / `t3…`) or TEX (`tex1…`) address: the
+        /// only destinations a vault deposit from an OP_RETURN-memo chain can deliver to.
+        static func isTransparentOrTex(_ address: String, network: NetworkType = ZcashAdapter.networkType) -> Bool {
+            guard let recipient = try? Recipient(address, network: network) else {
+                return false
             }
 
-            let carried = Set(typecodes.compactMap(receiver(typecode:)))
-
-            guard required.contains(where: carried.contains) else {
-                throw ZcashRecipientMismatch.missingRequiredReceiver
+            switch recipient {
+            case .transparent, .tex: return true
+            case .sapling, .unified: return false
             }
         }
-    }
-
-    /// Whether a resolved ZEC destination is a transparent (`t1…` / `t3…`) or TEX (`tex1…`) address: the
-    /// only destinations a vault deposit from an OP_RETURN-memo chain can deliver to.
-    static func isTransparentOrTex(_ address: String, network: NetworkType = ZcashAdapter.networkType) -> Bool {
-        guard let recipient = try? Recipient(address, network: network) else {
-            return false
+    #else
+        static func isTransparentOrTex(_: String) -> Bool {
+            false
         }
-
-        switch recipient {
-        case .transparent, .tex: return true
-        case .sapling, .unified: return false
-        }
-    }
+    #endif
 
     private static func forcesTransparentDestination(sellBlockchainType: BlockchainType, executionType: String?) -> Bool {
         executionType == vaultExecutionType && sellBlockchainType.memoRidesOpReturn
     }
 
-    private static func receiver(typecode: UnifiedAddress.ReceiverTypecodes) -> ZcashReceiver? {
-        switch typecode {
-        case .p2pkh, .p2sh: .transparent
-        case .sapling: .sapling
-        case .orchard: .orchard
-        case .unknown: nil
+    #if canImport(ZODLSwiftWalletSDK)
+        private static func receiver(typecode: UnifiedAddress.ReceiverTypecodes) -> ZcashReceiver? {
+            switch typecode {
+            case .p2pkh, .p2sh: .transparent
+            case .sapling: .sapling
+            case .orchard: .orchard
+            case .unknown: nil
+            }
         }
-    }
+    #endif
 
     private static func kind(rule: Rules.Rule?) -> ZcashAddressKind {
         guard let unified = rule?.unified else {

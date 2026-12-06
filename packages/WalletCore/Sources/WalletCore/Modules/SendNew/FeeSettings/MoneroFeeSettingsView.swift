@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import MarketKit
 import MoneroKit
 import SwiftUI
@@ -93,3 +94,4 @@ struct MoneroFeeSettingsView: View {
         }
     }
 }
+#endif

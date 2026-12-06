@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import MarketKit
@@ -98,3 +99,4 @@ extension ZcashPreSendHandler: IPreSendHandler {
         return .valid(sendData: sendData)
     }
 }
+#endif

@@ -4,13 +4,18 @@ import RxRelay
 import RxSwift
 
 public class BtcBlockchainManager {
-    static let blockchainTypes: [BlockchainType] = [
-        .bitcoin,
-        .bitcoinCash,
-        .ecash,
-        .litecoin,
-        .dash,
-    ]
+    static let blockchainTypes: [BlockchainType] = {
+        var types: [BlockchainType] = [
+            .bitcoin,
+            .bitcoinCash,
+            .ecash,
+            .litecoin,
+        ]
+        #if canImport(DashKit)
+            types.append(.dash)
+        #endif
+        return types
+    }()
 
     static let allowedRbfBlockchainTypes: [BlockchainType] = [
         .bitcoin,

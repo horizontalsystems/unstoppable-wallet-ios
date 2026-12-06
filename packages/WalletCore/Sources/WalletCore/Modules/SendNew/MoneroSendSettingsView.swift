@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import SwiftUI
@@ -114,3 +115,4 @@ class MoneroSendSettingsViewModel: ObservableObject {
         resetEnabled = handler.settingsModified
     }
 }
+#endif

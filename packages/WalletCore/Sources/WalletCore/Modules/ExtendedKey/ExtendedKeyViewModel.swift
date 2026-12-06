@@ -1,7 +1,9 @@
 import BitcoinCashKit
 import BitcoinKit
 import Combine
-import DashKit
+#if canImport(DashKit)
+    import DashKit
+#endif
 import Foundation
 import HdWalletKit
 import LitecoinKit
@@ -356,7 +358,11 @@ extension ExtendedKeyViewModel {
             case .bitcoin: return BitcoinKit.MainNet().coinType
             case .bitcoinCash: return BitcoinCashKit.MainNet().coinType
             case .litecoin: return LitecoinKit.MainNet().coinType
-            case .dash: return DashKit.MainNet().coinType
+            #if canImport(DashKit)
+                case .dash: return DashKit.MainNet().coinType
+            #else
+                case .dash: return 5 // DashKit.MainNet().coinType; DashKit has no Mac Catalyst build
+            #endif
             }
         }
     }

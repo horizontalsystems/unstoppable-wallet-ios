@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import HsToolKit
 import MarketKit
 import ZODLSwiftWalletSDK
@@ -111,3 +112,4 @@ final class USwapZcashFinalQuoteBuilder: USwapFinalQuoteBuilder {
         )
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import RxSwift
@@ -103,3 +104,4 @@ extension ZcashWalletTokenViewModel {
             .store(in: &cancellables)
     }
 }
+#endif

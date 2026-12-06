@@ -3,10 +3,14 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import MoneroKit
+#if canImport(MoneroKit)
+    import MoneroKit
+#endif
 import ThorChainKit
 import TronKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 /// returned by the SwapFinalQuote base class; no broadcaster accepts it
 struct UnsupportedExecutable: ISwapExecutable {}
@@ -86,10 +90,12 @@ public struct UtxoExecutable: ISwapExecutable {
     public let sendParameters: SendParameters?
 }
 
-public struct ZcashExecutable: ISwapExecutable {
-    public let token: Token
-    public let proposal: Proposal?
-}
+#if canImport(ZODLSwiftWalletSDK)
+    public struct ZcashExecutable: ISwapExecutable {
+        public let token: Token
+        public let proposal: Proposal?
+    }
+#endif
 
 public struct ThorChainExecutable: ISwapExecutable {
     enum Kind {
@@ -105,10 +111,12 @@ public struct ThorChainExecutable: ISwapExecutable {
     let memo: String
 }
 
-public struct MoneroExecutable: ISwapExecutable {
-    public let token: Token
-    public let address: String
-    public let amount: MoneroSendAmount
-    public let priority: SendPriority
-    public let memo: String?
-}
+#if canImport(MoneroKit)
+    public struct MoneroExecutable: ISwapExecutable {
+        public let token: Token
+        public let address: String
+        public let amount: MoneroSendAmount
+        public let priority: SendPriority
+        public let memo: String?
+    }
+#endif

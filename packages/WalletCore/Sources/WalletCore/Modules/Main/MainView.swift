@@ -21,13 +21,13 @@ struct MainView: View {
                 TabView(selection: $viewModel.selectedTab) {
                     if viewModel.showMarket {
                         MarketView()
-                            .tabItem { Label("", image: "market_filled").accessibilityIdentifier(TestTags.tab("Market")) }
+                            .tabItem { tabLabel("market.title".localized, image: "market_filled").accessibilityIdentifier(TestTags.tab("Market")) }
                             .tag(MainViewModel.Tab.markets)
                             .tint(.themeLeah)
                     }
 
                     WalletView(viewModel: walletViewModel, selectedWallet: $selectedWallet)
-                        .tabItem { Label("", image: "wallet_filled").accessibilityIdentifier(TestTags.tab("Balance")) }
+                        .tabItem { tabLabel("balance.title".localized, image: "wallet_filled").accessibilityIdentifier(TestTags.tab("Balance")) }
                         .tag(MainViewModel.Tab.wallet)
                         .tint(.themeLeah)
 
@@ -38,13 +38,13 @@ struct MainView: View {
                             sendPresented: $swapSendPresented,
                             splitRecipientsPresented: $splitRecipientsPresented
                         )
-                        .tabItem { Label("", image: "swap_filled").accessibilityIdentifier(TestTags.tab("Swap")) }
+                        .tabItem { tabLabel("swap.title".localized, image: "swap_filled").accessibilityIdentifier(TestTags.tab("Swap")) }
                         .tag(MainViewModel.Tab.swap)
                         .tint(.themeLeah)
                     }
 
                     MainSettingsView(walletConnectPresented: $walletConnectPresented)
-                        .tabItem { Label("", image: "settings_filled").accessibilityIdentifier(TestTags.tab("Settings")) }
+                        .tabItem { tabLabel("settings.title".localized, image: "settings_filled").accessibilityIdentifier(TestTags.tab("Settings")) }
                         .tag(MainViewModel.Tab.settings)
                         .badge(badgeViewModel.badge.map { _ in "1" })
                         .tint(.themeLeah)
@@ -243,5 +243,17 @@ struct ToolbarBadgeModifier: ViewModifier {
                         .offset(x: 3, y: -3)
                 }
             }
+    }
+}
+
+extension MainView {
+    /// iPhone shows the tab bar as icons only. The Mac build uses the iPad layout, where the tab bar
+    /// is drawn from the titles, so empty titles would leave the Mac app with no tab bar at all.
+    func tabLabel(_ title: String, image: String) -> Label<Text, Image> {
+        #if targetEnvironment(macCatalyst)
+            Label(title, image: image)
+        #else
+            Label("", image: image)
+        #endif
     }
 }

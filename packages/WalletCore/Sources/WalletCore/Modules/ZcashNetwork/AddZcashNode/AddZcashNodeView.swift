@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import MarketKit
 import SwiftUI
 
@@ -74,3 +75,4 @@ struct AddZcashNodeView: View {
         }
     }
 }
+#endif

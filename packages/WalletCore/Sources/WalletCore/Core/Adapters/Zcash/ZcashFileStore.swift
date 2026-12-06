@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import ZODLSwiftWalletSDK
 
@@ -99,3 +100,4 @@ enum ZcashFileStore {
         }
     }
 }
+#endif

@@ -58,6 +58,10 @@ struct MultiSwapExternalRecipientView: View {
             return nil
         }
 
-        return .zCashTransparentOnly
+        #if canImport(ZODLSwiftWalletSDK)
+            return .zCashTransparentOnly
+        #else
+            return nil // no Zcash SDK on Mac Catalyst
+        #endif
     }
 }

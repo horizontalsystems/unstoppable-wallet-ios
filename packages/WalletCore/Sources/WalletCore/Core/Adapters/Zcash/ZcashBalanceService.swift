@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import HsExtensions
 import HsToolKit
@@ -187,3 +188,4 @@ extension ZcashBalanceService {
         )
     }
 }
+#endif

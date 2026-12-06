@@ -30,7 +30,11 @@ enum SpendStepHandlerFactory {
 }
 
 extension SpendStepHandlerFactory {
-    static let unstoppableHandlers: [SpendStepHandler.Type] = [
-        ZcashShieldStepHandler.self,
-    ]
+    #if canImport(ZODLSwiftWalletSDK)
+        static let unstoppableHandlers: [SpendStepHandler.Type] = [
+            ZcashShieldStepHandler.self,
+        ]
+    #else
+        static let unstoppableHandlers: [SpendStepHandler.Type] = [] // no Zcash SDK on Mac Catalyst
+    #endif
 }

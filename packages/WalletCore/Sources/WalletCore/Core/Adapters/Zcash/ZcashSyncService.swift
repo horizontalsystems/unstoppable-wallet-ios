@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import HsToolKit
@@ -799,3 +800,4 @@ extension ZcashSyncService {
         return Mapped(state: state, effectiveSpendable: spendable)
     }
 }
+#endif

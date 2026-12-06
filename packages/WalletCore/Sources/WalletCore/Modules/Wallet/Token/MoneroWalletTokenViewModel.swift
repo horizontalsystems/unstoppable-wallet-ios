@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import RxSwift
@@ -60,3 +61,4 @@ extension MoneroWalletTokenViewModel {
         adapterManager.recreateAdapter(blockchainType: blockchainType)
     }
 }
+#endif

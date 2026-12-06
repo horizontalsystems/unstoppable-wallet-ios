@@ -6,7 +6,9 @@ import TronKit
 public enum FeeData {
     case evm(evmFeeData: EvmFeeData)
     case bitcoin(params: SendParameters)
-    case monero(amount: MoneroSendAmount, address: String)
+    #if canImport(MoneroKit)
+        case monero(amount: MoneroSendAmount, address: String)
+    #endif
     case tron(fees: [Fee])
     case zcash(fee: Decimal?)
     case aa(amount: Decimal, token: Token, sponsored: Bool)

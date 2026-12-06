@@ -1,7 +1,9 @@
 import Combine
 import Foundation
 import HdWalletKit
-import MoneroKit
+#if canImport(MoneroKit)
+    import MoneroKit
+#endif
 
 class RestoreMnemonicViewModel: ObservableObject {
     private let accountFactory = Core.shared.accountFactory

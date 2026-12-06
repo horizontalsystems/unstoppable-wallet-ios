@@ -43,10 +43,14 @@ struct BalanceErrorBottomView: View {
                         Coordinator.shared.present { isPresented in
                             EvmNetworkView(blockchain: blockchain, isPresented: isPresented)
                         }
-                    case let .monero(blockchain):
-                        Coordinator.shared.present { isPresented in
-                            MoneroNetworkView(blockchain: blockchain, isPresented: isPresented)
-                        }
+                    #if canImport(MoneroKit)
+                        case let .monero(blockchain):
+                            Coordinator.shared.present { isPresented in
+                                MoneroNetworkView(blockchain: blockchain, isPresented: isPresented)
+                            }
+                    #else
+                        case .monero: () // no MoneroKit on Mac Catalyst: no Monero wallet there
+                    #endif
                     case let .zcash(blockchain):
                         Coordinator.shared.present { isPresented in
                             NodeNetworkView(blockchain: blockchain, isPresented: isPresented)

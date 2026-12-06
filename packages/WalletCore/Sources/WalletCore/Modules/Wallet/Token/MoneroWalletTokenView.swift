@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct MoneroWalletTokenView: View {
@@ -81,3 +82,4 @@ struct MoneroWalletTokenView: View {
         )
     }
 }
+#endif

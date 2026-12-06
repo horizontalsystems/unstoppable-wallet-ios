@@ -95,8 +95,16 @@ public final class USwapCommitRequestBuilder {
             default:
                 return nil
             }
-        case .bitcoinResend, .monero, .aa, .zcash, .none:
+        case .bitcoinResend, .aa, .none:
             return nil
+        #if canImport(MoneroKit)
+            case .monero:
+                return nil
+        #endif
+        #if canImport(ZODLSwiftWalletSDK)
+            case .zcash:
+                return nil
+        #endif
         }
     }
 

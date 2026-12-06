@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 
@@ -40,3 +41,4 @@ extension MoneroSwapBroadcaster: ISwapBroadcasterType {
         return MoneroSwapBroadcaster(adapterManager: Core.shared.adapterManager)
     }
 }
+#endif
