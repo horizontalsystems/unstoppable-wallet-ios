@@ -56,12 +56,16 @@ struct BlockchainSettingsView: View {
                         }
 
                         stat(page: .blockchainSettings, event: .openBlockchainSettingsBtc(chainUid: item.blockchain.uid))
-                    case .monero:
-                        Coordinator.shared.present { isPresented in
-                            MoneroNetworkView(blockchain: item.blockchain, isPresented: isPresented)
-                        }
+                    #if canImport(MoneroKit)
+                        case .monero:
+                            Coordinator.shared.present { isPresented in
+                                MoneroNetworkView(blockchain: item.blockchain, isPresented: isPresented)
+                            }
 
-                        stat(page: .blockchainSettings, event: .openBlockchainSettingsMonero)
+                            stat(page: .blockchainSettings, event: .openBlockchainSettingsMonero)
+                    #else
+                        case .monero: () // no MoneroKit on Mac Catalyst: Monero is not listed there
+                    #endif
                     case .zcash:
                         Coordinator.shared.present { isPresented in
                             NodeNetworkView(blockchain: item.blockchain, isPresented: isPresented)

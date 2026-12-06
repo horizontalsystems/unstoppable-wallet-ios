@@ -379,6 +379,14 @@ extension AppBackupProvider {
         }
 
         guard fullBackup.rawWalletCount == 0 || !wallets.isEmpty else {
+            #if !canImport(ZODLSwiftWalletSDK)
+                // every account is a Zcash viewing key, which this build cannot restore: the file itself is fine
+                if fullBackup.wallets.count == fullBackup.rawWalletCount,
+                   fullBackup.wallets.allSatisfy({ $0.walletBackup.type == .zcashViewingKey })
+                {
+                    throw CloudRestoreBackupListModule.RestoreError.unsupportedAccountType
+                }
+            #endif
             throw CloudRestoreBackupListModule.RestoreError.invalidBackup
         }
 

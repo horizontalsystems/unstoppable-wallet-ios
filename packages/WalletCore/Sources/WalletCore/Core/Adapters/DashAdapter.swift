@@ -1,3 +1,4 @@
+#if canImport(DashKit) // iOS-only library: no Mac Catalyst build
 import BitcoinCore
 import DashKit
 import Foundation
@@ -122,3 +123,4 @@ extension DashAdapter {
         }
     }
 }
+#endif

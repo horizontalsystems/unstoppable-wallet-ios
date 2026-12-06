@@ -69,29 +69,51 @@ public enum SendHandlerFactory {
 }
 
 public extension SendHandlerFactory {
-    static let unstoppableHandlers: [SendHandler.Type] = [
-        PrivateSendHandlerProvider.self,
-        CrossPayHandlerProvider.self,
-        EvmSendHandler.self,
-        EvmResendHandler.self,
-        BitcoinResendHandler.self,
-        BitcoinSendHandler.self,
-        ZcashSendHandler.self,
-        ShieldSendHandler.self,
-        MigrationSendHandler.self,
-        TronSendHandler.self,
-        ThorChainSendHandler.self,
-        MoneroSendHandler.self,
-        MultiSwapSendHandler.self,
-        SplitSwapSendHandler.self,
-    ]
+    static let unstoppableHandlers: [SendHandler.Type] = {
+        var handlers: [SendHandler.Type] = [
+            PrivateSendHandlerProvider.self,
+            CrossPayHandlerProvider.self,
+            EvmSendHandler.self,
+            EvmResendHandler.self,
+            BitcoinResendHandler.self,
+            BitcoinSendHandler.self,
+        ]
+        #if canImport(ZODLSwiftWalletSDK)
+            handlers += [
+                ZcashSendHandler.self,
+                ShieldSendHandler.self,
+                MigrationSendHandler.self,
+            ]
+        #endif
+        handlers += [
+            TronSendHandler.self,
+            ThorChainSendHandler.self,
+        ]
+        #if canImport(MoneroKit)
+            handlers.append(MoneroSendHandler.self)
+        #endif
+        handlers += [
+            MultiSwapSendHandler.self,
+            SplitSwapSendHandler.self,
+        ]
+        return handlers
+    }()
 
-    static let unstoppablePreSendHandlers: [PreSendHandler.Type] = [
-        EvmPreSendHandler.self,
-        BitcoinPreSendHandler.self,
-        ZcashPreSendHandler.self,
-        TronPreSendHandler.self,
-        ThorChainPreSendHandler.self,
-        MoneroPreSendHandler.self,
-    ]
+    static let unstoppablePreSendHandlers: [PreSendHandler.Type] = {
+        var handlers: [PreSendHandler.Type] = [
+            EvmPreSendHandler.self,
+            BitcoinPreSendHandler.self,
+        ]
+        #if canImport(ZODLSwiftWalletSDK)
+            handlers.append(ZcashPreSendHandler.self)
+        #endif
+        handlers += [
+            TronPreSendHandler.self,
+            ThorChainPreSendHandler.self,
+        ]
+        #if canImport(MoneroKit)
+            handlers.append(MoneroPreSendHandler.self)
+        #endif
+        return handlers
+    }()
 }

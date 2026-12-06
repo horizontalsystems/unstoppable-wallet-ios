@@ -28,12 +28,19 @@ public enum SwapBroadcasterFactory {
 }
 
 public extension SwapBroadcasterFactory {
-    static let unstoppableBroadcasters: [ISwapBroadcasterType.Type] = [
-        EvmSwapBroadcaster.self,
-        UtxoSwapBroadcaster.self,
-        ZcashSwapBroadcaster.self,
-        TronSwapBroadcaster.self,
-        MoneroSwapBroadcaster.self,
-        ThorChainSwapBroadcaster.self,
-    ]
+    static let unstoppableBroadcasters: [ISwapBroadcasterType.Type] = {
+        var broadcasters: [ISwapBroadcasterType.Type] = [
+            EvmSwapBroadcaster.self,
+            UtxoSwapBroadcaster.self,
+        ]
+        #if canImport(ZODLSwiftWalletSDK)
+            broadcasters.append(ZcashSwapBroadcaster.self)
+        #endif
+        broadcasters.append(TronSwapBroadcaster.self)
+        #if canImport(MoneroKit)
+            broadcasters.append(MoneroSwapBroadcaster.self)
+        #endif
+        broadcasters.append(ThorChainSwapBroadcaster.self)
+        return broadcasters
+    }()
 }

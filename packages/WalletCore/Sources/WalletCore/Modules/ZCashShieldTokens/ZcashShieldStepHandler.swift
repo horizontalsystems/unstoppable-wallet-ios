@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import MarketKit
@@ -158,3 +159,4 @@ extension ZcashShieldStepHandler {
         let heldOutput: Decimal
     }
 }
+#endif

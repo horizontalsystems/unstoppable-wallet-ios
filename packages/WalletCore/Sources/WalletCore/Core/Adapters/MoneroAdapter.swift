@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import HdWalletKit
@@ -512,3 +513,4 @@ extension MoneroKit.SendPriority {
         }
     }
 }
+#endif

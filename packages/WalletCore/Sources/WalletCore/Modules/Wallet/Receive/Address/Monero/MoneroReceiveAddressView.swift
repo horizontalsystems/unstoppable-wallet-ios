@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct MoneroReceiveAddressView: View {
@@ -45,3 +46,4 @@ struct MoneroReceiveAddressView: View {
         }, onDismiss: onDismiss)
     }
 }
+#endif

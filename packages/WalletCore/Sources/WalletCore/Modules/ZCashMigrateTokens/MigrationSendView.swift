@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct MigrationSendView: View {
@@ -23,3 +24,4 @@ struct MigrationSendView: View {
         }
     }
 }
+#endif

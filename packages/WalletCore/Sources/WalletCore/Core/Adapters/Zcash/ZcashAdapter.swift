@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Combine
 import Foundation
 import GRDB
@@ -762,3 +763,4 @@ enum ZcashInitMode {
 extension Zip32AccountIndex {
     static let zero: Self = .init(0)
 }
+#endif

@@ -1,5 +1,7 @@
 import Foundation
-import MoneroKit
+#if canImport(MoneroKit)
+    import MoneroKit
+#endif
 
 class MoneroNode {
     let name: String

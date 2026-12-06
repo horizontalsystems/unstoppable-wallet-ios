@@ -40,22 +40,26 @@ class FeeSettingsViewFactory {
                     return AnyView(view)
                 }
             }
-        case let service as MoneroTransactionService:
-            if case let .monero(amount, address) = feeData {
-                let view = MoneroFeeSettingsView(
-                    service: service,
-                    amount: amount,
-                    address: address,
-                    feeToken: feeToken,
-                    currency: currency,
-                    feeTokenRate: feeTokenRate
-                )
+        #if canImport(MoneroKit)
+            case let service as MoneroTransactionService:
+                if case let .monero(amount, address) = feeData {
+                    let view = MoneroFeeSettingsView(
+                        service: service,
+                        amount: amount,
+                        address: address,
+                        feeToken: feeToken,
+                        currency: currency,
+                        feeTokenRate: feeTokenRate
+                    )
 
-                return AnyView(view)
-            }
-        case is ZcashTransactionService:
-            // RESEARCH SHIM: upstream has no custom zip317 fee (HS delta, replayed in step 3).
-            return nil
+                    return AnyView(view)
+                }
+        #endif
+        #if canImport(ZODLSwiftWalletSDK)
+            case is ZcashTransactionService:
+                // RESEARCH SHIM: upstream has no custom zip317 fee (HS delta, replayed in step 3).
+                return nil
+        #endif
         default: ()
         }
 

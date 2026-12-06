@@ -1,6 +1,8 @@
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 /// Thin Zcash conformer for the auto-select seam: node list and persistence come from
 /// ZcashNodeManager, switching goes through the live adapter (switchTo, no rebuild).
@@ -15,14 +17,16 @@ class ZcashNodeAutoSelectEngine {
         self.adapterManager = adapterManager
     }
 
-    /// Project idiom for reaching a chain adapter: native token → adapter(for:) with a cast.
-    /// At most one exists — the zcash chain has a single native token per account.
-    private var zcashAdapter: ZcashAdapter? {
-        guard let token = try? coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)) else {
-            return nil
+    #if canImport(ZODLSwiftWalletSDK)
+        /// Project idiom for reaching a chain adapter: native token → adapter(for:) with a cast.
+        /// At most one exists — the zcash chain has a single native token per account.
+        private var zcashAdapter: ZcashAdapter? {
+            guard let token = try? coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)) else {
+                return nil
+            }
+            return adapterManager?.adapter(for: token) as? ZcashAdapter
         }
-        return adapterManager?.adapter(for: token) as? ZcashAdapter
-    }
+    #endif
 }
 
 extension ZcashNodeAutoSelectEngine: INodeAutoSelectEngine {
@@ -46,13 +50,15 @@ extension ZcashNodeAutoSelectEngine: INodeAutoSelectEngine {
             return
         }
 
-        // No live wallet: nothing to switch, the next adapter is created on the winner.
-        guard let adapter = zcashAdapter else {
-            nodeManager.persistCurrent(node: node, blockchainType: .zcash)
-            return
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            // No live wallet: nothing to switch, the next adapter is created on the winner.
+            guard let adapter = zcashAdapter else {
+                nodeManager.persistCurrent(node: node, blockchainType: .zcash)
+                return
+            }
 
-        try await adapter.switchEndpoint(ZcashAdapter.endpoint(url: node.url))
+            try await adapter.switchEndpoint(ZcashAdapter.endpoint(url: node.url))
+        #endif
         nodeManager.persistCurrent(node: node, blockchainType: .zcash)
     }
 }

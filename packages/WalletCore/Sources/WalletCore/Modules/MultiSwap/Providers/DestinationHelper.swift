@@ -2,17 +2,21 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
-extension ZcashReceiver {
-    var receiverType: ReceiverType {
-        switch self {
-        case .orchard: .orchard
-        case .sapling: .sapling
-        case .transparent: .p2pkh
+#if canImport(ZODLSwiftWalletSDK)
+    extension ZcashReceiver {
+        var receiverType: ReceiverType {
+            switch self {
+            case .orchard: .orchard
+            case .sapling: .sapling
+            case .transparent: .p2pkh
+            }
         }
     }
-}
+#endif
 
 public enum DestinationHelper {
     private static var shieldedUnifiedAddresses = [String: String]()
@@ -32,11 +36,18 @@ public enum DestinationHelper {
             return cached
         }
 
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
-              let address = try await adapter.getCustomUnifiedAddress()?.stringEncoded
-        else {
-            throw SwapError.noDestinationAddress
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
+                  let address = try await adapter.getCustomUnifiedAddress()?.stringEncoded
+            else {
+                throw SwapError.noDestinationAddress
+            }
+        #else
+            let address: String? = nil // no Zcash SDK on Mac Catalyst
+            guard let address else {
+                throw SwapError.noDestinationAddress
+            }
+        #endif
 
         // two previews may miss the cache together: the first stored address wins, so one operation names one address
         return shieldedUnifiedLock.withLock {
@@ -81,11 +92,18 @@ public enum DestinationHelper {
             return cached
         }
 
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
-              let address = try await adapter.getCustomUnifiedAddress(receivers: Set(receivers.map(\.receiverType)))?.stringEncoded
-        else {
-            throw SwapError.noDestinationAddress
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
+                  let address = try await adapter.getCustomUnifiedAddress(receivers: Set(receivers.map(\.receiverType)))?.stringEncoded
+            else {
+                throw SwapError.noDestinationAddress
+            }
+        #else
+            let address: String? = nil // no Zcash SDK on Mac Catalyst
+            guard let address else {
+                throw SwapError.noDestinationAddress
+            }
+        #endif
 
         return shieldedUnifiedLock.withLock {
             if let existing = unifiedAddresses[key] {
@@ -99,10 +117,12 @@ public enum DestinationHelper {
     /// The ZEC destination for a unified-rule route: the account's unified address built from `receivers`
     /// when the wallet runs, else the generated first shielded address (`nonExisting`, cached by the caller).
     static func resolveDestinationUnified(token: Token, receivers: [ZcashReceiver], temporary: Destination? = nil) async throws -> Destination {
-        if Core.shared.adapterManager.adapter(for: token) is ZcashAdapter {
-            let address = try await unifiedAddress(token: token, receivers: receivers)
-            return .init(address: address, type: .existing)
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            if Core.shared.adapterManager.adapter(for: token) is ZcashAdapter {
+                let address = try await unifiedAddress(token: token, receivers: receivers)
+                return .init(address: address, type: .existing)
+            }
+        #endif
 
         if let temporary {
             return temporary
@@ -112,18 +132,24 @@ public enum DestinationHelper {
             throw SwapError.noActiveAccount
         }
 
-        let address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
-        return .init(address: address, type: .nonExisting)
+        #if canImport(ZODLSwiftWalletSDK)
+            let address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
+            return .init(address: address, type: .nonExisting)
+        #else
+            throw SwapError.noDestinationAddress // no Zcash SDK on Mac Catalyst
+        #endif
     }
 
     public static func resolveDestination(token: Token, temporary: Destination? = nil) async throws -> Destination {
         let blockchainType = token.blockchainType
 
         switch Core.shared.adapterManager.adapter(for: token) {
-        case let adapter as ZcashAdapter:
-            if let tAddress = adapter.tAddress?.stringEncoded {
-                return .init(address: tAddress, type: .existing)
-            }
+        #if canImport(ZODLSwiftWalletSDK)
+            case let adapter as ZcashAdapter:
+                if let tAddress = adapter.tAddress?.stringEncoded {
+                    return .init(address: tAddress, type: .existing)
+                }
+        #endif
         case let adapter as IDepositAdapter: return .init(address: adapter.receiveAddress.address, type: .existing)
         default: ()
         }
@@ -156,17 +182,23 @@ public enum DestinationHelper {
             address = try BitcoinCashAdapter.firstAddress(accountType: account.type, tokenType: token.type)
         case .ecash:
             address = try ECashAdapter.firstAddress(accountType: account.type)
-        case .dash:
-            address = try DashAdapter.firstAddress(accountType: account.type)
+        #if canImport(DashKit)
+            case .dash:
+                address = try DashAdapter.firstAddress(accountType: account.type)
+        #endif
         case .litecoin:
             address = try LitecoinAdapter.firstAddress(accountType: account.type, tokenType: token.type)
         case .tron:
             address = try AccountAddress.tronAddress(account: account).base58
-        case .zcash:
-            // provide transparent address for zcash swap
-            address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
-        case .monero:
-            address = MoneroAdapter.address(accountType: account.type)
+        #if canImport(ZODLSwiftWalletSDK)
+            case .zcash:
+                // provide transparent address for zcash swap
+                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
+        #endif
+        #if canImport(MoneroKit)
+            case .monero:
+                address = MoneroAdapter.address(accountType: account.type)
+        #endif
         case .thorChain:
             address = try AccountAddress.thorChainAddress(account: account, network: .mainnet).raw
         case .mayaChain:

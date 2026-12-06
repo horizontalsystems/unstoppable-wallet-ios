@@ -6,7 +6,9 @@ import WalletSolana
 import WalletStellar
 import WalletTon
 import WalletXrp
-import WalletZano
+#if canImport(WalletZano) // Zano has no Mac Catalyst build, so the Mac app leaves it out
+    import WalletZano
+#endif
 
 /// The one file of the app that names blockchain plugins and gives each its chain-specific configuration.
 enum AppRegistry {
@@ -14,7 +16,7 @@ enum AppRegistry {
     static func plugins() -> [BlockchainPlugin] {
         let builtIn = Dictionary(uniqueKeysWithValues: BuiltInPlugins.all().map { ($0.id, $0) })
         let ordered: [BlockchainPlugin?] = [
-            builtIn["bitcoin"], builtIn["zcash"], builtIn["monero"], ZanoPlugin(), builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
+            builtIn["bitcoin"], builtIn["zcash"], builtIn["monero"], zanoPlugin(), builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
             builtIn["thorchain"],
             TonPlugin(),
             StellarPlugin(),
@@ -31,18 +33,18 @@ enum AppRegistry {
 
     /// The product choices that name chains.
     static let productDefaults = ProductDefaults(
-        newAccountTokenQueries: [
+        newAccountTokenQueries: available([
             TokenQuery(blockchainType: .bitcoin, tokenType: .derived(derivation: .bip84)),
             TokenQuery(blockchainType: .ethereum, tokenType: .native),
             TokenQuery(blockchainType: .zcash, tokenType: .native),
             TokenQuery(blockchainType: .monero, tokenType: .native),
-        ],
+        ]),
         balanceConversionTokenQueries: [
             TokenQuery(blockchainType: .bitcoin, tokenType: .derived(derivation: .bip84)),
             TokenQuery(blockchainType: .ethereum, tokenType: .native),
         ],
         swapPopularTokens: ProductDefaults.SwapPopularTokens(
-            nativeBlockchainTypes: [.bitcoin, .ethereum, .monero, .zcash, .tron],
+            nativeBlockchainTypes: [.bitcoin, .ethereum, .monero, .zcash, .tron].filter(isAvailable),
             usdtCoinUids: [
                 "tether",
                 "polygon-bridged-usdt-polygon",
@@ -55,7 +57,9 @@ enum AppRegistry {
             tailStableBlockchainTypes: [.tron, .binanceSmartChain, .base]
         ),
         swapFallbackTokenInQuery: TokenQuery(blockchainType: .bitcoin, tokenType: .derived(derivation: .bip84)),
-        swapFallbackTokenOutQuery: TokenQuery(blockchainType: .monero, tokenType: .native),
+        swapFallbackTokenOutQuery: isAvailable(.monero)
+            ? TokenQuery(blockchainType: .monero, tokenType: .native)
+            : TokenQuery(blockchainType: .ethereum, tokenType: .native),
         swapNetworkPriority: [.ethereum, .tron, .binanceSmartChain],
         marketSearchBlockchainTypes: [
             .arbitrumOne,
@@ -108,6 +112,27 @@ enum AppRegistry {
 
     static func initCore(widgetRefresher: IWidgetRefresher) throws {
         try Core.initApp(config: Core.Config(productDefaults: productDefaults), plugins: plugins(), widgetRefresher: widgetRefresher)
+    }
+
+    private static func zanoPlugin() -> BlockchainPlugin? {
+        #if canImport(WalletZano)
+            ZanoPlugin()
+        #else
+            nil
+        #endif
+    }
+
+    /// Chains whose libraries ship no Mac Catalyst build: the Mac app leaves them out of its defaults.
+    private static func isAvailable(_ blockchainType: BlockchainType) -> Bool {
+        #if targetEnvironment(macCatalyst)
+            ![.dash, .zcash, .monero, .zano].contains(blockchainType)
+        #else
+            true
+        #endif
+    }
+
+    private static func available(_ queries: [TokenQuery]) -> [TokenQuery] {
+        queries.filter { isAvailable($0.blockchainType) }
     }
 
     /// A non-empty string value of the app's Info.plist, or nil.

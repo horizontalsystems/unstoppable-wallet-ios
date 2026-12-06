@@ -6,6 +6,7 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
+        .macCatalyst(.v17),
     ],
     products: [
         .library(name: "WalletSolana", targets: ["WalletSolana"]),

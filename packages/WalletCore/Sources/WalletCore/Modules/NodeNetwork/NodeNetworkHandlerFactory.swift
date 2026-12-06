@@ -23,7 +23,11 @@ public enum NodeNetworkHandlerFactory {
 }
 
 public extension NodeNetworkHandlerFactory {
-    static let unstoppableHandlers: [NodeNetworkHandlerProvider.Type] = [
-        ZcashNodeNetworkHandler.self,
-    ]
+    #if canImport(ZODLSwiftWalletSDK)
+        static let unstoppableHandlers: [NodeNetworkHandlerProvider.Type] = [
+            ZcashNodeNetworkHandler.self,
+        ]
+    #else
+        static let unstoppableHandlers: [NodeNetworkHandlerProvider.Type] = [] // no Zcash SDK on Mac Catalyst
+    #endif
 }

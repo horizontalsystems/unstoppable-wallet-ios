@@ -49,12 +49,14 @@ struct PrivateKeysView: View {
                     }
                 }
 
-                if viewModel.showMoneroPrivateKey {
-                    option(title: "private_keys.monero_private_key".localized, description: "private_keys.monero_private_key.description".localized) {
-                        MoneroKeyView(accountType: viewModel.accountType, mode: .privateKeys)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPrivateKeys)) }
+                #if canImport(MoneroKit)
+                    if viewModel.showMoneroPrivateKey {
+                        option(title: "private_keys.monero_private_key".localized, description: "private_keys.monero_private_key.description".localized) {
+                            MoneroKeyView(accountType: viewModel.accountType, mode: .privateKeys)
+                                .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPrivateKeys)) }
+                        }
                     }
-                }
+                #endif
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }

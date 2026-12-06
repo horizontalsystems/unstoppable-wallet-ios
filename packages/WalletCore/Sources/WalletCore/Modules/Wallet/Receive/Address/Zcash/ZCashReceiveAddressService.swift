@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import ZODLSwiftWalletSDK
 
 class ZCashReceiveAddressService: BaseReceiveAddressService {
@@ -86,3 +87,4 @@ extension SingleUseTransparentAddress {
         return mirror.children.first(where: { $0.label == "address" })?.value as? String
     }
 }
+#endif

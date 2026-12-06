@@ -87,12 +87,14 @@ extension TransactionInfoViewModel {
     }
 
     func zcashResend() {
-        do {
-            try ZcashResendModule.present(adapter: adapter, transactionRecord: transactionRecord) {
-                HudHelper.instance.show(banner: .sent)
+        #if canImport(ZODLSwiftWalletSDK)
+            do {
+                try ZcashResendModule.present(adapter: adapter, transactionRecord: transactionRecord) {
+                    HudHelper.instance.show(banner: .sent)
+                }
+            } catch {
+                HudHelper.instance.show(banner: .error(string: error.localizedDescription))
             }
-        } catch {
-            HudHelper.instance.show(banner: .error(string: error.localizedDescription))
-        }
+        #endif
     }
 }

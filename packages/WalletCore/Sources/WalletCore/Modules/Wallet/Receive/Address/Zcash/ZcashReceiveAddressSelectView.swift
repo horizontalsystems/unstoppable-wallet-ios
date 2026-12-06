@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct ZcashReceiveAddressSelectView: View {
@@ -72,3 +73,4 @@ struct ZcashReceiveAddressSelectView: View {
             .navigationBarTitleDisplayMode(.inline)
     }
 }
+#endif

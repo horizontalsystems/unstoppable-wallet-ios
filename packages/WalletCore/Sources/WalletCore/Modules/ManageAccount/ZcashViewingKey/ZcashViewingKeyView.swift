@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct ZcashViewingKeyView: View {
@@ -21,3 +22,4 @@ struct ZcashViewingKeyView: View {
         }
     }
 }
+#endif

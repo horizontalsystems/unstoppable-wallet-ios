@@ -10,7 +10,9 @@ import RxSwift
 import TronKit
 import UIKit
 import UniswapKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 public protocol IWidgetRefresher {
     func refreshAll()

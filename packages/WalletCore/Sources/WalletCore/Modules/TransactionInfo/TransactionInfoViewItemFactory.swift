@@ -795,19 +795,21 @@ class TransactionInfoViewItemFactory {
                     feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
                 }
 
-            case let record as ZcashShieldingTransactionRecord:
-                sections.append(.init([.actionTitle(icon: .image(name: record.direction.txIconName), title: record.direction.txTitle, subTitle: nil)]))
+            #if canImport(ZODLSwiftWalletSDK)
+                case let record as ZcashShieldingTransactionRecord:
+                    sections.append(.init([.actionTitle(icon: .image(name: record.direction.txIconName), title: record.direction.txTitle, subTitle: nil)]))
 
-                sections.append(.init(sendSection(appValue: record.value, to: nil, rates: item.rates, sentToSelf: true, balanceHidden: balanceHidden)))
+                    sections.append(.init(sendSection(appValue: record.value, to: nil, rates: item.rates, sentToSelf: true, balanceHidden: balanceHidden)))
 
-                var additionalViewItems = bitcoinViewItems(record: record, lastBlockInfo: item.lastBlockInfo)
-                additionalViewItems.insert(.sentToSelf, at: 0)
+                    var additionalViewItems = bitcoinViewItems(record: record, lastBlockInfo: item.lastBlockInfo)
+                    additionalViewItems.insert(.sentToSelf, at: 0)
 
-                sections.append(.init(additionalViewItems))
+                    sections.append(.init(additionalViewItems))
 
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
+                    if let fee = record.fee {
+                        feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
+                    }
+            #endif
 
             default: ()
             }
@@ -867,15 +869,17 @@ class TransactionInfoViewItemFactory {
             ], footer: "tx_info.resend_description".localized))
         }
 
-        if actionEnabled,
-           record.source.blockchainType == .zcash,
-           let zcashRecord = record as? ZcashOutgoingTransactionRecord,
-           zcashRecord.isResendable
-        {
-            sections.append(.init([
-                .option(option: .zcashResend),
-            ]))
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            if actionEnabled,
+               record.source.blockchainType == .zcash,
+               let zcashRecord = record as? ZcashOutgoingTransactionRecord,
+               zcashRecord.isResendable
+            {
+                sections.append(.init([
+                    .option(option: .zcashResend),
+                ]))
+            }
+        #endif
 
         sections.append(contentsOf: extraProviderFactory.sections(item: item))
 

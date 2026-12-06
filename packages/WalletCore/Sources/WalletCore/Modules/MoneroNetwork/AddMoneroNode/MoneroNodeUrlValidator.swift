@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Foundation
 
 enum MoneroNodeUrlValidator {
@@ -32,3 +33,4 @@ enum MoneroNodeUrlValidator {
         return "\(host):\(port)"
     }
 }
+#endif

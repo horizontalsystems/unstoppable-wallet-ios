@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import RxSwift
 import ZODLSwiftWalletSDK
@@ -164,3 +165,4 @@ extension TransactionRecipient {
         }
     }
 }
+#endif

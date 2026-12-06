@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 
 class ZCashReceiveAddressViewItemFactory: ReceiveAddressViewItemFactory {
@@ -24,3 +25,4 @@ extension ZcashAdapter.AddressType {
         }
     }
 }
+#endif

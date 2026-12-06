@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 import MoneroKit
@@ -63,3 +64,4 @@ class MoneroSendHelper {
         ]
     }
 }
+#endif

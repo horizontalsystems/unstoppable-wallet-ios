@@ -116,6 +116,13 @@ public enum AccountType: Identifiable {
             return supported
         }
 
+        #if targetEnvironment(macCatalyst)
+            // the Mac app runs only the chains registered there: Dash, Zcash, Monero and Zano ship no Mac Catalyst library
+            guard BlockchainType.supported.contains(token.blockchainType) else {
+                return false
+            }
+        #endif
+
         switch self {
         case .mnemonic:
             switch (token.blockchainType, token.type) {
@@ -371,7 +378,11 @@ public enum AccountType: Identifiable {
         case let .moneroWatchAccount(address, _):
             return address
         case let .zcashViewingKey(ufvk):
-            return ZcashAdapter.watchAddress(ufvk: ufvk)
+            #if canImport(ZODLSwiftWalletSDK)
+                return ZcashAdapter.watchAddress(ufvk: ufvk)
+            #else
+                return nil // no Zcash SDK on Mac Catalyst
+            #endif
         default: return nil
         }
     }

@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import BitcoinCore
 import Foundation
 import MarketKit
@@ -54,3 +55,4 @@ class ZcashSwapFinalQuote: SwapFinalQuote {
         UtxoSendHelper.feeFields(fee: fee, feeToken: baseToken, currency: currency, feeTokenRate: baseTokenRate)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Combine
 import MarketKit
 import MoneroKit
@@ -51,3 +52,4 @@ extension MoneroTransactionService: ITransactionService {
 
     func sync() async throws {}
 }
+#endif

@@ -5,16 +5,20 @@ import Foundation
 import MarketKit
 import ThorChainKit
 import TronKit
-import ZODLSwiftWalletSDK
+#if canImport(ZODLSwiftWalletSDK)
+    import ZODLSwiftWalletSDK
+#endif
 
 public enum SendData {
     case evm(blockchainType: BlockchainType, transactionData: TransactionData, token: Token)
     case evmResend(blockchainType: BlockchainType, transaction: EvmKit.Transaction, type: ResendTransactionType)
     case bitcoinResend(BitcoinResendRequest)
     case bitcoin(token: Token, params: SendParameters)
-    case zcash(amount: Decimal, recipient: Recipient, memo: String?)
-    case zcashResend(amount: Decimal, recipient: Recipient, memo: String?, initialTransactionSettings: InitialTransactionSettings)
-    case zcashShield(amount: Decimal, recipient: Recipient?, memo: String?)
+    #if canImport(ZODLSwiftWalletSDK)
+        case zcash(amount: Decimal, recipient: Recipient, memo: String?)
+        case zcashResend(amount: Decimal, recipient: Recipient, memo: String?, initialTransactionSettings: InitialTransactionSettings)
+        case zcashShield(amount: Decimal, recipient: Recipient?, memo: String?)
+    #endif
     case zcashMigration
     case tron(token: Token, contract: TronKit.Contract)
     case tronGasFree(token: Token, receiver: TronKit.Address, value: BigUInt)
@@ -28,7 +32,9 @@ public enum SendData {
     // Private (split) swap: tokenIn swapped into one tokenOut delivered to several recipients
     case splitSwap(tokenIn: Token, tokenOut: Token, amountIn: Decimal, provider: ISplitSwapProvider, quote: SplitMultiSwapQuote, recipients: [SplitRecipient])
     indirect case walletConnect(inner: SendData?, request: WCRequest)
-    case monero(token: Token, amount: MoneroSendAmount, address: String, memo: String?, selectedKeyImages: [String]?)
+    #if canImport(MoneroKit)
+        case monero(token: Token, amount: MoneroSendAmount, address: String, memo: String?, selectedKeyImages: [String]?)
+    #endif
     case thorChain(token: Token, amount: ThorChainKit.SendAmount, recipient: ThorChainKit.Address, memo: String?)
     indirect case openCryptoPay(payment: OpenCryptoPayPayment, entry: OpenCryptoPayPayment.Entry, inner: SendData)
     indirect case payment(info: PaymentInfo, inner: SendData)

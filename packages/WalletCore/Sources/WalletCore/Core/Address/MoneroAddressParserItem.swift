@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 import MoneroKit
@@ -20,3 +21,4 @@ class MoneroAddressParserItem: IAddressParserItem {
         Single.just(MoneroKit.Kit.isValid(address: address, networkType: MoneroAdapter.networkType))
     }
 }
+#endif

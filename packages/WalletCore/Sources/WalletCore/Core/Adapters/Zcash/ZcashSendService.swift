@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import HsToolKit
 import RxSwift
@@ -394,3 +395,4 @@ class ZcashSendService {
         return false
     }
 }
+#endif

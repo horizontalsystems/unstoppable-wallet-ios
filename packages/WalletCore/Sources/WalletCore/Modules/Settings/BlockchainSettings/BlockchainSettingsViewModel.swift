@@ -76,15 +76,19 @@ class BlockchainSettingsViewModel: ObservableObject {
                 return Item(blockchain: blockchain, type: .btc(restoreMode: restoreMode))
             }
 
-        if let blockchain = try? marketKit.blockchain(uid: BlockchainType.monero.uid) {
-            let moneroNode = moneroNodeManager.node(blockchainType: .monero)
-            items.append(.init(blockchain: blockchain, type: .monero(node: moneroNode)))
-        }
+        #if canImport(MoneroKit)
+            if let blockchain = try? marketKit.blockchain(uid: BlockchainType.monero.uid) {
+                let moneroNode = moneroNodeManager.node(blockchainType: .monero)
+                items.append(.init(blockchain: blockchain, type: .monero(node: moneroNode)))
+            }
+        #endif
 
-        if let blockchain = try? marketKit.blockchain(uid: BlockchainType.zcash.uid) {
-            let zcashNode = zcashNodeManager.node(blockchainType: .zcash)
-            items.append(.init(blockchain: blockchain, type: .zcash(node: zcashNode)))
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            if let blockchain = try? marketKit.blockchain(uid: BlockchainType.zcash.uid) {
+                let zcashNode = zcashNodeManager.node(blockchainType: .zcash)
+                items.append(.init(blockchain: blockchain, type: .zcash(node: zcashNode)))
+            }
+        #endif
 
         for capability in registry.networkSettingsCapabilities {
             for item in capability.networkSettingsItems() {

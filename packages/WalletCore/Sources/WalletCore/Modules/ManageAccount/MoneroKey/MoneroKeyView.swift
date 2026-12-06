@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import SwiftUI
 
 struct MoneroKeyView: View {
@@ -55,3 +56,4 @@ struct MoneroKeyView: View {
         }
     }
 }
+#endif

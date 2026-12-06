@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Foundation
 import MarketKit
 import MoneroKit
@@ -64,3 +65,4 @@ class MoneroSwapFinalQuote: SwapFinalQuote {
         MoneroSendHelper.feeFields(fee: fee, feeToken: baseToken, currency: currency, feeTokenRate: baseTokenRate, priority: priority)
     }
 }
+#endif

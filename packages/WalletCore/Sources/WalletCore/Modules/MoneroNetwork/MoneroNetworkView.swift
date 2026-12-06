@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import Kingfisher
 import MarketKit
 import SwiftUI
@@ -194,3 +195,4 @@ struct MoneroNetworkNodeSettingsView: View {
         }
     }
 }
+#endif

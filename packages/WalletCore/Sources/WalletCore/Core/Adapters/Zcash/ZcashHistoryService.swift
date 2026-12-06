@@ -1,3 +1,4 @@
+#if canImport(ZODLSwiftWalletSDK) // iOS-only library: no Mac Catalyst build
 import Foundation
 import HsExtensions
 import HsToolKit
@@ -128,3 +129,4 @@ class ZcashHistoryService {
         transactionPool?.transaction(by: hash)?.raw?.hs.hex
     }
 }
+#endif

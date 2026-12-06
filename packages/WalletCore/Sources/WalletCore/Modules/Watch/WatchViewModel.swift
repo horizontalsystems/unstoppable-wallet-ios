@@ -16,7 +16,9 @@ class WatchViewModel: ObservableObject {
     private let accountFactory = Core.shared.accountFactory
     private let restoreSettingsManager = Core.shared.restoreSettingsManager
     private let registry = Core.shared.registry
-    private let moneroParser = MoneroWatchWalletParser()
+    #if canImport(MoneroKit)
+        private let moneroParser = MoneroWatchWalletParser()
+    #endif
     private let addressUriParser = AddressParserFactory.parser(blockchainType: nil, tokenType: nil)
     private let addressParserChain = AddressParserChain()
     private var disposeBag = DisposeBag()
@@ -112,13 +114,17 @@ class WatchViewModel: ObservableObject {
     }
 
     private func parseAddressUri(addressUri: AddressUri) {
-        if let (address, viewKey, height) = moneroParser.parse(uri: addressUri) {
-            self.address = address
-            self.viewKey = viewKey
-            birthdayHeight = Int(height)
-        } else {
+        #if canImport(MoneroKit)
+            if let (address, viewKey, height) = moneroParser.parse(uri: addressUri) {
+                self.address = address
+                self.viewKey = viewKey
+                birthdayHeight = Int(height)
+            } else {
+                parseAddress(text: addressUri.address)
+            }
+        #else
             parseAddress(text: addressUri.address)
-        }
+        #endif
     }
 
     private func parseAddress(text: String) {
@@ -149,10 +155,12 @@ class WatchViewModel: ObservableObject {
 
         // a viewing key is not an address, so it is checked after the address parsers and before the xpub one
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if ZcashAdapter.isValidViewingKey(trimmed) {
-            state = .ready(accountType: .zcashViewingKey(ufvk: trimmed))
-            return
-        }
+        #if canImport(ZODLSwiftWalletSDK)
+            if ZcashAdapter.isValidViewingKey(trimmed) {
+                state = .ready(accountType: .zcashViewingKey(ufvk: trimmed))
+                return
+            }
+        #endif
 
         do {
             let extendedKey = try HDExtendedKey(extendedKey: text)
@@ -197,11 +205,13 @@ class WatchViewModel: ObservableObject {
                     accountType = try .thorChainAddress(address: ThorChainKit.Address(address.raw, network: .mainnet).raw)
                 case .mayaChain:
                     accountType = try .mayaChainAddress(address: ThorChainKit.Address(address.raw, network: .mayaMainnet).raw)
-                case .monero:
-                    (state, viewKeyCaution) = moneroParser.parseAndValidate(
-                        address: address, viewKey: viewKey, forceRequiredFields: forceRequiredFields
-                    )
-                    return
+                #if canImport(MoneroKit)
+                    case .monero:
+                        (state, viewKeyCaution) = moneroParser.parseAndValidate(
+                            address: address, viewKey: viewKey, forceRequiredFields: forceRequiredFields
+                        )
+                        return
+                #endif
                 default: return
                 }
             }

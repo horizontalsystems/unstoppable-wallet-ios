@@ -1,3 +1,4 @@
+#if canImport(MoneroKit) // iOS-only library: no Mac Catalyst build
 import MoneroKit
 
 class MoneroWatchWalletParser {
@@ -47,3 +48,4 @@ class MoneroWatchWalletParser {
         return (address, viewKey, birthdayHeight)
     }
 }
+#endif
