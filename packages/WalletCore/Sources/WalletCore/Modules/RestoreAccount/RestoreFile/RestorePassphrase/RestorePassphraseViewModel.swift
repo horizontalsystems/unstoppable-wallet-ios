@@ -101,6 +101,10 @@ class RestorePassphraseViewModel: ObservableObject {
             passphraseCautionState = .caution(Caution(text: "backup.cloud.password.error.invalid_password".localized, type: .error))
         case .invalidBackup:
             showErrorSubject.send("backup.cloud.password.error.invalid_backup".localized)
+        #if !canImport(ZODLSwiftWalletSDK)
+            case .unsupportedAccountType:
+                showErrorSubject.send("alert.not_supported_yet".localized)
+        #endif
         case .none:
             showErrorSubject.send(error.smartDescription)
         }

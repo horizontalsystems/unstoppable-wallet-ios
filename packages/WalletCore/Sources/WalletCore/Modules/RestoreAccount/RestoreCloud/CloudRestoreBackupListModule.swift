@@ -33,5 +33,9 @@ extension CloudRestoreBackupListModule {
         case simplePassword
         case invalidPassword
         case invalidBackup
+        #if !canImport(ZODLSwiftWalletSDK)
+            /// A Zcash viewing-key backup: no Zcash SDK on Mac Catalyst to restore it with
+            case unsupportedAccountType
+        #endif
     }
 }

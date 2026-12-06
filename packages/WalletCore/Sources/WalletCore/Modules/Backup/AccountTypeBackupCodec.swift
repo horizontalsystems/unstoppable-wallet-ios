@@ -243,6 +243,12 @@ extension AccountTypeBackupCodec {
         let data = try crypto.decrypt(passphrase: passphrase)
 
         guard let decoded = decode(data: data, type: type) else {
+            #if !canImport(ZODLSwiftWalletSDK)
+                // the backup itself is fine: this build just cannot restore the account type
+                if type == .zcashViewingKey {
+                    throw CloudRestoreBackupListModule.RestoreError.unsupportedAccountType
+                }
+            #endif
             throw CloudRestoreBackupListModule.RestoreError.invalidBackup
         }
 
