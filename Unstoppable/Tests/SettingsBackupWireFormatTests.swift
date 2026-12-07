@@ -266,6 +266,63 @@ struct SettingsBackupWireFormatTests {
         }
     }
 
+    /// The device-to-file path of the THORChain endpoint: the app's backup of the endpoint family selected on the
+    /// device. A case writes a selection straight into the app database, then puts back the stored selection, removing
+    /// it when there was none; so the cases run one at a time.
+    /// The suite changes the stored THORChain endpoint while it runs, so it does not run on a host with an active
+    /// THORChain or Maya wallet.
+    @Suite(.serialized, .enabled("Seeds a THORChain endpoint selection: needs a host without an active THORChain or Maya wallet") { try ThorChainEndpointSeed.canSeed() })
+    struct ThorChainDeviceToFile {
+        private static let thorChainKey = "thorchain_sync_source"
+
+        /// What the code before the plugin extraction wrote for the seeded selection.
+        private static let expectedEndpointJson = """
+        {"blockchain_type_id": "thorchain", "name": "Keplr"}
+        """
+
+        /// What the code before the plugin extraction wrote without the custom RPC section.
+        private static let expectedEmptyEndpointJson = """
+        {"blockchain_type_id": "thorchain"}
+        """
+
+        @Test func fullBackupWritesTheDeviceThorChainEndpoint() throws {
+            let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases))
+
+            #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedEndpointJson.utf8)))
+        }
+
+        @Test func fullBackupWithoutCustomRpcWritesNoThorChainEndpoint() throws {
+            let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+
+            #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyEndpointJson.utf8)))
+        }
+
+        /// The `thorchain_sync_source` object of a full backup of the seeded device, with `sections`.
+        private func thorChainEndpoint(sections: Set<BackupSection>) throws -> NSDictionary {
+            let database = try ThorChainEndpointSeed.database()
+
+            let storedSelection = try ThorChainEndpointSeed.storedSelection(database: database)
+
+            defer {
+                do {
+                    try ThorChainEndpointSeed.cleanUp(database: database, storedSelection: storedSelection)
+                } catch {
+                    Issue.record(error)
+                }
+            }
+
+            try ThorChainEndpointSeed.seed(database: database)
+
+            let provider = Core.shared.appBackupProvider
+            let raw = try provider.fullBackup(accountIds: [], sections: sections)
+            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
+            let settings = try #require(object["settings"] as? NSDictionary)
+
+            return try #require(settings[Self.thorChainKey] as? NSDictionary)
+        }
+    }
+
     /// The settings object of a full backup decoded, decrypted, encrypted again and encoded by the app.
     private func roundTrip(settingsJson: String) throws -> NSDictionary {
         let provider = Core.shared.appBackupProvider
@@ -509,6 +566,65 @@ private enum MoneroNodeSeed {
 
         try database.write { db in
             try Table(nodeTable).filter(seededUrls.contains(Column("url"))).deleteAll(db)
+            try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+
+            if let storedSelection {
+                try storedSelection.insert(db)
+            }
+        }
+    }
+}
+
+/// The THORChain endpoint selection `SettingsBackupWireFormatTests.ThorChainDeviceToFile` writes into the app database,
+/// and its cleanup. Written straight into the table, so the seed does not depend on the code that owns the THORChain
+/// section.
+private enum ThorChainEndpointSeed {
+    /// The `BlockchainSettingRecord` key the THORChain endpoint manager stores the selected family's id under.
+    private static let selectionKey = "thorchain-endpoint-family"
+    /// A family of the THORChain endpoint configuration that is not its first, which the backup writes when nothing
+    /// is stored.
+    private static let selectedFamilyId = "Keplr"
+
+    /// Whether the host has no active THORChain or Maya wallet, so the seed touches nothing a user relies on.
+    static func canSeed() throws -> Bool {
+        // a core that failed to boot fails this suite's condition with a recorded issue instead of trapping on
+        // `Core.shared` while the runner plans the tests
+        try #require(Core.instance != nil)
+
+        return !Core.shared.walletManager.activeWallets.contains { [.thorChain, .mayaChain].contains($0.token.blockchainType) }
+    }
+
+    /// The app's database.
+    static func database() throws -> DatabaseQueue {
+        var configuration = Configuration()
+        configuration.busyMode = .timeout(10)
+        let url = Core.shared.databaseDirectoryURL.appendingPathComponent("bank.sqlite")
+        return try DatabaseQueue(path: url.path, configuration: configuration)
+    }
+
+    private static var selectionFilter: SQLExpression {
+        BlockchainSettingRecord.Columns.blockchainUid == BlockchainType.thorChain.uid && BlockchainSettingRecord.Columns.key == selectionKey
+    }
+
+    /// Selects `selectedFamilyId`.
+    static func seed(database: DatabaseQueue) throws {
+        try database.write { db in
+            try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+            try BlockchainSettingRecord(blockchainUid: BlockchainType.thorChain.uid, key: selectionKey, value: selectedFamilyId).insert(db)
+        }
+    }
+
+    /// The selection stored on the device before the seed, or nil when there is none. The seeded family is a real
+    /// one, so a selection a run left behind when it did not finish its cleanup is kept as the device's own.
+    static func storedSelection(database: DatabaseQueue) throws -> BlockchainSettingRecord? {
+        try database.read { db in
+            try BlockchainSettingRecord.filter(selectionFilter).fetchOne(db)
+        }
+    }
+
+    /// Puts `storedSelection` back, or removes the selection when it is nil.
+    static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
+        try database.write { db in
             try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
 
             if let storedSelection {
