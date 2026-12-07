@@ -1,20 +1,42 @@
 import Foundation
 
 /// Encrypts and decrypts the secrets of a settings backup section with the backup's passphrase, as the full backup
-/// encrypts its accounts. It holds the passphrase: a plugin uses it only while the call it was given to lasts.
-public struct BackupSectionCrypto {
-    private let passphrase: String
+/// encrypts its accounts. The app creates one for each backup or restore step that passes it to the plugins and drops
+/// its passphrase when that step returns; from then on `encrypt` and `decrypt` throw `CryptoError.invalidated`.
+public final class BackupSectionCrypto {
+    private let lock = NSLock()
+    private var passphrase: String?
 
     init(passphrase: String) {
         self.passphrase = passphrase
     }
 
     public func encrypt(data: Data) throws -> BackupCrypto {
-        try BackupCrypto.encrypt(data: data, passphrase: passphrase)
+        try BackupCrypto.encrypt(data: data, passphrase: validPassphrase())
     }
 
     public func decrypt(crypto: BackupCrypto) throws -> Data {
-        try crypto.decrypt(passphrase: passphrase)
+        try crypto.decrypt(passphrase: validPassphrase())
+    }
+
+    /// Drops the passphrase; later `encrypt` and `decrypt` calls throw `CryptoError.invalidated`.
+    func invalidate() {
+        lock.withLock { passphrase = nil }
+    }
+
+    private func validPassphrase() throws -> String {
+        guard let passphrase = lock.withLock({ passphrase }) else {
+            throw CryptoError.invalidated
+        }
+
+        return passphrase
+    }
+}
+
+public extension BackupSectionCrypto {
+    enum CryptoError: Error {
+        /// The step the object was created for has returned and its passphrase is dropped.
+        case invalidated
     }
 }
 

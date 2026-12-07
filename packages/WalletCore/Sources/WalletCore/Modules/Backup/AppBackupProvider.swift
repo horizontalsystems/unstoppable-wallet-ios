@@ -379,6 +379,7 @@ extension AppBackupProvider {
 
         // a section no registered plugin owns is not restored
         let crypto = BackupSectionCrypto(passphrase: passphrase)
+        defer { crypto.invalidate() }
         var pluginSettingsSections = [String: Data]()
         for capability in settingsBackupCapabilities {
             let section = try? fullBackup.settings.pluginSections[capability.settingsBackupKey]?.data()
@@ -408,6 +409,7 @@ extension AppBackupProvider {
         let customZcashNode = zcashNodeManager.encode(nodes: raw.customZcashNodes)
 
         let crypto = BackupSectionCrypto(passphrase: passphrase)
+        defer { crypto.invalidate() }
         var pluginSections = [String: BackupJsonValue]()
         for capability in settingsBackupCapabilities {
             if let section = raw.pluginSettingsSections[capability.settingsBackupKey] {
