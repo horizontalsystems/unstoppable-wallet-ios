@@ -14,7 +14,7 @@ extension ThorChainPlugin: NetworkSettingsCapability {
             items.append(item(blockchainType: .thorChain, title: endpointFamily.id))
         }
 
-        if let endpointFamilies = try? mayaChainEndpointManager.endpointFamilies(), endpointFamilies.count > 1,
+        if hasEndpointChoice(endpointManager: mayaChainEndpointManager),
            let endpointFamily = try? mayaChainEndpointManager.endpointFamily()
         {
             items.append(item(blockchainType: .mayaChain, title: endpointFamily.id))
@@ -27,19 +27,34 @@ extension ThorChainPlugin: NetworkSettingsCapability {
         endpointUpdatedPublisher
     }
 
-    /// A THORChain or Maya wallet that does not sync offers the endpoint selection of its network.
+    /// A THORChain or Maya wallet that does not sync offers the endpoint selection of its network only when the endpoint
+    /// manager of that network has more than one endpoint family. One family or none, or families that cannot be read,
+    /// leave nothing to select, and the result is nil.
     public func changeSourceDestination(wallet: Wallet) -> ((Binding<Bool>) -> AnyView)? {
         let blockchainType = wallet.token.blockchainType
         guard blockchainType == .thorChain || blockchainType == .mayaChain else {
             return nil
         }
 
-        let blockchain = wallet.token.blockchain
         let endpointManager = endpointManager(blockchainType: blockchainType)
+        guard hasEndpointChoice(endpointManager: endpointManager) else {
+            return nil
+        }
+
+        let blockchain = wallet.token.blockchain
 
         return { isPresented in
             AnyView(ThorChainNetworkView(blockchain: blockchain, endpointManager: endpointManager, isPresented: isPresented))
         }
+    }
+
+    /// More than one endpoint family; false when the families cannot be read.
+    private func hasEndpointChoice(endpointManager: ThorChainEndpointManager) -> Bool {
+        guard let endpointFamilies = try? endpointManager.endpointFamilies() else {
+            return false
+        }
+
+        return endpointFamilies.count > 1
     }
 
     private func item(blockchainType: BlockchainType, title: String) -> NetworkSettingsItem {
