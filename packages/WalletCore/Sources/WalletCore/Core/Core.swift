@@ -112,8 +112,6 @@ public class Core {
     let zcashNodeManager: ZcashNodeManager
     let zcashNodeAutoSelector: NodeAutoSelector
     private let zcashNodeUpdateSignalProvider: ZcashNodeUpdateSignalProvider
-    let thorChainEndpointManager: ThorChainEndpointManager
-    let mayaChainEndpointManager: ThorChainEndpointManager
     let restoreStateManager: RestoreStateManager
     public let evmBlockchainManager: EvmBlockchainManager
     let evmLabelManager: EvmLabelManager
@@ -281,19 +279,6 @@ public class Core {
         evmLabelManager = EvmLabelManager(provider: hsLabelProvider, storage: evmLabelStorage, syncerStateStorage: syncerStateStorage)
 
         let tronKitManager = TronKitManager(testNetManager: testNetManager, evmSyncSourceManager: evmSyncSourceManager)
-        thorChainEndpointManager = ThorChainEndpointManager(
-            blockchainSettingsStorage: blockchainSettingsStorage,
-            endpointProvider: ThorChainEndpointConfigurationProvider()
-        )
-        let thorChainKitManager = ThorChainKitManager(endpointManager: thorChainEndpointManager, restoreStateManager: restoreStateManager, marketKit: marketKit, walletManager: walletManager)
-        mayaChainEndpointManager = ThorChainEndpointManager(
-            blockchainSettingsStorage: blockchainSettingsStorage,
-            endpointProvider: MayaChainEndpointConfigurationProvider(),
-            blockchainType: .mayaChain
-        )
-        // No auto-enable deps for Maya: the catalog has no Maya denoms and the app maps
-        // .thorChainAsset to THOR only (AccountType.supports, AdapterFactory).
-        let mayaChainKitManager = ThorChainKitManager(endpointManager: mayaChainEndpointManager, network: .mayaMainnet)
         tronAccountManager = TronAccountManager(accountManager: accountManager, walletManager: walletManager, marketKit: marketKit, tronKitManager: tronKitManager, restoreStateManager: restoreStateManager)
 
         let restoreSettingsStorage = RestoreSettingsStorage(dbPool: dbPool)
@@ -343,8 +328,6 @@ public class Core {
             zcashNodeManager: zcashNodeManager,
             btcBlockchainManager: btcBlockchainManager,
             tronKitManager: tronKitManager,
-            thorChainKitManager: thorChainKitManager,
-            mayaChainKitManager: mayaChainKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
             coinManager: coinManager,
@@ -358,9 +341,7 @@ public class Core {
             tronKitManager: tronKitManager,
             registry: registry,
             btcBlockchainManager: btcBlockchainManager,
-            zcashNodeManager: zcashNodeManager,
-            thorChainKitManager: thorChainKitManager,
-            mayaChainKitManager: mayaChainKitManager
+            zcashNodeManager: zcashNodeManager
         )
         pluginContext.attach(adapterManager: adapterManager)
         transactionAdapterManager = TransactionAdapterManager(
@@ -380,7 +361,6 @@ public class Core {
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
             zcashNodeManager: zcashNodeManager,
-            thorChainEndpointManager: thorChainEndpointManager,
             btcBlockchainManager: btcBlockchainManager,
             restoreSettingsManager: restoreSettingsManager,
             chartRepository: chartRepository,

@@ -54,7 +54,6 @@ enum USwapProviderBuilder {
                 adapterManager: adapterManager
             ),
             USwapZcashFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapThorChainFinalQuoteBuilder(adapterManager: adapterManager),
         ]
         let pluginBuilders = dependencies.registry.swapCapabilities.flatMap { $0.uSwapFinalQuoteBuilders(adapterManager: adapterManager) }
 

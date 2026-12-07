@@ -1,6 +1,5 @@
 import BigInt
 import Combine
-import EvmKit
 import Foundation
 import GRDB
 import HdWalletKit
@@ -8,12 +7,11 @@ import HsCryptoKit
 import MarketKit
 import Testing
 import ThorChainKit
-import TronKit
 @testable import WalletCore
 
 struct ThorChainKitManagerTests {
     @Test func unsupportedAccountFailsBeforeFactoryAccess() {
-        let manager = ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider(), appLabel: Self.appLabel)
         let account = Account(
             id: "unsupported",
             level: 0,
@@ -33,18 +31,18 @@ struct ThorChainKitManagerTests {
     }
 
     @Test func sameAccountUsesOneStartedWrapper() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let account = try Self.account(id: "same-account")
 
         let first = try manager.thorChainKitWrapper(account: account)
         let second = try manager.thorChainKitWrapper(account: account)
 
         #expect(first === second)
-        #expect(try first.thorChainKit.address.raw == AccountAddress.thorChainAddress(account: account).raw)
+        #expect(try first.thorChainKit.address.raw == ThorChainAddressResolver.address(account: account, network: .mainnet).raw)
     }
 
     @Test func mnemonicDerivationMatchesFrozenVector() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let entropy = Crypto.sha256(Data("THR-104-S1-06-test-seed-v1".utf8))
         let account = try Self.account(id: "vector-account", entropy: entropy)
 
@@ -53,24 +51,23 @@ struct ThorChainKitManagerTests {
         #expect(wrapper.thorChainKit.address.raw == "thor1le9eykyndunax8k24w8fykd8ndx35w2h27c008")
     }
 
-    @Test func accountAddressUsesRegisteredThorProvider() throws {
-        let expected = try ThorChainKit.Address("thor1le9eykyndunax8k24w8fykd8ndx35w2h27c008", network: .mainnet)
-        AccountAddress.register(RegisteredThorAddressProvider(address: expected))
-        let account = Account(
-            id: "provider-boundary",
-            level: 0,
-            name: "Provider boundary",
-            type: .tonAddress(address: "unsupported"),
-            origin: .created,
-            backedUp: false,
-            fileBackedUp: false
-        )
+    @Test func addressResolverTakesOnlyThorChainAccountsOnMainnet() throws {
+        let expected = try ThorChainKit.Address(Self.thorVector, network: .mainnet)
+        let watch = Self.watchAccount(id: "resolver-watch", type: .thorChainAddress(address: Self.thorVector))
+        let unsupported = Self.watchAccount(id: "resolver-boundary", type: .tonAddress(address: "unsupported"))
 
-        #expect(try AccountAddress.thorChainAddress(account: account) == expected)
+        #expect(try ThorChainAddressResolver.address(account: watch, network: .mainnet) == expected)
+
+        do {
+            _ = try ThorChainAddressResolver.address(account: unsupported, network: .mainnet)
+            Issue.record("unsupported account was resolved")
+        } catch {
+            #expect((error as? AdapterError) == .unsupportedAccount)
+        }
     }
 
     @Test func changedAccountIdentityReplacesCachedWrapper() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let firstAccount = try Self.account(id: "first-account")
         let secondAccount = try Self.account(id: "second-account")
         let changedAccount = try Self.account(id: firstAccount.id)
@@ -84,7 +81,7 @@ struct ThorChainKitManagerTests {
     }
 
     @Test func concurrentSameAccountConstructionReturnsOneWrapper() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let account = try Self.account(id: "concurrent-account")
         let group = DispatchGroup()
         let lock = NSLock()
@@ -110,7 +107,7 @@ struct ThorChainKitManagerTests {
     }
 
     @Test func endpointAndMnemonicFailuresFailClosedBeforeFactory() throws {
-        let endpointManager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(host: "unapproved.example"))
+        let endpointManager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(host: "unapproved.example"), appLabel: Self.appLabel)
         let account = try Self.account(id: "endpoint-account")
 
         do {
@@ -120,7 +117,7 @@ struct ThorChainKitManagerTests {
             #expect((error as? ThorChainKitManagerError) == .unapprovedEndpointHost("unapproved.example"))
         }
 
-        let mnemonicManager = ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider())
+        let mnemonicManager = ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider(), appLabel: Self.appLabel)
         let noSeed = Account(
             id: "no-seed",
             level: 0,
@@ -141,7 +138,7 @@ struct ThorChainKitManagerTests {
 
     @Test func selectedEndpointFamilyReplacesCachedWrapper() throws {
         let endpointManager = try Self.endpointManager(endpointProvider: TwoFamilyThorChainEndpointProvider())
-        let manager = ThorChainKitManager(endpointManager: endpointManager)
+        let manager = ThorChainKitManager(endpointManager: endpointManager, appLabel: Self.appLabel)
         let account = try Self.account(id: "endpoint-selection")
 
         let first = try manager.thorChainKitWrapper(account: account)
@@ -153,7 +150,7 @@ struct ThorChainKitManagerTests {
     }
 
     @Test func thorWatchAccountStartsWithoutSigner() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let account = Self.watchAccount(id: "thor-watch", type: .thorChainAddress(address: Self.thorVector))
 
         let wrapper = try manager.thorChainKitWrapper(account: account)
@@ -163,7 +160,7 @@ struct ThorChainKitManagerTests {
     }
 
     @Test func mayaWatchAccountStartsOnMaya() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), network: .mayaMainnet)
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel, network: .mayaMainnet)
         let account = Self.watchAccount(id: "maya-watch", type: .mayaChainAddress(address: Self.mayaVector))
 
         let wrapper = try manager.thorChainKitWrapper(account: account)
@@ -175,8 +172,8 @@ struct ThorChainKitManagerTests {
     /// a watched address belongs to one network; the other manager cannot derive it and stops before touching endpoints
     @Test func watchAccountOfOtherNetworkFailsBeforeFactoryAccess() {
         let accounts = [
-            (ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider(), network: .mayaMainnet), Self.watchAccount(id: "thor-in-maya", type: .thorChainAddress(address: Self.thorVector))),
-            (ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider()), Self.watchAccount(id: "maya-in-thor", type: .mayaChainAddress(address: Self.mayaVector))),
+            (ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider(), appLabel: Self.appLabel, network: .mayaMainnet), Self.watchAccount(id: "thor-in-maya", type: .thorChainAddress(address: Self.thorVector))),
+            (ThorChainKitManager(endpointProvider: FailingThorChainEndpointProvider(), appLabel: Self.appLabel), Self.watchAccount(id: "maya-in-thor", type: .mayaChainAddress(address: Self.mayaVector))),
         ]
 
         for (manager, account) in accounts {
@@ -190,7 +187,7 @@ struct ThorChainKitManagerTests {
     }
 
     @Test func mnemonicAndWatchOfSameAddressAreSeparateWrappers() throws {
-        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let entropy = Crypto.sha256(Data("THR-104-S1-06-test-seed-v1".utf8))
         let mnemonic = try Self.account(id: "vector-mnemonic", entropy: entropy)
         let watch = Self.watchAccount(id: "vector-watch", type: .thorChainAddress(address: Self.thorVector))
@@ -204,6 +201,7 @@ struct ThorChainKitManagerTests {
         #expect(!Self.hasSigner(watchWrapper))
     }
 
+    private static let appLabel = "io.horizontalsystems.tests"
     private static let thorVector = "thor1le9eykyndunax8k24w8fykd8ndx35w2h27c008"
     /// the same key under the Maya hrp
     private static let mayaVector = "maya1le9eykyndunax8k24w8fykd8ndx35w2h2fxreh"
@@ -252,36 +250,6 @@ struct ThorChainKitManagerTests {
         let recordStorage = try BlockchainSettingRecordStorage(dbPool: dbPool)
         let settingsStorage = BlockchainSettingsStorage(storage: recordStorage)
         return ThorChainEndpointManager(blockchainSettingsStorage: settingsStorage, endpointProvider: endpointProvider)
-    }
-}
-
-private struct RegisteredThorAddressProvider: IAccountAddressProvider {
-    let address: ThorChainKit.Address
-
-    func evmAddress(account _: Account, blockchainType _: BlockchainType) throws -> EvmKit.Address? {
-        nil
-    }
-
-    func tronAddress(account _: Account) throws -> TronKit.Address? {
-        nil
-    }
-
-    func thorChainAddress(account: Account) throws -> ThorChainKit.Address? {
-        account.id == "provider-boundary" ? address : nil
-    }
-}
-
-private struct LegacyAddressProvider: IAccountAddressProvider {
-    func evmAddress(account _: Account, blockchainType _: BlockchainType) throws -> EvmKit.Address? {
-        nil
-    }
-
-    func tronAddress(account _: Account) throws -> TronKit.Address? {
-        nil
-    }
-
-    func thorChainAddress(account _: Account) throws -> ThorChainKit.Address? {
-        nil
     }
 }
 

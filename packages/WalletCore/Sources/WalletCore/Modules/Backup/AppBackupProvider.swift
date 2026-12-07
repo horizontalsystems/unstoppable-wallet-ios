@@ -12,7 +12,6 @@ class AppBackupProvider {
     private let watchlistManager: WatchlistManager
     private let evmSyncSourceManager: EvmSyncSourceManager
     private let zcashNodeManager: ZcashNodeManager
-    private let thorChainEndpointManager: ThorChainEndpointManager
     private let btcBlockchainManager: BtcBlockchainManager
     private let restoreSettingsManager: RestoreSettingsManager
     private let chartRepository: ChartIndicatorsRepository
@@ -36,7 +35,6 @@ class AppBackupProvider {
          watchlistManager: WatchlistManager,
          evmSyncSourceManager: EvmSyncSourceManager,
          zcashNodeManager: ZcashNodeManager,
-         thorChainEndpointManager: ThorChainEndpointManager,
          btcBlockchainManager: BtcBlockchainManager,
          restoreSettingsManager: RestoreSettingsManager,
          chartRepository: ChartIndicatorsRepository,
@@ -60,7 +58,6 @@ class AppBackupProvider {
         self.watchlistManager = watchlistManager
         self.evmSyncSourceManager = evmSyncSourceManager
         self.zcashNodeManager = zcashNodeManager
-        self.thorChainEndpointManager = thorChainEndpointManager
         self.btcBlockchainManager = btcBlockchainManager
         self.restoreSettingsManager = restoreSettingsManager
         self.chartRepository = chartRepository
@@ -101,11 +98,10 @@ class AppBackupProvider {
             }
     }
 
-    private func defaultSettings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup, zcashEndpoints: ZcashNodeManager.NodeBackup, thorChainEndpoint: ThorChainEndpointManager.EndpointBackup) -> SettingsBackup {
+    private func defaultSettings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup, zcashEndpoints: ZcashNodeManager.NodeBackup) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
             zcashEndpoints: zcashEndpoints,
-            thorChainEndpoint: thorChainEndpoint,
             btcModes: [],
             remoteContactsSync: nil,
             swapProviders: [],
@@ -133,11 +129,10 @@ class AppBackupProvider {
         )
     }
 
-    private func settings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup, zcashEndpoints: ZcashNodeManager.NodeBackup, thorChainEndpoint: ThorChainEndpointManager.EndpointBackup) -> SettingsBackup {
+    private func settings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup, zcashEndpoints: ZcashNodeManager.NodeBackup) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
             zcashEndpoints: zcashEndpoints,
-            thorChainEndpoint: thorChainEndpoint,
             btcModes: btcBlockchainManager.backup,
             remoteContactsSync: localStorage.remoteContactsSync,
             swapProviders: swapProviders,
@@ -183,23 +178,20 @@ class AppBackupProvider {
 
         let syncSources: EvmSyncSourceManager.SyncSourceBackup
         let zcashNodeBackup: ZcashNodeManager.NodeBackup
-        let thorChainEndpointBackup: ThorChainEndpointManager.EndpointBackup
 
         if includeCustomRpc {
             syncSources = EvmSyncSourceManager.SyncSourceBackup(selected: evmSyncSourceManager.selectedSources, custom: [])
             zcashNodeBackup = ZcashNodeManager.NodeBackup(selected: zcashNodeManager.selectedNodes, custom: [], autoSelect: zcashNodeManager.autoSelectEnabled)
-            thorChainEndpointBackup = thorChainEndpointManager.backup
         } else {
             syncSources = .init(selected: [], custom: [])
             zcashNodeBackup = .init(selected: [], custom: [], autoSelect: nil)
-            thorChainEndpointBackup = .init(familyId: nil)
         }
 
         let settingsBackup: SettingsBackup
         if includePreferences {
-            settingsBackup = settings(evmSyncSources: syncSources, zcashEndpoints: zcashNodeBackup, thorChainEndpoint: thorChainEndpointBackup)
+            settingsBackup = settings(evmSyncSources: syncSources, zcashEndpoints: zcashNodeBackup)
         } else {
-            settingsBackup = defaultSettings(evmSyncSources: syncSources, zcashEndpoints: zcashNodeBackup, thorChainEndpoint: thorChainEndpointBackup)
+            settingsBackup = defaultSettings(evmSyncSources: syncSources, zcashEndpoints: zcashNodeBackup)
         }
 
         var pluginSettingsSections = [String: Data]()
@@ -303,7 +295,6 @@ extension AppBackupProvider {
                 }
             }
             zcashNodeManager.restore(selected: raw.settings.zcashEndpoints.selected, custom: raw.customZcashNodes, autoSelect: raw.settings.zcashEndpoints.autoSelect)
-            thorChainEndpointManager.restore(backup: raw.settings.thorChainEndpoint)
         }
 
         if sections.contains(.preferences) {

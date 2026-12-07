@@ -8,8 +8,6 @@ enum BlockchainSettingsModule {
             evmSyncSourceManager: Core.shared.evmSyncSourceManager,
             zcashNodeManager: Core.shared.zcashNodeManager,
             registry: Core.shared.registry,
-            thorChainEndpointManager: Core.shared.thorChainEndpointManager,
-            mayaChainEndpointManager: Core.shared.mayaChainEndpointManager,
             marketKit: Core.shared.marketKit
         )
         return BlockchainSettingsView(viewModel: viewModel)

@@ -165,10 +165,6 @@ public enum DestinationHelper {
         case .zcash:
             // provide transparent address for zcash swap
             address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
-        case .thorChain:
-            address = try AccountAddress.thorChainAddress(account: account, network: .mainnet).raw
-        case .mayaChain:
-            address = try AccountAddress.thorChainAddress(account: account, network: .mayaMainnet).raw
         default:
             throw SwapError.noDestinationAddress
         }

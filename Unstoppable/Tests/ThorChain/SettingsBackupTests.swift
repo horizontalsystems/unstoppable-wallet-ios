@@ -3,30 +3,43 @@ import Testing
 @testable import WalletCore
 
 struct SettingsBackupTests {
+    private static let thorChainKey = "thorchain_sync_source"
+
     @Test func encodesOnlySelectedThorChainFamilyId() throws {
-        let data = try JSONEncoder().encode(backup(thorChainEndpoint: .init(familyId: "second")))
+        let capability = try Self.capability()
+        let crypto = BackupSectionCrypto(passphrase: "passphrase")
+
+        let section = try capability.decryptSettingsBackupSection(Data(#"{"name":"second"}"#.utf8), crypto: crypto)
+        let fileSection = try capability.encryptSettingsBackupSection(section, crypto: crypto)
+        let data = try JSONEncoder().encode(backup(pluginSections: [Self.thorChainKey: BackupJsonValue(data: fileSection)]))
         let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let thorChainEndpoint = try #require(object["thorchain_sync_source"] as? [String: String])
+        let thorChainEndpoint = try #require(object[Self.thorChainKey] as? [String: String])
 
         #expect(thorChainEndpoint == ["blockchain_type_id": "thorchain", "name": "second"])
     }
 
     @Test func decodesBackupWithoutThorChainEndpoint() throws {
-        let data = try JSONEncoder().encode(backup(thorChainEndpoint: .init(familyId: "second")))
-        var object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        object.removeValue(forKey: "thorchain_sync_source")
+        let capability = try Self.capability()
+        let crypto = BackupSectionCrypto(passphrase: "passphrase")
 
-        let dataWithoutThorChainEndpoint = try JSONSerialization.data(withJSONObject: object)
-        let decoded = try JSONDecoder().decode(SettingsBackup.self, from: dataWithoutThorChainEndpoint)
+        let data = try JSONEncoder().encode(backup(pluginSections: [:]))
+        let decoded = try JSONDecoder().decode(SettingsBackup.self, from: data)
+        #expect(decoded.pluginSections[Self.thorChainKey] == nil)
 
-        #expect(decoded.thorChainEndpoint.familyId == nil)
+        let section = try capability.decryptSettingsBackupSection(nil, crypto: crypto)
+        let object = try #require(JSONSerialization.jsonObject(with: section) as? [String: String])
+
+        #expect(object == ["blockchain_type_id": "thorchain"])
     }
 
-    private func backup(thorChainEndpoint: ThorChainEndpointManager.EndpointBackup) -> SettingsBackup {
+    private static func capability() throws -> SettingsBackupCapability {
+        try #require(Core.shared.registry.settingsBackupCapabilities.first { $0.settingsBackupKey == thorChainKey })
+    }
+
+    private func backup(pluginSections: [String: BackupJsonValue]) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: .init(selected: [], custom: []),
             zcashEndpoints: .init(selected: [], custom: [], autoSelect: nil),
-            thorChainEndpoint: thorChainEndpoint,
             btcModes: [],
             remoteContactsSync: nil,
             swapProviders: [],
@@ -42,7 +55,8 @@ struct SettingsBackupTests {
             balanceHideButtons: false,
             balancePrimaryValue: .coin,
             balanceAutoHide: false,
-            appIcon: "Main"
+            appIcon: "Main",
+            pluginSections: pluginSections
         )
     }
 }

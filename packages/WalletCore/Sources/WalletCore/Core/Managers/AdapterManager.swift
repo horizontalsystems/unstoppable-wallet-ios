@@ -18,8 +18,6 @@ public class AdapterManager {
     private let tronKitManager: TronKitManager
     private let registry: BlockchainRegistry
     private let zcashNodeManager: ZcashNodeManager
-    private let thorChainKitManager: ThorChainKitManager
-    private let mayaChainKitManager: ThorChainKitManager
 
     private let adapterDataReadySubject = PassthroughSubject<AdapterData, Never>()
     private var cancellables = Set<AnyCancellable>()
@@ -30,7 +28,7 @@ public class AdapterManager {
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
          tronKitManager: TronKitManager, registry: BlockchainRegistry,
-         btcBlockchainManager: BtcBlockchainManager, zcashNodeManager: ZcashNodeManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager)
+         btcBlockchainManager: BtcBlockchainManager, zcashNodeManager: ZcashNodeManager)
     {
         self.adapterFactory = adapterFactory
         self.walletManager = walletManager
@@ -38,8 +36,6 @@ public class AdapterManager {
         self.tronKitManager = tronKitManager
         self.registry = registry
         self.zcashNodeManager = zcashNodeManager
-        self.thorChainKitManager = thorChainKitManager
-        self.mayaChainKitManager = mayaChainKitManager
 
         walletManager.activeWalletDataUpdatedObservable
             .observeOn(SerialDispatchQueueScheduler(qos: .userInitiated))
@@ -60,8 +56,6 @@ public class AdapterManager {
                 self?.handleZcashEndpointChange(blockchainType: $0)
             }
             .store(in: &cancellables)
-        subscribe(disposeBag, thorChainKitManager.kitUpdatedObservable) { [weak self] in self?.recreateAdapter(blockchainType: .thorChain) }
-        subscribe(disposeBag, mayaChainKitManager.kitUpdatedObservable) { [weak self] in self?.recreateAdapter(blockchainType: .mayaChain) }
         subscribe(disposeBag, tronKitManager.tronKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: .tron) }
         for capability in registry.adapterCapabilities {
             capability.adaptersInvalidated

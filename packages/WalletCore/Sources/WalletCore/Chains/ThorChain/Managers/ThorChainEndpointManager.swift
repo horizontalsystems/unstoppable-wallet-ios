@@ -4,6 +4,8 @@ import RxSwift
 import ThorChainKit
 
 final class ThorChainEndpointManager {
+    static let endpointFamilyKey = "thorchain-endpoint-family"
+
     private let blockchainSettingsStorage: BlockchainSettingsStorage?
     private let endpointProvider: IThorChainEndpointConfigurationProvider
     private let blockchainType: BlockchainType
@@ -41,7 +43,7 @@ final class ThorChainEndpointManager {
     private func endpointFamily(configuration: ThorChainEndpointConfiguration) throws -> ThorChainKit.EndpointFamilyDescriptor {
         let endpointFamilies = configuration.value.families
 
-        if let savedId = blockchainSettingsStorage?.thorChainEndpointFamilyId(blockchainType: blockchainType) ?? transientEndpointFamilyId,
+        if let savedId = blockchainSettingsStorage?.value(blockchainType: blockchainType, key: Self.endpointFamilyKey) ?? transientEndpointFamilyId,
            let endpointFamily = endpointFamilies.first(where: { $0.id == savedId })
         {
             return endpointFamily
@@ -75,7 +77,7 @@ final class ThorChainEndpointManager {
             throw ThorChainEndpointManagerError.unknownEndpointFamily
         }
 
-        blockchainSettingsStorage?.save(thorChainEndpointFamilyId: endpointFamily.id, blockchainType: blockchainType)
+        blockchainSettingsStorage?.save(value: endpointFamily.id, blockchainType: blockchainType, key: Self.endpointFamilyKey)
         transientEndpointFamilyId = endpointFamily.id
         endpointRelay.accept(())
     }

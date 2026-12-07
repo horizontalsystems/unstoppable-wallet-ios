@@ -3,7 +3,6 @@ import EvmKit
 import Foundation
 import HdWalletKit
 import MarketKit
-import ThorChainKit
 import TronKit
 
 /// The whole backup-file format of an account lives here, mirroring Android's BackupLocalModule:
@@ -113,10 +112,11 @@ extension AccountTypeBackupCodec {
         case .nearAddress:
             return Decoded(.nearAddress(address: string))
         case .thorChainAddress:
-            // Android stores the address as typed; the kit's canonical lowercase form keeps it one account
-            return (try? ThorChainKit.Address(string, network: .mainnet)).map { Decoded(.thorChainAddress(address: $0.raw)) }
+            // Android stores the address as typed; the plugin's watch rule gives the canonical lowercase form, which keeps
+            // it one account, and skips an address that does not parse
+            return validatedPluginWatchAccountType(blockchainType: .thorChain, address: string, unvalidated: .thorChainAddress(address: string)).map { Decoded($0) }
         case .mayaChainAddress:
-            return (try? ThorChainKit.Address(string, network: .mayaMainnet)).map { Decoded(.mayaChainAddress(address: $0.raw)) }
+            return validatedPluginWatchAccountType(blockchainType: .mayaChain, address: string, unvalidated: .mayaChainAddress(address: string)).map { Decoded($0) }
         case .moneroWatchAccount:
             return moneroWatchAccount(string: string)
         case .zcashViewingKey:
@@ -136,6 +136,16 @@ extension AccountTypeBackupCodec {
     /// The watch account the registered plugin of `blockchainType` reads `address` as; nil when there is none.
     private static func pluginWatchAccountType(blockchainType: BlockchainType, address: String) -> AccountType? {
         try? Core.instance?.registry.accountCapability(for: blockchainType)?.watchAccountType(address: Address(raw: address, blockchainType: blockchainType))
+    }
+
+    /// The plugin's watch rule applied to `address`: nil when the address does not parse. With no plugin for
+    /// `blockchainType`, `unvalidated` as stored.
+    private static func validatedPluginWatchAccountType(blockchainType: BlockchainType, address: String, unvalidated: AccountType) -> AccountType? {
+        guard let capability = Core.instance?.registry.accountCapability(for: blockchainType) else {
+            return unvalidated
+        }
+
+        return try? capability.watchAccountType(address: Address(raw: address, blockchainType: blockchainType))
     }
 
     private static func btcAddress(string: String) -> Decoded? {

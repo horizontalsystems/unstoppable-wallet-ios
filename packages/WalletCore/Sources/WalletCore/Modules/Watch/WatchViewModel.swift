@@ -4,7 +4,6 @@ import Foundation
 import HdWalletKit
 import MarketKit
 import RxSwift
-import ThorChainKit
 import TronKit
 import UIKit
 
@@ -201,11 +200,6 @@ class WatchViewModel: ObservableObject {
                     accountType = try .evmAddress(address: EvmKit.Address(hex: address.raw))
                 case .tron:
                     accountType = try .tronAddress(address: TronKit.Address(address: address.raw))
-                case .thorChain:
-                    // the parser passes the input through; an all-uppercase QR form must not become a second account
-                    accountType = try .thorChainAddress(address: ThorChainKit.Address(address.raw, network: .mainnet).raw)
-                case .mayaChain:
-                    accountType = try .mayaChainAddress(address: ThorChainKit.Address(address.raw, network: .mayaMainnet).raw)
                 default: return
                 }
             }
@@ -403,10 +397,6 @@ extension WatchViewModel {
         (100, [WatchParserEntry(blockchainType: .ethereum, withEns: true)]),
         (200, BtcBlockchainManager.blockchainTypes.map { WatchParserEntry(blockchainType: $0, withEns: false) }),
         (300, [WatchParserEntry(blockchainType: .tron, withEns: true)]),
-        // bech32 with a checksum goes before Solana (700, its plugin): its base58-to-32-bytes check alone
-        // accepts about one in twelve thor1/maya1 addresses (Android WatchAddressModule keeps Solana last too)
-        (500, [WatchParserEntry(blockchainType: .thorChain, withEns: true)]),
-        (600, [WatchParserEntry(blockchainType: .mayaChain, withEns: true)]),
     ]
 
     /// The order the watch screen tries its address parsers in: the legacy chains at fixed priorities and the

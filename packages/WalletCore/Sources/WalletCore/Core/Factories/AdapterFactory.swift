@@ -4,7 +4,6 @@ import HsToolKit
 import MarketKit
 import RxRelay
 import RxSwift
-import ThorChainKit
 
 public class AdapterFactory {
     private let evmBlockchainManager: EvmBlockchainManager
@@ -12,52 +11,22 @@ public class AdapterFactory {
     private let zcashNodeManager: ZcashNodeManager
     private let btcBlockchainManager: BtcBlockchainManager
     private let tronKitManager: TronKitManager
-    private let thorChainKitManager: ThorChainKitManager
-    private let mayaChainKitManager: ThorChainKitManager
     private let registry: BlockchainRegistry
     private let restoreSettingsManager: RestoreSettingsManager
     private let coinManager: CoinManager
     private let spamWrapper: SpamWrapper
     private let evmLabelManager: EvmLabelManager
 
-    public convenience init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager,
-                            btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager,
-                            registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
-                            spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
-    {
-        self.init(
-            evmBlockchainManager: evmBlockchainManager,
-            evmSyncSourceManager: evmSyncSourceManager,
-            zcashNodeManager: zcashNodeManager,
-            btcBlockchainManager: btcBlockchainManager,
-            tronKitManager: tronKitManager,
-            thorChainKitManager: ThorChainKitManager(
-                endpointManager: ThorChainEndpointManager(endpointProvider: ThorChainEndpointConfigurationProvider())
-            ),
-            mayaChainKitManager: ThorChainKitManager(
-                endpointManager: ThorChainEndpointManager(endpointProvider: MayaChainEndpointConfigurationProvider(), blockchainType: .mayaChain),
-                network: .mayaMainnet
-            ),
-            registry: registry,
-            restoreSettingsManager: restoreSettingsManager,
-            coinManager: coinManager,
-            spamWrapper: spamWrapper,
-            evmLabelManager: evmLabelManager
-        )
-    }
-
-    init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager,
-         btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager, thorChainKitManager: ThorChainKitManager, mayaChainKitManager: ThorChainKitManager,
-         registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
-         spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
+    public init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager,
+                btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager,
+                registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
+                spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
         self.zcashNodeManager = zcashNodeManager
         self.btcBlockchainManager = btcBlockchainManager
         self.tronKitManager = tronKitManager
-        self.thorChainKitManager = thorChainKitManager
-        self.mayaChainKitManager = mayaChainKitManager
         self.registry = registry
         self.restoreSettingsManager = restoreSettingsManager
         self.coinManager = coinManager
@@ -92,34 +61,6 @@ public class AdapterFactory {
         }
 
         return TronAdapter(tronKitWrapper: tronKitWrapper)
-    }
-
-    /// THORChain (RUNE) and Maya (CACAO) share the ThorChainKit; pick the per-chain manager
-    func thorChainFamilyKitManager(blockchainType: BlockchainType) -> ThorChainKitManager {
-        blockchainType == .mayaChain ? mayaChainKitManager : thorChainKitManager
-    }
-
-    private func thorChainAdapter(wallet: Wallet) -> IAdapter? {
-        let blockchainType = wallet.token.blockchainType
-        guard blockchainType == .thorChain || blockchainType == .mayaChain else { return nil }
-
-        let denom: ThorChainKit.Denom
-        switch wallet.token.type {
-        case .native: denom = blockchainType == .mayaChain ? .cacao : .rune
-        // Never fall back to the native coin on a malformed reference — that would move the wrong asset.
-        case let .thorChainAsset(rawDenom):
-            guard blockchainType == .thorChain, let parsed = try? ThorChainKit.Denom(rawValue: rawDenom) else { return nil }
-            denom = parsed
-        default: return nil
-        }
-
-        do {
-            // Every denom of an account shares one kit; the wrapper is cached per account
-            let wrapper = try thorChainFamilyKitManager(blockchainType: blockchainType).thorChainKitWrapper(account: wallet.account)
-            return try ThorChainAdapter(thorChainKitWrapper: wrapper, denom: denom)
-        } catch {
-            return nil
-        }
     }
 
     private func trc20Adapter(address: String, wallet: Wallet) -> IAdapter? {
@@ -179,25 +120,6 @@ extension AdapterFactory {
         return nil
     }
 
-    func thorChainTransactionsAdapter(transactionSource: TransactionSource) -> ITransactionsAdapter? {
-        let blockchainType = transactionSource.blockchainType
-        let query = TokenQuery(blockchainType: blockchainType, tokenType: .native)
-
-        if let thorChainKitWrapper = thorChainFamilyKitManager(blockchainType: blockchainType).thorChainKitWrapper,
-           let baseToken = try? coinManager.token(query: query)
-        {
-            let adapter = ThorChainTransactionsAdapter(
-                thorChainKitWrapper: thorChainKitWrapper,
-                source: transactionSource,
-                baseToken: baseToken,
-                coinManager: coinManager
-            )
-            return TransactionsAdapterDecoratorFactory.decorate(adapter: adapter, source: transactionSource)
-        }
-
-        return nil
-    }
-
     func adapter(wallet: Wallet) -> IAdapter? {
         if let capability = registry.adapterCapability(for: wallet.token.blockchain.type) {
             return capability.adapter(wallet: wallet)
@@ -237,9 +159,6 @@ extension AdapterFactory {
 
         case (.native, .tron):
             return tronAdapter(wallet: wallet)
-
-        case (.native, .thorChain), (.thorChainAsset, .thorChain), (.native, .mayaChain):
-            return thorChainAdapter(wallet: wallet)
 
         case let (.eip20(address), .tron):
             return trc20Adapter(address: address, wallet: wallet)

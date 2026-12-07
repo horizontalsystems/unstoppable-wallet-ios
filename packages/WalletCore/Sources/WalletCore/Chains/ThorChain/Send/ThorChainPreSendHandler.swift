@@ -13,7 +13,7 @@ final class ThorChainPreSendHandler: PreSendHandler, IPreSendHandler {
     private let disposeBag = DisposeBag()
 
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ThorChainAdapter else { return nil }
+        guard let adapter = ThorChainPlugin.shared.adapterManager.adapter(for: wallet) as? ThorChainAdapter else { return nil }
         return ThorChainPreSendHandler(token: wallet.token, adapter: adapter)
     }
 

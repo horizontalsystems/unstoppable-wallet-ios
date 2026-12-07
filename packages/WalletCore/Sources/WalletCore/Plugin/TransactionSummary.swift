@@ -52,6 +52,9 @@ public struct TransactionSummary {
         /// A payment the account sent to `to` (nil when the chain does not report it), rendered as most chains render a
         /// send except that the sent-to-self note, the memo and `extraFields` follow the amount in a section of their own.
         case paymentSent(value: AppValue, to: String?, sentToSelf: Bool, memo: String?)
+        /// An action of the chain the app shows by name only, with no amount: the list shows `title` in place of a
+        /// token and `subtitle` under it, the info screen `title` next to the blockchain's icon.
+        case chainAction(title: String, subtitle: String)
     }
 
     /// The addresses the spam cache takes from a transaction, given by a plugin whose chain has its own rule.
@@ -111,10 +114,13 @@ public struct TransactionSummary {
     /// The positions in `[kind] + additionalKinds` of the actions the chain reports failed: the info screen ends the
     /// last section of each with a failed status row.
     public let failedActions: Set<Int>
+    /// A memo the info screen shows in a section of its own after every action's sections; nil for none.
+    public let memoSection: String?
 
     public init(
         kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], copyableFields: [Field] = [],
-        additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = []
+        additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = [],
+        memoSection: String? = nil
     ) {
         self.kind = kind
         self.fee = fee
@@ -126,5 +132,6 @@ public struct TransactionSummary {
         self.spamAddresses = spamAddresses
         self.listKind = listKind
         self.failedActions = failedActions
+        self.memoSection = memoSection
     }
 }

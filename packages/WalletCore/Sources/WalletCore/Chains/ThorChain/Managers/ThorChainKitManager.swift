@@ -124,26 +124,29 @@ final class ThorChainKitManager {
     private let restoreStateManager: RestoreStateManager?
     private let marketKit: MarketKit.Kit?
     private let walletManager: WalletManager?
+    private let autoEnableTokensOnReceive: Bool
     private let kitUpdatedRelay = PublishRelay<Void>()
     private var balanceCancellable: AnyCancellable?
     private var transactionsCancellable: AnyCancellable?
 
-    init(endpointManager: ThorChainEndpointManager, restoreStateManager: RestoreStateManager? = nil, marketKit: MarketKit.Kit? = nil, walletManager: WalletManager? = nil, network: ThorChainKit.Network = .mainnet) {
+    init(endpointManager: ThorChainEndpointManager, appLabel: String, autoEnableTokensOnReceive: Bool = false, restoreStateManager: RestoreStateManager? = nil, marketKit: MarketKit.Kit? = nil, walletManager: WalletManager? = nil, network: ThorChainKit.Network = .mainnet) {
         self.endpointManager = endpointManager
+        self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
         self.restoreStateManager = restoreStateManager
         self.marketKit = marketKit
         self.walletManager = walletManager
         self.network = network
-        queue = DispatchQueue(label: "\(AppConfig.label).thor-chain-kit-manager.\(network.chain.rawValue)", qos: .userInitiated)
+        queue = DispatchQueue(label: "\(appLabel).thor-chain-kit-manager.\(network.chain.rawValue)", qos: .userInitiated)
 
         subscribe(disposeBag, endpointManager.endpointObservable) { [weak self] in
             self?.handleUpdatedEndpoint()
         }
     }
 
-    convenience init(endpointProvider: IThorChainEndpointConfigurationProvider, network: ThorChainKit.Network = .mainnet) {
+    convenience init(endpointProvider: IThorChainEndpointConfigurationProvider, appLabel: String, network: ThorChainKit.Network = .mainnet) {
         self.init(
             endpointManager: ThorChainEndpointManager(endpointProvider: endpointProvider, blockchainType: network.chain == .maya ? .mayaChain : .thorChain),
+            appLabel: appLabel,
             network: network
         )
     }
@@ -187,7 +190,7 @@ final class ThorChainKitManager {
             throw ThorChainKitManagerError.unsupportedAccount
         }
 
-        let address = try AccountAddress.thorChainAddress(account: account, network: network)
+        let address = try ThorChainAddressResolver.address(account: account, network: network)
         let endpointConfiguration = try endpointManager.endpointConfiguration()
         try validate(endpointConfiguration: endpointConfiguration)
 
@@ -260,7 +263,7 @@ final class ThorChainKitManager {
     }
 
     private func handle(denoms: [ThorChainKit.Denom], account: Account) {
-        guard let marketKit, let walletManager, Core.shared.config.autoEnableTokensOnReceive else {
+        guard let marketKit, let walletManager, autoEnableTokensOnReceive else {
             return
         }
 

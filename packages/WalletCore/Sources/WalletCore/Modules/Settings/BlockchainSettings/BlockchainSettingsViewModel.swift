@@ -4,7 +4,6 @@ import Foundation
 import MarketKit
 import RxRelay
 import RxSwift
-import ThorChainKit
 
 class BlockchainSettingsViewModel: ObservableObject {
     private let btcBlockchainManager: BtcBlockchainManager
@@ -12,8 +11,6 @@ class BlockchainSettingsViewModel: ObservableObject {
     private let evmSyncSourceManager: EvmSyncSourceManager
     private let zcashNodeManager: ZcashNodeManager
     private let registry: BlockchainRegistry
-    private let thorChainEndpointManager: ThorChainEndpointManager
-    private let mayaChainEndpointManager: ThorChainEndpointManager
     private let marketKit: MarketKit.Kit
     private let disposeBag = DisposeBag()
     private var cancellables = Set<AnyCancellable>()
@@ -21,17 +18,14 @@ class BlockchainSettingsViewModel: ObservableObject {
     @Published var evmItems: [Item] = []
     @Published var btcItems: [Item] = []
     @Published var tronItem: Item?
-    @Published var thorChainItem: Item?
-    @Published var mayaChainItem: Item?
+    @Published var afterTronItems: [Item] = []
 
-    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, thorChainEndpointManager: ThorChainEndpointManager, mayaChainEndpointManager: ThorChainEndpointManager, marketKit: MarketKit.Kit) {
+    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
         self.zcashNodeManager = zcashNodeManager
         self.registry = registry
-        self.thorChainEndpointManager = thorChainEndpointManager
-        self.mayaChainEndpointManager = mayaChainEndpointManager
         self.marketKit = marketKit
 
         subscribe(MainScheduler.instance, disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] _ in self?.syncBtcItems() }
@@ -56,14 +50,10 @@ class BlockchainSettingsViewModel: ObservableObject {
                 }
                 .store(in: &cancellables)
         }
-        subscribe(MainScheduler.instance, disposeBag, thorChainEndpointManager.endpointObservable) { [weak self] in self?.syncThorChainItem() }
-        subscribe(MainScheduler.instance, disposeBag, mayaChainEndpointManager.endpointObservable) { [weak self] in self?.syncMayaChainItem() }
 
         syncBtcItems()
         syncEvmItems()
         syncTronItem()
-        syncThorChainItem()
-        syncMayaChainItem()
     }
 
     private func syncBtcItems() {
@@ -78,15 +68,21 @@ class BlockchainSettingsViewModel: ObservableObject {
             items.append(.init(blockchain: blockchain, type: .zcash(node: zcashNode)))
         }
 
+        var afterTronItems = [Item]()
+
         for capability in registry.networkSettingsCapabilities {
             for item in capability.networkSettingsItems() {
                 if let blockchain = try? marketKit.blockchain(uid: item.blockchainType.uid) {
-                    items.append(.init(blockchain: blockchain, type: .plugin(item)))
+                    switch item.placement {
+                    case .standard: items.append(.init(blockchain: blockchain, type: .plugin(item)))
+                    case .afterTron: afterTronItems.append(.init(blockchain: blockchain, type: .plugin(item)))
+                    }
                 }
             }
         }
 
         btcItems = items.sorted { $0.blockchain.type.order < $1.blockchain.type.order }
+        self.afterTronItems = afterTronItems
     }
 
     private func syncEvmItems() {
@@ -103,30 +99,6 @@ class BlockchainSettingsViewModel: ObservableObject {
         let syncSource = evmSyncSourceManager.syncSource(blockchainType: .tron)
         tronItem = Item(blockchain: blockchain, type: .evm(syncSource: syncSource))
     }
-
-    private func syncThorChainItem() {
-        guard let blockchain = try? marketKit.blockchain(uid: BlockchainType.thorChain.uid),
-              let endpointFamily = try? thorChainEndpointManager.endpointFamily()
-        else {
-            thorChainItem = nil
-            return
-        }
-
-        thorChainItem = Item(blockchain: blockchain, type: .thorChain(endpointFamily: endpointFamily))
-    }
-
-    private func syncMayaChainItem() {
-        // A single family leaves nothing to select; the row appears once Maya has a second endpoint
-        guard let blockchain = try? marketKit.blockchain(uid: BlockchainType.mayaChain.uid),
-              let endpointFamilies = try? mayaChainEndpointManager.endpointFamilies(), endpointFamilies.count > 1,
-              let endpointFamily = try? mayaChainEndpointManager.endpointFamily()
-        else {
-            mayaChainItem = nil
-            return
-        }
-
-        mayaChainItem = Item(blockchain: blockchain, type: .thorChain(endpointFamily: endpointFamily))
-    }
 }
 
 extension BlockchainSettingsViewModel {
@@ -140,7 +112,6 @@ extension BlockchainSettingsViewModel {
             case let .btc(restoreMode): return restoreMode.title(blockchain: blockchain)
             case let .zcash(node): return node.name
             case let .plugin(item): return item.title
-            case let .thorChain(endpointFamily): return endpointFamily.id
             }
         }
     }
@@ -150,6 +121,5 @@ extension BlockchainSettingsViewModel {
         case btc(restoreMode: BtcRestoreMode)
         case zcash(node: ZcashNode)
         case plugin(NetworkSettingsItem)
-        case thorChain(endpointFamily: ThorChainKit.EndpointFamilyDescriptor)
     }
 }

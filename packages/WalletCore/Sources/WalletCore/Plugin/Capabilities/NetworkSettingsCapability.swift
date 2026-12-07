@@ -11,12 +11,24 @@ public struct NetworkSettingsItem {
     public let openStatEvent: StatEvent?
     /// The screen the row opens.
     public let destination: (Blockchain, Binding<Bool>) -> AnyView
+    /// Where the screen lists the row.
+    public let placement: Placement
 
-    public init(blockchainType: BlockchainType, title: String, openStatEvent: StatEvent?, destination: @escaping (Blockchain, Binding<Bool>) -> AnyView) {
+    public init(blockchainType: BlockchainType, title: String, openStatEvent: StatEvent?, placement: Placement = .standard, destination: @escaping (Blockchain, Binding<Bool>) -> AnyView) {
         self.blockchainType = blockchainType
         self.title = title
         self.openStatEvent = openStatEvent
+        self.placement = placement
         self.destination = destination
+    }
+}
+
+public extension NetworkSettingsItem {
+    enum Placement {
+        /// In the first section, with the Bitcoin-family and Zcash rows, sorted by blockchain order.
+        case standard
+        /// In the second section, after the EVM and Tron rows, in the order the plugins return them.
+        case afterTron
     }
 }
 

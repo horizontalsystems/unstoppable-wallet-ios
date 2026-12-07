@@ -7,8 +7,8 @@ struct ThorChainNetworkView: View {
     @StateObject private var viewModel: ThorChainNetworkViewModel
     @Binding private var isPresented: Bool
 
-    init(blockchain: Blockchain, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: ThorChainNetworkViewModel(blockchain: blockchain))
+    init(blockchain: Blockchain, endpointManager: ThorChainEndpointManager, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: ThorChainNetworkViewModel(blockchain: blockchain, endpointManager: endpointManager))
         _isPresented = isPresented
     }
 

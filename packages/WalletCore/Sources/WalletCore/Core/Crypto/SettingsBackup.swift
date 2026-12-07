@@ -4,7 +4,6 @@ import Foundation
 class SettingsBackup: Codable {
     let evmSyncSources: EvmSyncSourceManager.SyncSourceBackup
     var zcashEndpoints: ZcashNodeManager.NodeBackup
-    let thorChainEndpoint: ThorChainEndpointManager.EndpointBackup
     let btcModes: [BtcBlockchainManager.BtcRestoreModeBackup]
 
     let remoteContactsSync: Bool?
@@ -31,8 +30,6 @@ class SettingsBackup: Codable {
     enum CodingKeys: String, CodingKey {
         case evmSyncSources = "evm_sync_sources"
         case zcashEndpoints = "zcash_endpoints"
-        // Android's key and schema ({blockchain_type_id, name}) — see EndpointBackup
-        case thorChainEndpoint = "thorchain_sync_source"
         case btcModes = "btc_modes"
         case remoteContactsSync = "contacts_sync"
         case swapProviders = "swap_providers"
@@ -54,7 +51,6 @@ class SettingsBackup: Codable {
     init(
         evmSyncSources: EvmSyncSourceManager.SyncSourceBackup,
         zcashEndpoints: ZcashNodeManager.NodeBackup,
-        thorChainEndpoint: ThorChainEndpointManager.EndpointBackup,
         btcModes: [BtcBlockchainManager.BtcRestoreModeBackup],
         remoteContactsSync: Bool?,
         swapProviders: [DefaultProvider],
@@ -75,7 +71,6 @@ class SettingsBackup: Codable {
     ) {
         self.evmSyncSources = evmSyncSources
         self.zcashEndpoints = zcashEndpoints
-        self.thorChainEndpoint = thorChainEndpoint
         self.btcModes = btcModes
         self.remoteContactsSync = remoteContactsSync
         self.swapProviders = swapProviders
@@ -103,7 +98,6 @@ class SettingsBackup: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         evmSyncSources = (try? container.decode(EvmSyncSourceManager.SyncSourceBackup.self, forKey: .evmSyncSources)) ?? .init(selected: [], custom: [])
         zcashEndpoints = (try? container.decode(ZcashNodeManager.NodeBackup.self, forKey: .zcashEndpoints)) ?? .init(selected: [], custom: [], autoSelect: nil)
-        thorChainEndpoint = (try? container.decode(ThorChainEndpointManager.EndpointBackup.self, forKey: .thorChainEndpoint)) ?? .init(familyId: nil)
         btcModes = (try? container.decode([BtcBlockchainManager.BtcRestoreModeBackup].self, forKey: .btcModes)) ?? []
         remoteContactsSync = try? container.decode(Bool.self, forKey: .remoteContactsSync)
         swapProviders = (try? container.decode([DefaultProvider].self, forKey: .swapProviders)) ?? []
@@ -133,7 +127,6 @@ class SettingsBackup: Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(evmSyncSources, forKey: .evmSyncSources)
         try container.encode(zcashEndpoints, forKey: .zcashEndpoints)
-        try container.encode(thorChainEndpoint, forKey: .thorChainEndpoint)
         try container.encode(btcModes, forKey: .btcModes)
         try container.encodeIfPresent(remoteContactsSync, forKey: .remoteContactsSync)
         try container.encode(swapProviders, forKey: .swapProviders)
@@ -169,7 +162,6 @@ class SettingsBackup: Codable {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
             zcashEndpoints: zcashEndpoints,
-            thorChainEndpoint: thorChainEndpoint,
             btcModes: btcModes,
             remoteContactsSync: remoteContactsSync,
             swapProviders: swapProviders,

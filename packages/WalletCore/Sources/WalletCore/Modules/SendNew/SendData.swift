@@ -3,7 +3,6 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import ThorChainKit
 import TronKit
 import ZODLSwiftWalletSDK
 
@@ -28,7 +27,6 @@ public enum SendData {
     // Private (split) swap: tokenIn swapped into one tokenOut delivered to several recipients
     case splitSwap(tokenIn: Token, tokenOut: Token, amountIn: Decimal, provider: ISplitSwapProvider, quote: SplitMultiSwapQuote, recipients: [SplitRecipient])
     indirect case walletConnect(inner: SendData?, request: WCRequest)
-    case thorChain(token: Token, amount: ThorChainKit.SendAmount, recipient: ThorChainKit.Address, memo: String?)
     indirect case openCryptoPay(payment: OpenCryptoPayPayment, entry: OpenCryptoPayPayment.Entry, inner: SendData)
     indirect case payment(info: PaymentInfo, inner: SendData)
     // Unlike the two decorator cases above, this one carries no inner SendData: with no pre-send

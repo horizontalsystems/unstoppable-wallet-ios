@@ -24,8 +24,6 @@ class BalanceErrorBottomViewModel: ObservableObject {
             sourceType = .evm(blockchain: wallet.token.blockchain)
         } else if wallet.token.blockchainType == .zcash {
             sourceType = .zcash(blockchain: wallet.token.blockchain)
-        } else if wallet.token.blockchainType == .thorChain || wallet.token.blockchainType == .mayaChain {
-            sourceType = .thorChain(blockchain: wallet.token.blockchain)
         }
 
         item = Item(wallet: wallet, error: error, sourceType: sourceType)
@@ -51,7 +49,6 @@ extension BalanceErrorBottomViewModel {
         case btc(blockchain: Blockchain)
         case evm(blockchain: Blockchain)
         case zcash(blockchain: Blockchain)
-        case thorChain(blockchain: Blockchain)
         case plugin(destination: (Binding<Bool>) -> AnyView)
     }
 }

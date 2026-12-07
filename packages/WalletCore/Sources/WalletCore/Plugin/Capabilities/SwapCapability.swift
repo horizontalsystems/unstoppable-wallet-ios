@@ -33,9 +33,18 @@ public protocol SwapCapability: BlockchainPlugin {
     /// It calls `onSuccess` once the step is done, and dismisses itself through `isPresented`.
     /// Called on the main thread, from the swap screen's view builder (not actor-isolated, as it is).
     func preSwapView(step: MultiSwapPreSwapStep, tokenOut: Token, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) -> AnyView?
+
+    /// The tokens a uswap-server asset of `blockchainType` names, given the server's `identifier`, `address` and
+    /// `ticker` for it; empty when the asset names none. nil when the plugin has no rule of its own for `blockchainType`,
+    /// so the generic mapping applies. Pure; called on any thread.
+    func uSwapTokenQueries(blockchainType: BlockchainType, identifier: String, address: String?, ticker: String?) -> [TokenQuery]?
 }
 
 public extension SwapCapability {
+    func uSwapTokenQueries(blockchainType _: BlockchainType, identifier _: String, address _: String?, ticker _: String?) -> [TokenQuery]? {
+        nil
+    }
+
     func swapActivation(tokenOut _: Token) -> SwapActivation? {
         nil
     }

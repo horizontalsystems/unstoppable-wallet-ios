@@ -12,17 +12,17 @@ final class ThorChainSendHandler: SendHandler, ISendHandler {
     private let thorChainKitWrapper: ThorChainKitWrapper
 
     override class func instance(sendData: SendData) -> ISendHandler? {
-        guard case let .thorChain(token, amount, recipient, memo) = sendData,
-              let adapter = Core.shared.adapterManager.adapter(for: token) as? ThorChainAdapter,
-              let baseToken = try? Core.shared.coinManager.token(query: .init(blockchainType: token.blockchainType, tokenType: .native))
+        guard let payload = sendData.thorChainPayload,
+              let adapter = ThorChainPlugin.shared.adapterManager.adapter(for: payload.token) as? ThorChainAdapter,
+              let baseToken = try? ThorChainPlugin.shared.coinManager.token(query: .init(blockchainType: payload.token.blockchainType, tokenType: .native))
         else { return nil }
 
         return ThorChainSendHandler(
-            token: token,
+            token: payload.token,
             baseToken: baseToken,
-            amount: amount,
-            recipient: recipient,
-            memo: memo,
+            amount: payload.amount,
+            recipient: payload.recipient,
+            memo: payload.memo,
             thorChainKitWrapper: adapter.thorChainKitWrapper
         )
     }

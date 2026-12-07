@@ -1,9 +1,8 @@
 import Foundation
 import MarketKit
-import ThorChainKit
 
-/// Pure mapping between the app's tokens and uswap-server's asset vocabulary. Nothing here touches
-/// `Core` or the network.
+/// Pure mapping between the app's tokens and uswap-server's asset vocabulary. Nothing here touches the network; a
+/// blockchain whose plugin has its own vocabulary (`SwapCapability.uSwapTokenQueries`) is read through the shared `Core`.
 public enum USwapAssetMapping {
     /// `chainId` as the server spells it per blockchain. The inverse lookup (`chainId(blockchainType:)`)
     /// is what every `/rate`, `/preview` and `/split/*` request carries.
@@ -130,6 +129,10 @@ public enum USwapAssetMapping {
     }
 
     static func tokenQueries(blockchainType: BlockchainType, identifier: String, address: String?, ticker: String?) -> [TokenQuery] {
+        if let queries = Core.instance?.registry.swapCapability(for: blockchainType)?.uSwapTokenQueries(blockchainType: blockchainType, identifier: identifier, address: address, ticker: ticker) {
+            return queries
+        }
+
         switch blockchainType {
         case .ethereum, .binanceSmartChain, .polygon, .avalanche, .optimism, .arbitrumOne, .gnosis, .fantom, .tron, .base, .zkSync, .robinhood, .arc:
             let tokenType: TokenType
@@ -213,26 +216,6 @@ public enum USwapAssetMapping {
             return supportedDerivations.map {
                 TokenQuery(blockchainType: .litecoin, tokenType: .derived(derivation: $0))
             }
-
-        case .thorChain:
-            // THORChain-chain entries carry no address: the identifier IS the asset notation
-            // (THOR.RUNE, THOR.TCY, THOR.RUJI, or a secured asset such as BTC-BTC / ETH-USDC-0X…).
-            // The bank denom follows ThorChainKit's rules: "rune" is the native coin, everything
-            // else is a thorChainAsset token ("tcy", "x/ruji", "btc-btc", "eth-usdc-0xa0b8…").
-            guard let asset = try? ThorChainKit.Asset(notation: identifier) else {
-                return []
-            }
-
-            let denom = ThorChainKit.Denom.denom(for: asset)
-            return [TokenQuery(blockchainType: .thorChain, tokenType: denom == "rune" ? .native : .thorChainAsset(denom: denom))]
-
-        case .mayaChain:
-            // Only the settlement coin is served (MAYA.CACAO); Maya lists no secured assets.
-            guard let asset = try? ThorChainKit.Asset(notation: identifier), asset == .cacao else {
-                return []
-            }
-
-            return blockchainType.nativeTokenQueries
 
         default:
             return []

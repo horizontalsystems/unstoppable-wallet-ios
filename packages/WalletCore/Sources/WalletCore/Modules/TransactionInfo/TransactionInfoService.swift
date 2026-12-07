@@ -45,7 +45,7 @@ class TransactionInfoService {
                     tokens.append(contentsOf: (incoming + outgoing).map(\.value.token))
                 case let .trustLine(value, _, _, _), let .trustLimit(value, _, _, _):
                     tokens.append(value.token)
-                case .unsupported:
+                case .unsupported, .chainAction:
                     ()
                 case let .incomingTransfer(value, _), let .outgoingTransfer(value, _, _), let .accountCreation(value, _, _, _, _):
                     tokens.append(value.token)
@@ -89,8 +89,6 @@ class TransactionInfoService {
             case let tx as TronExternalContractCallTransactionRecord:
                 tokens.append(contentsOf: tx.incomingEvents.map(\.value.token))
                 tokens.append(contentsOf: tx.outgoingEvents.map(\.value.token))
-            case let tx as ThorChainIncomingTransactionRecord: tokens.append(tx.value.token)
-            case let tx as ThorChainOutgoingTransactionRecord: tokens.append(tx.value.token)
             case let tx as BitcoinIncomingTransactionRecord: tokens.append(tx.value.token)
             case let tx as BitcoinOutgoingTransactionRecord:
                 tx.fee.flatMap { tokens.append($0.token) }
@@ -105,10 +103,6 @@ class TransactionInfoService {
         }
 
         if let tronTransaction = transactionRecord as? TronTransactionRecord, tronTransaction.ownTransaction, let fee = tronTransaction.fee {
-            tokens.append(fee.token)
-        }
-
-        if let thorChainTransaction = transactionRecord as? ThorChainTransactionRecord, let fee = thorChainTransaction.fee {
             tokens.append(fee.token)
         }
 

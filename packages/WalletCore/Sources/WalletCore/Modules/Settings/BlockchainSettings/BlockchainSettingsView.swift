@@ -21,11 +21,8 @@ struct BlockchainSettingsView: View {
                     if let tronItem = viewModel.tronItem {
                         ItemView(item: tronItem)
                     }
-                    if let thorChainItem = viewModel.thorChainItem {
-                        ItemView(item: thorChainItem)
-                    }
-                    if let mayaChainItem = viewModel.mayaChainItem {
-                        ItemView(item: mayaChainItem)
+                    ForEach(viewModel.afterTronItems, id: \.blockchain.uid) { item in
+                        ItemView(item: item)
                     }
                 }
             }
@@ -69,10 +66,6 @@ struct BlockchainSettingsView: View {
 
                         if let event = pluginItem.openStatEvent {
                             stat(page: .blockchainSettings, event: event)
-                        }
-                    case .thorChain:
-                        Coordinator.shared.present { isPresented in
-                            ThorChainNetworkView(blockchain: item.blockchain, isPresented: isPresented)
                         }
                     }
                 }

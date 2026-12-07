@@ -507,6 +507,13 @@ class TransactionInfoViewItemFactory {
                     if !closingItems.isEmpty {
                         sections.append(.init(closingItems))
                     }
+
+                case let .chainAction(title, _):
+                    let viewItems: [TransactionInfoModule.ViewItem] = [
+                        .actionTitle(icon: .blockchain(record.source.blockchainType), title: title, subTitle: ""),
+                    ]
+
+                    sections.append(.init(viewItems + closing(memo: nil)))
                 }
             }
 
@@ -712,30 +719,6 @@ class TransactionInfoViewItemFactory {
                     .actionTitle(icon: .blockchain(record.source.blockchainType), title: record.transaction.contract?.label ?? "transactions.contract_call".localized, subTitle: ""),
                 ]))
 
-            case let record as ThorChainIncomingTransactionRecord:
-                // No fee on the receiving side: the sender paid it.
-                sections.append(.init(receiveSection(appValue: record.value, from: record.from, rates: item.rates, balanceHidden: balanceHidden)))
-
-            case let record as ThorChainOutgoingTransactionRecord:
-                sections.append(.init(sendSection(appValue: record.value, to: record.to, rates: item.rates, sentToSelf: record.sentToSelf, balanceHidden: balanceHidden)))
-
-                if record.sentToSelf {
-                    sections.append(.init([.sentToSelf]))
-                }
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
-
-            case let record as ThorChainTransactionRecord:
-                sections.append(.init([
-                    .actionTitle(icon: .blockchain(record.source.blockchainType), title: record.transaction.type.capitalized, subTitle: ""),
-                ]))
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
-
             case let record as BitcoinIncomingTransactionRecord:
                 sections.append(.init(receiveSection(appValue: record.value, from: record.from, rates: item.rates, to: record.to, balanceHidden: balanceHidden)))
 
@@ -786,10 +769,7 @@ class TransactionInfoViewItemFactory {
             }
         }
 
-        if let thorChainRecord = record as? ThorChainTransactionRecord,
-           let memo = thorChainRecord.transaction.memo,
-           !memo.isEmpty
-        {
+        if let memo = summary?.memoSection {
             sections.append(.init([.memo(text: memo)]))
         }
 

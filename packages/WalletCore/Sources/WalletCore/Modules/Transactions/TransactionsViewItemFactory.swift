@@ -285,6 +285,10 @@ class TransactionsViewItemFactory {
                 completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
                 primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
                 secondaryValue = fiatValue
+            case let .chainAction(title, subtitle):
+                kind = .contract(direction: nil)
+                tokens = [chainToken(source: item.record.source, text: title)]
+                completedSubtitle = subtitle
             }
         } else {
             switch item.record {
@@ -453,25 +457,6 @@ class TransactionsViewItemFactory {
                 kind = .unknown
                 tokens = [chainToken(source: record.source, text: record.transaction.contract?.label ?? "transactions.unknown_transaction.title".localized)]
                 completedSubtitle = "transactions.unknown_transaction.description".localized()
-
-            case let record as ThorChainIncomingTransactionRecord:
-                kind = .receive
-                tokens = [token(value: record.value)]
-                completedSubtitle = record.from.flatMap { "transactions.from".localized(mapped(address: $0, blockchainType: blockchainType)) } ?? "transactions.from_unknown".localized
-                primaryValue = incomingValue(record.value)
-                secondaryValue = fiatValue
-
-            case let record as ThorChainOutgoingTransactionRecord:
-                kind = sendKind(sentToSelf: record.sentToSelf)
-                tokens = [token(value: record.value)]
-                completedSubtitle = sendSubtitle(to: record.to, sentToSelf: record.sentToSelf)
-                primaryValue = outgoingValue(record.value, sentToSelf: record.sentToSelf)
-                secondaryValue = fiatValue
-
-            case let record as ThorChainTransactionRecord:
-                kind = .contract(direction: nil)
-                tokens = [chainToken(source: record.source, text: record.transaction.type.capitalized)]
-                completedSubtitle = record.transaction.memo.flatMap { $0.isEmpty ? nil : $0 } ?? "transactions.unknown_transaction.description".localized()
 
             case let record as ZcashShieldingTransactionRecord:
                 switch record.direction {

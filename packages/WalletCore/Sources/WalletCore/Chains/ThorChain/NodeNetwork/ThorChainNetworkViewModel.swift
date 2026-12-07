@@ -13,9 +13,9 @@ final class ThorChainNetworkViewModel: ObservableObject {
     @Published var selectedEndpointFamilyId: String?
     @Published private(set) var currentEndpointFamilyId: String?
 
-    init(blockchain: Blockchain) {
+    init(blockchain: Blockchain, endpointManager: ThorChainEndpointManager) {
         self.blockchain = blockchain
-        endpointManager = blockchain.type == .mayaChain ? Core.shared.mayaChainEndpointManager : Core.shared.thorChainEndpointManager
+        self.endpointManager = endpointManager
 
         subscribe(disposeBag, endpointManager.endpointObservable) { [weak self] in
             DispatchQueue.main.async { [weak self] in self?.sync() }
