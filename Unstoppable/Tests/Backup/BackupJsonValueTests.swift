@@ -12,12 +12,12 @@ struct BackupJsonValueTests {
         #expect(object["name"] as? String == "x")
         #expect(object["count"] as? Int == 2)
         #expect(object["extra"] is NSNull)
+
+        let negative = try BackupJsonValue(data: Data(#"{"name":"x","extra":-1e400}"#.utf8))
+        #expect(negative == .object(["name": .string("x"), "extra": .unrepresentableNumber]))
     }
 
     @Test func invalidStringOrKeyFailsTheDecode() throws {
-        let value = try BackupJsonValue(data: Data(#"{"name":"x","extra":-1e400}"#.utf8))
-        #expect(value == .object(["name": .string("x"), "extra": .unrepresentableNumber]))
-
         #expect(throws: (any Error).self) { try BackupJsonValue(data: Data(#"{"a":"\ud800","b":1}"#.utf8)) }
         #expect(throws: (any Error).self) { try BackupJsonValue(data: Data(#"["\udc00x",2]"#.utf8)) }
         #expect(throws: (any Error).self) { try BackupJsonValue(data: Data(#"{"a":{"\ud800":1,"k":"secret"},"b":"x"}"#.utf8)) }
