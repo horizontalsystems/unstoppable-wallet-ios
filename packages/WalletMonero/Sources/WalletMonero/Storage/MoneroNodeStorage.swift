@@ -1,10 +1,10 @@
 import GRDB
 import WalletCore
 
-public class MoneroNodeStorage {
+class MoneroNodeStorage {
     private let dbPool: DatabasePool
 
-    public init(dbPool: DatabasePool) {
+    init(dbPool: DatabasePool) {
         self.dbPool = dbPool
     }
 }

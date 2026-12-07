@@ -467,7 +467,7 @@ extension MoneroAdapter {
     }
 }
 
-public enum MoneroSendAmount {
+enum MoneroSendAmount {
     case value(Decimal)
     case all(Decimal)
 

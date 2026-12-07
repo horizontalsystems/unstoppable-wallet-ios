@@ -6,7 +6,7 @@ import RxRelay
 import RxSwift
 import WalletCore
 
-public class MoneroNodeManager {
+class MoneroNodeManager {
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let moneroNodeStorage: MoneroNodeStorage
 
@@ -48,7 +48,7 @@ public class MoneroNodeManager {
         return port == 443 || port == 18443
     }
 
-    public init(blockchainSettingsStorage: BlockchainSettingsStorage, moneroNodeStorage: MoneroNodeStorage) {
+    init(blockchainSettingsStorage: BlockchainSettingsStorage, moneroNodeStorage: MoneroNodeStorage) {
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.moneroNodeStorage = moneroNodeStorage
 
