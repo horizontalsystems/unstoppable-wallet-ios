@@ -155,11 +155,16 @@ final class ThorChainKitManager {
     }
 
     private func handleUpdatedEndpoint() {
-        queue.sync {
-            guard _wrapper != nil else { return }
+        let kitDropped = queue.sync {
+            guard _wrapper != nil else { return false }
 
             _wrapper = nil
             currentIdentity = nil
+            return true
+        }
+
+        // outside `queue`: the relay runs its subscribers synchronously on the calling thread
+        if kitDropped {
             kitUpdatedRelay.accept(())
         }
     }

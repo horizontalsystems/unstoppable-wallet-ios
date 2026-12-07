@@ -110,12 +110,15 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
         let adaptersInvalidatedSubject = PassthroughSubject<BlockchainType, Never>()
         let endpointUpdatedSubject = PassthroughSubject<Void, Never>()
 
-        thorChainKitManager.kitUpdatedObservable
-            .subscribe(onNext: { adaptersInvalidatedSubject.send(.thorChain) })
-            .disposed(by: disposeBag)
-        mayaChainKitManager.kitUpdatedObservable
-            .subscribe(onNext: { adaptersInvalidatedSubject.send(.mayaChain) })
-            .disposed(by: disposeBag)
+        // The subject is sent to on a global background queue, one event after another (`observeOn` delivers in
+        // order): never on a kit manager's queue, never from two threads at once
+        Observable.merge(
+            thorChainKitManager.kitUpdatedObservable.map { BlockchainType.thorChain },
+            mayaChainKitManager.kitUpdatedObservable.map { BlockchainType.mayaChain }
+        )
+        .observeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
+        .subscribe(onNext: { adaptersInvalidatedSubject.send($0) })
+        .disposed(by: disposeBag)
         Observable.merge(thorChainEndpointManager.endpointObservable, mayaChainEndpointManager.endpointObservable)
             .subscribe(onNext: { endpointUpdatedSubject.send() })
             .disposed(by: disposeBag)
