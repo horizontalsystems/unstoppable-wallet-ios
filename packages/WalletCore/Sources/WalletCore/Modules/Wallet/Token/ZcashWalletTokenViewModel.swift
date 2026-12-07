@@ -61,7 +61,7 @@ class ZcashWalletTokenViewModel: ObservableObject {
 
     private func recreateAdapter(birthdayHeight: Int) {
         let blockchainType = wallet.token.blockchainType
-        restoreSettingsService.set(birthdayHeight: birthdayHeight.description, account: wallet.account, blokcchainType: blockchainType)
+        restoreSettingsService.set(birthdayHeight: birthdayHeight.description, account: wallet.account, blockchainType: blockchainType)
 
         self.birthdayHeight = birthdayHeight
 

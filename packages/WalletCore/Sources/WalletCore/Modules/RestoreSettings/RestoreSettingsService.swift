@@ -67,10 +67,10 @@ extension RestoreSettingsService {
         manager.settings(accountId: accountId, blockchainType: blockchainType)
     }
 
-    public func set(birthdayHeight: String, account: Account, blokcchainType: BlockchainType) {
+    public func set(birthdayHeight: String, account: Account, blockchainType: BlockchainType) {
         var settings = RestoreSettings()
         settings[.birthdayHeight] = birthdayHeight
-        save(settings: settings, account: account, blockchainType: blokcchainType)
+        save(settings: settings, account: account, blockchainType: blockchainType)
     }
 }
 
