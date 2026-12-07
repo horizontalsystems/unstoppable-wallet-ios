@@ -72,7 +72,8 @@ extension BlockchainSettingsStorage {
     }
 
     /// Chain-agnostic flag: explicit values win, absent/malformed falls back to the chain's
-    /// default (a corrupted record must not flip the feature). Monero keeps its legacy key.
+    /// default (a corrupted record must not flip the feature). Monero does not use it: `MoneroNodeManager` in
+    /// `packages/WalletMonero` stores its flag under its own key, `keyAutoSelect` ("monero-auto-select").
     func endpointAutoSelectEnabled(blockchainType: BlockchainType) -> Bool {
         switch try? storage.record(blockchainUid: blockchainType.uid, key: keyEndpointAutoSelect)?.value {
         case "true": return true
