@@ -15,7 +15,8 @@ public struct StatusBlock {
 /// - `clear(exceptAccountIds:)` is called on a background queue from `KitCleaner`.
 /// - `statusBlocks()` is called on a background task when the App Status screen opens.
 /// - `didFinishLaunching()` is called on the main thread from `AppManager.didFinishLaunching()`, after the wallets are
-///   preloaded and the kits cleaned.
+///   preloaded and kit cleaning is started; `KitCleaner` runs the cleaning on a background queue, so it may still be
+///   running, and the plugin's `clear(exceptAccountIds:)` may not have been called yet.
 public protocol LifecycleCapability: BlockchainPlugin {
     func didEnterBackground()
     func willEnterForeground()
