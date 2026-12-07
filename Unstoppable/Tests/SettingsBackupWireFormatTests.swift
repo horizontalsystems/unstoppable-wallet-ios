@@ -7,6 +7,10 @@ import Testing
 /// Freezes the JSON of the node settings in a full backup (`monero_nodes`, `zano_nodes`, `thorchain_sync_source`),
 /// which other app versions and the Android app read and write. The round trips go through the app's own backup
 /// provider, so they hold whichever code owns a section.
+/// The device-to-file suites below seed the test host's app database, and the Zano seed writes through the app's own
+/// database pool, where a write that finds the database locked by another connection fails at once; so every test in
+/// this suite and its child suites runs one at a time.
+@Suite(.serialized)
 struct SettingsBackupWireFormatTests {
     private static let passphrase = "Wire-Format-Passphrase-1"
     private static let moneroPassword = "node-secret"
