@@ -113,10 +113,11 @@ extension AccountTypeBackupCodec {
             return Decoded(.nearAddress(address: string))
         case .thorChainAddress:
             // Android stores the address as typed; the plugin's watch rule gives the canonical lowercase form, which keeps
-            // it one account, and skips an address that does not parse
-            return validatedPluginWatchAccountType(blockchainType: .thorChain, address: string, unvalidated: .thorChainAddress(address: string)).map { Decoded($0) }
+            // it one account, and skips an address that does not parse. With no plugin the address is kept unchecked,
+            // lowercased: bech32 is case-insensitive and its canonical form is lowercase
+            return validatedPluginWatchAccountType(blockchainType: .thorChain, address: string, unvalidated: .thorChainAddress(address: string.lowercased())).map { Decoded($0) }
         case .mayaChainAddress:
-            return validatedPluginWatchAccountType(blockchainType: .mayaChain, address: string, unvalidated: .mayaChainAddress(address: string)).map { Decoded($0) }
+            return validatedPluginWatchAccountType(blockchainType: .mayaChain, address: string, unvalidated: .mayaChainAddress(address: string.lowercased())).map { Decoded($0) }
         case .moneroWatchAccount:
             return moneroWatchAccount(string: string)
         case .zcashViewingKey:
@@ -139,7 +140,7 @@ extension AccountTypeBackupCodec {
     }
 
     /// The plugin's watch rule applied to `address`: nil when the address does not parse. With no plugin for
-    /// `blockchainType`, `unvalidated` as stored.
+    /// `blockchainType`, `unvalidated` as the caller gives it.
     private static func validatedPluginWatchAccountType(blockchainType: BlockchainType, address: String, unvalidated: AccountType) -> AccountType? {
         guard let capability = Core.instance?.registry.accountCapability(for: blockchainType) else {
             return unvalidated
