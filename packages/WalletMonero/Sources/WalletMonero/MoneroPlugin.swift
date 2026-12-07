@@ -1,6 +1,7 @@
 import Combine
 import HsToolKit
 import MarketKit
+import SwiftUI
 import WalletCore
 
 /// Monero.
@@ -91,6 +92,26 @@ public final class MoneroPlugin: BlockchainPlugin, SendCapability {
         let activeAccountStorage = MoneroActiveAccountStorage(userDefaultsStorage: context.userDefaultsStorage)
 
         state = State(context: context, nodeManager: nodeManager, activeAccountStorage: activeAccountStorage)
+    }
+}
+
+public extension MoneroPlugin {
+    /// The priority screen of a Monero send, for the fee data its send handler and swap quote give.
+    func feeSettingsView(transactionService: ITransactionService, feeData: FeeData, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AnyView? {
+        guard let service = transactionService as? MoneroTransactionService, let payload = feeData.moneroPayload else {
+            return nil
+        }
+
+        return AnyView(
+            MoneroFeeSettingsView(
+                service: service,
+                amount: payload.amount,
+                address: payload.address,
+                feeToken: feeToken,
+                currency: currency,
+                feeTokenRate: feeTokenRate
+            )
+        )
     }
 }
 

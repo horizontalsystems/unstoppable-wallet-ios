@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import SwiftUI
 import WalletCore
 
 extension MoneroPlugin: SwapCapability {
@@ -18,23 +17,3 @@ extension MoneroPlugin: SwapCapability {
 }
 
 extension MoneroPlugin: PaymentCapability {}
-
-public extension MoneroPlugin {
-    /// The priority screen of a Monero send, for the fee data its send handler and swap quote give.
-    func feeSettingsView(transactionService: ITransactionService, feeData: FeeData, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AnyView? {
-        guard let service = transactionService as? MoneroTransactionService, let payload = feeData.moneroPayload else {
-            return nil
-        }
-
-        return AnyView(
-            MoneroFeeSettingsView(
-                service: service,
-                amount: payload.amount,
-                address: payload.address,
-                feeToken: feeToken,
-                currency: currency,
-                feeTokenRate: feeTokenRate
-            )
-        )
-    }
-}
