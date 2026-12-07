@@ -21,7 +21,7 @@ struct BlockchainSettingsView: View {
                     if let tronItem = viewModel.tronItem {
                         ItemView(item: tronItem)
                     }
-                    ForEach(viewModel.afterTronItems, id: \.blockchain.uid) { item in
+                    ForEach(viewModel.afterSyncSourcesItems, id: \.blockchain.uid) { item in
                         ItemView(item: item)
                     }
                 }

@@ -119,7 +119,7 @@ final class ThorChainKitManager {
     private let queue: DispatchQueue
     private let endpointManager: ThorChainEndpointManager
     private let network: ThorChainKit.Network
-    // Auto-enable dependencies; nil leaves held-token auto-enable off (tests, factory convenience path)
+    // Auto-enable dependencies; nil leaves held-token auto-enable off (the Maya kit manager, tests)
     private let restoreStateManager: RestoreStateManager?
     private let marketKit: MarketKit.Kit?
     private let walletManager: WalletManager?

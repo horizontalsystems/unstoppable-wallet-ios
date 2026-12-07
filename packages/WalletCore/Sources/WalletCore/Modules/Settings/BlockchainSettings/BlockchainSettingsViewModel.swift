@@ -18,7 +18,7 @@ class BlockchainSettingsViewModel: ObservableObject {
     @Published var evmItems: [Item] = []
     @Published var btcItems: [Item] = []
     @Published var tronItem: Item?
-    @Published var afterTronItems: [Item] = []
+    @Published var afterSyncSourcesItems: [Item] = []
 
     init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
@@ -68,21 +68,21 @@ class BlockchainSettingsViewModel: ObservableObject {
             items.append(.init(blockchain: blockchain, type: .zcash(node: zcashNode)))
         }
 
-        var afterTronItems = [Item]()
+        var afterSyncSourcesItems = [Item]()
 
         for capability in registry.networkSettingsCapabilities {
             for item in capability.networkSettingsItems() {
                 if let blockchain = try? marketKit.blockchain(uid: item.blockchainType.uid) {
                     switch item.placement {
                     case .standard: items.append(.init(blockchain: blockchain, type: .plugin(item)))
-                    case .afterTron: afterTronItems.append(.init(blockchain: blockchain, type: .plugin(item)))
+                    case .afterSyncSources: afterSyncSourcesItems.append(.init(blockchain: blockchain, type: .plugin(item)))
                     }
                 }
             }
         }
 
         btcItems = items.sorted { $0.blockchain.type.order < $1.blockchain.type.order }
-        self.afterTronItems = afterTronItems
+        self.afterSyncSourcesItems = afterSyncSourcesItems
     }
 
     private func syncEvmItems() {

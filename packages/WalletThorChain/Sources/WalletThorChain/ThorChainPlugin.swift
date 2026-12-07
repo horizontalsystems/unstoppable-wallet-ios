@@ -103,7 +103,7 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
             blockchainType: .mayaChain
         )
         // No auto-enable deps for Maya: the catalog has no Maya denoms and the app maps
-        // .thorChainAsset to THOR only (AccountType.supports, ThorChainPlugin.adapter(wallet:)).
+        // .thorChainAsset to THOR only (ThorChainPlugin.supports(accountType:token:), ThorChainPlugin.adapter(wallet:)).
         let mayaChainKitManager = ThorChainKitManager(endpointManager: mayaChainEndpointManager, appLabel: context.appLabel, network: .mayaMainnet)
 
         let disposeBag = DisposeBag()

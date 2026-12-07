@@ -6,7 +6,7 @@ import WalletCore
 
 extension ThorChainPlugin: NetworkSettingsCapability {
     /// The THORChain row, and the Maya row once Maya has a second endpoint family: a single family leaves nothing to
-    /// select. Both are listed after the Tron row.
+    /// select. Both are listed after the built-in sync-source rows (`.afterSyncSources`).
     public func networkSettingsItems() -> [NetworkSettingsItem] {
         var items = [NetworkSettingsItem]()
 
@@ -49,7 +49,7 @@ extension ThorChainPlugin: NetworkSettingsCapability {
             blockchainType: blockchainType,
             title: title,
             openStatEvent: nil,
-            placement: .afterTron,
+            placement: .afterSyncSources,
             destination: { blockchain, isPresented in
                 AnyView(ThorChainNetworkView(blockchain: blockchain, endpointManager: endpointManager, isPresented: isPresented))
             }
