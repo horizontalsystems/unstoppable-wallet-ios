@@ -134,6 +134,16 @@
                ReferencedContainer = "container:../packages/WalletMonero">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "WalletThorChainTests"
+               BuildableName = "WalletThorChainTests"
+               BlueprintName = "WalletThorChainTests"
+               ReferencedContainer = "container:../packages/WalletThorChain">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

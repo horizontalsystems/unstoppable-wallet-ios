@@ -9,7 +9,6 @@ enum BuiltInDescriptors {
         (id: "zcash", descriptors: zcash),
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
-        (id: "thorchain", descriptors: thorchain),
     ]
 
     static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(
@@ -181,24 +180,6 @@ enum BuiltInDescriptors {
             sendToSelfAllowed: false,
             removesUriScheme: true,
             flags: [.singleTransactionSource, .transactionContactFilter, .phishingCheck]
-        ),
-    ]
-
-    /// A THORChain or Maya memo is plainly readable on-chain
-    static let thorchain: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .thorChain,
-            family: "thorchain",
-            order: 8,
-            memo: MemoPolicy(type: .onChainPublic, maxBytes: 250, ridesOpReturn: false),
-            description: "RUNE, THORChain assets"
-        ),
-        BlockchainDescriptor(
-            type: .mayaChain,
-            family: "thorchain",
-            order: 9,
-            memo: MemoPolicy(type: .onChainPublic, maxBytes: 250, ridesOpReturn: false),
-            description: "CACAO"
         ),
     ]
 }

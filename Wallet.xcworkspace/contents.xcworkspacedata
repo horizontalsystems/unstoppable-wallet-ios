@@ -20,6 +20,9 @@
       location = "group:packages/WalletStellar">
    </FileRef>
    <FileRef
+      location = "group:packages/WalletThorChain">
+   </FileRef>
+   <FileRef
       location = "group:packages/WalletTon">
    </FileRef>
    <FileRef
