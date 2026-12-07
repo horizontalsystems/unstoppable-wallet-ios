@@ -499,7 +499,7 @@ public class Core {
         swapProviderManager = MultiSwapProviderManager(storage: SwapProviderStorage(dbPool: dbPool), networkManager: networkManager, apiKey: AppConfig.uswapApiKey)
 
         let uSwapApi = SwapProviderResolver.uSwapApi(networkManager: networkManager)
-        swapAssetCatalog = USwapAssetCatalog(api: uSwapApi, storage: swapAssetStorage, localStorage: localStorage, providerManager: swapProviderManager)
+        swapAssetCatalog = USwapAssetCatalog(api: uSwapApi, storage: swapAssetStorage, localStorage: localStorage, providerManager: swapProviderManager, registry: registry)
         swapProvider = USwapProviderBuilder.make(
             api: uSwapApi,
             assetCatalog: swapAssetCatalog,

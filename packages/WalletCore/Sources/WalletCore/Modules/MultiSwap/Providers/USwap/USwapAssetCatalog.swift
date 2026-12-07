@@ -18,15 +18,17 @@ public final class USwapAssetCatalog {
     private let storage: SwapAssetStorage
     private let localStorage: LocalStorage
     private let providerManager: MultiSwapProviderManager
+    private let registry: BlockchainRegistry
     private let syncSubject = PassthroughSubject<Void, Never>()
     private let stateLock = NSLock()
     private var state = State(entries: [:], etag: nil, lastSyncTimestamp: nil, storedRowsLoaded: false, refreshTask: nil)
 
-    init(api: USwapMultiSwapApi, storage: SwapAssetStorage, localStorage: LocalStorage, providerManager: MultiSwapProviderManager) {
+    init(api: USwapMultiSwapApi, storage: SwapAssetStorage, localStorage: LocalStorage, providerManager: MultiSwapProviderManager, registry: BlockchainRegistry) {
         self.api = api
         self.storage = storage
         self.localStorage = localStorage
         self.providerManager = providerManager
+        self.registry = registry
 
         sync()
     }
@@ -150,7 +152,7 @@ private extension USwapAssetCatalog {
                     self?.finishSync(timestamp: timestamp)
                 }
             case let .tokens(tokens, newEtag):
-                let entries = USwapAssetMapping.catalog(tokens: tokens)
+                let entries = USwapAssetMapping.catalog(tokens: tokens, registry: registry)
 
                 // An empty list is never stored as current: no ETag is kept for it, so the next sync
                 // fetches the body again instead of being told "not modified".

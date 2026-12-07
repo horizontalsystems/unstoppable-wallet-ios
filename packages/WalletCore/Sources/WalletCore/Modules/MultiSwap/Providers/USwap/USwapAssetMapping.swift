@@ -1,8 +1,9 @@
 import Foundation
 import MarketKit
 
-/// Pure mapping between the app's tokens and uswap-server's asset vocabulary. Nothing here touches the network; a
-/// blockchain whose plugin has its own vocabulary (`SwapCapability.uSwapTokenQueries`) is read through the shared `Core`.
+/// Mapping between the app's tokens and uswap-server's asset vocabulary. Nothing here touches the network; a
+/// blockchain whose plugin has its own vocabulary (`SwapCapability.uSwapTokenQueries`) is read through the registry a
+/// caller passes, which defaults to the shared `Core`'s.
 public enum USwapAssetMapping {
     /// `chainId` as the server spells it per blockchain. The inverse lookup (`chainId(blockchainType:)`)
     /// is what every `/rate`, `/preview` and `/split/*` request carries.
@@ -94,7 +95,7 @@ public enum USwapAssetMapping {
     /// Builds the catalog keyed by lower-cased token query id. A token the app knows under several
     /// queries (Litecoin derivations) gets one entry per query; two rows that resolve to the same query
     /// keep the one more providers list.
-    public static func catalog(tokens: [USwapMultiSwapApi.CatalogToken]) -> [String: USwapCatalogEntry] {
+    public static func catalog(tokens: [USwapMultiSwapApi.CatalogToken], registry: BlockchainRegistry? = Core.instance?.registry) -> [String: USwapCatalogEntry] {
         var catalog = [String: USwapCatalogEntry]()
 
         for token in tokens {
@@ -108,7 +109,8 @@ public enum USwapAssetMapping {
                 blockchainType: blockchainType,
                 identifier: token.identifier,
                 address: token.address,
-                ticker: token.ticker
+                ticker: token.ticker,
+                registry: registry
             ) {
                 let key = tokenQuery.id.lowercased()
 
@@ -128,9 +130,10 @@ public enum USwapAssetMapping {
         return catalog
     }
 
-    static func tokenQueries(blockchainType: BlockchainType, identifier: String, address: String?, ticker: String?) -> [TokenQuery] {
-        if let queries = Core.instance?.registry.swapCapability(for: blockchainType)?.uSwapTokenQueries(blockchainType: blockchainType, identifier: identifier, address: address, ticker: ticker) {
-            return queries
+    static func tokenQueries(blockchainType: BlockchainType, identifier: String, address: String?, ticker: String?, registry: BlockchainRegistry? = Core.instance?.registry) -> [TokenQuery] {
+        if let queries = registry?.swapCapability(for: blockchainType)?.uSwapTokenQueries(blockchainType: blockchainType, identifier: identifier, address: address, ticker: ticker) {
+            // a plugin's answer counts only for the chain asked about
+            return queries.filter { $0.blockchainType == blockchainType }
         }
 
         switch blockchainType {
