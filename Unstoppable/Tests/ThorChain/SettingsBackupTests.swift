@@ -32,6 +32,50 @@ struct SettingsBackupTests {
         #expect(object == ["blockchain_type_id": "thorchain"])
     }
 
+    @Test func unrepresentableNumberCostsOnlyItsValue() throws {
+        let value = try BackupJsonValue(data: Data(#"{"name":"x","count":2,"extra":1e400}"#.utf8))
+
+        #expect(value == .object(["name": .string("x"), "count": .int(2), "extra": .unrepresentableNumber]))
+
+        let object = try #require(JSONSerialization.jsonObject(with: value.data()) as? [String: Any])
+        #expect(object["name"] as? String == "x")
+        #expect(object["count"] as? Int == 2)
+        #expect(object["extra"] is NSNull)
+    }
+
+    @Test func keepsThorChainSectionWithUnrepresentableNumber() throws {
+        let json = #"{"thorchain_sync_source": {"blockchain_type_id": "mayachain", "name": "Mayanode", "extra": 1e400}}"#
+
+        let decoded = try JSONDecoder().decode(SettingsBackup.self, from: Data(json.utf8))
+        let section = try #require(decoded.pluginSections[Self.thorChainKey])
+        let endpoint = try JSONDecoder().decode(EndpointSection.self, from: section.data())
+
+        #expect(endpoint.blockchainTypeId == "mayachain")
+        #expect(endpoint.name == "Mayanode")
+    }
+
+    @Test func numbersKeepTheirValuesThroughDecodeAndEncode() throws {
+        let json = #"{"min":-9223372036854775808,"max":18446744073709551615,"double":1.5}"#
+
+        let value = try BackupJsonValue(data: Data(json.utf8))
+
+        #expect(value == .object(["min": .int(Int64.min), "max": .uint(UInt64.max), "double": .double(1.5)]))
+        let encoded = try String(decoding: value.data(), as: UTF8.self)
+        #expect(encoded.contains(#""min":-9223372036854775808"#))
+        #expect(encoded.contains(#""max":18446744073709551615"#))
+        #expect(encoded.contains(#""double":1.5"#))
+    }
+
+    private struct EndpointSection: Decodable {
+        let blockchainTypeId: String
+        let name: String
+
+        enum CodingKeys: String, CodingKey {
+            case blockchainTypeId = "blockchain_type_id"
+            case name
+        }
+    }
+
     private static func capability() throws -> SettingsBackupCapability {
         try #require(Core.shared.registry.settingsBackupCapabilities.first { $0.settingsBackupKey == thorChainKey })
     }
