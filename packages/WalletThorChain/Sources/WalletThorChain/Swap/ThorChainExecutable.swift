@@ -3,7 +3,7 @@ import MarketKit
 import ThorChainKit
 import WalletCore
 
-public struct ThorChainExecutable: ISwapExecutable {
+struct ThorChainExecutable: ISwapExecutable {
     enum Kind {
         /// No inbound vault: the swap is a MsgDeposit addressed to the chain.
         case deposit(asset: ThorChainKit.Asset)
@@ -11,7 +11,7 @@ public struct ThorChainExecutable: ISwapExecutable {
         case send(recipient: ThorChainKit.Address)
     }
 
-    public let token: Token
+    let token: Token
     let kind: Kind
     let amount: Decimal
     let memo: String
