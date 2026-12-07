@@ -147,7 +147,7 @@ extension BlockchainType {
         descriptor?.defaultTokenQuery ?? TokenQuery(blockchainType: self, tokenType: .native)
     }
 
-    var nativeTokenQueries: [TokenQuery] {
+    public var nativeTokenQueries: [TokenQuery] {
         descriptor?.nativeTokenQueries ?? [TokenQuery(blockchainType: self, tokenType: .native)]
     }
 

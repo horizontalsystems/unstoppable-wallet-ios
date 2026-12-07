@@ -5,7 +5,7 @@ public class Account: Identifiable {
     var level: Int
     public var name: String
     public let type: AccountType
-    let origin: AccountOrigin
+    public let origin: AccountOrigin
     var backedUp: Bool
     var fileBackedUp: Bool
 

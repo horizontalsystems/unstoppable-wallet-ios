@@ -2,7 +2,7 @@ import BitcoinCore
 import Foundation
 import MarketKit
 
-class UtxoSendHelper {
+public class UtxoSendHelper {
     static func amountData(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AmountData? {
         guard let fee else {
             return nil
@@ -14,7 +14,7 @@ class UtxoSendHelper {
         )
     }
 
-    static func feeFields(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?, identifier: String? = nil) -> [SendField] {
+    public static func feeFields(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?, identifier: String? = nil) -> [SendField] {
         let amountData = amountData(fee: fee, feeToken: feeToken, currency: currency, feeTokenRate: feeTokenRate)
 
         return [

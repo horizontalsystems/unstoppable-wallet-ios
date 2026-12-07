@@ -13,7 +13,7 @@ public enum TransactionsAdapterDecoratorFactory {
         providers.insert(provider, at: 0)
     }
 
-    static func decorate(adapter: ITransactionsAdapter, source: TransactionSource) -> ITransactionsAdapter {
+    public static func decorate(adapter: ITransactionsAdapter, source: TransactionSource) -> ITransactionsAdapter {
         for provider in providers {
             if let decorated = provider.decorate(adapter: adapter, source: source) {
                 return decorated

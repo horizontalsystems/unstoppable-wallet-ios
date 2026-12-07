@@ -99,7 +99,7 @@ extension Token {
         Decimal(sign: value >= 0 ? .plus : .minus, exponent: -decimals, significand: Decimal(value))
     }
 
-    func fractionalMonetaryValue(value: Decimal) -> BigUInt {
+    public func fractionalMonetaryValue(value: Decimal) -> BigUInt {
         BigUInt(value.hs.roundedString(decimal: decimals)) ?? 0
     }
 
