@@ -3,15 +3,17 @@ import Foundation
 /// Any JSON value, kept so it is written back: a section of the settings backup that a plugin owns. A number is written
 /// back as the value `JSONDecoder` reads it as, so its text can change (`1.0` is written back as `1`).
 /// Integers decode before doubles, as `Int64` and then, above `Int64.max`, as `UInt64`, so an integer from `Int64.min`
-/// to `UInt64.max` is written back without a fraction or a loss of precision. A number too small for a `Double`, such
-/// as `1e-400`, reads as the integer `0` and is written back as `0`.
+/// to `UInt64.max` is written back without a fraction or a loss of precision. An integer outside that range but within
+/// the range of a `Double` is read as the nearest `Double`, so it can lose precision and is written back in exponent
+/// form (`18446744073709551617` is written back as `1.8446744073709552e+19`). A number too small for a `Double`, such as
+/// `1e-400`, reads as the integer `0` and is written back as `0`.
 /// A number that `JSONDecoder` holds in none of `Int64`, `UInt64` and `Double`, such as `1e400`, becomes
-/// `unrepresentableNumber`, so it costs only that value and not the section around it. Any other value that does not
-/// decode, such as a string or an object key with an invalid escape, still fails the decode of the whole value, and so
-/// costs the section.
+/// `unrepresentableNumber`, so it costs only that value and not the section around it. A string or an object key that
+/// does not decode, such as one with an invalid escape, still fails the decode of the whole value, and so costs the
+/// section.
 /// A malformed number token, which is not valid JSON but which the scanner of `JSONDecoder` takes in as a number and then
-/// cannot convert (such as `01`, `-`, `1.`, `1e`, `--1` or `1.5.5`), also becomes `unrepresentableNumber`, and so is
-/// written back as `null`; it does not fail the decode.
+/// cannot convert (such as `01`, `-`, `1.`, `1e`, `--1` or `1.5.5`), also becomes `unrepresentableNumber`; it does not
+/// fail the decode.
 /// `unrepresentableNumber` is written back as `null`. So a plugin's typed decoder ignores it in a field the decoder does
 /// not declare, reads it as absent in an optional field, and fails only when a field it requires holds it; for an
 /// undeclared field and a required field that is what the typed decoders did before plugin sections, while for an
@@ -39,7 +41,7 @@ enum BackupJsonValue: Codable, Equatable {
             self = .int(value)
         } else if let value = try? container.decode(UInt64.self) {
             self = .uint(value)
-        } else if let value = Self.decodeNonIntegerNumber(container) {
+        } else if let value = Self.decodeDoubleOrUnrepresentableNumber(container) {
             self = value
         } else if let value = try? container.decode(String.self) {
             self = .string(value)
@@ -73,8 +75,9 @@ enum BackupJsonValue: Codable, Equatable {
         try JSONEncoder().encode(self)
     }
 
-    /// `.double` for a number that a `Double` holds, `.unrepresentableNumber` for a number that it does not, and `nil`
-    /// when the value is not a number. A value that is not a number fails `decode(Double.self)` with
+    /// Runs after the `Int64` and `UInt64` decodes have failed. `.double` for a number that `JSONDecoder` reads as a
+    /// `Double`, rounded to the nearest one, `.unrepresentableNumber` for a number that it does not read as a `Double`,
+    /// and `nil` when the value is not a number. A value that is not a number fails `decode(Double.self)` with
     /// `DecodingError.typeMismatch`. A number that no number type holds, or a malformed number token, fails it with an
     /// error that is not `DecodingError.typeMismatch`, so any such error marks the value as a number and it becomes
     /// `unrepresentableNumber`.
@@ -83,7 +86,7 @@ enum BackupJsonValue: Codable, Equatable {
     /// section is dropped as before `unrepresentableNumber` existed. Should it report a value that is not a number with an
     /// error other than a type mismatch, that value would become `unrepresentableNumber` and be written back as `null`;
     /// `BackupJsonValueTests.invalidStringOrKeyFailsTheDecode` guards against that.
-    private static func decodeNonIntegerNumber(_ container: SingleValueDecodingContainer) -> BackupJsonValue? {
+    private static func decodeDoubleOrUnrepresentableNumber(_ container: SingleValueDecodingContainer) -> BackupJsonValue? {
         do {
             return try .double(container.decode(Double.self))
         } catch DecodingError.typeMismatch {
