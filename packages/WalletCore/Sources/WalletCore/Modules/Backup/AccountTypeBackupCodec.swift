@@ -114,7 +114,7 @@ extension AccountTypeBackupCodec {
         case .thorChainAddress:
             // Android stores the address as typed; the plugin's watch rule gives the canonical lowercase form, which keeps
             // it one account, and skips an address that does not parse. With no plugin the address is kept unchecked,
-            // lowercased: bech32 is case-insensitive and its canonical form is lowercase
+            // lowercased: a bech32 address is written all in one case and its canonical form is lowercase
             return validatedPluginWatchAccountType(blockchainType: .thorChain, address: string, unvalidated: .thorChainAddress(address: string.lowercased())).map { Decoded($0) }
         case .mayaChainAddress:
             return validatedPluginWatchAccountType(blockchainType: .mayaChain, address: string, unvalidated: .mayaChainAddress(address: string.lowercased())).map { Decoded($0) }

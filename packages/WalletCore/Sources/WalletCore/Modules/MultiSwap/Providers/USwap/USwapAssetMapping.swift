@@ -130,7 +130,7 @@ public enum USwapAssetMapping {
         return catalog
     }
 
-    static func tokenQueries(blockchainType: BlockchainType, identifier: String, address: String?, ticker: String?, registry: BlockchainRegistry? = Core.instance?.registry) -> [TokenQuery] {
+    static func tokenQueries(blockchainType: BlockchainType, identifier: String, address: String?, ticker: String?, registry: BlockchainRegistry?) -> [TokenQuery] {
         if let queries = registry?.swapCapability(for: blockchainType)?.uSwapTokenQueries(blockchainType: blockchainType, identifier: identifier, address: address, ticker: ticker) {
             // a plugin's answer counts only for the chain asked about
             return queries.filter { $0.blockchainType == blockchainType }
