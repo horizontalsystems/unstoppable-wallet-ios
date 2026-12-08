@@ -13,6 +13,47 @@ public struct SwapActivation {
     }
 }
 
+/// What a plugin says of an enabled wallet's own address as a swap destination.
+public enum SwapExistingDestination {
+    /// The wallet's address to deliver to.
+    case address(String)
+    /// The plugin owns the wallet but has no address of it to name: the account's derived address applies,
+    /// not the wallet's receive address.
+    case unavailable
+}
+
+/// An account address a plugin built from named receivers, such as a Zcash unified address.
+public struct SwapBuiltAddress {
+    public let address: String
+    /// true when the running wallet built it; false when it was derived from the account alone.
+    public let existing: Bool
+
+    public init(address: String, existing: Bool) {
+        self.address = address
+        self.existing = existing
+    }
+}
+
+/// What the plugin reads from a typed recipient address, for checks against a swap route's address rules.
+public struct SwapRecipientDescription: Equatable {
+    public enum Kind: Equatable {
+        case transparent
+        case tex
+        case sapling
+        case unified
+    }
+
+    public let kind: Kind
+    /// The receivers a unified address carries, as the swap server names them (`orchard`, `sapling`,
+    /// `transparent`); nil when they cannot be read.
+    public let receivers: Set<String>?
+
+    public init(kind: Kind, receivers: Set<String>? = nil) {
+        self.kind = kind
+        self.receivers = receivers
+    }
+}
+
 /// Supplies the swap pieces of the plugin's blockchains.
 public protocol SwapCapability: BlockchainPlugin {
     /// A constant: read before `bootstrap`, from an un-bootstrapped instance.
@@ -25,6 +66,23 @@ public protocol SwapCapability: BlockchainPlugin {
     /// The account's own address on `blockchainType`, used as a swap destination when no wallet is enabled.
     /// Called off the main thread; nil when the plugin has no rule for this type.
     func swapDestinationAddress(blockchainType: BlockchainType, account: Account) throws -> String?
+
+    /// The account's own address for `token`, used as a swap destination when no wallet is enabled. Called off the
+    /// main thread; nil when the plugin has no rule for the token. Defaults to `swapDestinationAddress(blockchainType:account:)`.
+    func swapDestinationAddress(token: Token, account: Account) async throws -> String?
+
+    /// The enabled wallet's own address as a swap destination, asked before the generic receive address of the
+    /// adapter. nil when the plugin has no rule of its own for this adapter, so the generic resolution applies.
+    func swapExistingDestinationAddress(token: Token, adapter: IAdapter) -> SwapExistingDestination?
+
+    /// The account's address for `token` built from `receivers` (as the swap server names them). With
+    /// `allowGenerated` false only the running wallet's address is returned; with it true an address derived from
+    /// the account alone is returned when the wallet does not run. nil when the plugin builds no such address.
+    func swapAddress(token: Token, account: Account, receivers: [String], allowGenerated: Bool) async throws -> SwapBuiltAddress?
+
+    /// What `address` is on `blockchainType`, for the swap route checks; nil when it is not an address there.
+    /// Pure; called on any thread.
+    func swapRecipientDescription(blockchainType: BlockchainType, address: String) -> SwapRecipientDescription?
 
     /// The step the active account must take before a swap can deliver `tokenOut`; nil when none, or when the
     /// account's state is not known yet (the provider's own check at commit stays the authority).
@@ -42,6 +100,22 @@ public protocol SwapCapability: BlockchainPlugin {
 }
 
 public extension SwapCapability {
+    func swapDestinationAddress(token: Token, account: Account) async throws -> String? {
+        try swapDestinationAddress(blockchainType: token.blockchainType, account: account)
+    }
+
+    func swapExistingDestinationAddress(token _: Token, adapter _: IAdapter) -> SwapExistingDestination? {
+        nil
+    }
+
+    func swapAddress(token _: Token, account _: Account, receivers _: [String], allowGenerated _: Bool) async throws -> SwapBuiltAddress? {
+        nil
+    }
+
+    func swapRecipientDescription(blockchainType _: BlockchainType, address _: String) -> SwapRecipientDescription? {
+        nil
+    }
+
     func uSwapTokenQueries(blockchainType _: BlockchainType, identifier _: String, address _: String?, ticker _: String?) -> [TokenQuery]? {
         nil
     }

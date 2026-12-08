@@ -8,6 +8,8 @@ struct PrivateKeysViewModel {
     let showAccountExtendedPrivateKey: Bool
     /// The plugins' `.end` rows, shown last
     let endPluginItems: [KeyScreenItem]
+    /// The plugins' `.last` rows, shown after the `.end` ones
+    let lastPluginItems: [KeyScreenItem]
 
     init(account: Account) {
         self.account = account
@@ -25,6 +27,7 @@ struct PrivateKeysViewModel {
         let allPluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.privateKeyItems(account: account) }
         pluginItems = allPluginItems.filter { $0.placement == .standard }
         endPluginItems = allPluginItems.filter { $0.placement == .end }
+        lastPluginItems = allPluginItems.filter { $0.placement == .last }
 
         showBip32RootKey = Self.showBip32RootKey(accountType: account.type)
         showAccountExtendedPrivateKey = Self.showAccountExtendedPrivateKey(accountType: account.type)

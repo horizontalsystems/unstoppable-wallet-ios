@@ -55,6 +55,42 @@ public struct TransactionSummary {
         /// An action of the chain the app shows by name only, with no amount: the list shows `title` in place of a
         /// token and `subtitle` under it, the info screen `title` next to the blockchain's icon.
         case chainAction(title: String, subtitle: String)
+        /// A move of `value` between the account's own pools, such as Zcash shielding: the list shows the direction's
+        /// glyph and texts and a neutral amount, the info screen the direction's title and icon, the amount with no
+        /// recipient and the sent-to-self note.
+        case shielding(value: AppValue, direction: ShieldingDirection, memo: String?)
+    }
+
+    /// The direction of a `Kind.shielding` move.
+    public enum ShieldingDirection {
+        case shield
+        case unshield
+        case migrate
+
+        /// The info screen's title of the move.
+        public var txTitle: String {
+            switch self {
+            case .shield: return "transactions.shield".localized
+            case .unshield: return "transactions.unshield".localized
+            case .migrate: return "transactions.migrate".localized
+            }
+        }
+
+        public var txSubtitle: String {
+            switch self {
+            case .shield, .unshield: return "transactions.transfer".localized
+            case .migrate: return "transactions.migrate.to_ironwood".localized
+            }
+        }
+
+        /// The info screen's icon of the move.
+        public var txIconName: String {
+            switch self {
+            case .shield: return "shield"
+            case .unshield: return "shield_off"
+            case .migrate: return "arrow_out"
+            }
+        }
     }
 
     /// The addresses the spam cache takes from a transaction, given by a plugin whose chain has its own rule.
@@ -116,11 +152,14 @@ public struct TransactionSummary {
     public let failedActions: Set<Int>
     /// A memo the info screen shows in a section of its own after every action's sections; nil for none.
     public let memoSection: String?
+    /// The info screen offers the raw transaction, as the first row of the section that holds `kind`'s memo and
+    /// `extraFields`; the row reads it from the transactions adapter when opened.
+    public let showsRawTransaction: Bool
 
     public init(
         kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], copyableFields: [Field] = [],
         additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = [],
-        memoSection: String? = nil
+        memoSection: String? = nil, showsRawTransaction: Bool = false
     ) {
         self.kind = kind
         self.fee = fee
@@ -133,5 +172,6 @@ public struct TransactionSummary {
         self.listKind = listKind
         self.failedActions = failedActions
         self.memoSection = memoSection
+        self.showsRawTransaction = showsRawTransaction
     }
 }

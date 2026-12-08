@@ -359,7 +359,7 @@ public enum AccountType: Identifiable {
         case let .moneroWatchAccount(address, _):
             return address
         case let .zcashViewingKey(ufvk):
-            return ZcashAdapter.watchAddress(ufvk: ufvk)
+            return Core.instance?.registry.watchAddress(accountType: self) ?? ZcashAdapter.watchAddress(ufvk: ufvk)
         default: return nil
         }
     }

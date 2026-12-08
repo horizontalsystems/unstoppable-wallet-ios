@@ -41,6 +41,7 @@ struct PrivateKeysView: View {
                 }
 
                 pluginOptions(items: viewModel.endPluginItems)
+                pluginOptions(items: viewModel.lastPluginItems)
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }

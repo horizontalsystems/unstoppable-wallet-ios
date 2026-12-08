@@ -125,7 +125,7 @@ extension ReceiveAddressModule {
     }
 
     @ViewBuilder static func instance(wallet: Wallet, path: Binding<NavigationPath>, onDismiss: (() -> Void)? = nil) -> some View {
-        if let view = Core.shared.registry.receiveCapability(for: wallet.token.blockchainType)?.receiveAddressView(wallet: wallet, onDismiss: onDismiss) {
+        if let view = Core.shared.registry.receiveCapability(for: wallet.token.blockchainType)?.receiveAddressView(wallet: wallet, path: path, onDismiss: onDismiss) {
             view
         } else {
             legacyInstance(wallet: wallet, path: path, onDismiss: onDismiss)

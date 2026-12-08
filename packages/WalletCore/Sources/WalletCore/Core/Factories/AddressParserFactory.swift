@@ -7,14 +7,14 @@ import LitecoinKit
 import MarketKit
 import ZODLSwiftWalletSDK
 
-enum AddressParserFactory {
+public enum AddressParserFactory {
     static func parser(blockchainType: BlockchainType?, tokenType: TokenType?) -> AddressUriParser {
         AddressUriParser(blockchainType: blockchainType, tokenType: tokenType)
     }
 
     static func parserChainHandlers(blockchainType: BlockchainType, filter: ParserFilter? = nil, withEns: Bool = true) -> [IAddressParserItem] {
         if let capability = Core.instance?.registry.addressCapability(for: blockchainType) {
-            return capability.addressParserItems(blockchainType: blockchainType, withEns: withEns)
+            return capability.addressParserItems(blockchainType: blockchainType, withEns: withEns, filter: filter)
         }
 
         switch blockchainType {
@@ -79,10 +79,10 @@ enum AddressParserFactory {
             let network = ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)
             let validator = ZcashAddressValidator(network: network)
 
-            let addressType = filter.flatMap {
+            let addressType: ZcashAdapter.AddressType? = filter.map {
                 switch $0 {
-                case let .zCashTypes(type): return type
-//                default: return nil
+                case .transparentOnly: return .transparent
+                case .shieldedOnly: return .shielded
                 }
             }
             let zcashParserItem = ZcashAddressParserItem(parserType: .validator(validator), addressType: addressType)
@@ -113,11 +113,12 @@ enum AddressParserFactory {
     }
 }
 
-extension AddressParserFactory {
-    enum ParserFilter {
-        static let zCashTransparentOnly: Self = .zCashTypes(.transparent)
-
-        case zCashTypes(ZcashAdapter.AddressType)
+public extension AddressParserFactory {
+    /// The kinds of address a field accepts on a chain with transparent and shielded addresses; a parser of another
+    /// chain ignores it.
+    enum ParserFilter: Equatable {
+        case transparentOnly
+        case shieldedOnly
         // can be updated with btc addresses (like Only Legacy or SegWit)
     }
 }

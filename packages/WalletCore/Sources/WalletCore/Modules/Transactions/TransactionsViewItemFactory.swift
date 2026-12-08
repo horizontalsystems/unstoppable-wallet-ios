@@ -289,6 +289,22 @@ class TransactionsViewItemFactory {
                 kind = .contract(direction: nil)
                 tokens = [chainToken(source: item.record.source, text: title)]
                 completedSubtitle = subtitle
+            case let .shielding(value, direction, _):
+                switch direction {
+                case .shield:
+                    kind = .shield
+                    completedSubtitle = "transactions.shielded".localized
+                case .unshield:
+                    kind = .unshield
+                    completedSubtitle = "transactions.unshielded".localized
+                case .migrate:
+                    kind = .migrate
+                    completedSubtitle = "transactions.migrate.to_ironwood".localized
+                }
+
+                tokens = [token(value: value)]
+                primaryValue = Value(text: coinString(from: value, signType: .never), type: .neutral)
+                secondaryValue = fiatValue
             }
         } else {
             switch item.record {

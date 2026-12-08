@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
 
 /// A Zcash receiver as the server names it in `addressRules.unified.receivers` / `requiresOneOf`.
 enum ZcashReceiver: String, Equatable {
@@ -120,8 +119,8 @@ enum USwapZcashAddressPolicy {
     /// one, so `validateRecipient` stays the final client gate for that (and for `requiresOneOf`).
     static func recipientParserFilter(kind: ZcashAddressKind, acceptsTransparent: Bool) -> AddressParserFactory.ParserFilter? {
         switch kind {
-        case .transparent: return .zCashTransparentOnly
-        case .unified: return acceptsTransparent ? nil : .zCashTypes(.shielded)
+        case .transparent: return .transparentOnly
+        case .unified: return acceptsTransparent ? nil : .shieldedOnly
         }
     }
 
@@ -135,13 +134,13 @@ enum USwapZcashAddressPolicy {
         kind: ZcashAddressKind,
         acceptsTex: Bool,
         acceptsTransparent: Bool,
-        network: NetworkType = ZcashAdapter.networkType
+        describe: (String) -> SwapRecipientDescription? = USwapZcashAddressPolicy.registryDescription
     ) throws {
-        guard let recipient = try? Recipient(address, network: network) else {
+        guard let recipient = describe(address) else {
             throw ZcashRecipientMismatch.unparseable
         }
 
-        switch (recipient, kind) {
+        switch (recipient.kind, kind) {
         case (.transparent, _):
             guard acceptsTransparent else {
                 throw ZcashRecipientMismatch.transparentNotAccepted
@@ -157,15 +156,15 @@ enum USwapZcashAddressPolicy {
             throw ZcashRecipientMismatch.shieldedOnTransparentRoute
         case (.sapling, .unified):
             throw ZcashRecipientMismatch.saplingNotAccepted
-        case let (.unified(unifiedAddress), .unified(_, requiresOneOf)):
+        case let (.unified, .unified(_, requiresOneOf)):
             let required = requiresOneOf.compactMap { ZcashReceiver(rawValue: $0.lowercased()) }
 
             // No requirement, or receivers the SDK cannot read: the server's preview check decides.
-            guard !required.isEmpty, let typecodes = try? unifiedAddress.availableReceiverTypecodes() else {
+            guard !required.isEmpty, let receivers = recipient.receivers else {
                 return
             }
 
-            let carried = Set(typecodes.compactMap(receiver(typecode:)))
+            let carried = Set(receivers.compactMap { ZcashReceiver(rawValue: $0) })
 
             guard required.contains(where: carried.contains) else {
                 throw ZcashRecipientMismatch.missingRequiredReceiver
@@ -175,28 +174,29 @@ enum USwapZcashAddressPolicy {
 
     /// Whether a resolved ZEC destination is a transparent (`t1…` / `t3…`) or TEX (`tex1…`) address: the
     /// only destinations a vault deposit from an OP_RETURN-memo chain can deliver to.
-    static func isTransparentOrTex(_ address: String, network: NetworkType = ZcashAdapter.networkType) -> Bool {
-        guard let recipient = try? Recipient(address, network: network) else {
+    static func isTransparentOrTex(_ address: String, describe: (String) -> SwapRecipientDescription? = USwapZcashAddressPolicy.registryDescription) -> Bool {
+        guard let recipient = describe(address) else {
             return false
         }
 
-        switch recipient {
+        switch recipient.kind {
         case .transparent, .tex: return true
         case .sapling, .unified: return false
         }
     }
 
-    private static func forcesTransparentDestination(sellBlockchainType: BlockchainType, executionType: String?) -> Bool {
-        executionType == vaultExecutionType && sellBlockchainType.memoRidesOpReturn
+    /// What the Zcash plugin reads from `address`.
+    static func registryDescription(_ address: String) -> SwapRecipientDescription? {
+        if let capability = Core.instance?.registry.swapCapability(for: .zcash) {
+            return capability.swapRecipientDescription(blockchainType: .zcash, address: address)
+        }
+
+        // until Zcash is a plugin
+        return ZcashRecipientDescriber.describe(address)
     }
 
-    private static func receiver(typecode: UnifiedAddress.ReceiverTypecodes) -> ZcashReceiver? {
-        switch typecode {
-        case .p2pkh, .p2sh: .transparent
-        case .sapling: .sapling
-        case .orchard: .orchard
-        case .unknown: nil
-        }
+    private static func forcesTransparentDestination(sellBlockchainType: BlockchainType, executionType: String?) -> Bool {
+        executionType == vaultExecutionType && sellBlockchainType.memoRidesOpReturn
     }
 
     private static func kind(rule: Rules.Rule?) -> ZcashAddressKind {

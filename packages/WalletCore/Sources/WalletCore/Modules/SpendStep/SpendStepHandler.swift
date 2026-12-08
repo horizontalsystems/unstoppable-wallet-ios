@@ -26,11 +26,12 @@ public enum SpendStepPurpose {
     case swap
 }
 
-class SpendStepHandler {
-    init() {}
+/// The base of a chain's spend-step handler: `SpendStepHandlerFactory` asks each registered subclass in turn.
+open class SpendStepHandler {
+    public init() {}
 
     /// nil when the chain has no such step for the wallet
-    class func instance(wallet _: Wallet, purpose _: SpendStepPurpose) -> ISpendStepHandler? {
+    open class func instance(wallet _: Wallet, purpose _: SpendStepPurpose) -> ISpendStepHandler? {
         nil
     }
 }

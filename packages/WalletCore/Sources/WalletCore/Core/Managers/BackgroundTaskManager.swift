@@ -1,7 +1,7 @@
 import Combine
 import UIKit
 
-class BackgroundTaskManager {
+public class BackgroundTaskManager {
     private var activeSections = [UUID: UIBackgroundTaskIdentifier]()
     private let criticalCompletedSubject = PassthroughSubject<Void, Never>()
 

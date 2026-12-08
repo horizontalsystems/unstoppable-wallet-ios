@@ -81,11 +81,11 @@ struct OtherWalletAddressesTests {
 
     @Test func sendOffersShielded() {
         #expect(OtherWalletAddresses.zcashKinds(purpose: .send, rule: nil, parserFilter: nil) == [.shielded])
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .send, rule: nil, parserFilter: .zCashTypes(.shielded)) == [.shielded])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .send, rule: nil, parserFilter: .shieldedOnly) == [.shielded])
     }
 
     @Test func sendWithTransparentFilterOffersTransparent() {
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .send, rule: nil, parserFilter: .zCashTypes(.transparent)) == [.transparent])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .send, rule: nil, parserFilter: .transparentOnly) == [.transparent])
     }
 
     @Test func sendIgnoresRule() {
@@ -95,31 +95,31 @@ struct OtherWalletAddressesTests {
 
     @Test func swapWithoutRuleOffersTransparent() {
         #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: nil, parserFilter: nil) == [.transparent])
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: nil, parserFilter: .zCashTypes(.transparent)) == [.transparent])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: nil, parserFilter: .transparentOnly) == [.transparent])
     }
 
     @Test func swapWithoutRuleAndShieldedFilterOffersUnified() {
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: nil, parserFilter: .zCashTypes(.shielded)) == [.unified])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: nil, parserFilter: .shieldedOnly) == [.unified])
     }
 
     @Test func swapTransparentRule() {
         let accepting = Rule(kind: .transparent, acceptsTransparent: true)
         let refusing = Rule(kind: .transparent, acceptsTransparent: false)
 
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: accepting, parserFilter: .zCashTypes(.transparent)) == [.transparent])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: accepting, parserFilter: .transparentOnly) == [.transparent])
         #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: refusing, parserFilter: nil).isEmpty)
     }
 
     @Test func swapUnifiedRuleRefusingTransparentOffersUnified() {
         let rule = Rule(kind: Self.unifiedKind, acceptsTransparent: false)
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: rule, parserFilter: .zCashTypes(.shielded)) == [.unified])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: rule, parserFilter: .shieldedOnly) == [.unified])
     }
 
     @Test func swapUnifiedRuleAcceptingTransparentOffersUnifiedThenTransparent() {
         let rule = Rule(kind: Self.unifiedKind, acceptsTransparent: true)
 
         #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: rule, parserFilter: nil) == [.unified, .transparent])
-        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: rule, parserFilter: .zCashTypes(.transparent)) == [.transparent])
+        #expect(OtherWalletAddresses.zcashKinds(purpose: .swap, rule: rule, parserFilter: .transparentOnly) == [.transparent])
     }
 
     @Test func swapNeverOffersShielded() {
@@ -130,7 +130,7 @@ struct OtherWalletAddressesTests {
             Rule(kind: Self.unifiedKind, acceptsTransparent: true),
             Rule(kind: Self.unifiedKind, acceptsTransparent: false),
         ]
-        let filters: [AddressParserFactory.ParserFilter?] = [nil, .zCashTypes(.transparent), .zCashTypes(.shielded)]
+        let filters: [AddressParserFactory.ParserFilter?] = [nil, .transparentOnly, .shieldedOnly]
 
         for rule in rules {
             for filter in filters {
@@ -144,7 +144,7 @@ struct OtherWalletAddressesTests {
     @Test func transparentRuleFiltersTransparentOnly() {
         let filter = Rule(kind: .transparent, acceptsTransparent: true).parserFilter
 
-        guard case .zCashTypes(.transparent) = filter else {
+        guard case .transparentOnly = filter else {
             Issue.record("expected the transparent-only filter, got \(String(describing: filter))")
             return
         }
@@ -157,7 +157,7 @@ struct OtherWalletAddressesTests {
     @Test func unifiedRuleRefusingTransparentFiltersShieldedOnly() {
         let filter = Rule(kind: Self.unifiedKind, acceptsTransparent: false).parserFilter
 
-        guard case .zCashTypes(.shielded) = filter else {
+        guard case .shieldedOnly = filter else {
             Issue.record("expected the shielded-only filter, got \(String(describing: filter))")
             return
         }

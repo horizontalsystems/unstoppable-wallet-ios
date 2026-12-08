@@ -7,6 +7,8 @@ struct PublicKeysViewModel {
     let pluginItems: [KeyScreenItem]
     /// The plugins' `.end` rows, shown after the `.standard` ones
     let endPluginItems: [KeyScreenItem]
+    /// The plugins' `.last` rows, shown after every other row
+    let lastPluginItems: [KeyScreenItem]
     let showZcashViewingKey: Bool
 
     init(account: Account) {
@@ -31,6 +33,7 @@ struct PublicKeysViewModel {
         let allPluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.publicKeyItems(account: account) }
         pluginItems = allPluginItems.filter { $0.placement == .standard }
         endPluginItems = allPluginItems.filter { $0.placement == .end }
+        lastPluginItems = allPluginItems.filter { $0.placement == .last }
 
         switch account.type {
         case .mnemonic, .zcashViewingKey: showZcashViewingKey = true

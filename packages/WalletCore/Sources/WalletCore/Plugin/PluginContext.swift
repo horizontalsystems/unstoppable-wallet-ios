@@ -21,7 +21,9 @@ public final class PluginContext {
     /// The app database. A plugin reads and writes only the tables it owns (created by its own storage types).
     public let dbPool: DatabasePool
     public let networkManager: NetworkManager
-    /// The app-wide user defaults key space. A plugin's keys must carry its plugin id as a prefix.
+    /// The app-wide user defaults key space. A plugin's keys must carry its plugin id as a prefix, except the legacy keys
+    /// a chain kept from before its extraction: Zcash's `z_cash_always_pending_rewind`, and its read of core's
+    /// `emulate-zcash-migration`, which core still writes.
     public let userDefaultsStorage: UserDefaultsStorage
     /// Records are persisted in the app database. A plugin must never log account secrets, signer or key material,
     /// or raw transaction payloads.
@@ -31,6 +33,8 @@ public final class PluginContext {
     public let currencyManager: CurrencyManager
 
     private weak var attachedAdapterManager: AdapterManager?
+    private weak var attachedAppManager: AppManager?
+    private weak var attachedBackgroundTaskManager: BackgroundTaskManager?
 
     init(
         marketKit: MarketKit.Kit, walletManager: WalletManager, coinManager: CoinManager, accountManager: AccountManager, restoreStateManager: RestoreStateManager,
@@ -68,9 +72,34 @@ public final class PluginContext {
         return attachedAdapterManager
     }
 
+    /// Not available inside `bootstrap(context:)`: `Core` creates the app manager after the plugins are bootstrapped.
+    /// A plugin keeps the context and reads this later.
+    public var appManager: AppManager {
+        guard let attachedAppManager else {
+            preconditionFailure("appManager is not attached yet, or Core was released")
+        }
+        return attachedAppManager
+    }
+
+    /// Not available inside `bootstrap(context:)`: `Core` creates the background task manager after the plugins are
+    /// bootstrapped. A plugin keeps the context and reads this later.
+    public var backgroundTaskManager: BackgroundTaskManager {
+        guard let attachedBackgroundTaskManager else {
+            preconditionFailure("backgroundTaskManager is not attached yet, or Core was released")
+        }
+        return attachedBackgroundTaskManager
+    }
+
     /// Called once by `Core.init` on the launch thread, before `Core.instance` is set; the context is read-only afterwards.
     func attach(adapterManager: AdapterManager) {
         assert(attachedAdapterManager == nil, "attach(adapterManager:) called twice")
         attachedAdapterManager = adapterManager
+    }
+
+    /// Called once by `Core.init` on the launch thread, after `attach(adapterManager:)` and before `Core.instance` is set.
+    func attach(appManager: AppManager, backgroundTaskManager: BackgroundTaskManager) {
+        assert(attachedAppManager == nil, "attach(appManager:backgroundTaskManager:) called twice")
+        attachedAppManager = appManager
+        attachedBackgroundTaskManager = backgroundTaskManager
     }
 }

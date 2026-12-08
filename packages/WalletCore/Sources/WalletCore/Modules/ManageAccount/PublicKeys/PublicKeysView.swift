@@ -41,6 +41,8 @@ struct PublicKeysView: View {
                             .onFirstAppear { stat(page: .publicKeys, event: .open(page: .zcashViewingKey)) }
                     }
                 }
+
+                pluginOptions(items: viewModel.lastPluginItems)
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }

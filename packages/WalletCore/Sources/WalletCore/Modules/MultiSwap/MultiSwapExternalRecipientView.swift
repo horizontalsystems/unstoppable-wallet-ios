@@ -62,7 +62,7 @@ struct MultiSwapExternalRecipientView: View {
         }
 
         guard let zcashRecipientRule else {
-            return .zCashTransparentOnly
+            return .transparentOnly
         }
 
         return zcashRecipientRule.parserFilter

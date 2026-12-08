@@ -9,3 +9,7 @@ public protocol ChainFeePayload {}
 /// The fee setting a chain's transaction service gives its send handler through `TransactionSettings.chain`.
 /// A value type owned by the chain; it carries no key material.
 public protocol ChainTransactionSettingsPayload {}
+
+/// The fee setting a chain's send flow starts its transaction service with, through `InitialTransactionSettings.chain`.
+/// A value type owned by the chain; it carries no key material.
+public protocol ChainInitialTransactionSettingsPayload {}

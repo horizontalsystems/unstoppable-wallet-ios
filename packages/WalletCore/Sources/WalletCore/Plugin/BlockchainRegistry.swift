@@ -116,6 +116,33 @@ public final class BlockchainRegistry {
         (pluginsByType[record.source.blockchainType] as? TransactionPresentationCapability)?.summary(record: record)
     }
 
+    /// The actions the plugin of the record's blockchain offers on it, in its order.
+    func transactionActions(record: TransactionRecord, adapter: ITransactionsAdapter?) -> [TransactionAction] {
+        (pluginsByType[record.source.blockchainType] as? TransactionPresentationCapability)?.transactionActions(record: record, adapter: adapter) ?? []
+    }
+
+    /// The watch account the first plugin, in registry order, opens with `viewingKey`.
+    func watchAccountType(viewingKey: String) -> AccountType? {
+        for capability in accountCapabilities {
+            if let accountType = capability.watchAccountType(viewingKey: viewingKey) {
+                return accountType
+            }
+        }
+
+        return nil
+    }
+
+    /// The watch address the first plugin, in registry order, derives for the account.
+    func watchAddress(accountType: AccountType) -> String? {
+        for capability in accountCapabilities {
+            if let address = capability.watchAddress(accountType: accountType) {
+                return address
+            }
+        }
+
+        return nil
+    }
+
     func bootstrap(context: PluginContext) throws {
         try bootstrap { try $0.bootstrap(context: context) }
     }

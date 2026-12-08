@@ -59,13 +59,13 @@ enum OtherWalletAddresses {
         switch parserFilter {
         case .none:
             return kinds
-        case .zCashTypes(.transparent):
+        case .transparentOnly:
             kinds.removeAll { $0 != .transparent }
 
             if kinds.isEmpty, purpose == .send {
                 kinds = [.transparent]
             }
-        case .zCashTypes(.shielded):
+        case .shieldedOnly:
             kinds.removeAll { $0 == .transparent }
 
             if kinds.isEmpty, purpose == .swap, rule == nil {

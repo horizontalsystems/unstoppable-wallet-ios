@@ -95,4 +95,15 @@ extension TransactionInfoViewModel {
             HudHelper.instance.show(banner: .error(string: error.localizedDescription))
         }
     }
+
+    @MainActor
+    func perform(_ action: TransactionAction) {
+        do {
+            try action.perform {
+                HudHelper.instance.show(banner: .sent)
+            }
+        } catch {
+            HudHelper.instance.show(banner: .error(string: error.localizedDescription))
+        }
+    }
 }

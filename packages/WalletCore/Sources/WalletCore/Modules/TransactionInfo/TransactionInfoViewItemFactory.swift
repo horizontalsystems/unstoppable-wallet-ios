@@ -12,11 +12,13 @@ class TransactionInfoViewItemFactory {
     private let registry: BlockchainRegistry
 
     private let actionEnabled: Bool
+    private let adapter: ITransactionsAdapter?
     var priceReversed = false
 
-    init(evmLabelManager: EvmLabelManager, contactLabelService: ContactLabelService, actionEnabled: Bool, extraProviderFactory: TransactionInfoExtraFactory, registry: BlockchainRegistry) {
+    init(evmLabelManager: EvmLabelManager, contactLabelService: ContactLabelService, actionEnabled: Bool, extraProviderFactory: TransactionInfoExtraFactory, registry: BlockchainRegistry, adapter: ITransactionsAdapter? = nil) {
         self.evmLabelManager = evmLabelManager
         self.actionEnabled = actionEnabled
+        self.adapter = adapter
         self.contactLabelService = contactLabelService
         self.extraProviderFactory = extraProviderFactory
         self.registry = registry
@@ -317,11 +319,11 @@ class TransactionInfoViewItemFactory {
         }
 
         if let summary {
-            /// a kind's sections: its own rows, then `extraFields`, then the memo, then `copyableFields`
-            func appendSections(kind: TransactionSummary.Kind, extraFields: [TransactionSummary.Field], copyableFields: [TransactionSummary.Field]) {
+            /// a kind's sections: its own rows, then the raw transaction, then `extraFields`, then the memo, then `copyableFields`
+            func appendSections(kind: TransactionSummary.Kind, extraFields: [TransactionSummary.Field], copyableFields: [TransactionSummary.Field], showsRawTransaction: Bool) {
                 func closing(memo: String?) -> [TransactionInfoModule.ViewItem] {
-                    extraFields.map { .value(title: $0.title, value: $0.value) } + (memo.map { [.memo(text: $0)] } ?? [])
-                        + copyableFields.map { .copyableValue(title: $0.title, value: $0.value) }
+                    (showsRawTransaction ? [.rawTransaction] : []) + extraFields.map { .value(title: $0.title, value: $0.value) }
+                        + (memo.map { [.memo(text: $0)] } ?? []) + copyableFields.map { .copyableValue(title: $0.title, value: $0.value) }
                 }
 
                 switch kind {
@@ -514,6 +516,11 @@ class TransactionInfoViewItemFactory {
                     ]
 
                     sections.append(.init(viewItems + closing(memo: nil)))
+
+                case let .shielding(value, direction, memo):
+                    sections.append(.init([.actionTitle(icon: .image(name: direction.txIconName), title: direction.txTitle, subTitle: nil)]))
+                    sections.append(.init(sendSection(appValue: value, to: nil, rates: item.rates, sentToSelf: true, balanceHidden: balanceHidden)))
+                    sections.append(.init([.sentToSelf] + closing(memo: memo)))
                 }
             }
 
@@ -521,7 +528,12 @@ class TransactionInfoViewItemFactory {
             for (index, kind) in ([summary.kind] + summary.additionalKinds).enumerated() {
                 let sectionCount = sections.count
 
-                appendSections(kind: kind, extraFields: index == 0 ? summary.extraFields : [], copyableFields: index == 0 ? summary.copyableFields : [])
+                appendSections(
+                    kind: kind,
+                    extraFields: index == 0 ? summary.extraFields : [],
+                    copyableFields: index == 0 ? summary.copyableFields : [],
+                    showsRawTransaction: index == 0 && summary.showsRawTransaction
+                )
 
                 if summary.failedActions.contains(index), sections.count > sectionCount, let last = sections.popLast() {
                     sections.append(.init(last.viewItems + [.status(status: .failed)], footer: last.footer))
@@ -828,6 +840,12 @@ class TransactionInfoViewItemFactory {
             sections.append(.init([
                 .option(option: .zcashResend),
             ]))
+        }
+
+        if actionEnabled {
+            for action in registry.transactionActions(record: record, adapter: adapter) {
+                sections.append(.init([.option(option: .pluginAction(action))]))
+            }
         }
 
         sections.append(contentsOf: extraProviderFactory.sections(item: item))

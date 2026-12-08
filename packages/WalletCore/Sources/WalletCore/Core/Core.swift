@@ -457,6 +457,7 @@ public class Core {
             swapHistoryManager: swapHistoryManager,
             zcashNodeAutoSelector: zcashNodeAutoSelector
         )
+        pluginContext.attach(appManager: appManager, backgroundTaskManager: backgroundTaskManager)
 
         if AppEventHandlerFactory.resolved().contains(.walletConnect) {
             walletConnect = try WCManager.instance(

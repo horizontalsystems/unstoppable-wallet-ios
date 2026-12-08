@@ -23,6 +23,8 @@ public struct KeyScreenItem {
         /// After every `.standard` plugin row: at the end of Private Keys (after the account extended private key
         /// row), and before the Zcash viewing key row on Public Keys.
         case end
+        /// After every `.end` plugin row, at the end of its screen.
+        case last
     }
 
     public let title: String
@@ -120,6 +122,13 @@ public protocol AccountCapability: BlockchainPlugin {
     /// A watch link of the plugin's, which the watch screen reads before the address parsers; nil when `uri` is not one.
     /// Pure; called on the main thread.
     func watchLink(uri: AddressUri) -> WatchLink?
+    /// The watch account a viewing key opens, such as a Zcash Unified Full Viewing Key; nil when `viewingKey` is not a
+    /// key of the plugin's. The watch screen asks after the address parsers, and a backup's viewing-key account is
+    /// read through it. Pure; called on any thread.
+    func watchAccountType(viewingKey: String) -> AccountType?
+    /// What the account shows where a watch account shows its address, when the plugin derives it (such as from a
+    /// viewing key); nil when the account is not the plugin's or the address does not derive. Called on any thread.
+    func watchAddress(accountType: AccountType) -> String?
 }
 
 public extension AccountCapability {
@@ -148,6 +157,14 @@ public extension AccountCapability {
     }
 
     func watchLink(uri _: AddressUri) -> WatchLink? {
+        nil
+    }
+
+    func watchAccountType(viewingKey _: String) -> AccountType? {
+        nil
+    }
+
+    func watchAddress(accountType _: AccountType) -> String? {
         nil
     }
 }

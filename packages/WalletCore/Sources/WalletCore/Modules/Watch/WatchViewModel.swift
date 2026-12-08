@@ -147,6 +147,10 @@ class WatchViewModel: ObservableObject {
 
         // a viewing key is not an address, so it is checked after the address parsers and before the xpub one
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let accountType = registry.watchAccountType(viewingKey: trimmed) {
+            state = .ready(accountType: accountType)
+            return
+        }
         if ZcashAdapter.isValidViewingKey(trimmed) {
             state = .ready(accountType: .zcashViewingKey(ufvk: trimmed))
             return

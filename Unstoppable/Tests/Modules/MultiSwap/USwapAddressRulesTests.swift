@@ -229,18 +229,11 @@ struct USwapAddressRulesTests {
     @Test func parserFilterRestrictsTransparentOnlyRoutes() {
         let unified = ZcashAddressKind.unified(receivers: ["orchard"], requiresOneOf: [])
 
-        #expect(Self.addressType(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: true)) == .transparent)
-        #expect(Self.addressType(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: false)) == .transparent)
+        #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: true) == .transparentOnly)
+        #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: false) == .transparentOnly)
         #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: unified, acceptsTransparent: true) == nil)
         // a unified rule that refuses transparent restricts the field to shielded addresses
-        #expect(Self.addressType(USwapZcashAddressPolicy.recipientParserFilter(kind: unified, acceptsTransparent: false)) == .shielded)
-    }
-
-    private static func addressType(_ filter: AddressParserFactory.ParserFilter?) -> ZcashAdapter.AddressType? {
-        guard case let .zCashTypes(addressType)? = filter else {
-            return nil
-        }
-        return addressType
+        #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: unified, acceptsTransparent: false) == .shieldedOnly)
     }
 
     // MARK: - Preview 400 { message, field, addressRules }

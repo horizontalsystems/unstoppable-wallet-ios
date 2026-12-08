@@ -23,7 +23,7 @@ enum TransactionInfoModule {
         // speed up and cancel replace a pending transaction, which a watch account cannot sign
         let watchAccount = Core.shared.accountManager.activeAccount?.watchAccount ?? false
         let actionEnabled = transactionRecord.source.blockchainType.resendable && !watchAccount
-        let factory = TransactionInfoViewItemFactory(evmLabelManager: Core.shared.evmLabelManager, contactLabelService: contactLabelService, actionEnabled: actionEnabled, extraProviderFactory: Core.shared.transactionInfoExtraFactory, registry: Core.shared.registry)
+        let factory = TransactionInfoViewItemFactory(evmLabelManager: Core.shared.evmLabelManager, contactLabelService: contactLabelService, actionEnabled: actionEnabled, extraProviderFactory: Core.shared.transactionInfoExtraFactory, registry: Core.shared.registry, adapter: adapter)
 
         return TransactionInfoViewModel(service: service, factory: factory, contactLabelService: contactLabelService, adapter: adapter)
     }
@@ -33,6 +33,7 @@ extension TransactionInfoModule {
     enum Option {
         case resend(type: ResendTransactionType)
         case zcashResend
+        case pluginAction(TransactionAction)
     }
 
     enum AmountType {
