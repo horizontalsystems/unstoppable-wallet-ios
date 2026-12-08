@@ -474,28 +474,6 @@ class TransactionsViewItemFactory {
                 tokens = [chainToken(source: record.source, text: record.transaction.contract?.label ?? "transactions.unknown_transaction.title".localized)]
                 completedSubtitle = "transactions.unknown_transaction.description".localized()
 
-            case let record as ZcashShieldingTransactionRecord:
-                switch record.direction {
-                case .shield:
-                    kind = .shield
-                    completedSubtitle = "transactions.shielded".localized
-                case .unshield:
-                    kind = .unshield
-                    completedSubtitle = "transactions.unshielded".localized
-                case .migrate:
-                    kind = .migrate
-                    completedSubtitle = "transactions.migrate.to_ironwood".localized
-                }
-
-                tokens = [token(value: record.value)]
-                primaryValue = Value(text: coinString(from: record.value, signType: .never), type: .neutral)
-                secondaryValue = fiatValue
-
-                doubleSpend = record.conflictingHash != nil
-                if let lockState = item.transactionItem.lockState {
-                    locked = lockState.locked
-                }
-
             default:
                 kind = .unknown
                 tokens = [chainToken(source: item.record.source, text: "transactions.unknown_transaction.title".localized)]

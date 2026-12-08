@@ -93,7 +93,6 @@ class TransactionInfoService {
             case let tx as BitcoinOutgoingTransactionRecord:
                 tx.fee.flatMap { tokens.append($0.token) }
                 tokens.append(tx.value.token)
-            case let tx as ZcashShieldingTransactionRecord: tokens.append(tx.value.token)
             default: ()
             }
         }

@@ -224,8 +224,6 @@ struct TransactionInfoView: View {
             case .speedUp: return ("arrow_m_up", "tx_info.options.speed_up".localized, nil, action)
             case .cancel: return ("outgoingraw", "tx_info.options.cancel".localized, .red, action)
             }
-        case .zcashResend:
-            return ("arrow_m_up", "button.resend".localized, nil, { viewModel.zcashResend() })
         case let .pluginAction(action):
             return (action.icon, action.title, nil, { viewModel.perform(action) })
         }

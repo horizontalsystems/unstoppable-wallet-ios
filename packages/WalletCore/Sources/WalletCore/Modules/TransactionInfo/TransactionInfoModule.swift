@@ -32,7 +32,6 @@ enum TransactionInfoModule {
 extension TransactionInfoModule {
     enum Option {
         case resend(type: ResendTransactionType)
-        case zcashResend
         case pluginAction(TransactionAction)
     }
 

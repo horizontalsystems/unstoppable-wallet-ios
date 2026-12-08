@@ -86,16 +86,6 @@ extension TransactionInfoViewModel {
         }
     }
 
-    func zcashResend() {
-        do {
-            try ZcashResendModule.present(adapter: adapter, transactionRecord: transactionRecord) {
-                HudHelper.instance.show(banner: .sent)
-            }
-        } catch {
-            HudHelper.instance.show(banner: .error(string: error.localizedDescription))
-        }
-    }
-
     @MainActor
     func perform(_ action: TransactionAction) {
         do {

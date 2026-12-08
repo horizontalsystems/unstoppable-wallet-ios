@@ -62,8 +62,6 @@ class ZcashTransactionRecordFactory {
                 date: Date(timeIntervalSince1970: Double(transaction.timestamp)),
                 fee: migrationFee,
                 failed: transaction.failed,
-                lockInfo: nil,
-                conflictingHash: nil,
                 showRawTransaction: showRawTransaction,
                 amount: migratedAmount,
                 direction: .migrate,
@@ -84,8 +82,6 @@ class ZcashTransactionRecordFactory {
                 date: Date(timeIntervalSince1970: Double(transaction.timestamp)),
                 fee: transaction.fee?.decimalValue.decimalValue,
                 failed: transaction.failed,
-                lockInfo: nil,
-                conflictingHash: nil,
                 showRawTransaction: showRawTransaction,
                 amount: abs(transaction.value.decimalValue.decimalValue),
                 direction: .init(direction: direction),
@@ -94,7 +90,7 @@ class ZcashTransactionRecordFactory {
         }
         if !transaction.isSentTransaction {
             let isOwner = isOwner(address: transaction.recipientAddress)
-            return BitcoinIncomingTransactionRecord(
+            return ZcashIncomingTransactionRecord(
                 token: token,
                 source: transactionSource,
                 uid: transaction.transactionHash,
@@ -105,8 +101,6 @@ class ZcashTransactionRecordFactory {
                 date: Date(timeIntervalSince1970: Double(transaction.timestamp)),
                 fee: transaction.fee?.decimalValue.decimalValue,
                 failed: transaction.failed,
-                lockInfo: nil,
-                conflictingHash: nil,
                 showRawTransaction: showRawTransaction,
                 amount: abs(transaction.value.decimalValue.decimalValue),
                 from: isOwner ? nil : transaction.recipientAddress,
@@ -125,14 +119,10 @@ class ZcashTransactionRecordFactory {
                 date: Date(timeIntervalSince1970: Double(transaction.timestamp)),
                 fee: transaction.fee?.decimalValue.decimalValue,
                 failed: transaction.failed,
-                lockInfo: nil,
-                conflictingHash: nil,
                 showRawTransaction: showRawTransaction,
                 amount: abs(transaction.value.decimalValue.decimalValue),
                 to: transaction.recipientAddress,
-                sentToSelf: false,
                 memo: transaction.memo,
-                replaceable: false,
                 recipients: transaction.recipients,
                 isShielding: transaction.shieldDirection != nil
             )

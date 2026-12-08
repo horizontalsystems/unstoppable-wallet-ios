@@ -567,19 +567,25 @@ extension ZcashAdapter: ITransactionsAdapter {
                         return nil
                     }
 
-                    guard let record = self?.transactionRecord(fromTransaction: transaction) else {
+                    guard let record = self?.transactionRecord(fromTransaction: transaction), Self.matches(record: record, filter: filter) else {
                         return nil
                     }
 
-                    switch (record, filter) {
-                    case (_, .all): return record
-                    case (is BitcoinIncomingTransactionRecord, .incoming): return record
-                    case (is BitcoinOutgoingTransactionRecord, .outgoing): return record
-                    default: return nil
-                    }
+                    return record
                 }
             }
             .filter { !$0.isEmpty }
+    }
+
+    /// Whether a record of a live update belongs under `filter`: received payments under `.incoming`, sent ones under
+    /// `.outgoing`, shielding and migration moves under `.all` only.
+    static func matches(record: TransactionRecord, filter: TransactionTypeFilter) -> Bool {
+        switch (record, filter) {
+        case (_, .all): return true
+        case (is ZcashIncomingTransactionRecord, .incoming): return true
+        case (is ZcashOutgoingTransactionRecord, .outgoing): return true
+        default: return false
+        }
     }
 
     func transactionsSingle(paginationData: String?, token _: Token?, filter: TransactionTypeFilter, address: String?, limit: Int) -> Single<[TransactionRecord]> {

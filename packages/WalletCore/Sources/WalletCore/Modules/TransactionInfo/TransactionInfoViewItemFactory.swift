@@ -763,20 +763,6 @@ class TransactionInfoViewItemFactory {
                     ], footer: "tx_info.resend_description".localized))
                 }
 
-            case let record as ZcashShieldingTransactionRecord:
-                sections.append(.init([.actionTitle(icon: .image(name: record.direction.txIconName), title: record.direction.txTitle, subTitle: nil)]))
-
-                sections.append(.init(sendSection(appValue: record.value, to: nil, rates: item.rates, sentToSelf: true, balanceHidden: balanceHidden)))
-
-                var additionalViewItems = bitcoinViewItems(record: record, lastBlockInfo: item.lastBlockInfo)
-                additionalViewItems.insert(.sentToSelf, at: 0)
-
-                sections.append(.init(additionalViewItems))
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
-
             default: ()
             }
         }
@@ -830,16 +816,6 @@ class TransactionInfoViewItemFactory {
                 .option(option: .resend(type: .speedUp)),
                 .option(option: .resend(type: .cancel)),
             ], footer: "tx_info.resend_description".localized))
-        }
-
-        if actionEnabled,
-           record.source.blockchainType == .zcash,
-           let zcashRecord = record as? ZcashOutgoingTransactionRecord,
-           zcashRecord.isResendable
-        {
-            sections.append(.init([
-                .option(option: .zcashResend),
-            ]))
         }
 
         if actionEnabled {

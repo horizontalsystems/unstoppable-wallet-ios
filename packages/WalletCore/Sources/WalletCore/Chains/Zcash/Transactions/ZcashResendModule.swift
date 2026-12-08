@@ -2,7 +2,7 @@ import Foundation
 import ZODLSwiftWalletSDK
 
 enum ZcashResendModule {
-    static func present(adapter: ITransactionsAdapter, transactionRecord: TransactionRecord, onSuccess: @escaping () -> Void) throws {
+    static func present(adapter: ITransactionsAdapter, transactionRecord: ZcashOutgoingTransactionRecord, onSuccess: @escaping () -> Void) throws {
         let sendData = try sendData(adapter: adapter, transactionRecord: transactionRecord)
         let address = try address(transactionRecord: transactionRecord)
 
@@ -16,7 +16,7 @@ enum ZcashResendModule {
         }
     }
 
-    private static func sendData(adapter: ITransactionsAdapter, transactionRecord: TransactionRecord) throws -> SendData {
+    private static func sendData(adapter: ITransactionsAdapter, transactionRecord: ZcashOutgoingTransactionRecord) throws -> SendData {
         guard let zcashAdapter = adapter as? ZcashAdapter else {
             throw AppError.unknownError
         }
@@ -27,29 +27,21 @@ enum ZcashResendModule {
         }
 
         let marginalFee = Zatoshi(ZcashAdapter.defaultZip317MarginalFee.amount * 4)
-        return try .zcashResend(
-            amount: amount(transactionRecord: transactionRecord),
+        return .zcashResend(
+            amount: abs(transactionRecord.value.value),
             recipient: recipient,
-            memo: (transactionRecord as? BitcoinTransactionRecord)?.memo,
+            memo: transactionRecord.memo,
             initialTransactionSettings: .zcash(
                 zip317MarginalFee: marginalFee
             )
         )
     }
 
-    private static func address(transactionRecord: TransactionRecord) throws -> String {
-        guard let record = transactionRecord as? BitcoinOutgoingTransactionRecord, let address = record.to else {
+    private static func address(transactionRecord: ZcashOutgoingTransactionRecord) throws -> String {
+        guard let address = transactionRecord.to else {
             throw AppError.addressInvalid
         }
 
         return address
-    }
-
-    private static func amount(transactionRecord: TransactionRecord) throws -> Decimal {
-        guard let record = transactionRecord as? BitcoinOutgoingTransactionRecord else {
-            throw AppError.unknownError
-        }
-
-        return abs(record.value.value)
     }
 }
