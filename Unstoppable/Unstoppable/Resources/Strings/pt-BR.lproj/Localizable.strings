@@ -171,20 +171,12 @@
 
 // Restore Type
 
-"restore_type.recovery.title" = "da Frase de Recuperação";
-"restore_type.private_key.title" = "da Chave Privada";
-"restore_type.passkey.title" = "via Passkey";
 "restore_type.passkey_smart.title" = "de Passkey (Smart Account)";
 "send.fee.transfer" = "Taxa de transferência";
 "send.fee.activation" = "Taxa de ativação";
 "send.fee.includes_activation" = "O primeiro envio ativa a carteira GasFree on-chain.";
-"restore_type.backup.title" = "do Backup";
 
-"restore_type.recovery.description" = "Recuperação com uma sequência de palavras";
-"restore_type.private_key.description" = "Importação com uma chave privada";
-"restore_type.passkey.description" = "Recuperação com dispositivo e iCloud";
 "restore_type.passkey_smart.description" = "Restaure uma carteira Smart Account a partir da sua passkey.";
-"restore_type.backup.description" = "Arquivo de backup no dispositivo ou na nuvem";
 
 // Restore Cloud
 
@@ -1978,9 +1970,6 @@
 "intro.uncompromised" = "Sem concessões";
 "intro.be_unstoppable" = "Seja imparável!";
 "intro.caption" = "Privado por princípio. Independente por design";
-"intro.create_wallet" = "Criar carteira";
-"intro.import_wallet" = "Importar carteira";
-"intro.create_wallet.title" = "Criar carteira";
 "intro.agreement" = "Ao continuar, concordo com os %@.";
 "intro.agreement.terms_and_privacy_policy" = "Termos e Política de Privacidade";
 
@@ -2460,18 +2449,29 @@
 // Add Wallet
 
 "add_wallet.title" = "Adicionar carteira";
-"add_wallet.new_wallet" = "Nova carteira";
-"add_wallet.existing_wallet" = "Carteira existente";
-"add_wallet.watch_wallet" = "Carteira somente leitura";
-"add_wallet.watch_wallet.description" = "Apenas saldo e atividade";
+"add_wallet.create" = "Criar carteira";
+"add_wallet.import" = "Importar carteira";
+
+"add_wallet.create.title" = "Nova carteira";
+"add_wallet.create.passkey" = "Passkey";
+"add_wallet.create.passkey.description" = "Frase protegida pelo iCloud";
+"add_wallet.create.standard" = "Padrão";
+"add_wallet.create.standard.description" = "Backup manual da frase de recuperação";
+
+"add_wallet.import.title" = "Importar carteira";
+"add_wallet.import.passkey" = "via Passkey";
+"add_wallet.import.passkey.description" = "Recuperação com dispositivo e iCloud";
+"add_wallet.import.recovery_phrase" = "da Frase de Recuperação";
+"add_wallet.import.recovery_phrase.description" = "Recuperação com uma sequência de palavras";
+"add_wallet.import.private_key" = "da Chave Privada";
+"add_wallet.import.private_key.description" = "Importação com uma chave privada";
+"add_wallet.import.backup" = "do Backup";
+"add_wallet.import.backup.description" = "Arquivo de backup no dispositivo ou na nuvem";
+"add_wallet.import.watch" = "Carteira somente leitura";
+"add_wallet.import.watch.description" = "Apenas saldo e atividade";
 
 // New Wallet
 
-"new_wallet.title" = "Nova carteira";
-"new_wallet.standard" = "Padrão";
-"new_wallet.standard.description" = "Backup manual da frase de recuperação";
-"new_wallet.passkey" = "Passkey";
-"new_wallet.passkey.description" = "Frase protegida pelo iCloud";
 "new_wallet.smart_account" = "Smart Account";
 "new_wallet.smart_account.description" = "Carteira com passkey e patrocínio de gas.";
 

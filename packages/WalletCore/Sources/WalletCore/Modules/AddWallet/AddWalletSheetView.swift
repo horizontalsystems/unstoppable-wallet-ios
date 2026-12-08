@@ -1,10 +1,10 @@
 import SwiftUI
 
-struct WelcomeWalletSheetView: View {
+struct AddWalletSheetView: View {
     let title: String
-    let groups: [[WelcomeViewModel.Option]]
+    let groups: [[AddWalletPresenter.Option]]
     @Binding var isPresented: Bool
-    let onSelect: (WelcomeViewModel.Option) -> Void
+    let onSelect: (AddWalletPresenter.Option) -> Void
 
     var body: some View {
         BottomSheetView(items: items)
@@ -34,7 +34,7 @@ struct WelcomeWalletSheetView: View {
         .custom(view: AnyView(Color.clear.frame(height: height)))
     }
 
-    private func rows(options: [WelcomeViewModel.Option]) -> [AnyView] {
+    private func rows(options: [AddWalletPresenter.Option]) -> [AnyView] {
         var views = [AnyView]()
 
         for (index, option) in options.enumerated() {
@@ -48,7 +48,7 @@ struct WelcomeWalletSheetView: View {
         return views
     }
 
-    private func row(option: WelcomeViewModel.Option) -> some View {
+    private func row(option: AddWalletPresenter.Option) -> some View {
         Cell(
             left: {
                 ThemeImage(option.icon, size: .iconSize32, colorStyle: .brand)

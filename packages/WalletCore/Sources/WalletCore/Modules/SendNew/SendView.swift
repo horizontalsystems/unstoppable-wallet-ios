@@ -137,7 +137,7 @@ public struct SendView: View {
             title: description == nil ? nil : userFacingError?.failureReason,
             subtitle: description ?? "send.confirmation.failed_to_fetch_data".localized
         ) {
-            ThemeButton(text: "button.copy_error".localized, mode: .transparent, size: .small) {
+            ThemeButton(text: "button.copy_error".localized, style: .secondary, mode: .transparent, size: .small) {
                 CopyHelper.copyAndNotify(value: error.smartDescription)
             }
         }

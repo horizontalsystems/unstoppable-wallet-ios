@@ -3,6 +3,7 @@ import SwiftUI
 struct WalletView: View {
     @ObservedObject var viewModel: WalletViewModel
     @StateObject var accountWarningViewModel = AccountWarningViewModel(ignoreType: .always)
+    @StateObject private var addWalletPresenter = AddWalletPresenter()
 
     @Binding var selectedWallet: Wallet?
 
@@ -15,34 +16,7 @@ struct WalletView: View {
                     listView(account: account)
                 }
             } else {
-                ThemeView {
-                    PlaceholderWrapperViewNew(layoutType: .middle) {
-                        VStack(spacing: .margin24) {
-                            ErrorMessage(icon: "wallet_add", subtitle: "balance.no_wallets".localized)
-
-                            VStack(spacing: .margin12) {
-                                ThemeButton(text: "add_wallet.new_wallet".localized) {
-                                    Coordinator.shared.present { isPresented in
-                                        ThemeNavigationStack {
-                                            NewWalletTypeView(isPresented: isPresented, showClose: true)
-                                        }
-                                    }
-                                }
-                                .accessibilityIdentifier(TestTags.onboardingNewWallet)
-
-                                ThemeButton(text: "add_wallet.existing_wallet".localized, style: .secondary) {
-                                    Coordinator.shared.present { isPresented in
-                                        ThemeNavigationStack {
-                                            RestoreTypeView(isPresented: isPresented, showClose: true)
-                                        }
-                                    }
-                                }
-                                .accessibilityIdentifier(TestTags.onboardingExistingWallet)
-                            }
-                        }
-                        .padding(.horizontal, .margin24)
-                    }
-                }
+                noWalletView
             }
         }
         .onAppear {
@@ -51,6 +25,43 @@ struct WalletView: View {
         .onDisappear {
             viewModel.onDisappear()
         }
+    }
+
+    private var noWalletView: some View {
+        ThemeView {
+            PlaceholderWrapperViewNew(layoutType: .middle) {
+                VStack(spacing: .margin24) {
+                    ErrorMessage(icon: "wallet_add", subtitle: "balance.no_wallets".localized)
+
+                    ListSection {
+                        noWalletCell(icon: "plus", title: "add_wallet.create".localized, identifier: TestTags.onboardingNewWallet) {
+                            addWalletPresenter.showCreateSheet()
+                        }
+
+                        noWalletCell(icon: "arrow_in", title: "add_wallet.import".localized, identifier: TestTags.onboardingExistingWallet) {
+                            addWalletPresenter.showImportSheet()
+                        }
+                    }
+                }
+                .padding(.horizontal, .margin16)
+            }
+        }
+    }
+
+    private func noWalletCell(icon: String, title: String, identifier: String, action: @escaping () -> Void) -> some View {
+        Cell(
+            left: {
+                ThemeImage(icon, size: .iconSize24)
+            },
+            middle: {
+                MultiText(title: title)
+            },
+            right: {
+                Image.disclosureIcon
+            },
+            action: action
+        )
+        .accessibilityIdentifier(identifier)
     }
 
     private func listView(account: Account) -> some View {

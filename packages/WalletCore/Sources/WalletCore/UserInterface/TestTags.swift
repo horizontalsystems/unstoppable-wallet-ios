@@ -10,6 +10,7 @@ public enum TestTags {
     static let onboardingNewWallet = "onboarding_new_wallet"
     static let onboardingExistingWallet = "onboarding_existing_wallet"
     static let onboardingWatchWallet = "onboarding_watch_wallet"
+    static let onboardingClose = "onboarding_close"
 
     static func termsCheck(_ index: Int) -> String {
         "terms_check_\(index)"

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ManageAccountsView: View {
     @StateObject private var viewModel = ManageAccountsViewModel()
+    @StateObject private var addWalletPresenter = AddWalletPresenter()
     var parentPresented: Binding<Bool>?
 
     var body: some View {
@@ -44,9 +45,15 @@ struct ManageAccountsView: View {
                     .accessibilityHidden(true)
                     .overlay {
                         Menu {
-                            ForEach(AddWalletOption.allCases, id: \.self) { option in
-                                menuButton(option: option)
+                            Button("add_wallet.create".localized) {
+                                addWalletPresenter.showCreateSheet()
                             }
+                            .accessibilityIdentifier(TestTags.accountAddNewWallet)
+
+                            Button("add_wallet.import".localized) {
+                                addWalletPresenter.showImportSheet()
+                            }
+                            .accessibilityIdentifier(TestTags.accountAddExistingWallet)
                         } label: {
                             Color.clear
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -68,14 +75,10 @@ struct ManageAccountsView: View {
                     }
                 }
             }
+            .onReceive(addWalletPresenter.completedPublisher) {
+                parentPresented?.wrappedValue = false
+            }
         }
-    }
-
-    private func menuButton(option: AddWalletOption) -> some View {
-        Button(option.label) {
-            option.perform(parentPresented: parentPresented)
-        }
-        .accessibilityIdentifier(option.accessibilityIdentifier)
     }
 
     private func itemView(item: ManageAccountsViewModel.Item, index: Int) -> some View {
@@ -126,42 +129,6 @@ struct ManageAccountsView: View {
             return ComponentText(text: "manage_accounts.backup_required".localized, colorStyle: .red)
         } else {
             return nil
-        }
-    }
-}
-
-extension ManageAccountsView {
-    enum AddWalletOption: CaseIterable {
-        case newWallet
-        case existingWallet
-
-        var label: String {
-            switch self {
-            case .newWallet: return "add_wallet.new_wallet".localized
-            case .existingWallet: return "add_wallet.existing_wallet".localized
-            }
-        }
-
-        var accessibilityIdentifier: String {
-            switch self {
-            case .newWallet: return TestTags.accountAddNewWallet
-            case .existingWallet: return TestTags.accountAddExistingWallet
-            }
-        }
-
-        func perform(parentPresented: Binding<Bool>?) {
-            Coordinator.shared.present { ownPresented in
-                ThemeNavigationStack {
-                    destination(isPresented: ownPresented, parentPresented: parentPresented)
-                }
-            }
-        }
-
-        @ViewBuilder private func destination(isPresented: Binding<Bool>, parentPresented: Binding<Bool>?) -> some View {
-            switch self {
-            case .newWallet: NewWalletTypeView(isPresented: isPresented, parentPresented: parentPresented, showClose: true)
-            case .existingWallet: RestoreTypeView(isPresented: isPresented, parentPresented: parentPresented, showClose: true)
-            }
         }
     }
 }

@@ -20,7 +20,7 @@ struct ContactBookView: View {
                     ThemeView(style: .list) {
                         PlaceholderViewNew(icon: "user", subtitle: "contacts.list.not_found".localized) {
                             if mode.isEdit {
-                                ThemeButton(text: "contacts.add_new_contact".localized) {
+                                ThemeButton(text: "contacts.add_new_contact".localized, style: .secondary, mode: .transparent, size: .small) {
                                     openNewContact()
                                 }
                             }

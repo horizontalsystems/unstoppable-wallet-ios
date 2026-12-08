@@ -171,20 +171,12 @@
 
 // Restore Type
 
-"restore_type.recovery.title" = "복구 문구에서";
-"restore_type.private_key.title" = "프라이빗 키에서";
-"restore_type.passkey.title" = "패스키에서";
 "restore_type.passkey_smart.title" = "패스키에서 복원 (스마트 계정)";
 "send.fee.transfer" = "전송 수수료";
 "send.fee.activation" = "활성화 수수료";
 "send.fee.includes_activation" = "첫 번째 전송 시 GasFree 지갑이 온체인에서 활성화됩니다.";
-"restore_type.backup.title" = "백업에서";
 
-"restore_type.recovery.description" = "일련의 단어로 복구";
-"restore_type.private_key.description" = "프라이빗 키로 가져오기";
-"restore_type.passkey.description" = "기기와 iCloud로 복구";
 "restore_type.passkey_smart.description" = "패스키를 사용하여 스마트 계정 지갑을 복원합니다.";
-"restore_type.backup.description" = "기기 또는 클라우드의 백업 파일";
 
 // Restore Cloud
 
@@ -1978,9 +1970,6 @@
 "intro.uncompromised" = "타협 없이";
 "intro.be_unstoppable" = "멈출 수 없는 존재가 되세요!";
 "intro.caption" = "원칙으로 지키는 프라이버시. 설계로 지키는 독립성";
-"intro.create_wallet" = "지갑 만들기";
-"intro.import_wallet" = "지갑 가져오기";
-"intro.create_wallet.title" = "지갑 만들기";
 "intro.agreement" = "계속하면 %@에 동의하게 됩니다.";
 "intro.agreement.terms_and_privacy_policy" = "이용약관 및 개인정보 처리방침";
 
@@ -2460,18 +2449,29 @@
 // Add Wallet
 
 "add_wallet.title" = "지갑 추가";
-"add_wallet.new_wallet" = "새 지갑";
-"add_wallet.existing_wallet" = "기존 지갑";
-"add_wallet.watch_wallet" = "조회 전용 지갑";
-"add_wallet.watch_wallet.description" = "잔액 및 활동만 조회";
+"add_wallet.create" = "지갑 만들기";
+"add_wallet.import" = "지갑 가져오기";
+
+"add_wallet.create.title" = "새 지갑";
+"add_wallet.create.passkey" = "패스키";
+"add_wallet.create.passkey.description" = "iCloud로 보호되는 복구 문구";
+"add_wallet.create.standard" = "표준";
+"add_wallet.create.standard.description" = "복구 문구 수동 백업";
+
+"add_wallet.import.title" = "지갑 가져오기";
+"add_wallet.import.passkey" = "패스키에서";
+"add_wallet.import.passkey.description" = "기기와 iCloud로 복구";
+"add_wallet.import.recovery_phrase" = "복구 문구에서";
+"add_wallet.import.recovery_phrase.description" = "일련의 단어로 복구";
+"add_wallet.import.private_key" = "프라이빗 키에서";
+"add_wallet.import.private_key.description" = "프라이빗 키로 가져오기";
+"add_wallet.import.backup" = "백업에서";
+"add_wallet.import.backup.description" = "기기 또는 클라우드의 백업 파일";
+"add_wallet.import.watch" = "조회 전용 지갑";
+"add_wallet.import.watch.description" = "잔액 및 활동만 조회";
 
 // New Wallet
 
-"new_wallet.title" = "새 지갑";
-"new_wallet.standard" = "표준";
-"new_wallet.standard.description" = "복구 문구 수동 백업";
-"new_wallet.passkey" = "패스키";
-"new_wallet.passkey.description" = "iCloud로 보호되는 복구 문구";
 "new_wallet.smart_account" = "스마트 계정";
 "new_wallet.smart_account.description" = "가스 스폰서십을 지원하는 패스키 기반 지갑.";
 

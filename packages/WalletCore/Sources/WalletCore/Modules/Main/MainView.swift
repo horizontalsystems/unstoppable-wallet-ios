@@ -174,7 +174,8 @@ struct MainView: View {
     }
 
     private var toolbarRole: ToolbarRole {
-        viewModel.selectedTab == .wallet ? .editor : .automatic
+        // `.editor` leading-aligns the account name; the no-wallet state keeps its title centred.
+        viewModel.selectedTab == .wallet && walletViewModel.account != nil ? .editor : .automatic
     }
 }
 

@@ -23,14 +23,14 @@ struct NearAccountPickerView: View {
                     list(rows: rows)
                 case .failed:
                     PlaceholderViewNew(icon: "warning_filled", subtitle: String(localized: "restore.near_account.search_failed", bundle: .module)) {
-                        VStack(spacing: .margin16) {
-                            ThemeButton(text: "button.retry".localized, mode: .transparent, size: .small) {
+                        VStack(spacing: .margin12) {
+                            ThemeButton(text: "button.retry".localized, style: .secondary, mode: .transparent, size: .small) {
                                 Task { await viewModel.load() }
                             }
-                            ThemeButton(text: "restore.near_account.enter_name", bundle: .module, mode: .transparent, size: .small) {
+                            ThemeButton(text: "restore.near_account.enter_name", bundle: .module, style: .secondary, mode: .transparent, size: .small) {
                                 nameEntryPresented = true
                             }
-                            ThemeButton(text: "restore.near_account.use_default", bundle: .module, mode: .transparent, size: .small) {
+                            ThemeButton(text: "restore.near_account.use_default", bundle: .module, style: .secondary, mode: .transparent, size: .small) {
                                 Task { await viewModel.useDefault() }
                             }
                         }

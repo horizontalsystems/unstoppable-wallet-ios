@@ -171,20 +171,12 @@
 
 // Restore Type
 
-"restore_type.recovery.title" = "from Recovery Phrase";
-"restore_type.private_key.title" = "from Private Key";
-"restore_type.passkey.title" = "from Passkey";
 "restore_type.passkey_smart.title" = "from Passkey (Smart Account)";
 "send.fee.transfer" = "Transfer Fee";
 "send.fee.activation" = "Activation Fee";
 "send.fee.includes_activation" = "First send activates the GasFree wallet on-chain.";
-"restore_type.backup.title" = "from Backup";
 
-"restore_type.recovery.description" = "Recovery with a word sequence";
-"restore_type.private_key.description" = "Import with a private key";
-"restore_type.passkey.description" = "Recovery with device and iCloud";
 "restore_type.passkey_smart.description" = "Restore a Smart Account wallet from your passkey.";
-"restore_type.backup.description" = "Backup file on device or in cloud";
 
 // Restore Cloud
 
@@ -1978,9 +1970,6 @@
 "intro.uncompromised" = "Uncompromised";
 "intro.be_unstoppable" = "Be Unstoppable!";
 "intro.caption" = "Private by principle. Independent by design";
-"intro.create_wallet" = "Create Wallet";
-"intro.import_wallet" = "Import Wallet";
-"intro.create_wallet.title" = "Create Wallet";
 "intro.agreement" = "By continuing, I agree to the %@.";
 "intro.agreement.terms_and_privacy_policy" = "Terms & Privacy Policy";
 
@@ -2460,18 +2449,29 @@
 // Add Wallet
 
 "add_wallet.title" = "Add Wallet";
-"add_wallet.new_wallet" = "New Wallet";
-"add_wallet.existing_wallet" = "Existing Wallet";
-"add_wallet.watch_wallet" = "View-Only Wallet";
-"add_wallet.watch_wallet.description" = "Balance and activity only";
+"add_wallet.create" = "Create Wallet";
+"add_wallet.import" = "Import Wallet";
+
+"add_wallet.create.title" = "New Wallet";
+"add_wallet.create.passkey" = "Passkey";
+"add_wallet.create.passkey.description" = "Phrase protected by iCloud";
+"add_wallet.create.standard" = "Standard";
+"add_wallet.create.standard.description" = "Manual recovery phrase backup";
+
+"add_wallet.import.title" = "Import Wallet";
+"add_wallet.import.passkey" = "from Passkey";
+"add_wallet.import.passkey.description" = "Recovery with device and iCloud";
+"add_wallet.import.recovery_phrase" = "from Recovery Phrase";
+"add_wallet.import.recovery_phrase.description" = "Recovery with a word sequence";
+"add_wallet.import.private_key" = "from Private Key";
+"add_wallet.import.private_key.description" = "Import with a private key";
+"add_wallet.import.backup" = "from Backup";
+"add_wallet.import.backup.description" = "Backup file on device or in cloud";
+"add_wallet.import.watch" = "View-Only Wallet";
+"add_wallet.import.watch.description" = "Balance and activity only";
 
 // New Wallet
 
-"new_wallet.title" = "New Wallet";
-"new_wallet.standard" = "Standard";
-"new_wallet.standard.description" = "Manual recovery phrase backup";
-"new_wallet.passkey" = "Passkey";
-"new_wallet.passkey.description" = "Phrase protected by iCloud";
 "new_wallet.smart_account" = "Smart Account";
 "new_wallet.smart_account.description" = "Passkey-backed wallet with gas sponsorship.";
 

@@ -52,7 +52,7 @@ struct CryptoPaySendTokenListView: View {
             .frame(maxHeight: .infinity)
         case let .failed(error):
             PlaceholderViewNew(icon: "warning_filled", subtitle: error.smartDescription) {
-                ThemeButton(text: "button.retry".localized, mode: .transparent, size: .small) {
+                ThemeButton(text: "button.retry".localized, style: .secondary, mode: .transparent, size: .small) {
                     Task { await viewModel.load() }
                 }
             }

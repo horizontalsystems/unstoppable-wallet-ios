@@ -4,6 +4,8 @@ struct ErrorMessage<Content: View>: View {
     let icon: String
     var title: String?
     var subtitle: String?
+    /// Buttons of a screen state are `ThemeButton`s with `style: .secondary, mode: .transparent, size: .small`;
+    /// several buttons go in a `VStack(spacing: .margin12)`.
     @ViewBuilder var additionalContent: Content
 
     var body: some View {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WelcomeScreenView: View {
-    @StateObject private var viewModel = WelcomeViewModel()
+    @StateObject private var addWalletPresenter = AddWalletPresenter()
     private let onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -24,9 +24,6 @@ struct WelcomeScreenView: View {
                     content
                 }
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(item: $viewModel.flow) { flow in
-                    flowView(flow: flow)
-                }
             }
 
             // Outside the navigation stack, so its full-screen centring does not follow the stack's settling safe area.
@@ -37,40 +34,8 @@ struct WelcomeScreenView: View {
         .task {
             await runTimeline()
         }
-        .onChange(of: viewModel.finishRequested) { _, requested in
-            if requested {
-                finish()
-            }
-        }
-    }
-
-    private var flowBinding: Binding<Bool> {
-        Binding(
-            get: { !viewModel.finishRequested },
-            set: { presented in
-                if !presented {
-                    viewModel.handleFlowFinished()
-                }
-            }
-        )
-    }
-
-    @ViewBuilder private func flowView(flow: WelcomeViewModel.Flow) -> some View {
-        switch flow {
-        case .createStandard:
-            CreateAccountView(walletType: .regular, isPresented: flowBinding)
-        case .createPasskey:
-            CreateAccountView(walletType: .passkey, isPresented: flowBinding)
-        case .restoreMnemonic:
-            RestoreMnemonicView(isParentPresented: flowBinding)
-        case .restorePrivateKey:
-            RestorePrivateKeyView(isParentPresented: flowBinding)
-        case let .restoreCoins(login):
-            RestoreCoinsView(accountName: login.accountName, accountType: login.accountType, isParentPresented: flowBinding)
-        case .restoreBackup:
-            RestoreBackupListView(isParentPresented: flowBinding, showClose: false)
-        case .watch:
-            WatchView(isPresented: flowBinding, showClose: false)
+        .onReceive(addWalletPresenter.completedPublisher) {
+            finish()
         }
     }
 
@@ -134,14 +99,14 @@ struct WelcomeScreenView: View {
     private var buttons: some View {
         VStack(spacing: 0) {
             VStack(spacing: .margin12) {
-                ThemeButton(text: "intro.create_wallet".localized) {
-                    viewModel.showCreateSheet()
+                ThemeButton(text: "add_wallet.create".localized) {
+                    addWalletPresenter.showCreateSheet()
                 }
                 .accessibilityIdentifier(TestTags.introCreateWallet)
                 .modifier(WelcomeReveal(isRevealed: step >= .tail, dy: Self.buttonRevealOffset, blur: 0, animated: !reduceMotion))
 
-                ThemeButton(text: "intro.import_wallet".localized, style: .secondary) {
-                    viewModel.showImportSheet()
+                ThemeButton(text: "add_wallet.import".localized, style: .secondary) {
+                    addWalletPresenter.showImportSheet()
                 }
                 .accessibilityIdentifier(TestTags.introAddExistingWallet)
                 .modifier(WelcomeReveal(isRevealed: step >= .secondButton, dy: Self.buttonRevealOffset, blur: 0, animated: !reduceMotion))
