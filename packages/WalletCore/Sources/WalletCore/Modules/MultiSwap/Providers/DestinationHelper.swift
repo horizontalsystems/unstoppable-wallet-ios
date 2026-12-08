@@ -21,29 +21,46 @@ public enum DestinationHelper {
     }
 
     /// The ZEC destination for a unified-rule route: the account's unified address built from `receivers`
-    /// when the wallet runs, else `temporary`, else the address the plugin derives from the account
-    /// (`nonExisting`, cached by the caller).
+    /// when the wallet runs, else `temporary` (if it is the active account's), else the address the plugin
+    /// derives from the account (`nonExisting`, cached by the caller).
     static func resolveDestinationUnified(token: Token, receivers: [ZcashReceiver], temporary: Destination? = nil) async throws -> Destination {
-        guard let capability = Core.shared.registry.swapCapability(for: token.blockchainType) else {
-            throw SwapError.noDestinationAddress
+        let capability = Core.shared.registry.swapCapability(for: token.blockchainType)
+
+        // a running wallet names its own address; without an active account `unifiedAddress` throws
+        if capability != nil, Core.shared.adapterManager.adapter(for: token) != nil {
+            let address = try await unifiedAddress(token: token, receivers: receivers)
+            return .init(address: address, type: .existing)
         }
 
-        guard let account = Core.shared.accountManager.activeAccount else {
-            if let temporary {
-                return temporary
-            }
-            throw SwapError.noActiveAccount
-        }
+        let account = Core.shared.accountManager.activeAccount
 
-        if let built = try await capability.swapAddress(token: token, account: account, receivers: receivers.map(\.rawValue), allowGenerated: temporary == nil) {
-            return .init(address: built.address, type: built.existing ? .existing : .nonExisting)
-        }
-
-        if let temporary {
+        if let temporary = usableTemporary(temporary, activeAccountId: account?.id) {
             return temporary
         }
 
-        throw SwapError.noDestinationAddress
+        guard let capability else {
+            throw SwapError.noDestinationAddress
+        }
+
+        guard let account else {
+            throw SwapError.noActiveAccount
+        }
+
+        guard let built = try await capability.swapAddress(token: token, account: account, receivers: receivers.map(\.rawValue), allowGenerated: true) else {
+            throw SwapError.noDestinationAddress
+        }
+
+        return .init(address: built.address, type: built.existing ? .existing : .nonExisting, accountId: built.existing ? nil : account.id)
+    }
+
+    /// `temporary` when it was generated for the active account: a destination cached for another account (an
+    /// account switch inside a quote's window) is never named.
+    static func usableTemporary(_ temporary: Destination?, activeAccountId: String?) -> Destination? {
+        guard let temporary, let activeAccountId, temporary.accountId == activeAccountId else {
+            return nil
+        }
+
+        return temporary
     }
 
     public static func resolveDestination(token: Token, temporary: Destination? = nil) async throws -> Destination {
@@ -66,7 +83,7 @@ public enum DestinationHelper {
         }
 
         // an EVM address is derived from the account even when a temporary one is given
-        if !token.blockchainType.isEvm, let temporary {
+        if !blockchainType.isEvm, let temporary = usableTemporary(temporary, activeAccountId: account.id) {
             return temporary
         }
 
@@ -97,13 +114,13 @@ public enum DestinationHelper {
                 address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
             }
 
-            return .init(address: address, type: .nonExisting)
+            return .init(address: address, type: .nonExisting, accountId: account.id)
         }
 
         if let capability = Core.shared.registry.swapCapability(for: blockchainType),
            let address = try await capability.swapDestinationAddress(token: token, account: account)
         {
-            return .init(address: address, type: .nonExisting)
+            return .init(address: address, type: .nonExisting, accountId: account.id)
         }
 
         let address: String
@@ -124,7 +141,7 @@ public enum DestinationHelper {
             throw SwapError.noDestinationAddress
         }
 
-        return .init(address: address, type: .nonExisting)
+        return .init(address: address, type: .nonExisting, accountId: account.id)
     }
 
     /// The addresses that fund a deposit: on a UTXO chain EVERY address holding a spendable
@@ -159,6 +176,14 @@ extension DestinationHelper {
     public struct Destination {
         public let address: String
         let type: ResolvedType
+        /// The account a generated (`nonExisting`) address was derived for; nil for an existing one.
+        let accountId: String?
+
+        init(address: String, type: ResolvedType, accountId: String? = nil) {
+            self.address = address
+            self.type = type
+            self.accountId = accountId
+        }
     }
 
     enum ResolvedType {

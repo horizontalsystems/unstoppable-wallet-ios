@@ -114,8 +114,11 @@ public final class USwapCommitRequestBuilder {
         let cacheKey = Core.shared.accountManager.activeAccount.map {
             DestinationCacheKey(accountId: $0.id, blockchainType: tokenOut.blockchainType, shielded: shielded)
         }
-        let temporary = cacheKey.flatMap { key in cacheLock.withLock { temporaryDestinationAddresses[key] } }
-            .map { DestinationHelper.Destination(address: $0, type: .nonExisting) }
+        // the cached address carries its account: `DestinationHelper` names it only while that account is active
+        let temporary = cacheKey.flatMap { key in
+            cacheLock.withLock { temporaryDestinationAddresses[key] }
+                .map { DestinationHelper.Destination(address: $0, type: .nonExisting, accountId: key.accountId) }
+        }
         let resolved = if shielded {
             try await DestinationHelper.resolveDestinationUnified(
                 token: tokenOut,
@@ -126,8 +129,10 @@ public final class USwapCommitRequestBuilder {
             try await DestinationHelper.resolveDestination(token: tokenOut, temporary: temporary)
         }
 
-        if resolved.type == .nonExisting, let cacheKey {
-            cacheLock.withLock { temporaryDestinationAddresses[cacheKey] = resolved.address }
+        // stored under the account the address was derived for, which may differ from the one read above
+        if resolved.type == .nonExisting, let accountId = resolved.accountId {
+            let key = DestinationCacheKey(accountId: accountId, blockchainType: tokenOut.blockchainType, shielded: shielded)
+            cacheLock.withLock { temporaryDestinationAddresses[key] = resolved.address }
         }
 
         return resolved.address
