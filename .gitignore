@@ -47,7 +47,9 @@ buildServer.json
 
 # Claude
 
-.claude
+/.claude/*
+!/.claude/agents/
+!/.claude/commands/
 /.codebase-memory/
 /.playwright-mcp/
 /.serena/
