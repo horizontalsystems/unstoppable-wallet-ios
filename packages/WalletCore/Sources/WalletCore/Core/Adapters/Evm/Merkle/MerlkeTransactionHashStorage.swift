@@ -38,19 +38,11 @@ extension MerkleTransactionHashStorage {
         }
     }
 
-    @discardableResult func delete(hash: MerkleTransactionHash) throws -> Bool {
+    /// Deletes `hashes` and returns the number of rows left, in one write
+    func remove(_ hashes: [MerkleTransactionHash]) throws -> Int {
         try dbPool.write { db in
-            try MerkleTransactionHash
-                .filter(MerkleTransactionHash.Columns.transactionHash == hash.transactionHash)
-                .deleteAll(db) > 0
-        }
-    }
-
-    @discardableResult func delete(hashes: [MerkleTransactionHash]) throws -> Int {
-        guard !hashes.isEmpty else { return 0 }
-        return try dbPool.write { db in
-            let keys = hashes.map(\.transactionHash)
-            return try MerkleTransactionHash.deleteAll(db, keys: keys)
+            try MerkleTransactionHash.deleteAll(db, keys: hashes.map(\.transactionHash))
+            return try MerkleTransactionHash.fetchCount(db)
         }
     }
 }

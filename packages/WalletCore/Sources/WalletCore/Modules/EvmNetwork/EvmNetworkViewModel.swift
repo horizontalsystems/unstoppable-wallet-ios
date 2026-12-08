@@ -12,7 +12,8 @@ class EvmNetworkViewModel: ObservableObject {
     @Published var customSources: [EvmSyncSource] = []
 
     let autoSelectAvailable: Bool
-    private let initialAutoSelectEnabled: Bool
+    /// The effective Auto-Select value the pending toggle is compared with to decide what Save changes
+    private var savedAutoSelectEnabled: Bool
 
     @Published var autoSelectEnabled: Bool {
         didSet {
@@ -41,7 +42,7 @@ class EvmNetworkViewModel: ObservableObject {
 
         autoSelectAvailable = evmSyncSourceManager.autoSelectSupported(blockchainType: blockchain.type)
         let autoSelectEnabled = evmSyncSourceManager.autoSelectEnabled(blockchainType: blockchain.type)
-        initialAutoSelectEnabled = autoSelectEnabled
+        savedAutoSelectEnabled = autoSelectEnabled
         self.autoSelectEnabled = autoSelectEnabled
 
         let currentSource = evmSyncSourceManager.syncSource(blockchainType: blockchain.type)
@@ -61,7 +62,7 @@ class EvmNetworkViewModel: ObservableObject {
     }
 
     private func syncSaveEnabled() {
-        saveEnabled = autoSelectEnabled != initialAutoSelectEnabled || (!autoSelectEnabled && selectedSource != currentSource)
+        saveEnabled = autoSelectEnabled != savedAutoSelectEnabled || (!autoSelectEnabled && selectedSource != currentSource)
     }
 }
 
@@ -79,17 +80,21 @@ extension EvmNetworkViewModel {
         evmSyncSourceManager.delete(syncSource: syncSource, blockchainType: blockchain.type)
         stat(page: .blockchainSettingsEvm, event: .deleteCustomEvmSource(chainUid: blockchain.uid))
 
+        // Without a stored flag, falling back from a deleted selected source to the first one turns Auto-Select on
+        savedAutoSelectEnabled = evmSyncSourceManager.autoSelectEnabled(blockchainType: blockchain.type)
+
         if selectedSource == syncSource {
             selectedSource = defaultSources[0]
         }
 
+        // Its didSet recomputes saveEnabled, after every other state above has its final value
         currentSource = evmSyncSourceManager.syncSource(blockchainType: blockchain.type)
     }
 
     func save() {
         evmSyncSourceManager.saveSelection(autoSelectEnabled: autoSelectEnabled, syncSource: selectedSource, blockchainType: blockchain.type)
 
-        if autoSelectEnabled != initialAutoSelectEnabled {
+        if autoSelectEnabled != savedAutoSelectEnabled {
             stat(page: .blockchainSettingsEvm, event: .toggleEvmAutoSelect(chainUid: blockchain.uid, enabled: autoSelectEnabled))
         }
 

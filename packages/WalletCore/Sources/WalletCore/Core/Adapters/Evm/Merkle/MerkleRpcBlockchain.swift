@@ -8,7 +8,7 @@ public class MerkleRpcBlockchain {
     private let syncer: IRpcSyncer
     private let manager: MerkleTransactionHashManager
     private let transactionBuilder: TransactionBuilder
-    private var logger: Logger?
+    private let logger: Logger?
 
     init(address: EvmKit.Address,
          manager: MerkleTransactionHashManager,
@@ -41,7 +41,13 @@ extension MerkleRpcBlockchain: INonceProvider {
         let encoded = transactionBuilder.encode(rawTransaction: rawTransaction, signature: signature)
 
         let txHash = try await syncer.fetch(rpc: MerkleSendRawTransactionJsonRpc(signedTransaction: encoded, sourceTag: sourceTag))
-        try manager.save(hash: MerkleTransactionHash(transactionHash: txHash))
+
+        // The transaction was sent, so a storage failure is only logged: it must not make the send look failed
+        do {
+            try manager.save(hash: MerkleTransactionHash(transactionHash: txHash))
+        } catch {
+            logger?.log(level: .error, message: "Can't save txHASH \(txHash.hs.hexString): \(error)")
+        }
 
         logger?.log(level: .debug, message: "Send with txHASH: \(txHash.hs.hexString)")
 

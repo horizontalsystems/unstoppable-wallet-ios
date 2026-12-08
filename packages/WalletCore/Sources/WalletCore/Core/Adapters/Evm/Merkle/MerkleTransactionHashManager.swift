@@ -1,4 +1,3 @@
-import EvmKit
 import Foundation
 import HsToolKit
 
@@ -6,22 +5,27 @@ class MerkleTransactionHashManager {
     private let storage: MerkleTransactionHashStorage
     private let logger: Logger?
 
+    /// Guards `_hasMerkleTransactions`. A write sets it only after it commits, and a negative value is cached only by a read
+    /// made under the lock, so a concurrent save is never hidden by a stale `false`.
+    private let lock = NSLock()
     private var _hasMerkleTransactions: Bool?
 
     func hasMerkleTransactions() -> Bool {
-        if let hasTxs = _hasMerkleTransactions {
-            return hasTxs
-        }
+        lock.withLock {
+            if let hasTxs = _hasMerkleTransactions {
+                return hasTxs
+            }
 
-        do {
-            let hashes = try storage.hashes()
-            let hasTxs = !hashes.isEmpty
-            _hasMerkleTransactions = hasTxs
+            do {
+                let hashes = try storage.hashes()
+                let hasTxs = !hashes.isEmpty
+                _hasMerkleTransactions = hasTxs
 
-            return hasTxs
-        } catch {
-            logger?.log(level: .debug, message: "Can't Parse hashes, returns false")
-            return false
+                return hasTxs
+            } catch {
+                logger?.log(level: .debug, message: "Can't Parse hashes, returns false")
+                return false
+            }
         }
     }
 
@@ -38,27 +42,23 @@ extension MerkleTransactionHashManager {
 
     func save(hash: MerkleTransactionHash) throws {
         try storage.save(hash: hash)
-        _hasMerkleTransactions = true
+        lock.withLock { _hasMerkleTransactions = true }
     }
 
-    func handle(transactions: [Transaction], removeUnused: [MerkleTransactionHash]) {
+    /// Deletes the hash rows a sync pass is done with
+    func handle(toRemove: [MerkleTransactionHash]) {
+        guard !toRemove.isEmpty else {
+            return
+        }
+
         do {
-            let hashes = try storage.hashes()
+            let remainingCount = try storage.remove(toRemove)
 
-            var toRemove: [MerkleTransactionHash] = transactions.compactMap { tx in
-                tx.blockNumber != nil || tx.isFailed ? MerkleTransactionHash(transactionHash: tx.hash) : nil
-            }
-
-            toRemove.append(contentsOf: removeUnused)
-
-            if !toRemove.isEmpty {
-                let deletedCount = try storage.delete(hashes: toRemove)
-                logger?.log(level: .debug, message: "Delete txHashes: \(deletedCount)")
-
-                _hasMerkleTransactions = deletedCount < hashes.count // when we delete all hashes, set flag to false
-            }
+            logger?.log(level: .debug, message: "Hashes left: \(remainingCount)")
+            // A save may have committed after the count was taken, so an empty result is not cached: the next check re-reads
+            lock.withLock { _hasMerkleTransactions = remainingCount > 0 ? true : nil }
         } catch {
-            logger?.log(level: .debug, message: "Can't Parse hashes, do nothing")
+            logger?.log(level: .error, message: "Can't remove hashes, do nothing: \(error)")
         }
     }
 }

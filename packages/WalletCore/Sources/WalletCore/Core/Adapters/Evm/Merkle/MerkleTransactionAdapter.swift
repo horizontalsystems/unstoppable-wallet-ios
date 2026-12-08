@@ -53,7 +53,8 @@ class MerkleTransactionAdapter {
                 address: address,
                 manager: merkleTransactionHashManager,
                 syncer: rpcSyncer,
-                transactionBuilder: transactionBuilder
+                transactionBuilder: transactionBuilder,
+                logger: logger
             )
 
             syncer = MerkleTransactionSyncer(

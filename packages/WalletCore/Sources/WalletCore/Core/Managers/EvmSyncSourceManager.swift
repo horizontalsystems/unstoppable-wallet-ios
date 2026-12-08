@@ -398,7 +398,8 @@ extension EvmSyncSourceManager {
     /// Spellings of one URL count once (`RpcNode.normalizedKey`); the first wins, so a predefined node keeps its credentials.
     func autoSelectNodes(blockchainType: BlockchainType) -> [RpcNode] {
         let predefinedNodes = defaultSyncSources(blockchainType: blockchainType).flatMap { $0.rpcNodes(isUserAdded: false) }
-        let customNodes = customSyncSources(blockchainType: blockchainType).flatMap { $0.rpcNodes(isUserAdded: true) }
+        // Custom sources are not stored per network, so with testnet on a user's mainnet node must not join the testnet pool
+        let customNodes = testNetManager.testNetEnabled ? [] : customSyncSources(blockchainType: blockchainType).flatMap { $0.rpcNodes(isUserAdded: true) }
 
         return Self.uniqueNodes(predefinedNodes + customNodes)
     }
@@ -438,11 +439,6 @@ extension EvmSyncSourceManager {
 
     func saveSelection(autoSelectEnabled: Bool, syncSource: EvmSyncSource, blockchainType: BlockchainType) {
         blockchainSettingsStorage.save(endpointAutoSelectEnabled: autoSelectEnabled, blockchainType: blockchainType)
-        blockchainSettingsStorage.save(evmSyncSourceUrl: syncSource.rpcSource.url.absoluteString, blockchainType: blockchainType)
-        syncSourceRelay.accept(blockchainType)
-    }
-
-    func saveCurrent(syncSource: EvmSyncSource, blockchainType: BlockchainType) {
         blockchainSettingsStorage.save(evmSyncSourceUrl: syncSource.rpcSource.url.absoluteString, blockchainType: blockchainType)
         syncSourceRelay.accept(blockchainType)
     }
@@ -536,6 +532,9 @@ extension EvmSyncSourceManager {
 extension EvmSyncSourceManager {
     func restore(selected: [SelectedSource], custom: [EvmSyncSourceRecord], autoSelect: [AutoSelect]? = nil) {
         var blockchainTypes = Set<BlockchainType>()
+        // Chains whose live kit must be rebuilt, each notified once after all writes
+        var changedSyncSourceTypes = Set<BlockchainType>()
+
         for source in custom {
             blockchainTypes.insert(BlockchainType(uid: source.blockchainTypeUid))
             try? evmSyncSourceStorage.save(record: source)
@@ -546,7 +545,8 @@ extension EvmSyncSourceManager {
             if let syncSource = allSyncSources(blockchainType: blockchainType)
                 .first(where: { $0.rpcSource.url.absoluteString == source.url })
             {
-                saveCurrent(syncSource: syncSource, blockchainType: blockchainType)
+                blockchainSettingsStorage.save(evmSyncSourceUrl: syncSource.rpcSource.url.absoluteString, blockchainType: blockchainType)
+                changedSyncSourceTypes.insert(blockchainType)
             }
         }
 
@@ -560,6 +560,15 @@ extension EvmSyncSourceManager {
             }
 
             blockchainSettingsStorage.save(endpointAutoSelectEnabled: setting.enabled, blockchainType: blockchainType)
+            changedSyncSourceTypes.insert(blockchainType)
+        }
+
+        // In Auto-Select mode the live kit holds the pool without the restored custom nodes
+        for blockchainType in blockchainTypes where EvmBlockchainManager.blockchainTypes.contains(blockchainType) && autoSelectEnabled(blockchainType: blockchainType) {
+            changedSyncSourceTypes.insert(blockchainType)
+        }
+
+        for blockchainType in changedSyncSourceTypes {
             syncSourceRelay.accept(blockchainType)
         }
 

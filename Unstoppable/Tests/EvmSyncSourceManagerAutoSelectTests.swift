@@ -2,6 +2,7 @@ import EvmKit
 import Foundation
 import GRDB
 import MarketKit
+import RxSwift
 import Testing
 @testable import WalletCore
 
@@ -20,6 +21,7 @@ private final class EphemeralUserDefaultsStorage: UserDefaultsStorage {
 
 private struct EvmSyncSourceTestEnvironment {
     let manager: EvmSyncSourceManager
+    let testNetManager: TestNetManager
     let settingsStorage: BlockchainSettingsStorage
     let syncSourceStorage: EvmSyncSourceStorage
 
@@ -47,8 +49,9 @@ private struct EvmSyncSourceTestEnvironment {
 
         syncSourceStorage = EvmSyncSourceStorage(dbPool: pool)
         settingsStorage = try BlockchainSettingsStorage(storage: BlockchainSettingRecordStorage(dbPool: pool))
+        testNetManager = TestNetManager(userDefaultsStorage: EphemeralUserDefaultsStorage())
         manager = EvmSyncSourceManager(
-            testNetManager: TestNetManager(userDefaultsStorage: EphemeralUserDefaultsStorage()),
+            testNetManager: testNetManager,
             blockchainSettingsStorage: settingsStorage,
             evmSyncSourceStorage: syncSourceStorage
         )
@@ -206,6 +209,40 @@ struct EvmSyncSourceManagerAutoSelectTests {
         let keyedNodes = nodes.filter { $0.headers[HsApiKey.headerName] != nil }
         let keyedSourceUrls = defaults.filter { !(Self.headers(of: $0).isEmpty) }.flatMap { $0.rpcNodes(isUserAdded: false) }.map(\.url)
         #expect(keyedNodes.map(\.url) == keyedSourceUrls)
+    }
+
+    @Test func poolHasNoCustomNodesOnTestnet() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+        try env.addCustom(url: "https://custom-one.example/rpc")
+        env.testNetManager.set(testNetEnabled: true)
+
+        let predefinedUrls = env.manager.defaultSyncSources(blockchainType: ethereum).flatMap { $0.rpcNodes(isUserAdded: false) }.map(\.url.absoluteString)
+        let poolUrls = env.manager.autoSelectNodes(blockchainType: ethereum).map(\.url.absoluteString)
+
+        #expect(poolUrls == predefinedUrls)
+        #expect(env.manager.allSyncSources(blockchainType: ethereum).contains { $0.rpcSource.url.absoluteString == "https://custom-one.example/rpc" })
+    }
+
+    // MARK: Restore
+
+    @Test func restoredCustomSourceRebuildsAutoSelectKitOnce() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+        let firstUrl = env.manager.defaultSyncSources(blockchainType: ethereum)[0].rpcSource.url.absoluteString
+        let disposeBag = DisposeBag()
+        var notified = [BlockchainType]()
+        env.manager.syncSourceObservable.subscribe(onNext: { notified.append($0) }).disposed(by: disposeBag)
+
+        env.manager.restore(
+            selected: [EvmSyncSourceManager.SelectedSource(blockchainTypeUid: ethereum.uid, url: firstUrl)],
+            custom: [
+                EvmSyncSourceRecord(blockchainTypeUid: ethereum.uid, url: "https://custom-one.example/rpc", auth: nil),
+                EvmSyncSourceRecord(blockchainTypeUid: BlockchainType.polygon.uid, url: "https://custom-two.example/rpc", auth: nil),
+            ],
+            autoSelect: [EvmSyncSourceManager.AutoSelect(blockchainTypeUid: ethereum.uid, enabled: true)]
+        )
+
+        #expect(notified.filter { $0 == ethereum }.count == 1)
+        #expect(notified.filter { $0 == .polygon }.count == 1)
     }
 
     // MARK: Kit and HTTP sources
