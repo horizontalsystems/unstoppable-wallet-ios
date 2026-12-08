@@ -6,17 +6,17 @@ public final class BlockchainRegistry {
     /// Every described blockchain: registry order, then each plugin's descriptor order.
     public let supportedTypes: [BlockchainType]
 
-    let adapterCapabilities: [AdapterCapability]
-    let lifecycleCapabilities: [LifecycleCapability]
-    let networkSettingsCapabilities: [NetworkSettingsCapability]
-    let swapCapabilities: [SwapCapability]
-    let tokenCapabilities: [TokenCapability]
-    let accountCapabilities: [AccountCapability]
-    let addressCapabilities: [AddressCapability]
-    let walletConnectCapabilities: [WalletConnectCapability]
-    let paymentCapabilities: [PaymentCapability]
-    let settingsBackupCapabilities: [SettingsBackupCapability]
-    let sendCapabilities: [SendCapability]
+    public let adapterCapabilities: [AdapterCapability]
+    public let lifecycleCapabilities: [LifecycleCapability]
+    public let networkSettingsCapabilities: [NetworkSettingsCapability]
+    public let swapCapabilities: [SwapCapability]
+    public let tokenCapabilities: [TokenCapability]
+    public let accountCapabilities: [AccountCapability]
+    public let addressCapabilities: [AddressCapability]
+    public let walletConnectCapabilities: [WalletConnectCapability]
+    public let paymentCapabilities: [PaymentCapability]
+    public let settingsBackupCapabilities: [SettingsBackupCapability]
+    public let sendCapabilities: [SendCapability]
 
     private let descriptorsByType: [BlockchainType: BlockchainDescriptor]
     private let pluginsByType: [BlockchainType: BlockchainPlugin]
@@ -80,35 +80,35 @@ public final class BlockchainRegistry {
         return nil
     }
 
-    func adapterCapability(for type: BlockchainType) -> AdapterCapability? {
+    public func adapterCapability(for type: BlockchainType) -> AdapterCapability? {
         pluginsByType[type] as? AdapterCapability
     }
 
-    func swapCapability(for type: BlockchainType) -> SwapCapability? {
+    public func swapCapability(for type: BlockchainType) -> SwapCapability? {
         pluginsByType[type] as? SwapCapability
     }
 
-    func addressCapability(for type: BlockchainType) -> AddressCapability? {
+    public func addressCapability(for type: BlockchainType) -> AddressCapability? {
         pluginsByType[type] as? AddressCapability
     }
 
-    func accountCapability(for type: BlockchainType) -> AccountCapability? {
+    public func accountCapability(for type: BlockchainType) -> AccountCapability? {
         pluginsByType[type] as? AccountCapability
     }
 
-    func restoreSettingsCapability(for type: BlockchainType) -> RestoreSettingsCapability? {
+    public func restoreSettingsCapability(for type: BlockchainType) -> RestoreSettingsCapability? {
         pluginsByType[type] as? RestoreSettingsCapability
     }
 
-    func networkSettingsCapability(for type: BlockchainType) -> NetworkSettingsCapability? {
+    public func networkSettingsCapability(for type: BlockchainType) -> NetworkSettingsCapability? {
         pluginsByType[type] as? NetworkSettingsCapability
     }
 
-    func receiveCapability(for type: BlockchainType) -> ReceiveCapability? {
+    public func receiveCapability(for type: BlockchainType) -> ReceiveCapability? {
         pluginsByType[type] as? ReceiveCapability
     }
 
-    func tokenPageCapability(for type: BlockchainType) -> TokenPageCapability? {
+    public func tokenPageCapability(for type: BlockchainType) -> TokenPageCapability? {
         pluginsByType[type] as? TokenPageCapability
     }
 
