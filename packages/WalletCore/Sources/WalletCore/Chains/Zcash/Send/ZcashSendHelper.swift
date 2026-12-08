@@ -8,7 +8,7 @@ class ZcashSendHelper {
         case .rustProposalInsufficientFunds:
             return BitcoinCoreErrors.SendValueErrors.notEnough
         case .rustProposalScanRequired:
-            return AppError.zcash(reason: .syncRequired)
+            return ZcashAppError(reason: .syncRequired)
         default:
             return error
         }

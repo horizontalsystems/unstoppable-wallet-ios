@@ -76,7 +76,7 @@ struct ZcashMigrationTests {
         var notEnough = false
         do {
             _ = try await migrator.performMigration()
-        } catch AppError.ZcashError.notEnough {
+        } catch ZcashWalletError.notEnough {
             notEnough = true
         }
 
@@ -172,7 +172,7 @@ private final class MockMigrationEngine: IZcashMigrationEngine {
 
     func migrate() async throws -> String? {
         guard orchardSpendable > Self.fee else {
-            throw AppError.ZcashError.notEnough
+            throw ZcashWalletError.notEnough
         }
         let txId = (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").lowercased()
         executedTxIds.append(txId)

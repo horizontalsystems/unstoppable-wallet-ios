@@ -4,7 +4,6 @@ import EvmKit
 import Foundation
 import MarketKit
 import TronKit
-import ZODLSwiftWalletSDK
 
 /// returned by the SwapFinalQuote base class; no broadcaster accepts it
 struct UnsupportedExecutable: ISwapExecutable {}
@@ -82,9 +81,4 @@ public struct TronTransferIntent {
 public struct UtxoExecutable: ISwapExecutable {
     public let token: Token
     public let sendParameters: SendParameters?
-}
-
-public struct ZcashExecutable: ISwapExecutable {
-    public let token: Token
-    public let proposal: Proposal?
 }

@@ -2,14 +2,8 @@ import Combine
 import Foundation
 import MarketKit
 import RxSwift
-import ZODLSwiftWalletSDK
 
 public class AdapterManager {
-    private enum ZcashEndpointValidationError: Error {
-        case noActiveAdapter
-        case unavailable
-    }
-
     private let disposeBag = DisposeBag()
 
     private let adapterFactory: AdapterFactory
@@ -18,6 +12,9 @@ public class AdapterManager {
     private let tronKitManager: TronKitManager
     private let registry: BlockchainRegistry
     private let zcashNodeManager: ZcashNodeManager
+    private lazy var zcashEndpointSwitcher = ZcashEndpointSwitcher(nodeManager: zcashNodeManager) { [weak self] in
+        self?.zcashAdapters ?? []
+    }
 
     private let adapterDataReadySubject = PassthroughSubject<AdapterData, Never>()
     private var cancellables = Set<AnyCancellable>()
@@ -50,12 +47,7 @@ public class AdapterManager {
             }
         }
         subscribe(disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] in self?.handleUpdatedRestoreMode(blockchainType: $0) }
-        zcashNodeManager.nodeUpdatedPublisher
-            .receive(on: DispatchQueue.global(qos: .userInitiated))
-            .sink { [weak self] in
-                self?.handleZcashEndpointChange(blockchainType: $0)
-            }
-            .store(in: &cancellables)
+        _ = zcashEndpointSwitcher
         subscribe(disposeBag, tronKitManager.tronKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: .tron) }
         for capability in registry.adapterCapabilities {
             capability.adaptersInvalidated
@@ -118,49 +110,6 @@ public class AdapterManager {
         refreshAdapters(wallets: wallets.filter {
             $0.token.blockchain.type == blockchainType && $0.account.origin == .restored
         })
-    }
-
-    /// Zcash changes the lightwalletd endpoint in place (synchronizer.restartSync), not by recreating the
-    /// adapter over the same local DB (which would report synced from cache). switchTo validates the
-    /// server and throws on failure; on failure we revert the stored selection to the endpoint actually
-    /// applied so the UI stays in sync with reality.
-    private func handleZcashEndpointChange(blockchainType: BlockchainType) {
-        guard blockchainType == .zcash else { return }
-
-        let endpoint = ZcashAdapter.endpoint(url: zcashNodeManager.node(blockchainType: .zcash).url)
-
-        let adapters = queue.sync {
-            _adapterData.adapterMap.compactMap { wallet, adapter in
-                wallet.token.blockchainType == .zcash ? adapter as? ZcashAdapter : nil
-            }
-        }
-
-        guard !adapters.isEmpty else { return }
-
-        let requestedURL = zcashNodeManager.node(blockchainType: .zcash).url
-
-        Task { [weak self] in
-            for adapter in adapters {
-                do {
-                    try await adapter.switchEndpoint(endpoint)
-                } catch {
-                    self?.revertZcashSelection(to: adapter, failedURL: requestedURL)
-                }
-            }
-        }
-    }
-
-    private func revertZcashSelection(to adapter: ZcashAdapter, failedURL: URL) {
-        // revert only while the failed target is still the persisted choice —
-        // a newer user selection must not be clobbered by an older failure
-        guard zcashNodeManager.node(blockchainType: .zcash).url == failedURL,
-              let appliedURL = adapter.currentEndpointURL,
-              let node = zcashNodeManager.allNodes(blockchainType: .zcash).first(where: { $0.url == appliedURL })
-        else {
-            return
-        }
-
-        zcashNodeManager.setCurrent(node: node, blockchainType: .zcash)
     }
 
     private func refreshAdapters(wallets: [Wallet]) {
@@ -239,29 +188,16 @@ public extension AdapterManager {
         }
     }
 
-    private var zcashAdapter: ZcashAdapter? {
+    private var zcashAdapters: [ZcashAdapter] {
         queue.sync {
-            _adapterData.adapterMap.first { wallet, _ in wallet.token.blockchainType == .zcash }?.value as? ZcashAdapter
+            _adapterData.adapterMap.compactMap { wallet, adapter in
+                wallet.token.blockchainType == .zcash ? adapter as? ZcashAdapter : nil
+            }
         }
     }
 
     internal func validateZcashEndpoint(_ url: URL) async throws {
-        let endpoint = ZcashAdapter.endpoint(url: url)
-        let adapter = zcashAdapter
-
-        guard let adapter else {
-            // no live wallet: nothing to switch — validate reachability with the standalone
-            // probe instead; the selection is persisted and the next adapter starts on it
-            guard await !SDKSynchronizer.pingEndpoints([endpoint]).isEmpty else {
-                throw ZcashEndpointValidationError.unavailable
-            }
-            return
-        }
-
-        // a live send no longer refuses the switch: ZcashOperationGuard queues it behind the broadcast
-        guard await adapter.isEndpointAvailable(endpoint) else {
-            throw ZcashEndpointValidationError.unavailable
-        }
+        try await zcashEndpointSwitcher.validateEndpoint(url)
     }
 
     internal func refresh() {

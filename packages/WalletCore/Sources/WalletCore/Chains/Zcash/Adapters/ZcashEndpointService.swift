@@ -88,7 +88,7 @@ class ZcashEndpointService {
             }
         } catch is ZcashOperationGuard.Failure {
             // a send held the guard for the whole timeout — "try again later"
-            throw AppError.zcash(reason: .sendInProgress)
+            throw ZcashAppError(reason: .sendInProgress)
         }
     }
 }

@@ -197,7 +197,7 @@ class ZcashAdapter {
 
     func getSingleUseTransparentAddress() async throws -> SingleUseTransparentAddress? {
         guard let account = try await synchronizer.listAccounts().first else {
-            throw AppError.ZcashError.noReceiveAddress
+            throw ZcashWalletError.noReceiveAddress
         }
 
         return try await synchronizer.getSingleUseTransparentAddress(accountUUID: account.id)
@@ -210,7 +210,7 @@ class ZcashAdapter {
     /// A unified address with exactly these receivers (the SDK stores a fresh diversified address on every call).
     func getCustomUnifiedAddress(receivers: Set<ReceiverType>) async throws -> UnifiedAddress? {
         guard let account = try await synchronizer.listAccounts().first else {
-            throw AppError.ZcashError.noReceiveAddress
+            throw ZcashWalletError.noReceiveAddress
         }
 
         return try await synchronizer.getCustomUnifiedAddress(accountUUID: account.id, receivers: receivers)
@@ -258,7 +258,7 @@ extension ZcashAdapter {
         guard let unifiedSpendingKey = try? tool.deriveUnifiedSpendingKey(seed: seedData, accountIndex: .zero),
               let _ = try? tool.deriveUnifiedFullViewingKey(from: unifiedSpendingKey)
         else {
-            throw AppError.ZcashError.cantCreateKeys
+            throw ZcashWalletError.cantCreateKeys
         }
 
         // A throwaway wallet: its databases are only needed for the address reads. The synchronizer is stopped,
@@ -285,7 +285,7 @@ extension ZcashAdapter {
             let prepareResult = try await synchronizer.prepare(with: seed, walletBirthday: nil, name: "", keySource: nil)
             switch prepareResult {
             case .seedRequired, .seedNotRelevant:
-                throw AppError.ZcashError.seedRequired
+                throw ZcashWalletError.seedRequired
             case .success:
                 break
             }
@@ -294,7 +294,7 @@ extension ZcashAdapter {
                   let uAddress = try? await synchronizer.getUnifiedAddress(accountUUID: account.id),
                   let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id)
             else {
-                throw AppError.ZcashError.noReceiveAddress
+                throw ZcashWalletError.noReceiveAddress
             }
 
             result = .success((uAddress, tAddress))
@@ -674,7 +674,7 @@ extension ZcashAdapter {
 
     func validate(address: String, checkSendToSelf: Bool = true) throws -> AddressType {
         if checkSendToSelf, uAddress?.stringEncoded.lowercased() == address.lowercased() || tAddress?.stringEncoded == address.lowercased() {
-            throw AppError.zcash(reason: .sendToSelf)
+            throw ZcashAppError(reason: .sendToSelf)
         }
 
         do {

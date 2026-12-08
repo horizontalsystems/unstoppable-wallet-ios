@@ -35,7 +35,7 @@ final class ZcashMigrationEngine: IZcashMigrationEngine {
         let immediate = try await synchronizer.proposeImmediateMigration(accountUUID: accountUUID)
         let created = try await synchronizer.broadcaster.createProposedTransactions(proposal: immediate.proposal, spendingKey: spendingKey)
         guard let endpoint = endpointService?.currentEndpoint else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let outcomes: [(txId: Data, outcome: TransactionSubmissionOutcome)]

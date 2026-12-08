@@ -44,7 +44,7 @@ extension ShieldSendHandler: ISendHandler {
         var transactionError: Error?
         let fee = proposal.totalFeeRequired().decimalValue.decimalValue
         if ZcashAdapter.minimalThreshold >= adapter.zCashBalanceData.transparent {
-            transactionError = AppError.zcash(reason: .notEnough)
+            transactionError = ZcashAppError(reason: .notEnough)
         }
 
         return SendData(
@@ -163,16 +163,12 @@ extension ShieldSendHandler {
             let title: String
             let text: String
 
-            if let error = transactionError as? AppError {
-                switch error {
-                case .zcash:
-                    title = error.localizedDescription
-                    text = "fee_settings.errors.insufficient_balance.info".localized(feeToken.coin.code)
-
-                default:
-                    title = "Send Info error"
-                    text = "Send Info error description"
-                }
+            if let error = transactionError as? ZcashAppError {
+                title = error.localizedDescription
+                text = "fee_settings.errors.insufficient_balance.info".localized(feeToken.coin.code)
+            } else if transactionError is AppError {
+                title = "Send Info error"
+                text = "Send Info error description"
             } else {
                 title = "alert.error".localized
                 text = transactionError.convertedError.smartDescription

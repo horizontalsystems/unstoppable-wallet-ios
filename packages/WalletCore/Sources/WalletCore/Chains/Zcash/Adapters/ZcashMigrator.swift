@@ -105,7 +105,7 @@ class ZcashMigrator {
     /// `performMigration` re-proposes before broadcasting.
     func migrationProposal() async throws -> (amount: Decimal, fee: Decimal) {
         guard let engine else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let quote: (amount: Zatoshi, fee: Zatoshi)
@@ -115,7 +115,7 @@ class ZcashMigrator {
             throw ZcashSendHelper.converted(error)
         }
         guard quote.amount > .zero else {
-            throw AppError.ZcashError.notEnough
+            throw ZcashWalletError.notEnough
         }
         return (amount: quote.amount.decimalValue.decimalValue, fee: quote.fee.decimalValue.decimalValue)
     }
@@ -124,7 +124,7 @@ class ZcashMigrator {
     /// send critical section); no stop-sync, no privacy buffer. Returns the broadcast txid.
     func performMigration() async throws -> String? {
         guard let engine else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let txId: String?

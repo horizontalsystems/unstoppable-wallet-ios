@@ -254,13 +254,13 @@ class ZcashSyncService {
                     switch keys {
                     case let .seed(seed):
                         guard let derived = ZcashAccountKeys.accountZeroKeys(seed: seed, networkType: networkType) else {
-                            throw AppError.ZcashError.cantCreateKeys
+                            throw ZcashWalletError.cantCreateKeys
                         }
 
                         (seedData, unifiedSpendingKey, unifiedViewingKey) = (seed, derived.spending, derived.viewing)
                     case let .viewingKey(ufvk):
                         guard let viewingKey = try? UnifiedFullViewingKey(encoding: ufvk, network: networkType) else {
-                            throw AppError.ZcashError.cantCreateKeys
+                            throw ZcashWalletError.cantCreateKeys
                         }
 
                         (seedData, unifiedSpendingKey, unifiedViewingKey) = (nil, nil, viewingKey)
@@ -276,7 +276,7 @@ class ZcashSyncService {
                     let result = try await synchronizer.prepare(with: seedData, walletBirthday: sdkBirthday, name: "", keySource: nil)
                     switch result {
                     case .seedRequired, .seedNotRelevant:
-                        throw AppError.ZcashError.seedRequired
+                        throw ZcashWalletError.seedRequired
                     case .success:
                         break
                     }
@@ -298,18 +298,18 @@ class ZcashSyncService {
                     }
 
                     guard let account else {
-                        throw AppError.ZcashError.noReceiveAddress
+                        throw ZcashWalletError.noReceiveAddress
                     }
 
                     self?.logger?.log(level: .debug, message: "Successful prepared!")
                     guard let uAddress = try? await synchronizer.getUnifiedAddress(accountUUID: account.id) else {
-                        throw AppError.ZcashError.noReceiveAddress
+                        throw ZcashWalletError.noReceiveAddress
                     }
 
                     // a viewing key may leave out the transparent component, and then has no transparent address
                     let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id)
                     if tAddress == nil, keys.canSpend {
-                        throw AppError.ZcashError.noReceiveAddress
+                        throw ZcashWalletError.noReceiveAddress
                     }
 
                     queue.async { [weak self] in
@@ -668,7 +668,7 @@ extension ZcashSyncService {
 
     private func setStallTerminal() {
         stallState = .terminal
-        state = .notSynced(error: AppError.zcash(reason: .syncStalled))
+        state = .notSynced(error: ZcashAppError(reason: .syncStalled))
     }
 
     /// false when a rebuild is already in flight: the caller falls back to a plain start
@@ -694,7 +694,7 @@ extension ZcashSyncService {
                 queue.async { [weak self] in
                     guard let self, lifecycleGeneration == generation else { return }
                     // a guard held by a send for the whole wait is not a failed rebuild
-                    if case .zcash(reason: .sendInProgress)? = error as? AppError {
+                    if (error as? ZcashAppError)?.reason == .sendInProgress {
                         stallState = .none
                     } else {
                         setStallTerminal()
@@ -779,7 +779,7 @@ extension ZcashSyncService {
         switch snapshot.syncStatus {
         case .syncing, .error:
             if stallTerminal {
-                state = .notSynced(error: AppError.zcash(reason: .syncStalled))
+                state = .notSynced(error: ZcashAppError(reason: .syncStalled))
             }
         default:
             break

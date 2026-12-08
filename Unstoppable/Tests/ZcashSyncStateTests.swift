@@ -46,7 +46,7 @@ struct ZcashSyncStateTests {
 
     @Test func errorWhenStallTerminalKeepsStalledError() {
         let mapped = ZcashSyncService.mapState(snap(.error(AppError.unknownError)), started: true, birthday: 100, lastBlockHeight: 1000, stallTerminal: true)
-        guard case let .notSynced(error) = mapped.state, case AppError.zcash(reason: .syncStalled) = error else {
+        guard case let .notSynced(error) = mapped.state, (error as? ZcashAppError)?.reason == .syncStalled else {
             Issue.record("expected syncStalled")
             return
         }
@@ -54,7 +54,7 @@ struct ZcashSyncStateTests {
 
     @Test func syncingWithoutProgressWhenStallTerminalKeepsStalledError() {
         let mapped = ZcashSyncService.mapState(snap(.syncing(0.5, false)), started: true, birthday: 100, lastBlockHeight: 1000, stallTerminal: true)
-        guard case let .notSynced(error) = mapped.state, case AppError.zcash(reason: .syncStalled) = error else {
+        guard case let .notSynced(error) = mapped.state, (error as? ZcashAppError)?.reason == .syncStalled else {
             Issue.record("expected syncStalled")
             return
         }

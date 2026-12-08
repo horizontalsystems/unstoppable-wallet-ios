@@ -48,7 +48,7 @@ class ZcashSendService {
         zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee
     ) async throws -> Proposal {
         guard let accountId = syncService?.accountId else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let amountInZatoshi = Zatoshi.from(decimal: amount)
@@ -70,7 +70,7 @@ class ZcashSendService {
         zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee
     ) async throws -> Proposal {
         guard let accountId = syncService?.accountId else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let paymentURI = createPaymentURI(outputs: outputs)
@@ -131,7 +131,7 @@ class ZcashSendService {
         zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee
     ) async throws -> Proposal? {
         guard let accountId = syncService?.accountId else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let requiredMemo = try memo ?? Memo(string: "")
@@ -159,7 +159,7 @@ class ZcashSendService {
         zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee
     ) -> Single<Void> {
         guard let accountId = syncService?.accountId else {
-            return .error(AppError.ZcashError.noAccountId)
+            return .error(ZcashWalletError.noAccountId)
         }
 
         return Single.create { [weak self] observer in
@@ -200,7 +200,7 @@ class ZcashSendService {
         zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee
     ) async throws -> String? {
         guard let spendingKey = syncService?.spendingKey else {
-            throw AppError.ZcashError.noReceiveAddress
+            throw ZcashWalletError.noReceiveAddress
         }
 
         return try await Core.shared.backgroundTaskManager.performCritical(name: "zcash-send") {
@@ -227,7 +227,7 @@ class ZcashSendService {
         // proving runs outside the guard; only the broadcast phase must not overlap an engine restart
         let created = try await synchronizer.broadcaster.createProposedTransactions(proposal: proposal, spendingKey: spendingKey)
         guard let endpoint = endpointService?.currentEndpoint else {
-            throw AppError.ZcashError.noAccountId
+            throw ZcashWalletError.noAccountId
         }
 
         let outcomes: [(txId: Data, outcome: TransactionSubmissionOutcome)]
@@ -272,8 +272,8 @@ class ZcashSendService {
             case .accepted:
                 successCount += 1
             case let .rejected(code, description):
-                let error = localRefusalCodes.contains(code)
-                    ? AppError.zcash(reason: .syncRequired)
+                let error: Error = localRefusalCodes.contains(code)
+                    ? ZcashAppError(reason: .syncRequired)
                     : AppError.invalidResponse(reason: "Zcash node rejected transaction (code \(code)): \(description)")
                 submitFailure = submitFailure ?? error
             case .unreachable, .timedOut, .notAttempted, .cancelled:

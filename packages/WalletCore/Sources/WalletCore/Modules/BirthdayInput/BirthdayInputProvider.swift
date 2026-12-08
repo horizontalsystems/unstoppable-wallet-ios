@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
 
 /// The heights and dates of a blockchain whose wallets scan from a birthday height.
 public protocol IBirthdayInputProvider {
@@ -19,19 +18,5 @@ enum BirthdayInputProviderFactory {
         case .zcash: return ZCashBirthdayInputProvider()
         default: return nil
         }
-    }
-}
-
-class ZCashBirthdayInputProvider: IBirthdayInputProvider {
-    var lastBlockHeight: Int {
-        ZcashAdapter.newBirthdayHeight(network: ZcashNetworkBuilder.network(for: ZcashAdapter.networkType))
-    }
-
-    func height(date: Date) -> Int {
-        ZcashAdapter.estimateBirthdayHeight(date: date)
-    }
-
-    func date(height: Int) -> Date {
-        Date(timeIntervalSince1970: .init(ZcashAdapter.estimateBirthdayTime(for: height)))
     }
 }

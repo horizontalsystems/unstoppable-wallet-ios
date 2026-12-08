@@ -23,7 +23,7 @@ struct ZcashSubmissionTests {
 
     @Test func localRefusalIsSyncRequired() {
         let result = ZcashSendService.submitOutcomes([(txA, .rejected(code: TransactionSubmissionRefusal.wrongConsensusBranch.code, message: "wrong branch"))])
-        guard case .zcash(reason: .syncRequired) = result.submitFailure as? AppError else {
+        guard (result.submitFailure as? ZcashAppError)?.reason == .syncRequired else {
             Issue.record("expected syncRequired, got \(String(describing: result.submitFailure))")
             return
         }

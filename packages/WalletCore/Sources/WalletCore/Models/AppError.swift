@@ -4,7 +4,6 @@ public enum AppError: Error {
     case noConnection
     case invalidResponse(reason: String)
     case binance(reason: BinanceError)
-    case zcash(reason: ZcashError)
     case ethereum(reason: EthereumError)
     case invalidWords(count: Int)
     case wordsChecksum
@@ -16,19 +15,6 @@ public enum AppError: Error {
     public enum BinanceError: Error {
         case memoRequired
         case onlyDigitsAllowed
-    }
-
-    public enum ZcashError: Error {
-        case sendToSelf
-        case cantCreateKeys
-        case noAccountId
-        case noReceiveAddress
-        case notEnough
-        case seedRequired
-        case sendInProgress
-        case migrationFailed
-        case syncStalled
-        case syncRequired
     }
 
     public enum EthereumError: Error {
@@ -51,18 +37,6 @@ extension AppError: LocalizedError {
             switch reason {
             case .memoRequired: return "error.send_binance.memo_required".localized
             case .onlyDigitsAllowed: return "error.send_binance.only_digits_allowed".localized
-            }
-        case let .zcash(reason):
-            switch reason {
-            case .sendToSelf: return "error.send.self_transfer".localized
-            case .noAccountId: return "send.error.invalid_address".localized
-            case .noReceiveAddress: return "send.error.invalid_address".localized
-            case .notEnough: return "fee_settings.errors.insufficient_balance".localized
-            case .seedRequired, .cantCreateKeys: return "Seed Required"
-            case .sendInProgress: return "error.send.in_progress".localized
-            case .migrationFailed: return "error.zcash.migration_failed".localized
-            case .syncStalled: return "error.zcash.sync_stalled".localized
-            case .syncRequired: return "error.zcash.sync_required".localized
             }
         case let .ethereum(reason):
             switch reason {
