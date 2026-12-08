@@ -138,7 +138,7 @@ public extension AppManager {
 }
 
 extension AppManager {
-    var didBecomeActivePublisher: AnyPublisher<Void, Never> {
+    public var didBecomeActivePublisher: AnyPublisher<Void, Never> {
         didBecomeActiveSubject.eraseToAnyPublisher()
     }
 
@@ -146,7 +146,7 @@ extension AppManager {
         willResignActiveSubject.eraseToAnyPublisher()
     }
 
-    var didEnterBackgroundPublisher: AnyPublisher<Void, Never> {
+    public var didEnterBackgroundPublisher: AnyPublisher<Void, Never> {
         didEnterBackgroundSubject.eraseToAnyPublisher()
     }
 
@@ -154,7 +154,7 @@ extension AppManager {
         willEnterForegroundSubject.eraseToAnyPublisher()
     }
 
-    var isActive: Bool {
+    public var isActive: Bool {
         isActiveSubject.value
     }
 

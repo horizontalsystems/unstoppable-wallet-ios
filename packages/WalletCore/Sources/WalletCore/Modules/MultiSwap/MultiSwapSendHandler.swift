@@ -425,8 +425,6 @@ extension MultiSwapSendHandler {
         case noGasPrice
         case noBitcoinAdapter
         case noSendParameters
-        case noZcashAdapter
-        case noProposal
         case noActiveAccount
 
         case unsupportedTokenIn

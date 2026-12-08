@@ -66,7 +66,7 @@ public struct RegularSendView: View {
     }
 }
 
-struct RegularSendViewWrapper: View {
+public struct RegularSendViewWrapper: View {
     let sendData: SendData
     let address: String?
     @Binding var isPresented: Bool
@@ -74,7 +74,14 @@ struct RegularSendViewWrapper: View {
 
     @State private var path = NavigationPath()
 
-    var body: some View {
+    public init(sendData: SendData, address: String?, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) {
+        self.sendData = sendData
+        self.address = address
+        _isPresented = isPresented
+        self.onSuccess = onSuccess
+    }
+
+    public var body: some View {
         ThemeNavigationStack(path: $path) {
             RegularSendView(sendData: sendData, address: address) {
                 isPresented = false

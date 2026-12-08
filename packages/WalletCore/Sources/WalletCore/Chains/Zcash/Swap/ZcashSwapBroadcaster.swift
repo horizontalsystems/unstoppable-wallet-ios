@@ -17,10 +17,10 @@ class ZcashSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let adapter = adapterManager.adapter(for: executable.token) as? ZcashAdapter else {
-            throw MultiSwapSendHandler.SendError.noZcashAdapter
+            throw ZcashSwapError.noZcashAdapter
         }
         guard let proposal = executable.proposal else {
-            throw MultiSwapSendHandler.SendError.noProposal
+            throw ZcashSwapError.noProposal
         }
 
         let hash = try await adapter.send(proposal: proposal)

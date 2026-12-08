@@ -49,7 +49,7 @@ public class NodeAutoSelector {
     private let lock = NSLock()
     private var probeInFlight = false
 
-    init(engine: INodeAutoSelectEngine, updateSignalProvider: IUpdateSignalProvider?, reachabilityManager: ReachabilityManager) {
+    public init(engine: INodeAutoSelectEngine, updateSignalProvider: IUpdateSignalProvider?, reachabilityManager: ReachabilityManager) {
         self.engine = engine
         self.reachabilityManager = reachabilityManager
 
@@ -86,7 +86,7 @@ public class NodeAutoSelector {
         return fastest.id
     }
 
-    func autoSelectFastestNodeOnStartup() async {
+    public func autoSelectFastestNodeOnStartup() async {
         await probeAndSwitch()
     }
 

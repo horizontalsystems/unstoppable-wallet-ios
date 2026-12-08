@@ -166,7 +166,7 @@ public enum TestTags {
     static let receiveAddress = "receive_address"
     static let receiveNetwork = "receive_network"
     static let receiveFormat = "receive_format"
-    static let receiveAddressType = "receive_address_type"
+    public static let receiveAddressType = "receive_address_type"
     static let receiveSetAmount = "receive_set_amount"
     static let receiveShare = "receive_share"
     static let receiveCopy = "receive_copy"
@@ -239,9 +239,6 @@ public enum TestTags {
     static let feeSettingsFeeRateInput = "fee_settings_fee_rate_input"
     static let feeSettingsFeeRateMinus = "fee_settings_fee_rate_minus"
     static let feeSettingsFeeRatePlus = "fee_settings_fee_rate_plus"
-    static let feeSettingsMarginalFeeInput = "fee_settings_marginal_fee_input"
-    static let feeSettingsMarginalFeeMinus = "fee_settings_marginal_fee_minus"
-    static let feeSettingsMarginalFeePlus = "fee_settings_marginal_fee_plus"
 
     static let nonceInput = "nonce_input"
     static let nonceMinus = "nonce_minus"

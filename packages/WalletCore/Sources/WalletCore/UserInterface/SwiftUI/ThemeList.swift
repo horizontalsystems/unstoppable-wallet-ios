@@ -74,18 +74,18 @@ public struct ThemeListSectionHeader: View {
     }
 }
 
-struct ListForEach<Content: View, Item: Hashable>: View {
+public struct ListForEach<Content: View, Item: Hashable>: View {
     private let items: [Item]
     private let onMove: ((IndexSet, Int) -> Void)?
     private let itemContent: (Item) -> Content
 
-    init(_ items: [Item], onMove: ((IndexSet, Int) -> Void)? = nil, @ViewBuilder itemContent: @escaping (Item) -> Content) {
+    public init(_ items: [Item], onMove: ((IndexSet, Int) -> Void)? = nil, @ViewBuilder itemContent: @escaping (Item) -> Content) {
         self.items = items
         self.onMove = onMove
         self.itemContent = itemContent
     }
 
-    var body: some View {
+    public var body: some View {
         ForEach(items, id: \.self) { item in
             view(item)
         }

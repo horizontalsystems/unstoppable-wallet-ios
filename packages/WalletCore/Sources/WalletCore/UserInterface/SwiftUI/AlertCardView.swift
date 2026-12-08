@@ -16,7 +16,7 @@ public struct AlertCardView: View {
         style = item.style
     }
 
-    init(caution: CautionNew, style: Style = .structured) {
+    public init(caution: CautionNew, style: Style = .structured) {
         iconName = Self.defaultIcon
         title = style == .inline ? nil : caution.title
         text = .plain(caution.text)

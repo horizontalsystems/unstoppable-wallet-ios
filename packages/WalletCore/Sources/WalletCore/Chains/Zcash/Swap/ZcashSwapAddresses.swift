@@ -24,7 +24,7 @@ enum ZcashSwapAddresses {
     /// the adapter there is nothing shielded-only to name.
     static func shieldedUnifiedAddress(token: Token) async throws -> String {
         guard let account = ZcashPlugin.shared.accountManager.activeAccount else {
-            throw DestinationHelper.SwapError.noActiveAccount
+            throw ZcashSwapError.noActiveAccount
         }
 
         if let cached = shieldedUnifiedLock.withLock({ shieldedUnifiedAddresses[account.id] }) {
@@ -34,7 +34,7 @@ enum ZcashSwapAddresses {
         guard let adapter = ZcashPlugin.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
               let address = try await adapter.getCustomUnifiedAddress()?.stringEncoded
         else {
-            throw DestinationHelper.SwapError.noDestinationAddress
+            throw ZcashSwapError.noDestinationAddress
         }
 
         // two previews may miss the cache together: the first stored address wins, so one operation names one address
@@ -71,7 +71,7 @@ enum ZcashSwapAddresses {
     /// must name the same address. No fallback: without the adapter there is nothing to build from.
     static func unifiedAddress(token: Token, receivers: [ZcashReceiver]) async throws -> String {
         guard let account = ZcashPlugin.shared.accountManager.activeAccount else {
-            throw DestinationHelper.SwapError.noActiveAccount
+            throw ZcashSwapError.noActiveAccount
         }
 
         let key = UnifiedAddressKey(accountId: account.id, receivers: Set(receivers))
@@ -83,7 +83,7 @@ enum ZcashSwapAddresses {
         guard let adapter = ZcashPlugin.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
               let address = try await adapter.getCustomUnifiedAddress(receivers: Set(receivers.map(\.receiverType)))?.stringEncoded
         else {
-            throw DestinationHelper.SwapError.noDestinationAddress
+            throw ZcashSwapError.noDestinationAddress
         }
 
         return shieldedUnifiedLock.withLock {

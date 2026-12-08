@@ -5,14 +5,14 @@ public class BackgroundTaskManager {
     private var activeSections = [UUID: UIBackgroundTaskIdentifier]()
     private let criticalCompletedSubject = PassthroughSubject<Void, Never>()
 
-    private(set) var isCriticalActive = false
+    public private(set) var isCriticalActive = false
 
-    var criticalCompletedPublisher: AnyPublisher<Void, Never> {
+    public var criticalCompletedPublisher: AnyPublisher<Void, Never> {
         criticalCompletedSubject.eraseToAnyPublisher()
     }
 
     /// end() is awaited on both outcomes so callers observe a consistent state on return (no detached-Task races)
-    func performCritical<T>(name: String, operation: () async throws -> T) async throws -> T {
+    public func performCritical<T>(name: String, operation: () async throws -> T) async throws -> T {
         let token = await begin(name: name)
 
         do {

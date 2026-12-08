@@ -51,13 +51,13 @@ extension Text {
     }
 }
 
-enum ComponentImage: CustomStringConvertible {
+public enum ComponentImage: CustomStringConvertible {
     case icon(name: String, size: CGSize?, colorStyle: ColorStyle?)
     case image(name: String, contentMode: ContentMode, size: CGSize?)
     case remote(url: String, placeholder: String?, size: CGSize?)
     case coin(coin: Coin, placeholder: String?, size: CGSize?)
 
-    init(_ name: String, colorStyle: ColorStyle? = nil) {
+    public init(_ name: String, colorStyle: ColorStyle? = nil) {
         self = .icon(name: name, size: nil, colorStyle: colorStyle)
     }
 
@@ -81,7 +81,7 @@ enum ComponentImage: CustomStringConvertible {
         self = .coin(coin: coin, placeholder: placeholder, size: size)
     }
 
-    var description: String {
+    public var description: String {
         switch self {
         case let .icon(name, _, _): return name
         case let .image(name, _, _): return name

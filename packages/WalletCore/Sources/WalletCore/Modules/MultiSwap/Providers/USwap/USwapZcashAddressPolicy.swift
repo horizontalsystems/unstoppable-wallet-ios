@@ -2,7 +2,7 @@ import Foundation
 import MarketKit
 
 /// A Zcash receiver as the server names it in `addressRules.unified.receivers` / `requiresOneOf`.
-enum ZcashReceiver: String, Equatable {
+public enum ZcashReceiver: String, Equatable {
     case orchard
     case sapling
     case transparent

@@ -66,7 +66,7 @@ public class FeeSettingsViewHelper {
         )
     }
 
-    func headerRow(title: String, infoDescription: InfoDescription) -> some View {
+    public func headerRow(title: String, infoDescription: InfoDescription) -> some View {
         HStack(spacing: 0) {
             ThemeText(title, style: .subheadSB, colorStyle: .secondary)
                 .modifier(Informed(infoDescription: infoDescription))
@@ -77,7 +77,7 @@ public class FeeSettingsViewHelper {
     }
 
     @MainActor
-    func inputNumberWithSteps(placeholder: String = "", text: Binding<String>, cautionState: Binding<FieldCautionState>, identifiers: StepIdentifiers? = nil, onTap: @escaping (StepChangeButtonsViewDirection) -> Void) -> some View {
+    public func inputNumberWithSteps(placeholder: String = "", text: Binding<String>, cautionState: Binding<FieldCautionState>, identifiers: StepIdentifiers? = nil, onTap: @escaping (StepChangeButtonsViewDirection) -> Void) -> some View {
         ThemeInput(
             state: .init(cautionState.wrappedValue),
             buttons: ThemeInputButton.steps(minusIdentifier: identifiers?.minus, plusIdentifier: identifiers?.plus, onTap: onTap)
@@ -98,10 +98,16 @@ public class FeeSettingsViewHelper {
     }
 }
 
-extension FeeSettingsViewHelper {
+public extension FeeSettingsViewHelper {
     struct StepIdentifiers {
         let input: String
         let minus: String
         let plus: String
+
+        public init(input: String, minus: String, plus: String) {
+            self.input = input
+            self.minus = minus
+            self.plus = plus
+        }
     }
 }

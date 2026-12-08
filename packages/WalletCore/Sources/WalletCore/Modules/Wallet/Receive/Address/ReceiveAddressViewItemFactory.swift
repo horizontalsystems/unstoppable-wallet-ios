@@ -44,7 +44,7 @@ open class ReceiveAddressViewItemFactory {
         return nil
     }
 
-    func networkName(item: BaseReceiveAddressService.AssetReceiveAddress) -> String {
+    open func networkName(item: BaseReceiveAddressService.AssetReceiveAddress) -> String {
         var networkName = ""
         if let derivation = item.token.type.derivation {
             networkName = "deposit.address_format".localized + ": "
@@ -63,7 +63,7 @@ open class ReceiveAddressViewItemFactory {
         return networkName
     }
 
-    func networkIdentifier(item: BaseReceiveAddressService.AssetReceiveAddress) -> String {
+    open func networkIdentifier(item: BaseReceiveAddressService.AssetReceiveAddress) -> String {
         if item.token.type.derivation != nil || item.token.type.bitcoinCashCoinType != nil {
             return TestTags.receiveFormat
         }

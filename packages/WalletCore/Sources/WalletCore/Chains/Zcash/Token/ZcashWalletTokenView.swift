@@ -142,7 +142,7 @@ struct ZcashWalletTokenView: View {
             action: {
                 let blockchain = viewModel.wallet.token.blockchain
 
-                guard let provider = BirthdayInputProviderFactory.provider(blockchainType: blockchain.type) else {
+                guard let provider = ZcashPlugin.shared.birthdayInputProvider(blockchainType: blockchain.type) else {
                     return
                 }
 
@@ -158,6 +158,6 @@ struct ZcashWalletTokenView: View {
     private func infoAmount(value: Decimal) -> WalletInfoView.ValueFormatStyle {
         viewModel.balanceHidden
             ? .hiddenAmount
-            : .fullAmount(.init(kind: .token(token: viewModel.wallet.token), value: value))
+            : .fullAmount(AppValue(token: viewModel.wallet.token, value: value))
     }
 }

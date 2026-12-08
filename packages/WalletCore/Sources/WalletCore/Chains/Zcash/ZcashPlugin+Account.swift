@@ -37,7 +37,7 @@ extension ZcashPlugin: AccountCapability {
     }
 
     /// The viewing key row, after every other row of the screen.
-    public func publicKeyItems(account: Account) -> [KeyScreenItem] {
+    public func publicKeyItems(account: WalletCore.Account) -> [KeyScreenItem] {
         switch account.type {
         case .mnemonic, .zcashViewingKey: ()
         default: return []

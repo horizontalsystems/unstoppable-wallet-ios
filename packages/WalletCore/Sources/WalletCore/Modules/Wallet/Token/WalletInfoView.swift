@@ -29,7 +29,7 @@ public enum WalletInfoView {
         case hiddenAmount
         case fullAmount(AppValue)
 
-        var formatted: String {
+        public var formatted: String {
             switch self {
             case .hiddenAmount: return BalanceHiddenManager.placeholder
             case let .fullAmount(appValue):

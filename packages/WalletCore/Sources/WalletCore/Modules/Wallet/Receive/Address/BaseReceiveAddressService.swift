@@ -47,14 +47,14 @@ open class BaseReceiveAddressService {
         prepare(adapter: adapter)
     }
 
-    func clearCancellables() {
+    public func clearCancellables() {
         for cancellable in cancellables {
             cancellable.cancel()
         }
         cancellables.removeAll()
     }
 
-    func prepare(adapter: IDepositAdapter) {
+    open func prepare(adapter: IDepositAdapter) {
         clearCancellables()
 
         let isMainNet = adapter.isMainNet
@@ -67,7 +67,7 @@ open class BaseReceiveAddressService {
         handleStatus(status: adapter.receiveAddressStatus, isMainNet: isMainNet)
     }
 
-    func handleStatus(status: DataStatus<DepositAddress>, isMainNet: Bool) {
+    public func handleStatus(status: DataStatus<DepositAddress>, isMainNet: Bool) {
         state = dataStatus(status, isMainNet: isMainNet)
     }
 

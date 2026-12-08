@@ -1,5 +1,5 @@
 import SwiftUI
 
-enum StepChangeButtonsViewDirection {
+public enum StepChangeButtonsViewDirection {
     case down, up
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 extension FileManager {
-    func fileExists(coordinatingAccessAt fileURL: URL) throws -> (exists: Bool, isDirectory: Bool) {
+    public func fileExists(coordinatingAccessAt fileURL: URL) throws -> (exists: Bool, isDirectory: Bool) {
         var isDir: ObjCBool = false
         var exists = false
         try coordinate(readingItemAt: fileURL) { url in

@@ -83,11 +83,11 @@ extension ThemeImage {
 }
 
 extension ThemeImage {
-    static let warning = ComponentImage("warning_filled", size: .iconSize72, colorStyle: .warning)
+    public static let warning = ComponentImage("warning_filled", size: .iconSize72, colorStyle: .warning)
     static let error = ComponentImage("warning_filled", size: .iconSize72, colorStyle: .red)
     static let info = ComponentImage("warning_filled", size: .iconSize72)
     static let book = ComponentImage("book", size: .iconSize72)
     public static let trash: CustomStringConvertible = ComponentImage("trash_filled", size: .iconSize72, colorStyle: .red)
-    static let shieldOff = ComponentImage("shield_off", size: .iconSize72)
+    public static let shieldOff = ComponentImage("shield_off", size: .iconSize72)
     static let key = ComponentImage("key", size: .iconSize72)
 }

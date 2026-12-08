@@ -128,7 +128,7 @@ public extension AdapterManager {
         queue.sync { _adapterData }
     }
 
-    internal var adapterDataReadyPublisher: AnyPublisher<AdapterData, Never> {
+    var adapterDataReadyPublisher: AnyPublisher<AdapterData, Never> {
         adapterDataReadySubject.eraseToAnyPublisher()
     }
 
@@ -215,9 +215,9 @@ public extension AdapterManager {
     }
 }
 
-extension AdapterManager {
+public extension AdapterManager {
     struct AdapterData {
-        var adapterMap: [Wallet: IAdapter]
-        let account: Account?
+        public var adapterMap: [Wallet: IAdapter]
+        public let account: Account?
     }
 }
