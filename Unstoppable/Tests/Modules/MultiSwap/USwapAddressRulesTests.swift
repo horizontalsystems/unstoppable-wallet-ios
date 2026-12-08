@@ -93,6 +93,84 @@ struct USwapAddressRulesTests {
         }
     }
 
+    // MARK: - Recipient by address kind
+
+    private static let transparentAddress = "t1RBzFrCTWSZe3FJbDewtveUMRX2og4kKph"
+    // ZIP 320 example: the TEX form of t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC
+    private static let texAddress = "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte"
+    private static let saplingAddress = "zs1jpd8u7zghtq5eg48l384y6fpy7cr0xmqehnw5mujpm8v2u7jr9a3j7luftqpthf6a8f720vdfyn"
+    /// Orchard and Sapling receivers, no transparent one.
+    private static let shieldedUnifiedAddress = "u14lms6q2sg984hhng068lqesatnak86mlg297x0qkqsvkqgk2m7dyj5x2grlku3adg2tq6trl5ue3vce7c3jnu5808kw9lsr890kfetrg524q4pgcn4zcnp84na85453pz67cjfy4sx7y6z6zc9t7666utasw5mehe9r2dwwcrgzp94ah"
+    /// Orchard, Sapling and transparent receivers.
+    private static let fullUnifiedAddress = "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx"
+
+    @Test func transparentRouteTakesTransparentAndAllowedTex() throws {
+        try USwapZcashAddressPolicy.validateRecipient(Self.transparentAddress, kind: .transparent, acceptsTex: false, acceptsTransparent: true)
+        try USwapZcashAddressPolicy.validateRecipient(Self.texAddress, kind: .transparent, acceptsTex: true, acceptsTransparent: true)
+    }
+
+    @Test func transparentRouteRefusesShieldedAndDisallowedTex() {
+        #expect(throws: ZcashRecipientMismatch.shieldedOnTransparentRoute) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.texAddress, kind: .transparent, acceptsTex: false, acceptsTransparent: true)
+        }
+        #expect(throws: ZcashRecipientMismatch.shieldedOnTransparentRoute) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.saplingAddress, kind: .transparent, acceptsTex: true, acceptsTransparent: true)
+        }
+        #expect(throws: ZcashRecipientMismatch.shieldedOnTransparentRoute) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.fullUnifiedAddress, kind: .transparent, acceptsTex: true, acceptsTransparent: true)
+        }
+    }
+
+    @Test func refusedTransparentRefusesTransparentAndTex() {
+        let unified = ZcashAddressKind.unified(receivers: ["orchard"], requiresOneOf: [])
+
+        #expect(throws: ZcashRecipientMismatch.transparentNotAccepted) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.transparentAddress, kind: unified, acceptsTex: true, acceptsTransparent: false)
+        }
+        #expect(throws: ZcashRecipientMismatch.transparentNotAccepted) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.texAddress, kind: unified, acceptsTex: true, acceptsTransparent: false)
+        }
+        #expect(throws: ZcashRecipientMismatch.transparentNotAccepted) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.transparentAddress, kind: .transparent, acceptsTex: false, acceptsTransparent: false)
+        }
+    }
+
+    @Test func unifiedRouteTakesTransparentWhenAccepted() throws {
+        let unified = ZcashAddressKind.unified(receivers: ["orchard"], requiresOneOf: ["orchard"])
+
+        try USwapZcashAddressPolicy.validateRecipient(Self.transparentAddress, kind: unified, acceptsTex: false, acceptsTransparent: true)
+    }
+
+    @Test func unifiedRouteRefusesSapling() {
+        #expect(throws: ZcashRecipientMismatch.saplingNotAccepted) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.saplingAddress, kind: .unified(receivers: ["orchard"], requiresOneOf: []), acceptsTex: true, acceptsTransparent: true)
+        }
+    }
+
+    @Test func unifiedRouteTakesUnifiedCarryingARequiredReceiver() throws {
+        try USwapZcashAddressPolicy.validateRecipient(Self.shieldedUnifiedAddress, kind: .unified(receivers: ["orchard"], requiresOneOf: []), acceptsTex: false, acceptsTransparent: false)
+        try USwapZcashAddressPolicy.validateRecipient(Self.shieldedUnifiedAddress, kind: .unified(receivers: ["orchard"], requiresOneOf: ["transparent", "Sapling"]), acceptsTex: false, acceptsTransparent: false)
+        try USwapZcashAddressPolicy.validateRecipient(Self.fullUnifiedAddress, kind: .unified(receivers: ["orchard"], requiresOneOf: ["transparent"]), acceptsTex: false, acceptsTransparent: false)
+        // requirement names the app does not know leave no requirement
+        try USwapZcashAddressPolicy.validateRecipient(Self.shieldedUnifiedAddress, kind: .unified(receivers: ["orchard"], requiresOneOf: ["unknown"]), acceptsTex: false, acceptsTransparent: false)
+    }
+
+    @Test func unifiedRouteRefusesUnifiedMissingEveryRequiredReceiver() {
+        #expect(throws: ZcashRecipientMismatch.missingRequiredReceiver) {
+            try USwapZcashAddressPolicy.validateRecipient(Self.shieldedUnifiedAddress, kind: .unified(receivers: ["orchard"], requiresOneOf: ["transparent"]), acceptsTex: true, acceptsTransparent: true)
+        }
+    }
+
+    @Test func transparentOrTexIsTrueForTransparentAndTexOnly() {
+        #expect(USwapZcashAddressPolicy.isTransparentOrTex(Self.transparentAddress))
+        #expect(USwapZcashAddressPolicy.isTransparentOrTex(Self.texAddress))
+        #expect(!USwapZcashAddressPolicy.isTransparentOrTex(Self.saplingAddress))
+        #expect(!USwapZcashAddressPolicy.isTransparentOrTex(Self.shieldedUnifiedAddress))
+        #expect(!USwapZcashAddressPolicy.isTransparentOrTex(Self.fullUnifiedAddress))
+        #expect(!USwapZcashAddressPolicy.isTransparentOrTex("0x1234567890abcdef1234567890abcdef12345678"))
+        #expect(!USwapZcashAddressPolicy.isTransparentOrTex(""))
+    }
+
     /// `transparent: false` is honoured (a transparent or TEX recipient is refused), except where the
     /// OP_RETURN memo guard forces a transparent destination, which every such route takes.
     @Test func transparentAcceptanceFollowsTheRuleUnlessForced() {
@@ -151,10 +229,18 @@ struct USwapAddressRulesTests {
     @Test func parserFilterRestrictsTransparentOnlyRoutes() {
         let unified = ZcashAddressKind.unified(receivers: ["orchard"], requiresOneOf: [])
 
-        #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: true) != nil)
+        #expect(Self.addressType(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: true)) == .transparent)
+        #expect(Self.addressType(USwapZcashAddressPolicy.recipientParserFilter(kind: .transparent, acceptsTransparent: false)) == .transparent)
         #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: unified, acceptsTransparent: true) == nil)
         // a unified rule that refuses transparent restricts the field to shielded addresses
-        #expect(USwapZcashAddressPolicy.recipientParserFilter(kind: unified, acceptsTransparent: false) != nil)
+        #expect(Self.addressType(USwapZcashAddressPolicy.recipientParserFilter(kind: unified, acceptsTransparent: false)) == .shielded)
+    }
+
+    private static func addressType(_ filter: AddressParserFactory.ParserFilter?) -> ZcashAdapter.AddressType? {
+        guard case let .zCashTypes(addressType)? = filter else {
+            return nil
+        }
+        return addressType
     }
 
     // MARK: - Preview 400 { message, field, addressRules }
