@@ -67,18 +67,9 @@ public enum RestoreSettingType: String {
     case birthdayHeight = "birthday_height"
     case nearAccountId = "near_account_id"
 
+    /// The plugin's value for a new account, nil without one (a new phrase controls only its implicit NEAR account).
     func createdAccountValue(blockchainType: BlockchainType) -> String? {
-        if let value = Core.instance?.registry.restoreSettingsCapability(for: blockchainType)?.createdAccountValue(type: self, blockchainType: blockchainType) {
-            return value
-        }
-
-        switch self {
-        case .birthdayHeight:
-            return nil
-        case .nearAccountId:
-            // a new phrase controls only its implicit account
-            return nil
-        }
+        Core.instance?.registry.restoreSettingsCapability(for: blockchainType)?.createdAccountValue(type: self, blockchainType: blockchainType)
     }
 
     func title(coin: Coin) -> String {

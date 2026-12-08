@@ -47,7 +47,7 @@ extension ZcashPlugin: TransactionPresentationCapability {
         }
 
         return [
-            TransactionAction(id: "resend", title: "button.resend".localized, icon: "arrow_m_up") { onSent in
+            TransactionAction(title: "button.resend".localized, icon: "arrow_m_up") { onSent in
                 try ZcashResendModule.present(adapter: adapter, transactionRecord: record, onSuccess: onSent)
             },
         ]

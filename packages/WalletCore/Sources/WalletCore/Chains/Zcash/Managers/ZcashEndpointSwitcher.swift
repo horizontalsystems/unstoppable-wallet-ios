@@ -6,7 +6,6 @@ import ZODLSwiftWalletSDK
 /// Applies the selected lightwalletd endpoint to the live Zcash adapters.
 class ZcashEndpointSwitcher {
     private enum ValidationError: Error {
-        case noActiveAdapter
         case unavailable
     }
 

@@ -21,24 +21,8 @@ public final class ZcashPlugin: BlockchainPlugin, SendCapability {
     }
 
     public let id = "zcash"
-    public let descriptors = [
-        BlockchainDescriptor(
-            type: .zcash,
-            family: "zcash",
-            order: 3,
-            restoreSettingTypes: [.birthdayHeight],
-            // shielded memos are encrypted to the recipient; transparent addresses carry no memo at all
-            memo: MemoPolicy(type: .onChainPrivate, maxBytes: 512, ridesOpReturn: false),
-            uriScheme: "zcash",
-            blockTime: 75,
-            description: "ZEC",
-            // the native coin cannot be sent to the wallet's own address; other token types can
-            sendToSelfAllowed: false,
-            tokenSendToSelfAllowed: true,
-            removesUriScheme: true,
-            flags: [.transactionContactFilter, .swapPrivateSendExcluded, .appStatusVisible]
-        ),
-    ]
+    /// Core's built-in list until the extraction moves the literal into the package.
+    public let descriptors = BuiltInDescriptors.zcash
 
     // Handler lists are constants: `HandlerRegistrations` reads them from an un-bootstrapped instance.
     public let sendHandlers: [SendHandler.Type] = [ZcashSendHandler.self, ShieldSendHandler.self, MigrationSendHandler.self]
@@ -61,10 +45,6 @@ public final class ZcashPlugin: BlockchainPlugin, SendCapability {
             preconditionFailure("ZcashPlugin is not bootstrapped")
         }
         return state
-    }
-
-    var context: PluginContext {
-        bootstrapped.context
     }
 
     var nodeManager: ZcashNodeManager {
@@ -125,15 +105,6 @@ public final class ZcashPlugin: BlockchainPlugin, SendCapability {
 
     var networkType: NetworkType {
         bootstrapped.context.testNetManager.testNetEnabled ? .testnet : .mainnet
-    }
-
-    /// The live adapter of the account's ZEC wallet, if it runs.
-    var zcashAdapter: ZcashAdapter? {
-        guard let token = try? coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)) else {
-            return nil
-        }
-
-        return adapterManager.adapter(for: token) as? ZcashAdapter
     }
 
     /// The adapters of the active ZEC wallets.

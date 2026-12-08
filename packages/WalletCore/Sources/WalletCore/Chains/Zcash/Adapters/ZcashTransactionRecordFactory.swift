@@ -69,7 +69,6 @@ class ZcashTransactionRecordFactory {
             )
         }
 
-        // TODO: Should have it's own transactions with memo
         if let direction = transaction.shieldDirection {
             return ZcashShieldingTransactionRecord(
                 token: token,

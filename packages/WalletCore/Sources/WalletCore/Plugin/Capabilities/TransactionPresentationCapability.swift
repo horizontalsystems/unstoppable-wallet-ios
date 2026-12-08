@@ -1,6 +1,5 @@
 /// An action the plugin offers on one of its transactions, shown as an option row of the transaction info screen.
 public struct TransactionAction {
-    public let id: String
     public let title: String
     /// An icon of the asset catalog.
     public let icon: String
@@ -8,8 +7,7 @@ public struct TransactionAction {
     /// shows the sent toast) and throws when it cannot start (the screen shows the error's description).
     public let perform: @MainActor (_ onSent: @escaping () -> Void) throws -> Void
 
-    public init(id: String, title: String, icon: String, perform: @escaping @MainActor (_ onSent: @escaping () -> Void) throws -> Void) {
-        self.id = id
+    public init(title: String, icon: String, perform: @escaping @MainActor (_ onSent: @escaping () -> Void) throws -> Void) {
         self.title = title
         self.icon = icon
         self.perform = perform
@@ -21,8 +19,10 @@ public protocol TransactionPresentationCapability: BlockchainPlugin {
     /// nil when the record is not the plugin's. Pure and cheap; called on any thread.
     func summary(record: TransactionRecord) -> TransactionSummary?
 
-    /// The actions the plugin offers on `record`, in display order; asked only when the account can sign. `adapter` is
-    /// the transactions adapter of the record's source. Called on the main thread.
+    /// The actions the plugin offers on `record`, in display order. Asked only when the record's blockchain is
+    /// `resendable` (its descriptor) and the account is not a watch account; a plugin checks any other condition
+    /// itself (a viewing-key account, for one). `adapter` is the transactions adapter of the record's source. Called on
+    /// the main thread.
     func transactionActions(record: TransactionRecord, adapter: ITransactionsAdapter?) -> [TransactionAction]
 }
 
