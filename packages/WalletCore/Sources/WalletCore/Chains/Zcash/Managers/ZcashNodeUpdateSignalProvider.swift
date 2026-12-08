@@ -11,11 +11,11 @@ class ZcashNodeUpdateSignalProvider {
     private let updateSignalSubject = PassthroughSubject<Void, Never>()
 
     private var adapterDataCancellables: [AnyCancellable] = []
-    private var adapterCancellables: [AnyCancellable] = []
 
     private let queue: DispatchQueue
 
     // queue-confined
+    private var adapterCancellables: [AnyCancellable] = []
     private var stalled = false
     private var pendingWorkItem: DispatchWorkItem?
     private var retryInterval: TimeInterval = ZcashNodeUpdateSignalProvider.initialRetryInterval
@@ -36,17 +36,19 @@ class ZcashNodeUpdateSignalProvider {
             .store(in: &cancellables)
 
         adapterManager.adapterDataReadyPublisher
-            .receive(on: DispatchQueue.global(qos: .userInitiated))
+            // on the provider's queue: `attach` mutates queue-confined state
+            .receive(on: queue)
             .sink { [weak self] adapterData in
                 self?.attach(adapterData: adapterData)
             }
             .store(in: &adapterDataCancellables)
     }
 
+    /// On `queue`.
     private func attach(adapterData: AdapterManager.AdapterData) {
         // adapter set rebuilt (account switch, rescan): drop the old subscription and state
         adapterCancellables = []
-        queue.async { [weak self] in self?.reset() }
+        reset()
 
         let zcashAdapter = adapterData.adapterMap.first { wallet, _ in wallet.token.blockchainType == .zcash }?.value as? ZcashAdapter
         guard let zcashAdapter else { return }
