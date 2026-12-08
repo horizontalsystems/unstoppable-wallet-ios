@@ -2181,6 +2181,9 @@
 "evm_network.added" = "Добавлен";
 "evm_network.add_new" = "Добавить новый";
 "evm_network.description" = "Выберите источник данных для восстановления кошелька с транзакциями.";
+"evm_network.auto_select" = "Автовыбор источника";
+"evm_network.auto_select.description" = "Автоматически переключаться на другой источник, если текущий недоступен";
+"evm_network.auto" = "Авто";
 
 // Add RPC Source
 

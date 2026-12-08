@@ -2181,6 +2181,9 @@
 "evm_network.added" = "Added";
 "evm_network.add_new" = "Add New";
 "evm_network.description" = "Choose the source Unstoppable app should use for synchronizing wallet(s).";
+"evm_network.auto_select" = "Auto-Select Source";
+"evm_network.auto_select.description" = "Switch to another source automatically when the current one is unavailable";
+"evm_network.auto" = "Auto";
 
 // Add RPC Source
 

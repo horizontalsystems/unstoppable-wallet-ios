@@ -72,6 +72,15 @@ extension BlockchainSettingsStorage {
         }
     }
 
+    /// The explicitly stored flag, or `nil` when none is stored (or it is malformed), for callers that derive their own default.
+    func endpointAutoSelectValue(blockchainType: BlockchainType) -> Bool? {
+        switch try? storage.record(blockchainUid: blockchainType.uid, key: keyEndpointAutoSelect)?.value {
+        case "true": return true
+        case "false": return false
+        default: return nil
+        }
+    }
+
     func save(endpointAutoSelectEnabled: Bool, blockchainType: BlockchainType) {
         let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: keyEndpointAutoSelect, value: endpointAutoSelectEnabled ? "true" : "false")
         try? storage.save(record: record)

@@ -74,5 +74,6 @@ extension ContractAddressValidatorChain {
         case noSyncSource
         case noMethod
         case noValidators
+        case invalidResponse
     }
 }

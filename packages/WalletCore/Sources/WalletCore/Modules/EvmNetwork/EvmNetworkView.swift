@@ -20,6 +20,20 @@ struct EvmNetworkView: View {
                             ThemeText("evm_network.description".localized, style: .subhead)
                                 .padding(.horizontal, 16)
 
+                            if viewModel.autoSelectAvailable {
+                                ListSection {
+                                    Cell(
+                                        middle: {
+                                            MultiText(title: "evm_network.auto_select".localized, subtitle: "evm_network.auto_select.description".localized)
+                                        },
+                                        right: {
+                                            ThemeToggle(isOn: $viewModel.autoSelectEnabled)
+                                                .accessibilityIdentifier(TestTags.evmNetworkAutoSelect)
+                                        }
+                                    )
+                                }
+                            }
+
                             ListSection {
                                 ForEach(viewModel.defaultSources) { source in
                                     cell(source: source)
@@ -64,6 +78,7 @@ struct EvmNetworkView: View {
                                         stat(page: .blockchainSettingsEvm, event: .openBlockchainSettingsEvmAdd(chainUid: viewModel.blockchain.type.uid))
                                     }
                                 )
+                                .accessibilityIdentifier(TestTags.evmNetworkAddNew)
                             }
                         }
                         .padding(EdgeInsets(top: 12, leading: 16, bottom: 32, trailing: 16))
@@ -74,6 +89,7 @@ struct EvmNetworkView: View {
                         isPresented = false
                     }
                     .disabled(!viewModel.saveEnabled)
+                    .accessibilityIdentifier(TestTags.evmNetworkSave)
                 }
             }
             .navigationTitle(viewModel.blockchain.name)
@@ -89,6 +105,7 @@ struct EvmNetworkView: View {
                     Button(action: { isPresented = false }) {
                         Image("close")
                     }
+                    .accessibilityIdentifier(TestTags.evmNetworkClose)
                 }
             }
         }
@@ -100,13 +117,14 @@ struct EvmNetworkView: View {
                 MultiText(title: source.name, subtitle: source.rpcSource.url.absoluteString)
             },
             right: {
-                if source == viewModel.selectedSource {
+                if !viewModel.autoSelectEnabled, source == viewModel.selectedSource {
                     Image.checkIcon
                 }
             },
             action: {
-                viewModel.selectedSource = source
+                viewModel.select(source: source)
             }
         )
+        .accessibilityIdentifier(TestTags.evmNetworkSource(source.rpcSource.url.absoluteString))
     }
 }

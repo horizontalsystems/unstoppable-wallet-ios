@@ -60,7 +60,8 @@ extension Eip20AddressValidator: IContractAddressValidator {
             throw ContractAddressValidatorChain.CheckError.invalidContractAddress
         }
 
-        guard let syncSource = evmSyncSourceManager.defaultSyncSources(blockchainType: blockchainType).first else {
+        // A user-added node could answer "clear" for a blacklisted address, so only predefined nodes are asked
+        guard let rpcSource = evmSyncSourceManager.predefinedHttpRpcSource(blockchainType: blockchainType) else {
             throw ContractAddressValidatorChain.CheckError.noSyncSource
         }
 
@@ -70,11 +71,16 @@ extension Eip20AddressValidator: IContractAddressValidator {
 
         let responseData = try await EvmKit.Kit.call(
             networkManager: networkManager,
-            rpcSource: syncSource.rpcSource,
+            rpcSource: rpcSource,
             contractAddress: contractAddress,
             data: contractMethod(address: evmAddress, method: method).encodedABI(),
             defaultBlockParameter: .latest
         )
+
+        // The methods return a single ABI-encoded bool; anything else is an answer we cannot trust as "clear"
+        guard responseData.count == 32 else {
+            throw ContractAddressValidatorChain.CheckError.invalidResponse
+        }
 
         return !responseData.contains(0x01)
     }

@@ -423,6 +423,15 @@ public enum TestTags {
     static let evmSourceAuthClear = "evm_source_auth_clear"
     static let evmSourceAuthEye = "evm_source_auth_eye"
 
+    static let evmNetworkAutoSelect = "evm_network_auto_select"
+    static let evmNetworkAddNew = "evm_network_add_new"
+    static let evmNetworkSave = "evm_network_save"
+    static let evmNetworkClose = "evm_network_close"
+
+    static func evmNetworkSource(_ url: String) -> String {
+        "evm_network_source_\(url)"
+    }
+
     static let zcashNodeUrlInput = "zcash_node_url_input"
     static let zcashNodeUrlScan = "zcash_node_url_scan"
     static let zcashNodeUrlPaste = "zcash_node_url_paste"

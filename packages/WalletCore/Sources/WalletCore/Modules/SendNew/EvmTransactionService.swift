@@ -62,7 +62,7 @@ class EvmTransactionService: TransactionService {
 
     init?(blockchainType: BlockchainType, evmKit: EvmKit.Kit, initialTransactionSettings: InitialTransactionSettings?, previousTransaction: EvmKit.Transaction? = nil) {
         guard let chain = try? Core.shared.evmBlockchainManager.chain(blockchainType: blockchainType),
-              let rpcSource = Core.shared.evmSyncSourceManager.httpSyncSource(blockchainType: blockchainType)?.rpcSource
+              let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: blockchainType)
         else {
             return nil
         }

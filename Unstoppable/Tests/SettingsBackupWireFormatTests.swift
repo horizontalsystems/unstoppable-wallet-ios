@@ -82,6 +82,24 @@ struct SettingsBackupWireFormatTests {
         #expect(try Self.object(encoded) == Self.object(Data(json.utf8)))
     }
 
+    @Test func evmAutoSelectKeepsItsJsonThroughDecodeAndEncode() throws {
+        let evmSyncSources = """
+        {"selected": [], "custom": [], "auto_select": [{"blockchain_type_id": "ethereum", "enabled": true}, {"blockchain_type_id": "polygon", "enabled": false}]}
+        """
+        let json = Self.settingsWithoutNodesJson.replacingOccurrences(
+            of: #""evm_sync_sources": {"selected": [], "custom": []}"#,
+            with: #""evm_sync_sources": "# + evmSyncSources
+        )
+        let expected = try Self.object(Data(evmSyncSources.utf8))
+
+        let decoded = try JSONDecoder().decode(SettingsBackup.self, from: Data(json.utf8))
+        let encoded = try Self.object(JSONEncoder().encode(decoded))
+        #expect(encoded["evm_sync_sources"] as? NSDictionary == expected)
+
+        let settings = try roundTrip(settingsJson: json)
+        #expect(settings["evm_sync_sources"] as? NSDictionary == expected)
+    }
+
     @Test func pluginSectionKeepsAnIntegerAboveInt64Max() throws {
         let json = #"{"future_section": {"id": 18446744073709551615}}"#
 

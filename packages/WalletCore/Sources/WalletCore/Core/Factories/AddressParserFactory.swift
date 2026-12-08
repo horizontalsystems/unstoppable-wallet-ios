@@ -53,8 +53,8 @@ enum AddressParserFactory {
             var handlers = [IAddressParserItem]()
             handlers.append(bitcoinTypeParserItem)
             if withEns,
-               let httpSyncSource = Core.shared.evmSyncSourceManager.httpSyncSource(blockchainType: .ethereum),
-               let ensAddressParserItem = EnsAddressParserItem(rpcSource: httpSyncSource.rpcSource, rawAddressParserItem: bitcoinTypeParserItem)
+               let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: .ethereum),
+               let ensAddressParserItem = EnsAddressParserItem(rpcSource: rpcSource, rawAddressParserItem: bitcoinTypeParserItem)
             {
                 handlers.append(ensAddressParserItem)
             }
@@ -66,8 +66,8 @@ enum AddressParserFactory {
             var handlers = [IAddressParserItem]()
             handlers.append(evmAddressParserItem)
             if withEns,
-               let httpSyncSource = Core.shared.evmSyncSourceManager.httpSyncSource(blockchainType: .ethereum),
-               let ensAddressParserItem = EnsAddressParserItem(rpcSource: httpSyncSource.rpcSource, rawAddressParserItem: evmAddressParserItem)
+               let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: .ethereum),
+               let ensAddressParserItem = EnsAddressParserItem(rpcSource: rpcSource, rawAddressParserItem: evmAddressParserItem)
             {
                 handlers.append(ensAddressParserItem)
             }

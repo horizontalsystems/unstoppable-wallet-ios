@@ -13,7 +13,7 @@ class AddEvmTokenBlockchainService {
         self.blockchain = blockchain
         self.networkManager = networkManager
 
-        guard let rpcSource = evmSyncSourceManager.httpSyncSource(blockchainType: blockchain.type)?.rpcSource else {
+        guard let rpcSource = evmSyncSourceManager.httpRpcSource(blockchainType: blockchain.type) else {
             return nil
         }
 

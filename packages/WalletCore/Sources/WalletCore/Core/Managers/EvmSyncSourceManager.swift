@@ -62,12 +62,12 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "Public node",
-                        rpcSource: .http(urls: [URL(string: "https://ethereum-sepolia-rpc.publicnode.com")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://ethereum-sepolia-rpc.publicnode.com")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
                         name: "BlocksDecoded Sepolia",
-                        rpcSource: .http(urls: [URL(string: "\(AppConfig.marketApiUrl)/v1/ethereum-rpc/sepolia")!], auth: nil, headers: hsApiKeyHeaders),
+                        rpcSource: .pool(urls: [URL(string: "\(AppConfig.marketApiUrl)/v1/ethereum-rpc/sepolia")!], headers: hsApiKeyHeaders),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -75,12 +75,12 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "Unstoppable",
-                        rpcSource: .http(urls: [URL(string: "https://ethereum-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
+                        rpcSource: .pool(urls: [URL(string: "https://ethereum-rpc.unstoppable.money")!], headers: hsApiKeyHeaders),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
                         name: "LlamaNodes",
-                        rpcSource: .http(urls: [URL(string: "https://eth.llamarpc.com")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://eth.llamarpc.com")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -90,7 +90,7 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "Binance TestNet",
-                        rpcSource: .http(urls: [URL(string: "https://data-seed-prebsc-1-s1.binance.org:8545")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://data-seed-prebsc-1-s1.binance.org:8545")!]),
                         transactionSource: EvmKit.TransactionSource(
                             name: "testnet.bscscan.com",
                             type: .etherscan(apiBaseUrl: "https://api-testnet.bscscan.com", txBaseUrl: "https://testnet.bscscan.com", apiKeys: AppConfig.bscscanKeys)
@@ -106,12 +106,12 @@ extension EvmSyncSourceManager {
                     ),
                     EvmSyncSource(
                         name: "BlockRazor",
-                        rpcSource: .http(urls: [URL(string: "https://unstoppable.bsc.blockrazor.xyz")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://unstoppable.bsc.blockrazor.xyz")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
                         name: "48club",
-                        rpcSource: .http(urls: [URL(string: "https://unstoppable.rpc.48.club")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://unstoppable.rpc.48.club")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
@@ -121,7 +121,7 @@ extension EvmSyncSourceManager {
                     ),
                     EvmSyncSource(
                         name: "Omnia",
-                        rpcSource: .http(urls: [URL(string: "https://endpoints.omniatech.io/v1/bsc/mainnet/public")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://endpoints.omniatech.io/v1/bsc/mainnet/public")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -135,7 +135,7 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "LlamaNodes",
-                    rpcSource: .http(urls: [URL(string: "https://polygon.llamarpc.com")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://polygon.llamarpc.com")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -148,7 +148,7 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "PublicNode",
-                    rpcSource: .http(urls: [URL(string: "https://avalanche-evm.publicnode.com")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://avalanche-evm.publicnode.com")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -156,7 +156,7 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "Unstoppable",
-                    rpcSource: .http(urls: [URL(string: "https://optimism-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
+                    rpcSource: .pool(urls: [URL(string: "https://optimism-rpc.unstoppable.money")!], headers: hsApiKeyHeaders),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
@@ -166,7 +166,7 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "Omnia",
-                    rpcSource: .http(urls: [URL(string: "https://endpoints.omniatech.io/v1/op/mainnet/public")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://endpoints.omniatech.io/v1/op/mainnet/public")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -179,7 +179,7 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "Omnia",
-                    rpcSource: .http(urls: [URL(string: "https://endpoints.omniatech.io/v1/arbitrum/one/public")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://endpoints.omniatech.io/v1/arbitrum/one/public")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -192,7 +192,7 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "Ankr",
-                    rpcSource: .http(urls: [URL(string: "https://rpc.ankr.com/gnosis")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://rpc.ankr.com/gnosis")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -205,12 +205,12 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "Fantom Chain (Mirror)",
-                    rpcSource: .http(urls: [URL(string: "https://rpcapi.fantom.network/")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://rpcapi.fantom.network/")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
                     name: "Ankr",
-                    rpcSource: .http(urls: [URL(string: "https://rpc.ankr.com/fantom")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://rpc.ankr.com/fantom")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -218,12 +218,12 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "Unstoppable",
-                    rpcSource: .http(urls: [URL(string: "https://base-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
+                    rpcSource: .pool(urls: [URL(string: "https://base-rpc.unstoppable.money")!], headers: hsApiKeyHeaders),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
                     name: "dRPC",
-                    rpcSource: .http(urls: [URL(string: "https://base.drpc.org")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://base.drpc.org")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
@@ -233,7 +233,7 @@ extension EvmSyncSourceManager {
                 ),
                 EvmSyncSource(
                     name: "Public node",
-                    rpcSource: .http(urls: [URL(string: "https://base-rpc.publicnode.com")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://base-rpc.publicnode.com")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -249,12 +249,12 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "Unstoppable",
-                    rpcSource: .http(urls: [URL(string: "https://robinhood-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
+                    rpcSource: .pool(urls: [URL(string: "https://robinhood-rpc.unstoppable.money")!], headers: hsApiKeyHeaders),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
                     name: "Robinhood Chain",
-                    rpcSource: .http(urls: [URL(string: "https://rpc.mainnet.chain.robinhood.com")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://rpc.mainnet.chain.robinhood.com")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -264,22 +264,22 @@ extension EvmSyncSourceManager {
             return [
                 EvmSyncSource(
                     name: "PublicNode",
-                    rpcSource: .http(urls: [URL(string: "https://arc-rpc.publicnode.com")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://arc-rpc.publicnode.com")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
                     name: "dRPC",
-                    rpcSource: .http(urls: [URL(string: "https://arc.drpc.org")!, URL(string: "https://rpc.drpc.mainnet.arc.io")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://arc.drpc.org")!, URL(string: "https://rpc.drpc.mainnet.arc.io")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
                     name: "Blockdaemon",
-                    rpcSource: .http(urls: [URL(string: "https://rpc.blockdaemon.mainnet.arc.io")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://rpc.blockdaemon.mainnet.arc.io")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
                 EvmSyncSource(
                     name: "Arc",
-                    rpcSource: .http(urls: [URL(string: "https://rpc.mainnet.arc.io")!], auth: nil),
+                    rpcSource: .pool(urls: [URL(string: "https://rpc.mainnet.arc.io")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -288,7 +288,7 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "TronGrid",
-                        rpcSource: .http(urls: [URL(string: "https://nile.trongrid.io/")!], auth: AppConfig.tronGridApiKeys.first),
+                        rpcSource: .pool(urls: [URL(string: "https://nile.trongrid.io/")!], auth: AppConfig.tronGridApiKeys.first),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -296,12 +296,12 @@ extension EvmSyncSourceManager {
                 return [
                     EvmSyncSource(
                         name: "Unstoppable",
-                        rpcSource: .http(urls: [URL(string: "https://tron-rpc.unstoppable.money")!], auth: nil, headers: hsApiKeyHeaders),
+                        rpcSource: .pool(urls: [URL(string: "https://tron-rpc.unstoppable.money")!], headers: hsApiKeyHeaders),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
                         name: "Public node",
-                        rpcSource: .http(urls: [URL(string: "https://tron-rpc.publicnode.com")!], auth: nil),
+                        rpcSource: .pool(urls: [URL(string: "https://tron-rpc.publicnode.com")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -329,7 +329,7 @@ extension EvmSyncSourceManager {
                 let rpcSource: RpcSource
 
                 switch scheme {
-                case "http", "https": rpcSource = .http(urls: [url], auth: record.auth)
+                case "http", "https": rpcSource = .pool(urls: [url], auth: record.auth)
                 case "ws", "wss": rpcSource = .webSocket(url: url, auth: record.auth)
                 default: return nil
                 }
@@ -373,6 +373,75 @@ extension EvmSyncSourceManager {
         return syncSources.first { $0.isHttp }
     }
 
+    // MARK: Auto-Select
+
+    /// Tron goes through TronKit, which has no node failover.
+    public func autoSelectSupported(blockchainType: BlockchainType) -> Bool {
+        blockchainType != .tron
+    }
+
+    /// An explicitly saved flag wins. Without one, Auto-Select is on while the chain is on its first predefined source,
+    /// so a user who deliberately picked another source keeps it.
+    public func autoSelectEnabled(blockchainType: BlockchainType) -> Bool {
+        guard autoSelectSupported(blockchainType: blockchainType) else {
+            return false
+        }
+
+        if let value = blockchainSettingsStorage.endpointAutoSelectValue(blockchainType: blockchainType) {
+            return value
+        }
+
+        return syncSource(blockchainType: blockchainType) == defaultSyncSources(blockchainType: blockchainType).first
+    }
+
+    /// Every predefined, then every user-added HTTP node of the chain, each carrying only its own source's credentials.
+    /// Spellings of one URL count once (`RpcNode.normalizedKey`); the first wins, so a predefined node keeps its credentials.
+    func autoSelectNodes(blockchainType: BlockchainType) -> [RpcNode] {
+        let predefinedNodes = defaultSyncSources(blockchainType: blockchainType).flatMap { $0.rpcNodes(isUserAdded: false) }
+        let customNodes = customSyncSources(blockchainType: blockchainType).flatMap { $0.rpcNodes(isUserAdded: true) }
+
+        return Self.uniqueNodes(predefinedNodes + customNodes)
+    }
+
+    private static func uniqueNodes(_ nodes: [RpcNode]) -> [RpcNode] {
+        var seenKeys = Set<String>()
+        return nodes.filter { seenKeys.insert($0.normalizedKey).inserted }
+    }
+
+    private func autoSelectRpcSource(blockchainType: BlockchainType) -> RpcSource? {
+        guard autoSelectEnabled(blockchainType: blockchainType) else {
+            return nil
+        }
+
+        let nodes = autoSelectNodes(blockchainType: blockchainType)
+        return nodes.isEmpty ? nil : .httpPool(nodes: nodes)
+    }
+
+    /// The source a chain's kit is built with: the pool of all HTTP nodes in Auto-Select mode, else the selected source.
+    public func kitRpcSource(blockchainType: BlockchainType) -> RpcSource {
+        autoSelectRpcSource(blockchainType: blockchainType) ?? syncSource(blockchainType: blockchainType).rpcSource
+    }
+
+    /// The source for kit-less HTTP calls: the pool of all HTTP nodes in Auto-Select mode, else the selected HTTP source.
+    public func httpRpcSource(blockchainType: BlockchainType) -> RpcSource? {
+        autoSelectRpcSource(blockchainType: blockchainType) ?? httpSyncSource(blockchainType: blockchainType)?.rpcSource
+    }
+
+    /// The predefined HTTP nodes of the chain as one pool, each with its own source's credentials, for checks that must
+    /// never reach a user-added node. Falls back to the first predefined source when none of them is HTTP.
+    func predefinedHttpRpcSource(blockchainType: BlockchainType) -> RpcSource? {
+        let defaultSources = defaultSyncSources(blockchainType: blockchainType)
+        let nodes = Self.uniqueNodes(defaultSources.flatMap { $0.rpcNodes(isUserAdded: false) })
+
+        return nodes.isEmpty ? defaultSources.first?.rpcSource : .httpPool(nodes: nodes)
+    }
+
+    func saveSelection(autoSelectEnabled: Bool, syncSource: EvmSyncSource, blockchainType: BlockchainType) {
+        blockchainSettingsStorage.save(endpointAutoSelectEnabled: autoSelectEnabled, blockchainType: blockchainType)
+        blockchainSettingsStorage.save(evmSyncSourceUrl: syncSource.rpcSource.url.absoluteString, blockchainType: blockchainType)
+        syncSourceRelay.accept(blockchainType)
+    }
+
     func saveCurrent(syncSource: EvmSyncSource, blockchainType: BlockchainType) {
         blockchainSettingsStorage.save(evmSyncSourceUrl: syncSource.rpcSource.url.absoluteString, blockchainType: blockchainType)
         syncSourceRelay.accept(blockchainType)
@@ -387,6 +456,11 @@ extension EvmSyncSourceManager {
 
         try? evmSyncSourceStorage.save(record: record)
 
+        // The live kit holds the previous pool
+        if autoSelectEnabled(blockchainType: blockchainType) {
+            syncSourceRelay.accept(blockchainType)
+        }
+
         syncSourcesUpdatedRelay.accept(blockchainType)
     }
 
@@ -395,7 +469,8 @@ extension EvmSyncSourceManager {
 
         try? evmSyncSourceStorage.delete(blockchainTypeUid: blockchainType.uid, url: syncSource.rpcSource.url.absoluteString)
 
-        if isCurrent {
+        // In Auto-Select mode the live kit holds the previous pool
+        if isCurrent || autoSelectEnabled(blockchainType: blockchainType) {
             syncSourceRelay.accept(blockchainType)
         }
 
@@ -415,6 +490,14 @@ extension EvmSyncSourceManager {
                     blockchainTypeUid: type.uid,
                     url: syncSource(blockchainType: type).rpcSource.url.absoluteString
                 )
+            }
+    }
+
+    var autoSelectSettings: [AutoSelect] {
+        EvmBlockchainManager.blockchainTypes
+            .filter { autoSelectSupported(blockchainType: $0) }
+            .map { type in
+                AutoSelect(blockchainTypeUid: type.uid, enabled: autoSelectEnabled(blockchainType: type))
             }
     }
 }
@@ -451,7 +534,7 @@ extension EvmSyncSourceManager {
 }
 
 extension EvmSyncSourceManager {
-    func restore(selected: [SelectedSource], custom: [EvmSyncSourceRecord]) {
+    func restore(selected: [SelectedSource], custom: [EvmSyncSourceRecord], autoSelect: [AutoSelect]? = nil) {
         var blockchainTypes = Set<BlockchainType>()
         for source in custom {
             blockchainTypes.insert(BlockchainType(uid: source.blockchainTypeUid))
@@ -465,6 +548,19 @@ extension EvmSyncSourceManager {
             {
                 saveCurrent(syncSource: syncSource, blockchainType: blockchainType)
             }
+        }
+
+        // A backup without the field must not override the device setting
+        for setting in autoSelect ?? [] {
+            let blockchainType = BlockchainType(uid: setting.blockchainTypeUid)
+
+            // Unknown or unsupported chains in the backup are ignored without writing a row or firing a relay
+            guard EvmBlockchainManager.blockchainTypes.contains(blockchainType), autoSelectSupported(blockchainType: blockchainType) else {
+                continue
+            }
+
+            blockchainSettingsStorage.save(endpointAutoSelectEnabled: setting.enabled, blockchainType: blockchainType)
+            syncSourceRelay.accept(blockchainType)
         }
 
         for blockchainType in blockchainTypes {
@@ -496,8 +592,39 @@ extension EvmSyncSourceManager {
         }
     }
 
+    struct AutoSelect: Codable {
+        let blockchainTypeUid: String
+        let enabled: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case blockchainTypeUid = "blockchain_type_id"
+            case enabled
+        }
+    }
+
     struct SyncSourceBackup: Codable {
         let selected: [SelectedSource]
         let custom: [CustomSyncSource]
+        let autoSelect: [AutoSelect]?
+
+        enum CodingKeys: String, CodingKey {
+            case selected
+            case custom
+            case autoSelect = "auto_select"
+        }
+
+        init(selected: [SelectedSource], custom: [CustomSyncSource], autoSelect: [AutoSelect]? = nil) {
+            self.selected = selected
+            self.custom = custom
+            self.autoSelect = autoSelect
+        }
+
+        /// A malformed `auto_select` (e.g. written by another platform) is dropped instead of failing the whole section.
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            selected = try container.decode([SelectedSource].self, forKey: .selected)
+            custom = try container.decode([CustomSyncSource].self, forKey: .custom)
+            autoSelect = try? container.decodeIfPresent([AutoSelect].self, forKey: .autoSelect)
+        }
     }
 }

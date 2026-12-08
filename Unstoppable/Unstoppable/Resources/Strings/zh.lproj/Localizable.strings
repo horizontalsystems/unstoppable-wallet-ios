@@ -2181,6 +2181,9 @@
 "evm_network.added" = "已添加";
 "evm_network.add_new" = "添加新的";
 "evm_network.description" = "通过交易为恢复钱包选择数据源。";
+"evm_network.auto_select" = "自动选择源";
+"evm_network.auto_select.description" = "当前源不可用时自动切换到其他源";
+"evm_network.auto" = "自动";
 
 // Add RPC Source
 

@@ -17,10 +17,13 @@ public class EvmSyncSource: Identifiable {
     }
 
     var isHttp: Bool {
-        switch rpcSource {
-        case .http: return true
-        default: return false
-        }
+        rpcSource.nodes != nil
+    }
+
+    /// One node per URL of an HTTP source, each with this source's own credentials and marked as user-added or
+    /// predefined so the kit knows how far to trust their replies; none for a websocket source.
+    func rpcNodes(isUserAdded: Bool) -> [RpcNode] {
+        (rpcSource.nodes ?? []).map { RpcNode(url: $0.url, auth: $0.auth, headers: $0.headers, isUserAdded: isUserAdded) }
     }
 }
 
@@ -33,8 +36,8 @@ extension EvmSyncSource: Equatable {
 extension RpcSource {
     var url: URL {
         switch self {
-        case let .http(urls, _, _): return urls[0]
         case let .webSocket(url, _): return url
+        case let .httpPool(nodes): return nodes[0].url
         }
     }
 }

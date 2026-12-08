@@ -89,7 +89,8 @@ class BlockchainSettingsViewModel: ObservableObject {
         evmItems = evmBlockchainManager.allBlockchains
             .map { blockchain in
                 let syncSource = evmSyncSourceManager.syncSource(blockchainType: blockchain.type)
-                return Item(blockchain: blockchain, type: .evm(syncSource: syncSource))
+                let autoSelect = evmSyncSourceManager.autoSelectEnabled(blockchainType: blockchain.type)
+                return Item(blockchain: blockchain, type: .evm(syncSource: syncSource, autoSelect: autoSelect))
             }
             .sorted { $0.blockchain.type.order < $1.blockchain.type.order }
     }
@@ -97,7 +98,7 @@ class BlockchainSettingsViewModel: ObservableObject {
     private func syncTronItem() {
         guard let blockchain = try? marketKit.blockchain(uid: BlockchainType.tron.uid) else { return }
         let syncSource = evmSyncSourceManager.syncSource(blockchainType: .tron)
-        tronItem = Item(blockchain: blockchain, type: .evm(syncSource: syncSource))
+        tronItem = Item(blockchain: blockchain, type: .evm(syncSource: syncSource, autoSelect: false))
     }
 }
 
@@ -108,7 +109,7 @@ extension BlockchainSettingsViewModel {
 
         var title: String {
             switch type {
-            case let .evm(syncSource): return syncSource.name
+            case let .evm(syncSource, autoSelect): return autoSelect ? "evm_network.auto".localized : syncSource.name
             case let .btc(restoreMode): return restoreMode.title(blockchain: blockchain)
             case let .zcash(node): return node.name
             case let .plugin(item): return item.title
@@ -117,7 +118,7 @@ extension BlockchainSettingsViewModel {
     }
 
     enum ItemType {
-        case evm(syncSource: EvmSyncSource)
+        case evm(syncSource: EvmSyncSource, autoSelect: Bool)
         case btc(restoreMode: BtcRestoreMode)
         case zcash(node: ZcashNode)
         case plugin(NetworkSettingsItem)

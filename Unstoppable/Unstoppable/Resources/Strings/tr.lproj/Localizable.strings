@@ -2181,6 +2181,9 @@
 "evm_network.added" = "Eklendi";
 "evm_network.add_new" = "Yeni ekle";
 "evm_network.description" = "İşlemler yapılmış cüzdanı geri yüklemek için veri kaynağını seçin.";
+"evm_network.auto_select" = "Kaynağı Otomatik Seç";
+"evm_network.auto_select.description" = "Mevcut kaynak kullanılamadığında otomatik olarak başka bir kaynağa geç";
+"evm_network.auto" = "Otomatik";
 
 // Add RPC Source
 

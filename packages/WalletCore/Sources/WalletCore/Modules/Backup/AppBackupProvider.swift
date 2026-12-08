@@ -180,7 +180,7 @@ class AppBackupProvider {
         let zcashNodeBackup: ZcashNodeManager.NodeBackup
 
         if includeCustomRpc {
-            syncSources = EvmSyncSourceManager.SyncSourceBackup(selected: evmSyncSourceManager.selectedSources, custom: [])
+            syncSources = EvmSyncSourceManager.SyncSourceBackup(selected: evmSyncSourceManager.selectedSources, custom: [], autoSelect: evmSyncSourceManager.autoSelectSettings)
             zcashNodeBackup = ZcashNodeManager.NodeBackup(selected: zcashNodeManager.selectedNodes, custom: [], autoSelect: zcashNodeManager.autoSelectEnabled)
         } else {
             syncSources = .init(selected: [], custom: [])
@@ -288,7 +288,7 @@ extension AppBackupProvider {
         }
 
         if sections.contains(.customRpc) {
-            evmSyncSourceManager.restore(selected: raw.settings.evmSyncSources.selected, custom: raw.customSyncSources)
+            evmSyncSourceManager.restore(selected: raw.settings.evmSyncSources.selected, custom: raw.customSyncSources, autoSelect: raw.settings.evmSyncSources.autoSelect)
             for capability in settingsBackupCapabilities {
                 if let section = raw.pluginSettingsSections[capability.settingsBackupKey] {
                     capability.restoreSettingsBackupSection(section)
@@ -409,7 +409,7 @@ extension AppBackupProvider {
         }
 
         let settingsBackup = raw.settings.withEncryptedCustom(
-            evmSyncSources: .init(selected: raw.settings.evmSyncSources.selected, custom: customEvmSyncSource),
+            evmSyncSources: .init(selected: raw.settings.evmSyncSources.selected, custom: customEvmSyncSource, autoSelect: raw.settings.evmSyncSources.autoSelect),
             zcashEndpoints: .init(selected: raw.settings.zcashEndpoints.selected, custom: customZcashNode, autoSelect: raw.settings.zcashEndpoints.autoSelect),
             pluginSections: pluginSections
         )

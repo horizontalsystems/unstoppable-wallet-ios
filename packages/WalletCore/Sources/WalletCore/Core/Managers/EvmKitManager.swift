@@ -68,7 +68,7 @@ public class EvmKitManager {
         let evmKit = try EvmKit.Kit.instance(
             address: address,
             chain: chain,
-            rpcSource: syncSource.rpcSource,
+            rpcSource: syncSourceManager.kitRpcSource(blockchainType: blockchainType),
             transactionSource: syncSource.transactionSource,
             walletId: account.id,
             minLogLevel: .error

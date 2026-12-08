@@ -45,11 +45,11 @@ public class TronKitManager {
             return .tronGrid(network: network, apiKeys: AppConfig.tronGridApiKeys)
         }
 
-        guard case let .http(_, auth, headers) = syncSource.rpcSource else {
+        guard let node = syncSource.rpcSource.nodes?.first else {
             return TronKit.RpcSource(urls: [syncSource.rpcSource.url], apiKeys: [], auth: nil)
         }
 
-        return TronKit.RpcSource(urls: [syncSource.rpcSource.url], apiKeys: [], auth: auth, headers: headers)
+        return TronKit.RpcSource(urls: [node.url], apiKeys: [], auth: node.auth, headers: node.headers)
     }
 
     private func _tronKitWrapper(account: Account) throws -> TronKitWrapper {

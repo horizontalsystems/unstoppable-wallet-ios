@@ -2181,6 +2181,9 @@
 "evm_network.added" = "Añadido";
 "evm_network.add_new" = "Añadir Nuevo";
 "evm_network.description" = "Elige la fuente que la aplicación Unstoppable debería usar para sincronizar la(s) cartera(s).";
+"evm_network.auto_select" = "Selección automática de fuente";
+"evm_network.auto_select.description" = "Cambiar automáticamente a otra fuente cuando la actual no esté disponible";
+"evm_network.auto" = "Auto";
 
 // Add RPC Source
 

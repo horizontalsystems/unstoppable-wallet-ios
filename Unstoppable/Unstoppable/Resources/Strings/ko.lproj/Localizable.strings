@@ -2181,6 +2181,9 @@
 "evm_network.added" = "추가됨";
 "evm_network.add_new" = "신규로 추가";
 "evm_network.description" = "매매거래로 지갑을 복원 할 데이터 소스를 선택하세요.";
+"evm_network.auto_select" = "소스 자동 선택";
+"evm_network.auto_select.description" = "현재 소스를 사용할 수 없으면 자동으로 다른 소스로 전환";
+"evm_network.auto" = "자동";
 
 // Add RPC Source
 

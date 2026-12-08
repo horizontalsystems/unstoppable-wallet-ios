@@ -2181,6 +2181,9 @@
 "evm_network.added" = "Ajouté";
 "evm_network.add_new" = "Ajouter un Nouveau";
 "evm_network.description" = "Sélectionnez la source de données pour restaurer le portefeuille avec les transactions.";
+"evm_network.auto_select" = "Sélection automatique de la source";
+"evm_network.auto_select.description" = "Passer automatiquement à une autre source lorsque la source actuelle est indisponible";
+"evm_network.auto" = "Auto";
 
 // Add RPC Source
 

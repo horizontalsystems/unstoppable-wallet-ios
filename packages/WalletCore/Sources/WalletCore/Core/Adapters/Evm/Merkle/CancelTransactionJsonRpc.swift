@@ -10,6 +10,10 @@ public class CancelTransactionJsonRpc: JsonRpc<Bool> {
         )
     }
 
+    override public var isSafeToResend: Bool {
+        false
+    }
+
     override public func parse(result: Any) throws -> Bool {
         guard let value = result as? Bool else {
             throw JsonRpcResponse.ResponseError.invalidResult(value: result)

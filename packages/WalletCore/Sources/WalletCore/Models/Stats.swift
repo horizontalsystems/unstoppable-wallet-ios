@@ -271,6 +271,7 @@ public enum StatEvent {
     case switchTvlChain(chain: String)
     case toggleBalanceHidden
     case toggleConversionCoin
+    case toggleEvmAutoSelect(chainUid: String, enabled: Bool)
     case toggleHidden
     case toggleIndicators(shown: Bool)
     case togglePrice
@@ -356,6 +357,7 @@ public enum StatEvent {
         case .switchTvlChain: return "switch_tvl_chain"
         case .toggleBalanceHidden: return "toggle_balance_hidden"
         case .toggleConversionCoin: return "toggle_conversion_coin"
+        case .toggleEvmAutoSelect: return "toggle_evm_auto_select"
         case .toggleHidden: return "toggle_hidden"
         case .toggleIndicators: return "toggle_indicators"
         case .togglePrice: return "toggle_price"
@@ -442,6 +444,7 @@ public enum StatEvent {
         case let .switchSortType(sortType): return [.type: sortType.rawValue]
         case let .switchTab(tab): return [.tab: tab.rawValue]
         case let .switchTvlChain(chain): return [.tvlChain: chain]
+        case let .toggleEvmAutoSelect(chainUid, enabled): return [.chainUid: chainUid, .enabled: enabled]
         case let .toggleIndicators(shown): return [.shown: shown]
         case let .toggleTvlField(field): return [.field: field]
         case let .watchWallet(walletType): return [.walletType: walletType]

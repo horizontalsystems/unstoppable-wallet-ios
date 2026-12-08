@@ -2181,6 +2181,9 @@
 "evm_network.added" = "Hinzugefügt";
 "evm_network.add_new" = "Neu hinzufügen";
 "evm_network.description" = "Wählen Sie die Datenquelle für die Wiederherstellung des Wallets mit Transaktionen aus.";
+"evm_network.auto_select" = "Quelle automatisch auswählen";
+"evm_network.auto_select.description" = "Automatisch zu einer anderen Quelle wechseln, wenn die aktuelle nicht verfügbar ist";
+"evm_network.auto" = "Auto";
 
 // Add RPC Source
 

@@ -11,15 +11,24 @@ class EvmNetworkViewModel: ObservableObject {
     let defaultSources: [EvmSyncSource]
     @Published var customSources: [EvmSyncSource] = []
 
+    let autoSelectAvailable: Bool
+    private let initialAutoSelectEnabled: Bool
+
+    @Published var autoSelectEnabled: Bool {
+        didSet {
+            syncSaveEnabled()
+        }
+    }
+
     @Published var currentSource: EvmSyncSource {
         didSet {
-            saveEnabled = selectedSource != currentSource
+            syncSaveEnabled()
         }
     }
 
     @Published var selectedSource: EvmSyncSource {
         didSet {
-            saveEnabled = selectedSource != currentSource
+            syncSaveEnabled()
         }
     }
 
@@ -29,6 +38,11 @@ class EvmNetworkViewModel: ObservableObject {
         self.blockchain = blockchain
 
         defaultSources = evmSyncSourceManager.defaultSyncSources(blockchainType: blockchain.type)
+
+        autoSelectAvailable = evmSyncSourceManager.autoSelectSupported(blockchainType: blockchain.type)
+        let autoSelectEnabled = evmSyncSourceManager.autoSelectEnabled(blockchainType: blockchain.type)
+        initialAutoSelectEnabled = autoSelectEnabled
+        self.autoSelectEnabled = autoSelectEnabled
 
         let currentSource = evmSyncSourceManager.syncSource(blockchainType: blockchain.type)
         self.currentSource = currentSource
@@ -45,9 +59,22 @@ class EvmNetworkViewModel: ObservableObject {
     private func syncCustomSources() {
         customSources = evmSyncSourceManager.customSyncSources(blockchainType: blockchain.type)
     }
+
+    private func syncSaveEnabled() {
+        saveEnabled = autoSelectEnabled != initialAutoSelectEnabled || (!autoSelectEnabled && selectedSource != currentSource)
+    }
 }
 
 extension EvmNetworkViewModel {
+    /// Picking a source by hand means leaving Auto-Select; nothing is saved until Save
+    func select(source: EvmSyncSource) {
+        selectedSource = source
+
+        if autoSelectEnabled {
+            autoSelectEnabled = false
+        }
+    }
+
     func remove(syncSource: EvmSyncSource) {
         evmSyncSourceManager.delete(syncSource: syncSource, blockchainType: blockchain.type)
         stat(page: .blockchainSettingsEvm, event: .deleteCustomEvmSource(chainUid: blockchain.uid))
@@ -60,9 +87,15 @@ extension EvmNetworkViewModel {
     }
 
     func save() {
-        evmSyncSourceManager.saveCurrent(syncSource: selectedSource, blockchainType: blockchain.type)
+        evmSyncSourceManager.saveSelection(autoSelectEnabled: autoSelectEnabled, syncSource: selectedSource, blockchainType: blockchain.type)
 
-        let statName = defaultSources.contains(selectedSource) ? selectedSource.name : "custom"
-        stat(page: .blockchainSettingsEvm, event: .switchEvmSource(chainUid: blockchain.uid, name: statName))
+        if autoSelectEnabled != initialAutoSelectEnabled {
+            stat(page: .blockchainSettingsEvm, event: .toggleEvmAutoSelect(chainUid: blockchain.uid, enabled: autoSelectEnabled))
+        }
+
+        if !autoSelectEnabled, selectedSource != currentSource {
+            let statName = defaultSources.contains(selectedSource) ? selectedSource.name : "custom"
+            stat(page: .blockchainSettingsEvm, event: .switchEvmSource(chainUid: blockchain.uid, name: statName))
+        }
     }
 }

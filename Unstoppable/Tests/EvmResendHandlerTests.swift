@@ -31,7 +31,7 @@ struct EvmResendHandlerTests {
 
     private func kit() throws -> EvmKit.Kit {
         try EvmKit.Kit.instance(
-            address: address(), chain: .ethereum, rpcSource: .http(urls: [], auth: nil),
+            address: address(), chain: .ethereum, rpcSource: .httpPool(nodes: []),
             transactionSource: .ethereumEtherscan(apiKeys: []), walletId: "resend-test-\(UUID().uuidString)"
         )
     }

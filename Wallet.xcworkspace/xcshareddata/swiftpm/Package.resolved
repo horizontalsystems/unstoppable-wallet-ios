@@ -1,5 +1,5 @@
 {
-  "originHash" : "f63796683d43b129bb06e00e98e364bd963c35316cdbba8c0da5f13aa5187c8b",
+  "originHash" : "bbebe8e5f65ed2e9151ceb5710cbb8ac8bd3b89d4a1f408b7130fa632f4d4df1",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/EvmKit.Swift",
       "state" : {
-        "revision" : "c1461093729a1afd7544a1f01cfa417c51e7a882",
-        "version" : "2.9.0"
+        "revision" : "6e58e138856115d6be75b90d8b0f184a7172382f",
+        "version" : "2.10.0"
       }
     },
     {
