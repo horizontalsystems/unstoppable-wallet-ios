@@ -46,9 +46,6 @@ class FeeSettingsViewFactory {
                     return AnyView(view)
                 }
             }
-        case is ZcashTransactionService:
-            // RESEARCH SHIM: upstream has no custom zip317 fee (HS delta, replayed in step 3).
-            return nil
         default: ()
         }
 

@@ -151,10 +151,6 @@ class WatchViewModel: ObservableObject {
             state = .ready(accountType: accountType)
             return
         }
-        if ZcashAdapter.isValidViewingKey(trimmed) {
-            state = .ready(accountType: .zcashViewingKey(ufvk: trimmed))
-            return
-        }
 
         do {
             let extendedKey = try HDExtendedKey(extendedKey: text)

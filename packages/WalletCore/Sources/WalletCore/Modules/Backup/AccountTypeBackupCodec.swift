@@ -220,10 +220,13 @@ extension AccountTypeBackupCodec {
     private static func zcashViewingKey(string: String) -> Decoded? {
         let components = string.components(separatedBy: "|")
 
-        // a key the SDK cannot decode would restore an account that never syncs
-        guard components.count == 2, !components[0].isEmpty,
-              ZcashAdapter.isValidViewingKey(components[0])
-        else {
+        guard components.count == 2, !components[0].isEmpty else {
+            return nil
+        }
+
+        // a key the Zcash plugin cannot decode would restore an account that never syncs; with no Zcash plugin the
+        // key is kept as written, so every account still decodes
+        if let capability = Core.instance?.registry.accountCapability(for: .zcash), capability.watchAccountType(viewingKey: components[0]) == nil {
             return nil
         }
 

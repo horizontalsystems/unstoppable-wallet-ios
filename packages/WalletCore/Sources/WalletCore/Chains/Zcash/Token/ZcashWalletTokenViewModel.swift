@@ -3,9 +3,9 @@ import Foundation
 import RxSwift
 
 class ZcashWalletTokenViewModel: ObservableObject {
-    private let balanceHiddenManager = Core.shared.balanceHiddenManager
-    private let adapterManager = Core.shared.adapterManager
-    private let restoreSettingsService = RestoreSettingsService(manager: Core.shared.restoreSettingsManager)
+    private let balanceHiddenManager = ZcashPlugin.shared.balanceHiddenManager
+    private let adapterManager = ZcashPlugin.shared.adapterManager
+    private let restoreSettingsService = RestoreSettingsService(manager: ZcashPlugin.shared.restoreSettingsManager)
     private let adapter: ZcashAdapter
 
     private var cancellables = Set<AnyCancellable>()

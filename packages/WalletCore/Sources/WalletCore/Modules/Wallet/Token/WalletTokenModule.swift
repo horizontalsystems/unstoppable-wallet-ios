@@ -8,8 +8,6 @@ enum WalletTokenModule {
             view
         } else if let adapter = Core.shared.adapterManager.adapter(for: wallet) as? BitcoinBaseAdapter {
             BitcoinWalletTokenView(wallet: wallet, adapter: adapter)
-        } else if let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter {
-            ZcashWalletTokenView(wallet: wallet, adapter: adapter)
         } else if let adapter = Core.shared.adapterManager.adapter(for: wallet) as? BaseTronAdapter {
             TronWalletTokenView(wallet: wallet, adapter: adapter)
         } else {

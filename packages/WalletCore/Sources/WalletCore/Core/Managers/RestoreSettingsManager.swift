@@ -1,6 +1,5 @@
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
 
 public class RestoreSettingsManager {
     private let storage: RestoreSettingsStorage
@@ -75,10 +74,7 @@ public enum RestoreSettingType: String {
 
         switch self {
         case .birthdayHeight:
-            switch blockchainType {
-            case .zcash: return "\(ZcashAdapter.newBirthdayHeight(network: ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)))"
-            default: return nil
-            }
+            return nil
         case .nearAccountId:
             // a new phrase controls only its implicit account
             return nil

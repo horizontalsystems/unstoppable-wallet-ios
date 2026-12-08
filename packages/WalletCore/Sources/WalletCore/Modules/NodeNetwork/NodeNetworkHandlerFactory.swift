@@ -23,7 +23,5 @@ public enum NodeNetworkHandlerFactory {
 }
 
 public extension NodeNetworkHandlerFactory {
-    static let unstoppableHandlers: [NodeNetworkHandlerProvider.Type] = [
-        ZcashNodeNetworkHandler.self,
-    ]
+    static let unstoppableHandlers: [NodeNetworkHandlerProvider.Type] = []
 }

@@ -3,17 +3,12 @@ import EvmKit
 import Foundation
 import MarketKit
 import TronKit
-import ZODLSwiftWalletSDK
 
 public enum SendData {
     case evm(blockchainType: BlockchainType, transactionData: TransactionData, token: Token)
     case evmResend(blockchainType: BlockchainType, transaction: EvmKit.Transaction, type: ResendTransactionType)
     case bitcoinResend(BitcoinResendRequest)
     case bitcoin(token: Token, params: SendParameters)
-    case zcash(amount: Decimal, recipient: Recipient, memo: String?)
-    case zcashResend(amount: Decimal, recipient: Recipient, memo: String?, initialTransactionSettings: InitialTransactionSettings)
-    case zcashShield(amount: Decimal, recipient: Recipient?, memo: String?)
-    case zcashMigration
     case tron(token: Token, contract: TronKit.Contract)
     /// A chain plugin's send: the plugin's send handler matches its own payload type.
     case chain(any ChainSendPayload)

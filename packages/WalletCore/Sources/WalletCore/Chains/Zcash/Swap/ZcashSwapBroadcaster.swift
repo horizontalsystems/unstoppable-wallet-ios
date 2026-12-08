@@ -37,6 +37,6 @@ extension ZcashSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return ZcashSwapBroadcaster(adapterManager: Core.shared.adapterManager)
+        return ZcashSwapBroadcaster(adapterManager: ZcashPlugin.shared.adapterManager)
     }
 }

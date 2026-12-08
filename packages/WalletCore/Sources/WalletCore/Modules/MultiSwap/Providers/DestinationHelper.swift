@@ -2,7 +2,6 @@ import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
-import ZODLSwiftWalletSDK
 
 public enum DestinationHelper {
     /// The account's unified address built from the receivers a route's `addressRules` name: the running
@@ -12,60 +11,39 @@ public enum DestinationHelper {
             throw SwapError.noActiveAccount
         }
 
-        if let capability = Core.shared.registry.swapCapability(for: token.blockchainType),
-           let built = try await capability.swapAddress(token: token, account: account, receivers: receivers.map(\.rawValue), allowGenerated: false)
-        {
-            return built.address
-        }
-
-        // until Zcash is a plugin
-        guard token.blockchainType == .zcash else {
+        guard let capability = Core.shared.registry.swapCapability(for: token.blockchainType),
+              let built = try await capability.swapAddress(token: token, account: account, receivers: receivers.map(\.rawValue), allowGenerated: false)
+        else {
             throw SwapError.noDestinationAddress
         }
 
-        return try await ZcashSwapAddresses.unifiedAddress(token: token, receivers: receivers)
+        return built.address
     }
 
     /// The ZEC destination for a unified-rule route: the account's unified address built from `receivers`
     /// when the wallet runs, else `temporary`, else the address the plugin derives from the account
     /// (`nonExisting`, cached by the caller).
     static func resolveDestinationUnified(token: Token, receivers: [ZcashReceiver], temporary: Destination? = nil) async throws -> Destination {
-        if let capability = Core.shared.registry.swapCapability(for: token.blockchainType) {
-            guard let account = Core.shared.accountManager.activeAccount else {
-                if let temporary {
-                    return temporary
-                }
-                throw SwapError.noActiveAccount
-            }
-
-            if let built = try await capability.swapAddress(token: token, account: account, receivers: receivers.map(\.rawValue), allowGenerated: temporary == nil) {
-                return .init(address: built.address, type: built.existing ? .existing : .nonExisting)
-            }
-
-            if let temporary {
-                return temporary
-            }
-
+        guard let capability = Core.shared.registry.swapCapability(for: token.blockchainType) else {
             throw SwapError.noDestinationAddress
         }
 
-        // until Zcash is a plugin
-        if Core.shared.adapterManager.adapter(for: token) is ZcashAdapter {
-            let address = try await ZcashSwapAddresses.unifiedAddress(token: token, receivers: receivers)
-            return .init(address: address, type: .existing)
+        guard let account = Core.shared.accountManager.activeAccount else {
+            if let temporary {
+                return temporary
+            }
+            throw SwapError.noActiveAccount
+        }
+
+        if let built = try await capability.swapAddress(token: token, account: account, receivers: receivers.map(\.rawValue), allowGenerated: temporary == nil) {
+            return .init(address: built.address, type: built.existing ? .existing : .nonExisting)
         }
 
         if let temporary {
             return temporary
         }
 
-        guard let account = Core.shared.accountManager.activeAccount else {
-            throw SwapError.noActiveAccount
-        }
-
-        // never a Sapling address: a unified-rule route refuses one
-        let address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
-        return .init(address: address, type: .nonExisting)
+        throw SwapError.noDestinationAddress
     }
 
     public static func resolveDestination(token: Token, temporary: Destination? = nil) async throws -> Destination {
@@ -73,21 +51,13 @@ public enum DestinationHelper {
         let capability = Core.shared.registry.swapCapability(for: blockchainType)
         let adapter = Core.shared.adapterManager.adapter(for: token)
 
-        let existing = adapter.flatMap { capability?.swapExistingDestinationAddress(token: token, adapter: $0) }
-
-        switch existing {
+        switch adapter.flatMap({ capability?.swapExistingDestinationAddress(token: token, adapter: $0) }) {
         case let .address(address)?:
             return .init(address: address, type: .existing)
         case .unavailable?: ()
         case nil:
-            switch adapter {
-            // until Zcash is a plugin
-            case let adapter as ZcashAdapter:
-                if let tAddress = adapter.tAddress?.stringEncoded {
-                    return .init(address: tAddress, type: .existing)
-                }
-            case let adapter as IDepositAdapter: return .init(address: adapter.receiveAddress.address, type: .existing)
-            default: ()
+            if let adapter = adapter as? IDepositAdapter {
+                return .init(address: adapter.receiveAddress.address, type: .existing)
             }
         }
 
@@ -115,6 +85,21 @@ public enum DestinationHelper {
             return .init(address: address.eip55, type: .existing)
         }
 
+        // until the plugin answers by kind
+        if blockchainType == .zcash {
+            let address: String
+            switch zcash {
+            case .transparent:
+                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
+            case .shielded:
+                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
+            case .unified:
+                address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
+            }
+
+            return .init(address: address, type: .nonExisting)
+        }
+
         if let capability = Core.shared.registry.swapCapability(for: blockchainType),
            let address = try await capability.swapDestinationAddress(token: token, account: account)
         {
@@ -135,15 +120,6 @@ public enum DestinationHelper {
             address = try LitecoinAdapter.firstAddress(accountType: account.type, tokenType: token.type)
         case .tron:
             address = try AccountAddress.tronAddress(account: account).base58
-        case .zcash:
-            switch zcash {
-            case .transparent:
-                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
-            case .shielded:
-                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
-            case .unified:
-                address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
-            }
         default:
             throw SwapError.noDestinationAddress
         }

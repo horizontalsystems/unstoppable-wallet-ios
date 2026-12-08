@@ -9,7 +9,6 @@ struct PublicKeysViewModel {
     let endPluginItems: [KeyScreenItem]
     /// The plugins' `.last` rows, shown after every other row
     let lastPluginItems: [KeyScreenItem]
-    let showZcashViewingKey: Bool
 
     init(account: Account) {
         self.account = account
@@ -34,11 +33,6 @@ struct PublicKeysViewModel {
         pluginItems = allPluginItems.filter { $0.placement == .standard }
         endPluginItems = allPluginItems.filter { $0.placement == .end }
         lastPluginItems = allPluginItems.filter { $0.placement == .last }
-
-        switch account.type {
-        case .mnemonic, .zcashViewingKey: showZcashViewingKey = true
-        default: showZcashViewingKey = false
-        }
     }
 
     var accountType: AccountType {

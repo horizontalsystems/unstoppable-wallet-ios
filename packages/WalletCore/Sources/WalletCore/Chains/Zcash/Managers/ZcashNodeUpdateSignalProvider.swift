@@ -13,7 +13,7 @@ class ZcashNodeUpdateSignalProvider {
     private var adapterDataCancellables: [AnyCancellable] = []
     private var adapterCancellables: [AnyCancellable] = []
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).zcash-node-update-signal", qos: .utility)
+    private let queue: DispatchQueue
 
     // queue-confined
     private var stalled = false
@@ -22,7 +22,19 @@ class ZcashNodeUpdateSignalProvider {
 
     private var cancellables: [AnyCancellable] = []
 
-    init(adapterManager: AdapterManager) {
+    init(adapterManager: AdapterManager, appLabel: String, appManager: AppManager) {
+        queue = DispatchQueue(label: "\(appLabel).zcash-node-update-signal", qos: .utility)
+
+        // foreground return resets the backoff
+        appManager.didBecomeActivePublisher
+            .sink { [weak self] in
+                self?.queue.async { [weak self] in
+                    guard let self else { return }
+                    retryInterval = Self.initialRetryInterval
+                }
+            }
+            .store(in: &cancellables)
+
         adapterManager.adapterDataReadyPublisher
             .receive(on: DispatchQueue.global(qos: .userInitiated))
             .sink { [weak self] adapterData in
@@ -31,24 +43,7 @@ class ZcashNodeUpdateSignalProvider {
             .store(in: &adapterDataCancellables)
     }
 
-    /// Foreground return resets the backoff. Deferred to the first adapter event: this provider
-    /// is built during Core's own init, when Core.shared is not yet available.
-    private func subscribeToForegroundIfNeeded() {
-        guard cancellables.isEmpty else { return }
-
-        Core.shared.appManager.didBecomeActivePublisher
-            .sink { [weak self] in
-                self?.queue.async { [weak self] in
-                    guard let self else { return }
-                    retryInterval = Self.initialRetryInterval
-                }
-            }
-            .store(in: &cancellables)
-    }
-
     private func attach(adapterData: AdapterManager.AdapterData) {
-        subscribeToForegroundIfNeeded()
-
         // adapter set rebuilt (account switch, rescan): drop the old subscription and state
         adapterCancellables = []
         queue.async { [weak self] in self?.reset() }

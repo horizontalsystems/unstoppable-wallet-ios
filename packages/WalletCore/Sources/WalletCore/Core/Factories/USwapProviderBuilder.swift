@@ -49,7 +49,6 @@ enum USwapProviderBuilder {
                 adapterManager: adapterManager
             ),
             USwapUtxoFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapZcashFinalQuoteBuilder(adapterManager: adapterManager),
         ]
         // A plugin that takes the built-in Tron entry's place builds Tron's final quotes itself: both would match a Tron
         // sell, and the factory refuses an input more than one builder supports.

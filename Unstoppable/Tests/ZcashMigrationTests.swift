@@ -1,4 +1,3 @@
-import BitcoinCore
 import Foundation
 import GRDB
 import Testing
@@ -103,7 +102,7 @@ struct ZcashMigrationTests {
         var notEnough = false
         do {
             _ = try await migrator.migrationProposal()
-        } catch BitcoinCoreErrors.SendValueErrors.notEnough {
+        } catch ZcashWalletError.insufficientFunds {
             notEnough = true
         }
 

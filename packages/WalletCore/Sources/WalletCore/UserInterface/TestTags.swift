@@ -171,10 +171,6 @@ public enum TestTags {
     static let receiveShare = "receive_share"
     static let receiveCopy = "receive_copy"
 
-    static let publicKeysZcashViewingKey = "public_keys_zcash_viewing_key"
-    static let zcashViewingKeyValue = "zcash_viewing_key_value"
-    static let zcashViewingKeyCopy = "zcash_viewing_key_copy"
-
     static func manageCoin(_ coinCode: String, _ blockchainUid: String) -> String {
         "manage_coin_\(coinCode)_\(blockchainUid)"
     }
@@ -446,11 +442,6 @@ public enum TestTags {
     static func evmNetworkSource(_ url: String) -> String {
         "evm_network_source_\(url)"
     }
-
-    static let zcashNodeUrlInput = "zcash_node_url_input"
-    static let zcashNodeUrlScan = "zcash_node_url_scan"
-    static let zcashNodeUrlPaste = "zcash_node_url_paste"
-    static let zcashNodeUrlClear = "zcash_node_url_clear"
 
     static let addTokenInput = "add_token_input"
     static let addTokenScan = "add_token_scan"

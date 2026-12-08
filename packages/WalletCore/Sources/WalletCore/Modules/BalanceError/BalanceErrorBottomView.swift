@@ -43,10 +43,6 @@ struct BalanceErrorBottomView: View {
                         Coordinator.shared.present { isPresented in
                             EvmNetworkView(blockchain: blockchain, isPresented: isPresented)
                         }
-                    case let .zcash(blockchain):
-                        Coordinator.shared.present { isPresented in
-                            NodeNetworkView(blockchain: blockchain, isPresented: isPresented)
-                        }
                     case let .plugin(destination):
                         Coordinator.shared.present { isPresented in
                             destination(isPresented)

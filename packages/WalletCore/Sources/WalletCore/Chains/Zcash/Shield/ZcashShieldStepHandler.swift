@@ -11,7 +11,7 @@ import ZODLSwiftWalletSDK
 class ZcashShieldStepHandler: SpendStepHandler {
     override class func instance(wallet: Wallet, purpose: SpendStepPurpose) -> ISpendStepHandler? {
         guard wallet.token.blockchainType == .zcash, wallet.token.type == .native,
-              let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter
+              let adapter = ZcashPlugin.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter
         else {
             return nil
         }
@@ -25,7 +25,7 @@ class ZcashShieldStepHandler: SpendStepHandler {
 
     // sync runs only on this queue so two refreshes never interleave; the lock guards the snapshot because
     // the forms read it from the main thread
-    private let syncQueue = DispatchQueue(label: "\(AppConfig.label).zcash-shield-step-handler", qos: .userInitiated)
+    private let syncQueue = DispatchQueue(label: "\(ZcashPlugin.shared.appLabel).zcash-shield-step-handler", qos: .userInitiated)
     private let stateLock = NSLock()
     private var _snapshot = Snapshot(balance: .empty(id: ""), shieldingProgress: nil, heldOutput: 0)
 
@@ -40,7 +40,7 @@ class ZcashShieldStepHandler: SpendStepHandler {
 
         super.init()
 
-        let scheduler = SerialDispatchQueueScheduler(queue: syncQueue, internalSerialQueueName: "\(AppConfig.label).zcash-shield-step-handler-rx")
+        let scheduler = SerialDispatchQueueScheduler(queue: syncQueue, internalSerialQueueName: "\(ZcashPlugin.shared.appLabel).zcash-shield-step-handler-rx")
 
         adapter.balanceDataUpdatedObservable
             .observeOn(scheduler)

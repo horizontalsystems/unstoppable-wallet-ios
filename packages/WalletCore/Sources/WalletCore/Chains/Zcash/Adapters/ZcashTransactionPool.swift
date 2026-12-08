@@ -4,7 +4,7 @@ import ZODLSwiftWalletSDK
 
 class ZcashTransactionPool {
     // internal lock: pool is mutated from serialized history operations and read from Rx threads
-    private let stateQueue = DispatchQueue(label: "\(AppConfig.label).zcash-transaction-pool", qos: .userInitiated)
+    private let stateQueue = DispatchQueue(label: "\(ZcashPlugin.shared.appLabel).zcash-transaction-pool", qos: .userInitiated)
     private var confirmedTransactions = Set<ZcashTransactionWrapper>()
     private var pendingTransactions = Set<ZcashTransactionWrapper>()
 

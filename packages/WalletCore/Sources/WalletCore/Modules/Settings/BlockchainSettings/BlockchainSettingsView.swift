@@ -53,12 +53,6 @@ struct BlockchainSettingsView: View {
                         }
 
                         stat(page: .blockchainSettings, event: .openBlockchainSettingsBtc(chainUid: item.blockchain.uid))
-                    case .zcash:
-                        Coordinator.shared.present { isPresented in
-                            NodeNetworkView(blockchain: item.blockchain, isPresented: isPresented)
-                        }
-
-                        stat(page: .blockchainSettings, event: .openBlockchainSettingsZcash)
                     case let .plugin(pluginItem):
                         Coordinator.shared.present { isPresented in
                             pluginItem.destination(item.blockchain, isPresented)

@@ -72,7 +72,7 @@ class MainSettingsViewModel: ObservableObject {
             // turning the toggle off clears the migration-history markers so the flow can be re-run
             if !emulateZcashMigration,
                let token = try? Core.shared.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)),
-               let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter
+               let adapter = Core.shared.adapterManager.adapter(for: token) as? MigrationHistoryClearing
             {
                 adapter.clearMigrationHistory()
             }
@@ -153,4 +153,9 @@ extension MainSettingsViewModel {
         case nonSupportedAccountType(accountType: AccountType)
         case unBackedUpAccount(account: Account)
     }
+}
+
+/// An adapter whose debug migration history the "Emulate ZEC Migration" toggle clears when it is switched off.
+public protocol MigrationHistoryClearing: AnyObject {
+    func clearMigrationHistory()
 }

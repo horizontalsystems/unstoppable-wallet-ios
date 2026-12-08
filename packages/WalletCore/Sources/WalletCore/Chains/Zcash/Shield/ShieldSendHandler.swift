@@ -4,8 +4,8 @@ import ZODLSwiftWalletSDK
 
 class ShieldSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .zcashShield(amount, recipient, memo) = sendData else { return nil }
-        return instance(amount: amount, recipient: recipient, memo: memo)
+        guard let payload = sendData.zcashShieldPayload else { return nil }
+        return instance(amount: payload.amount, recipient: payload.recipient, memo: payload.memo)
     }
 
     private let token: Token
@@ -181,7 +181,8 @@ extension ShieldSendHandler {
 
 extension ShieldSendHandler {
     static func instance(amount: Decimal, recipient: Recipient?, memo: String?) -> ShieldSendHandler? {
-        guard let token = try? Core.shared.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter else {
+        let plugin = ZcashPlugin.shared
+        guard let token = try? plugin.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)), let adapter = plugin.adapterManager.adapter(for: token) as? ZcashAdapter else {
             return nil
         }
 

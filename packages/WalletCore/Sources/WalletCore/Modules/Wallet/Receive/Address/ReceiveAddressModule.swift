@@ -128,21 +128,14 @@ extension ReceiveAddressModule {
         if let view = Core.shared.registry.receiveCapability(for: wallet.token.blockchainType)?.receiveAddressView(wallet: wallet, path: path, onDismiss: onDismiss) {
             view
         } else {
-            legacyInstance(wallet: wallet, path: path, onDismiss: onDismiss)
+            legacyInstance(wallet: wallet, onDismiss: onDismiss)
         }
     }
 
-    @ViewBuilder private static func legacyInstance(wallet: Wallet, path: Binding<NavigationPath>, onDismiss: (() -> Void)?) -> some View {
+    @ViewBuilder private static func legacyInstance(wallet: Wallet, onDismiss: (() -> Void)?) -> some View {
         switch wallet.token.blockchainType {
         case .bitcoin, .bitcoinCash, .litecoin, .dash, .ecash: HDReceiveAddressView(wallet: wallet, onDismiss: onDismiss)
         case .tron: TronReceiveAddressView(wallet: wallet, onDismiss: onDismiss)
-        case .zcash:
-            if ZcashAdapter.hasTransparentAddress(accountType: wallet.account.type) {
-                ZcashReceiveAddressSelectView(wallet: wallet, path: path, onDismiss: onDismiss)
-            } else {
-                // a viewing key without the transparent component has only the shielded address to show
-                ZcashReceiveAddressSelectView.addressView(wallet: wallet, addressType: .shielded, onDismiss: onDismiss)
-            }
         default:
             let service = BaseReceiveAddressService(wallet: wallet)
             let viewModel = BaseReceiveAddressViewModel(service: service, viewItemFactory: ReceiveAddressViewItemFactory())

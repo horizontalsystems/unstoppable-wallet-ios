@@ -1,4 +1,3 @@
-import BitcoinCore
 import Foundation
 import MarketKit
 import ZODLSwiftWalletSDK
@@ -47,7 +46,7 @@ class ZcashSwapFinalQuote: SwapFinalQuote {
     }
 
     override func caution(transactionError: Error, baseToken: Token) -> CautionNew? {
-        UtxoSendHelper.caution(transactionError: transactionError, feeToken: baseToken)
+        ZcashSendHelper.caution(transactionError: transactionError, feeToken: baseToken)
     }
 
     override func feeFields(baseToken: Token, currency: Currency, baseTokenRate: Decimal?) -> [SendField] {

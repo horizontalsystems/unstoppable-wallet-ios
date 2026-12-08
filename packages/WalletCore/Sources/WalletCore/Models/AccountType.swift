@@ -124,7 +124,6 @@ public enum AccountType: Identifiable {
             case (.ecash, .native): return true
             case (.litecoin, .derived): return true
             case (.dash, .native): return true
-            case (.zcash, .native): return true
             case (.monero, .native): return true
             case (.zano, .native): return true
             case (.zano, .zanoAsset): return true
@@ -190,7 +189,8 @@ public enum AccountType: Identifiable {
         case .moneroWatchAccount:
             return token.blockchainType == .monero
         case .zcashViewingKey:
-            return token.blockchainType == .zcash && token.type == .native
+            // only the Zcash plugin's wallets
+            return false
         case .moneroMnemonic:
             return token.blockchainType == .monero && token.type == .native
         }
@@ -358,8 +358,8 @@ public enum AccountType: Identifiable {
             return address
         case let .moneroWatchAccount(address, _):
             return address
-        case let .zcashViewingKey(ufvk):
-            return Core.instance?.registry.watchAddress(accountType: self) ?? ZcashAdapter.watchAddress(ufvk: ufvk)
+        case .zcashViewingKey:
+            return Core.instance?.registry.watchAddress(accountType: self)
         default: return nil
         }
     }

@@ -7,7 +7,6 @@ public class BlockchainSettingsStorage {
     private let keyBtcTransactionSort = "btc-transaction-sort"
     private let keyBtcTransactionRbf = "btc-transaction-rbf"
     private let keyEvmSyncSource = "evm-sync-source"
-    private let keyZcashNode = "zcash-node"
     private let keyEndpointAutoSelect = "endpoint-auto-select"
 
     public init(storage: BlockchainSettingRecordStorage) {
@@ -86,20 +85,8 @@ extension BlockchainSettingsStorage {
         try? storage.save(record: record)
     }
 
-    private static func defaultEndpointAutoSelect(blockchainType: BlockchainType) -> Bool {
-        switch blockchainType {
-        case .zcash: return true
-        default: return false
-        }
-    }
-
-    func zcashNodeUrl(blockchainType: BlockchainType) -> String? {
-        try? storage.record(blockchainUid: blockchainType.uid, key: keyZcashNode).map(\.value)
-    }
-
-    func save(zcashNodeUrl: String, blockchainType: BlockchainType) {
-        let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: keyZcashNode, value: zcashNodeUrl)
-        try? storage.save(record: record)
+    private static func defaultEndpointAutoSelect(blockchainType _: BlockchainType) -> Bool {
+        false
     }
 
     /// A plugin-owned setting of `blockchainType`, stored under the plugin's own key.

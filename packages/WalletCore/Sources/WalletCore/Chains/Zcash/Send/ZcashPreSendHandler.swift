@@ -5,7 +5,7 @@ import RxSwift
 
 class ZcashPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter else { return nil }
+        guard let adapter = ZcashPlugin.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter else { return nil }
         return ZcashPreSendHandler(token: wallet.token, adapter: adapter)
     }
 

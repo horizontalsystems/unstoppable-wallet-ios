@@ -11,7 +11,6 @@ class AppBackupProvider {
     private let walletManager: WalletManager
     private let watchlistManager: WatchlistManager
     private let evmSyncSourceManager: EvmSyncSourceManager
-    private let zcashNodeManager: ZcashNodeManager
     private let btcBlockchainManager: BtcBlockchainManager
     private let restoreSettingsManager: RestoreSettingsManager
     private let chartRepository: ChartIndicatorsRepository
@@ -34,7 +33,6 @@ class AppBackupProvider {
          walletManager: WalletManager,
          watchlistManager: WatchlistManager,
          evmSyncSourceManager: EvmSyncSourceManager,
-         zcashNodeManager: ZcashNodeManager,
          btcBlockchainManager: BtcBlockchainManager,
          restoreSettingsManager: RestoreSettingsManager,
          chartRepository: ChartIndicatorsRepository,
@@ -57,7 +55,6 @@ class AppBackupProvider {
         self.walletManager = walletManager
         self.watchlistManager = watchlistManager
         self.evmSyncSourceManager = evmSyncSourceManager
-        self.zcashNodeManager = zcashNodeManager
         self.btcBlockchainManager = btcBlockchainManager
         self.restoreSettingsManager = restoreSettingsManager
         self.chartRepository = chartRepository
@@ -98,10 +95,9 @@ class AppBackupProvider {
             }
     }
 
-    private func defaultSettings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup, zcashEndpoints: ZcashNodeManager.NodeBackup) -> SettingsBackup {
+    private func defaultSettings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
-            zcashEndpoints: zcashEndpoints,
             btcModes: [],
             remoteContactsSync: nil,
             swapProviders: [],
@@ -129,10 +125,9 @@ class AppBackupProvider {
         )
     }
 
-    private func settings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup, zcashEndpoints: ZcashNodeManager.NodeBackup) -> SettingsBackup {
+    private func settings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
-            zcashEndpoints: zcashEndpoints,
             btcModes: btcBlockchainManager.backup,
             remoteContactsSync: localStorage.remoteContactsSync,
             swapProviders: swapProviders,
@@ -177,21 +172,18 @@ class AppBackupProvider {
         let includePreferences = sections.contains(.preferences)
 
         let syncSources: EvmSyncSourceManager.SyncSourceBackup
-        let zcashNodeBackup: ZcashNodeManager.NodeBackup
 
         if includeCustomRpc {
             syncSources = EvmSyncSourceManager.SyncSourceBackup(selected: evmSyncSourceManager.selectedSources, custom: [], autoSelect: evmSyncSourceManager.autoSelectSettings)
-            zcashNodeBackup = ZcashNodeManager.NodeBackup(selected: zcashNodeManager.selectedNodes, custom: [], autoSelect: zcashNodeManager.autoSelectEnabled)
         } else {
             syncSources = .init(selected: [], custom: [])
-            zcashNodeBackup = .init(selected: [], custom: [], autoSelect: nil)
         }
 
         let settingsBackup: SettingsBackup
         if includePreferences {
-            settingsBackup = settings(evmSyncSources: syncSources, zcashEndpoints: zcashNodeBackup)
+            settingsBackup = settings(evmSyncSources: syncSources)
         } else {
-            settingsBackup = defaultSettings(evmSyncSources: syncSources, zcashEndpoints: zcashNodeBackup)
+            settingsBackup = defaultSettings(evmSyncSources: syncSources)
         }
 
         var pluginSettingsSections = [String: Data]()
@@ -208,7 +200,6 @@ class AppBackupProvider {
             contacts: contacts,
             settings: settingsBackup,
             customSyncSources: includeCustomRpc ? evmSyncSourceManager.customSources : [],
-            customZcashNodes: includeCustomRpc ? zcashNodeManager.customNodeRecords : [],
             pluginSettingsSections: pluginSettingsSections,
             sections: sections
         )
@@ -294,7 +285,6 @@ extension AppBackupProvider {
                     capability.restoreSettingsBackupSection(section)
                 }
             }
-            zcashNodeManager.restore(selected: raw.settings.zcashEndpoints.selected, custom: raw.customZcashNodes, autoSelect: raw.settings.zcashEndpoints.autoSelect)
         }
 
         if sections.contains(.preferences) {
@@ -366,7 +356,6 @@ extension AppBackupProvider {
         let contacts = try fullBackup.contacts.map { try ContactBookManager.decrypt(crypto: $0, passphrase: passphrase) }
 
         let customSources = try evmSyncSourceManager.decrypt(sources: fullBackup.settings.evmSyncSources.custom, passphrase: passphrase)
-        let customZcashNodes = zcashNodeManager.decode(nodes: fullBackup.settings.zcashEndpoints.custom)
 
         // a section no registered plugin owns is not restored
         let crypto = BackupSectionCrypto(passphrase: passphrase)
@@ -383,7 +372,6 @@ extension AppBackupProvider {
             contacts: contacts ?? [],
             settings: fullBackup.settings,
             customSyncSources: customSources,
-            customZcashNodes: customZcashNodes,
             pluginSettingsSections: pluginSettingsSections,
             sections: fullBackup.sections
         )
@@ -397,7 +385,6 @@ extension AppBackupProvider {
 
         let contacts = try ContactBookManager.encrypt(contacts: raw.contacts, passphrase: passphrase)
         let customEvmSyncSource = try evmSyncSourceManager.encrypt(sources: raw.customSyncSources, passphrase: passphrase)
-        let customZcashNode = zcashNodeManager.encode(nodes: raw.customZcashNodes)
 
         let crypto = BackupSectionCrypto(passphrase: passphrase)
         defer { crypto.invalidate() }
@@ -410,7 +397,6 @@ extension AppBackupProvider {
 
         let settingsBackup = raw.settings.withEncryptedCustom(
             evmSyncSources: .init(selected: raw.settings.evmSyncSources.selected, custom: customEvmSyncSource, autoSelect: raw.settings.evmSyncSources.autoSelect),
-            zcashEndpoints: .init(selected: raw.settings.zcashEndpoints.selected, custom: customZcashNode, autoSelect: raw.settings.zcashEndpoints.autoSelect),
             pluginSections: pluginSections
         )
 

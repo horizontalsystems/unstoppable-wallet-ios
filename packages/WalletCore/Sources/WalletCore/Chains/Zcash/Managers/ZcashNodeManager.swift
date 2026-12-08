@@ -3,23 +3,27 @@ import Foundation
 import MarketKit
 import ZODLSwiftWalletSDK
 
-public class ZcashNodeManager {
+class ZcashNodeManager {
     private let testNetManager: TestNetManager
-    private let blockchainSettingsStorage: BlockchainSettingsStorage
+    private let settingsStorage: ZcashSettingsStorage
     private let zcashNodeStorage: ZcashNodeStorage
 
     // senders are user/restore flows — effectively serialized, honoring the send() contract
     private let nodeUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
     private let nodesUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
 
-    public init(testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage, zcashNodeStorage: ZcashNodeStorage) {
+    init(testNetManager: TestNetManager, settingsStorage: ZcashSettingsStorage, zcashNodeStorage: ZcashNodeStorage) {
         self.testNetManager = testNetManager
-        self.blockchainSettingsStorage = blockchainSettingsStorage
+        self.settingsStorage = settingsStorage
         self.zcashNodeStorage = zcashNodeStorage
     }
 
+    convenience init(testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage, zcashNodeStorage: ZcashNodeStorage) {
+        self.init(testNetManager: testNetManager, settingsStorage: ZcashSettingsStorage(blockchainSettingsStorage: blockchainSettingsStorage), zcashNodeStorage: zcashNodeStorage)
+    }
+
     private func saveCurrent(nodeUrl: URL, blockchainType: BlockchainType) {
-        blockchainSettingsStorage.save(zcashNodeUrl: nodeUrl.absoluteString, blockchainType: blockchainType)
+        settingsStorage.save(nodeUrl: nodeUrl.absoluteString, blockchainType: blockchainType)
         nodeUpdatedSubject.send(blockchainType)
     }
 
@@ -95,7 +99,7 @@ extension ZcashNodeManager {
     func node(blockchainType: BlockchainType) -> ZcashNode {
         let nodes = allNodes(blockchainType: blockchainType)
 
-        if let urlString = blockchainSettingsStorage.zcashNodeUrl(blockchainType: blockchainType),
+        if let urlString = settingsStorage.nodeUrl(blockchainType: blockchainType),
            let node = nodes.first(where: { $0.url.absoluteString == urlString })
         {
             return node
@@ -134,14 +138,14 @@ extension ZcashNodeManager {
     private static let syncedThresholdSeconds: TimeInterval = 750
 
     var autoSelectEnabled: Bool {
-        get { blockchainSettingsStorage.endpointAutoSelectEnabled(blockchainType: .zcash) }
-        set { blockchainSettingsStorage.save(endpointAutoSelectEnabled: newValue, blockchainType: .zcash) }
+        get { settingsStorage.endpointAutoSelectEnabled }
+        set { settingsStorage.endpointAutoSelectEnabled = newValue }
     }
 
     /// Persist without firing nodeUpdatedSubject: the auto-select engine has already switched the
     /// live adapter itself, so the subject's adapter-switch path must not run a second time.
     func persistCurrent(node: ZcashNode, blockchainType: BlockchainType) {
-        blockchainSettingsStorage.save(zcashNodeUrl: node.url.absoluteString, blockchainType: blockchainType)
+        settingsStorage.save(nodeUrl: node.url.absoluteString, blockchainType: blockchainType)
     }
 
     /// One probe serves both consumers: settings-screen badges and the auto-select policy.

@@ -48,7 +48,7 @@ class ZcashMigrator {
     /// can be exercised on mainnet; otherwise the real SDK/FFI activation height is used.
     var activationHeight: BlockHeight? {
         #if DEBUG
-            if Core.shared.localStorage.emulateZcashMigration, network.networkType == .mainnet {
+            if ZcashPlugin.shared.settings.emulateMigration, network.networkType == .mainnet {
                 return 3_420_000
             }
         #endif
@@ -73,7 +73,7 @@ class ZcashMigrator {
         // previously-selected account can outlive the switch (async synchronizer teardown) and fire a
         // late balance/state update — it must not present the sheet over the now-active account.
         // A view-only account has no engine: it cannot sign the migration, so it is never offered.
-        guard engine != nil, Core.shared.accountManager.activeAccount?.id == uniqueId, let syncStatus, Self.isMigrationSuggestionNeeded(
+        guard engine != nil, ZcashPlugin.shared.accountManager.activeAccount?.id == uniqueId, let syncStatus, Self.isMigrationSuggestionNeeded(
             migrationEnabled: Self.migrationEnabled,
             ironwoodActive: ironwoodActive(latestHeight: latestHeight),
             syncStatus: syncStatus,

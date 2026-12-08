@@ -6,7 +6,6 @@ enum BlockchainSettingsModule {
             btcBlockchainManager: Core.shared.btcBlockchainManager,
             evmBlockchainManager: Core.shared.evmBlockchainManager,
             evmSyncSourceManager: Core.shared.evmSyncSourceManager,
-            zcashNodeManager: Core.shared.zcashNodeManager,
             registry: Core.shared.registry,
             marketKit: Core.shared.marketKit
         )

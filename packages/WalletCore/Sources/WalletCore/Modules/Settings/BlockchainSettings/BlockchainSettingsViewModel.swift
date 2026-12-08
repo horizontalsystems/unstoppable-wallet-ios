@@ -9,7 +9,6 @@ class BlockchainSettingsViewModel: ObservableObject {
     private let btcBlockchainManager: BtcBlockchainManager
     private let evmBlockchainManager: EvmBlockchainManager
     private let evmSyncSourceManager: EvmSyncSourceManager
-    private let zcashNodeManager: ZcashNodeManager
     private let registry: BlockchainRegistry
     private let marketKit: MarketKit.Kit
     private let disposeBag = DisposeBag()
@@ -20,11 +19,10 @@ class BlockchainSettingsViewModel: ObservableObject {
     @Published var tronItem: Item?
     @Published var afterSyncSourcesItems: [Item] = []
 
-    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, zcashNodeManager: ZcashNodeManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
+    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
-        self.zcashNodeManager = zcashNodeManager
         self.registry = registry
         self.marketKit = marketKit
 
@@ -36,12 +34,6 @@ class BlockchainSettingsViewModel: ObservableObject {
                 self?.syncEvmItems()
             }
         }
-        zcashNodeManager.nodeUpdatedPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.syncBtcItems()
-            }
-            .store(in: &cancellables)
         for capability in registry.networkSettingsCapabilities {
             capability.networkSettingsUpdated
                 .receive(on: DispatchQueue.main)
@@ -62,11 +54,6 @@ class BlockchainSettingsViewModel: ObservableObject {
                 let restoreMode = btcBlockchainManager.restoreMode(blockchainType: blockchain.type)
                 return Item(blockchain: blockchain, type: .btc(restoreMode: restoreMode))
             }
-
-        if let blockchain = try? marketKit.blockchain(uid: BlockchainType.zcash.uid) {
-            let zcashNode = zcashNodeManager.node(blockchainType: .zcash)
-            items.append(.init(blockchain: blockchain, type: .zcash(node: zcashNode)))
-        }
 
         var afterSyncSourcesItems = [Item]()
 
@@ -112,7 +99,6 @@ extension BlockchainSettingsViewModel {
             switch type {
             case let .evm(syncSource, autoSelect): return autoSelect ? "evm_network.auto".localized : syncSource.name
             case let .btc(restoreMode): return restoreMode.title(blockchain: blockchain)
-            case let .zcash(node): return node.name
             case let .plugin(item): return item.title
             }
         }
@@ -121,7 +107,6 @@ extension BlockchainSettingsViewModel {
     enum ItemType {
         case evm(syncSource: EvmSyncSource, autoSelect: Bool)
         case btc(restoreMode: BtcRestoreMode)
-        case zcash(node: ZcashNode)
         case plugin(NetworkSettingsItem)
     }
 }

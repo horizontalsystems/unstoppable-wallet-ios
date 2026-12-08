@@ -6,12 +6,13 @@ import ZODLSwiftWalletSDK
 class ZcashTransactionService: TransactionService {
     override class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings: InitialTransactionSettings?) -> ITransactionService? {
         guard ZcashSendService.customFeeEnabled, baseToken.blockchainType == .zcash else { return nil }
-        switch sendData {
-        case let .zcash(amount, recipient, memo), let .zcashResend(amount, recipient, memo, _):
-            return ZcashTransactionService(token: baseToken, proposalRequest: .transfer(amount: amount, recipient: recipient, memo: memo), initialTransactionSettings: initialTransactionSettings)
-        default:
-            return nil
+        if let payload = sendData.zcashPayload {
+            return ZcashTransactionService(token: baseToken, proposalRequest: .transfer(amount: payload.amount, recipient: payload.recipient, memo: payload.memo), initialTransactionSettings: initialTransactionSettings)
         }
+        if let payload = sendData.zcashResendPayload {
+            return ZcashTransactionService(token: baseToken, proposalRequest: .transfer(amount: payload.amount, recipient: payload.recipient, memo: payload.memo), initialTransactionSettings: initialTransactionSettings)
+        }
+        return nil
     }
 
     enum ProposalRequest {
@@ -35,8 +36,8 @@ class ZcashTransactionService: TransactionService {
         self.token = token
         self.proposalRequest = proposalRequest
 
-        if case let .some(.zcash(zip317MarginalFee)) = initialTransactionSettings {
-            self.zip317MarginalFee = zip317MarginalFee
+        if let payload = initialTransactionSettings?.zcashPayload {
+            zip317MarginalFee = payload.zip317MarginalFee
         }
 
         super.init()
@@ -84,7 +85,7 @@ extension ZcashTransactionService {
     }
 
     func resolveFee(zip317MarginalFee: Zatoshi) async throws -> Decimal {
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter else {
+        guard let adapter = ZcashPlugin.shared.adapterManager.adapter(for: token) as? ZcashAdapter else {
             throw AppError.unknownError
         }
 

@@ -5,7 +5,6 @@ import DashKit
 import ECashKit
 import LitecoinKit
 import MarketKit
-import ZODLSwiftWalletSDK
 
 public enum AddressParserFactory {
     static func parser(blockchainType: BlockchainType?, tokenType: TokenType?) -> AddressUriParser {
@@ -75,27 +74,7 @@ public enum AddressParserFactory {
             return handlers
         case .tron:
             return [TronAddressParser()]
-        case .zcash:
-            let network = ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)
-            let validator = ZcashAddressValidator(network: network)
-
-            let addressType: ZcashAdapter.AddressType? = filter.map {
-                switch $0 {
-                case .transparentOnly: return .transparent
-                case .shieldedOnly: return .shielded
-                }
-            }
-            let zcashParserItem = ZcashAddressParserItem(parserType: .validator(validator), addressType: addressType)
-
-            var handlers: [IAddressParserItem] = [zcashParserItem]
-            // name services only where ENS runs (send, contacts), as on Android; the ZNS indexer is mainnet only
-            if withEns, ZcashAdapter.networkType == .mainnet {
-                let resolver = ZnsResolver(networkManager: Core.shared.networkManager)
-                handlers.append(ZnsAddressParserItem(resolver: resolver, rawAddressParserItem: zcashParserItem))
-            }
-
-            return handlers
-        case .monero, .zano, .ton, .solana, .stellar, .xrp, .near, .thorChain, .mayaChain, .unsupported: return []
+        case .zcash, .monero, .zano, .ton, .solana, .stellar, .xrp, .near, .thorChain, .mayaChain, .unsupported: return []
         }
     }
 

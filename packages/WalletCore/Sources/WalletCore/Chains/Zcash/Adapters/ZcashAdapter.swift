@@ -18,7 +18,7 @@ class ZcashAdapter {
     static let defaultTxExpiryHeightDelta = ZcashSendService.defaultTxExpiryHeightDelta
 
     static var networkType: NetworkType {
-        Core.shared.testNetManager.testNetEnabled ? .testnet : .mainnet
+        ZcashPlugin.shared.networkType
     }
 
     static var defaultEndpoint: LightWalletEndpoint {
@@ -29,7 +29,7 @@ class ZcashAdapter {
         LightWalletEndpoint(address: url.host ?? "zec.rocks", port: url.port ?? 443, secure: url.scheme != "http", streamingCallTimeoutInMillis: 10 * 60 * 60 * 1000)
     }
 
-    private let queue = DispatchQueue(label: "\(AppConfig.label).zcash-adapter", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "\(ZcashPlugin.shared.appLabel).zcash-adapter", qos: .userInitiated)
 
     private let token: Token
     private let transactionSource: TransactionSource
@@ -53,7 +53,7 @@ class ZcashAdapter {
     private(set) var network: ZcashNetwork
 
     init(wallet: Wallet, restoreSettings: RestoreSettings, endpoint: LightWalletEndpoint) throws {
-        logger = Core.shared.logger.scoped(with: "ZCashKit")
+        logger = ZcashPlugin.shared.logger.scoped(with: "ZCashKit")
 //        logger = HsToolKit.Logger(minLogLevel: .debug)
 
         // a mnemonic account syncs and spends; a viewing-key account only syncs
@@ -626,6 +626,8 @@ extension ZcashAdapter: IBalanceAdapter {
         balanceService.balanceDataUpdatedObservable
     }
 }
+
+extension ZcashAdapter: MigrationHistoryClearing {}
 
 extension ZcashAdapter: IDepositAdapter {
     var receiveAddress: DepositAddress {

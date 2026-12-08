@@ -203,7 +203,7 @@ class ZcashSendService {
             throw ZcashWalletError.noReceiveAddress
         }
 
-        return try await Core.shared.backgroundTaskManager.performCritical(name: "zcash-send") {
+        return try await ZcashPlugin.shared.backgroundTaskManager.performCritical(name: "zcash-send") {
             try await self.send(proposal: proposal, spendingKey: spendingKey)
         }
     }
@@ -216,7 +216,7 @@ class ZcashSendService {
     /// Runs under the same "zcash-send" critical section as every send, so background survivability and
     /// same-bytes resubmit apply for free.
     func performMigration() async throws -> String? {
-        let txId = try await Core.shared.backgroundTaskManager.performCritical(name: "zcash-send") {
+        let txId = try await ZcashPlugin.shared.backgroundTaskManager.performCritical(name: "zcash-send") {
             try await self.migrator.performMigration()
         }
         historyService?.reSyncPending()

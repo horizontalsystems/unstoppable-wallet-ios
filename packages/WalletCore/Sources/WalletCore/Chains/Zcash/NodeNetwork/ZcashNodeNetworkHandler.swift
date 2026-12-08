@@ -15,9 +15,9 @@ class ZcashNodeNetworkHandler: NodeNetworkHandlerProvider {
         return NodeNetworkHandlers(
             nodeProvider: handler,
             autoSelectEngine: ZcashNodeAutoSelectEngine(
-                nodeManager: Core.shared.zcashNodeManager,
-                coinManager: Core.shared.coinManager,
-                adapterManager: Core.shared.adapterManager
+                nodeManager: ZcashPlugin.shared.nodeManager,
+                coinManager: ZcashPlugin.shared.coinManager,
+                adapterManager: ZcashPlugin.shared.adapterManager
             ),
             updateSignalProvider: handler,
             customNodeHandler: handler
@@ -25,7 +25,7 @@ class ZcashNodeNetworkHandler: NodeNetworkHandlerProvider {
     }
 
     private let blockchain: Blockchain
-    private let nodeManager = Core.shared.zcashNodeManager
+    private let nodeManager = ZcashPlugin.shared.nodeManager
 
     init(blockchain: Blockchain) {
         self.blockchain = blockchain
@@ -53,7 +53,7 @@ extension ZcashNodeNetworkHandler: INodeProvider {
 
     func validate(id: String) async throws {
         guard let node = node(id: id) else { return }
-        try await Core.shared.adapterManager.validateZcashEndpoint(node.url)
+        try await ZcashPlugin.shared.endpointSwitcher.validateEndpoint(node.url)
     }
 
     func setCurrent(id: String) {

@@ -11,10 +11,6 @@ public class AdapterManager {
     private let evmBlockchainManager: EvmBlockchainManager
     private let tronKitManager: TronKitManager
     private let registry: BlockchainRegistry
-    private let zcashNodeManager: ZcashNodeManager
-    private lazy var zcashEndpointSwitcher = ZcashEndpointSwitcher(nodeManager: zcashNodeManager) { [weak self] in
-        self?.zcashAdapters ?? []
-    }
 
     private let adapterDataReadySubject = PassthroughSubject<AdapterData, Never>()
     private var cancellables = Set<AnyCancellable>()
@@ -25,14 +21,13 @@ public class AdapterManager {
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
          tronKitManager: TronKitManager, registry: BlockchainRegistry,
-         btcBlockchainManager: BtcBlockchainManager, zcashNodeManager: ZcashNodeManager)
+         btcBlockchainManager: BtcBlockchainManager)
     {
         self.adapterFactory = adapterFactory
         self.walletManager = walletManager
         self.evmBlockchainManager = evmBlockchainManager
         self.tronKitManager = tronKitManager
         self.registry = registry
-        self.zcashNodeManager = zcashNodeManager
 
         walletManager.activeWalletDataUpdatedObservable
             .observeOn(SerialDispatchQueueScheduler(qos: .userInitiated))
@@ -47,7 +42,6 @@ public class AdapterManager {
             }
         }
         subscribe(disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] in self?.handleUpdatedRestoreMode(blockchainType: $0) }
-        _ = zcashEndpointSwitcher
         subscribe(disposeBag, tronKitManager.tronKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: .tron) }
         for capability in registry.adapterCapabilities {
             capability.adaptersInvalidated
@@ -186,18 +180,6 @@ public extension AdapterManager {
                 $0.token.blockchain.type == blockchainType
             })
         }
-    }
-
-    private var zcashAdapters: [ZcashAdapter] {
-        queue.sync {
-            _adapterData.adapterMap.compactMap { wallet, adapter in
-                wallet.token.blockchainType == .zcash ? adapter as? ZcashAdapter : nil
-            }
-        }
-    }
-
-    internal func validateZcashEndpoint(_ url: URL) async throws {
-        try await zcashEndpointSwitcher.validateEndpoint(url)
     }
 
     internal func refresh() {

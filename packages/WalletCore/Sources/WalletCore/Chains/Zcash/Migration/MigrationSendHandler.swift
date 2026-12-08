@@ -3,7 +3,7 @@ import MarketKit
 
 class MigrationSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case .zcashMigration = sendData else { return nil }
+        guard sendData.isZcashMigration else { return nil }
         return instance()
     }
 
@@ -93,7 +93,8 @@ extension MigrationSendHandler {
 
 extension MigrationSendHandler {
     static func instance() -> MigrationSendHandler? {
-        guard let token = try? Core.shared.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter else {
+        let plugin = ZcashPlugin.shared
+        guard let token = try? plugin.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)), let adapter = plugin.adapterManager.adapter(for: token) as? ZcashAdapter else {
             return nil
         }
 

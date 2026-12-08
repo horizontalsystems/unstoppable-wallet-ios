@@ -179,3 +179,10 @@ extension ZcashViewingKeyAccountTests {
         )
     }
 }
+
+private extension PublicKeysViewModel {
+    /// The Zcash plugin's viewing-key row, at the end of Public Keys.
+    var showZcashViewingKey: Bool {
+        lastPluginItems.contains { $0.testTag == TestTags.publicKeysZcashViewingKey }
+    }
+}

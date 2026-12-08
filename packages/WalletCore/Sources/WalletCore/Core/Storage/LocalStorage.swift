@@ -12,7 +12,6 @@ public class LocalStorage {
     private let keyAppLaunchCount = "app_launch_count"
     private let keyRateAppLastRequestDate = "rate_app_last_request_date"
     private let keyBackupPromptShownDates = "backup-prompt-shown-dates"
-    private let keyZCashRewind = "z_cash_always_pending_rewind"
     private let keyDefaultProvider = "swap_provider"
     private let keyRemoteContactSync = "icloud-sync-value"
     private let keyUserChartIndicatorsSync = "user-chart-indicators"
@@ -92,11 +91,6 @@ extension LocalStorage {
     var backupPromptShownDates: [String: Date] {
         get { userDefaultsStorage.value(for: keyBackupPromptShownDates) ?? [:] }
         set { userDefaultsStorage.set(value: newValue, for: keyBackupPromptShownDates) }
-    }
-
-    var zcashAlwaysPendingRewind: Bool {
-        get { userDefaultsStorage.value(for: keyZCashRewind) ?? false }
-        set { userDefaultsStorage.set(value: newValue, for: keyZCashRewind) }
     }
 
     /// nil for a chain with no legacy swap providers at all, such as Arc

@@ -23,7 +23,7 @@ enum ZcashSwapAddresses {
     /// and send handler forget it): every re-preview of one operation names the same address. No fallback: without
     /// the adapter there is nothing shielded-only to name.
     static func shieldedUnifiedAddress(token: Token) async throws -> String {
-        guard let account = Core.shared.accountManager.activeAccount else {
+        guard let account = ZcashPlugin.shared.accountManager.activeAccount else {
             throw DestinationHelper.SwapError.noActiveAccount
         }
 
@@ -31,7 +31,7 @@ enum ZcashSwapAddresses {
             return cached
         }
 
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
+        guard let adapter = ZcashPlugin.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
               let address = try await adapter.getCustomUnifiedAddress()?.stringEncoded
         else {
             throw DestinationHelper.SwapError.noDestinationAddress
@@ -48,7 +48,7 @@ enum ZcashSwapAddresses {
     }
 
     static func forgetShieldedUnifiedAddress() {
-        guard let accountId = Core.shared.accountManager.activeAccount?.id else {
+        guard let accountId = ZcashPlugin.shared.accountManager.activeAccount?.id else {
             return
         }
 
@@ -70,7 +70,7 @@ enum ZcashSwapAddresses {
     /// deposit is sent, for the same reason as `shieldedUnifiedAddress`: every re-preview of one operation
     /// must name the same address. No fallback: without the adapter there is nothing to build from.
     static func unifiedAddress(token: Token, receivers: [ZcashReceiver]) async throws -> String {
-        guard let account = Core.shared.accountManager.activeAccount else {
+        guard let account = ZcashPlugin.shared.accountManager.activeAccount else {
             throw DestinationHelper.SwapError.noActiveAccount
         }
 
@@ -80,7 +80,7 @@ enum ZcashSwapAddresses {
             return cached
         }
 
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
+        guard let adapter = ZcashPlugin.shared.adapterManager.adapter(for: token) as? ZcashAdapter,
               let address = try await adapter.getCustomUnifiedAddress(receivers: Set(receivers.map(\.receiverType)))?.stringEncoded
         else {
             throw DestinationHelper.SwapError.noDestinationAddress

@@ -21,7 +21,7 @@ public struct KeyScreenItem {
         /// extended public key row on Public Keys.
         case standard
         /// After every `.standard` plugin row: at the end of Private Keys (after the account extended private key
-        /// row), and before the Zcash viewing key row on Public Keys.
+        /// row), and before the `.last` rows on Public Keys.
         case end
         /// After every `.end` plugin row, at the end of its screen.
         case last

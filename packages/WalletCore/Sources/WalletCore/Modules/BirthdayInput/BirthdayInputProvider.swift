@@ -10,13 +10,6 @@ public protocol IBirthdayInputProvider {
 
 enum BirthdayInputProviderFactory {
     static func provider(blockchainType: BlockchainType) -> IBirthdayInputProvider? {
-        if let provider = Core.instance?.registry.restoreSettingsCapability(for: blockchainType)?.birthdayInputProvider(blockchainType: blockchainType) {
-            return provider
-        }
-
-        switch blockchainType {
-        case .zcash: return ZCashBirthdayInputProvider()
-        default: return nil
-        }
+        Core.instance?.registry.restoreSettingsCapability(for: blockchainType)?.birthdayInputProvider(blockchainType: blockchainType)
     }
 }

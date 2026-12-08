@@ -4,7 +4,7 @@ import MarketKit
 
 class AddZcashNodeViewModel: ObservableObject {
     private let blockchainType: BlockchainType
-    private let zcashNodeManager = Core.shared.zcashNodeManager
+    private let zcashNodeManager = ZcashPlugin.shared.nodeManager
 
     @Published var address: String = "" {
         didSet {

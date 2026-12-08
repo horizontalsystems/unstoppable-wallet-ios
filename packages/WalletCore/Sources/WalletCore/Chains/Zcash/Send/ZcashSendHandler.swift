@@ -4,14 +4,13 @@ import ZODLSwiftWalletSDK
 
 class ZcashSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        switch sendData {
-        case let .zcash(amount, recipient, memo):
-            return instance(amount: amount, recipient: recipient, memo: memo)
-        case let .zcashResend(amount, recipient, memo, initialTransactionSettings):
-            return instance(amount: amount, recipient: recipient, memo: memo, initialTransactionSettings: initialTransactionSettings)
-        default:
-            return nil
+        if let payload = sendData.zcashPayload {
+            return instance(amount: payload.amount, recipient: payload.recipient, memo: payload.memo)
         }
+        if let payload = sendData.zcashResendPayload {
+            return instance(amount: payload.amount, recipient: payload.recipient, memo: payload.memo, initialTransactionSettings: payload.initialTransactionSettings)
+        }
+        return nil
     }
 
     private let token: Token
@@ -120,7 +119,7 @@ extension ZcashSendHandler {
             var cautions = [CautionNew]()
 
             if let transactionError {
-                cautions.append(UtxoSendHelper.caution(transactionError: transactionError, feeToken: baseToken))
+                cautions.append(ZcashSendHelper.caution(transactionError: transactionError, feeToken: baseToken))
             }
 
             return cautions
@@ -199,7 +198,8 @@ extension ZcashSendHandler {
 
 extension ZcashSendHandler {
     static func instance(amount: Decimal, recipient: Recipient, memo: String?, initialTransactionSettings: InitialTransactionSettings? = nil) -> ZcashSendHandler? {
-        guard let token = try? Core.shared.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)), let adapter = Core.shared.adapterManager.adapter(for: token) as? ZcashAdapter else {
+        let plugin = ZcashPlugin.shared
+        guard let token = try? plugin.coinManager.token(query: .init(blockchainType: .zcash, tokenType: .native)), let adapter = plugin.adapterManager.adapter(for: token) as? ZcashAdapter else {
             return nil
         }
 

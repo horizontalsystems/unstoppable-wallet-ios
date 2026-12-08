@@ -52,7 +52,6 @@ struct SettingsBackupTests {
     private func backup(pluginSections: [String: BackupJsonValue]) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: .init(selected: [], custom: []),
-            zcashEndpoints: .init(selected: [], custom: [], autoSelect: nil),
             btcModes: [],
             remoteContactsSync: nil,
             swapProviders: [],

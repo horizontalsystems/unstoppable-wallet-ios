@@ -16,6 +16,6 @@ final class ZcashViewingKeyViewModel: ObservableObject {
 
     func copy() {
         CopyHelper.copyAndNotify(value: key)
-        stat(page: .zcashViewingKey, event: .copy(entity: .zcashViewingKey))
+        stat(page: .zcashViewingKey, event: .copyZcashViewingKey)
     }
 }

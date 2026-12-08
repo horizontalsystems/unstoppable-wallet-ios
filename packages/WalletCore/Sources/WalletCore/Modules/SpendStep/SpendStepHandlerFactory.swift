@@ -30,7 +30,5 @@ enum SpendStepHandlerFactory {
 }
 
 extension SpendStepHandlerFactory {
-    static let unstoppableHandlers: [SpendStepHandler.Type] = [
-        ZcashShieldStepHandler.self,
-    ]
+    static let unstoppableHandlers: [SpendStepHandler.Type] = []
 }

@@ -185,14 +185,9 @@ enum USwapZcashAddressPolicy {
         }
     }
 
-    /// What the Zcash plugin reads from `address`.
+    /// What the Zcash plugin reads from `address`; nil when no plugin reads Zcash addresses.
     static func registryDescription(_ address: String) -> SwapRecipientDescription? {
-        if let capability = Core.instance?.registry.swapCapability(for: .zcash) {
-            return capability.swapRecipientDescription(blockchainType: .zcash, address: address)
-        }
-
-        // until Zcash is a plugin
-        return ZcashRecipientDescriber.describe(address)
+        Core.instance?.registry.swapCapability(for: .zcash)?.swapRecipientDescription(blockchainType: .zcash, address: address)
     }
 
     private static func forcesTransparentDestination(sellBlockchainType: BlockchainType, executionType: String?) -> Bool {

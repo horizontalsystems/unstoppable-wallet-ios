@@ -21,7 +21,6 @@ public extension KitCleaner {
             try? BitcoinCashAdapter.clear(except: accountIds)
             try? DashAdapter.clear(except: accountIds)
             try? EvmAdapter.clear(except: accountIds)
-            try? ZcashAdapter.clear(except: accountIds)
             try? TronAdapter.clear(except: accountIds)
             for capability in lifecycleCapabilities {
                 try? capability.clear(exceptAccountIds: accountIds)

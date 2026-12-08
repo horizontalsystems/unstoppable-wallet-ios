@@ -143,7 +143,7 @@ class ZcashSyncService {
             })
             .store(in: &cancellables)
 
-        Core.shared.appManager.didEnterBackgroundPublisher
+        ZcashPlugin.shared.appManager.didEnterBackgroundPublisher
             .sink { [weak self] in self?.didEnterBackground() }
             .store(in: &cancellables)
     }
@@ -420,7 +420,7 @@ class ZcashSyncService {
             }
         }
 
-        let backgroundTaskManager = Core.shared.backgroundTaskManager
+        let backgroundTaskManager = ZcashPlugin.shared.backgroundTaskManager
 
         // subscribe BEFORE checking activity: a critical section completing in between still triggers stop()
         deferredStopCancellable = backgroundTaskManager.criticalCompletedPublisher
@@ -536,7 +536,7 @@ class ZcashSyncService {
     private func fixPendingTransactionsIfNeeded(completion: (() -> Void)? = nil) {
         // check if we need to perform the fix or leave
         // get all the pending transactions
-        guard !Core.shared.localStorage.zcashAlwaysPendingRewind else {
+        guard !ZcashPlugin.shared.settings.alwaysPendingRewind else {
             completion?()
             return
         }
@@ -545,7 +545,7 @@ class ZcashSyncService {
             let txs = await synchronizer.transactions.filter { overview in overview.minedHeight == nil }
             // fetch the first one that's reported to be unmined
             guard let firstUnmined = txs.filter({ $0.minedHeight == nil }).first else {
-                Core.shared.localStorage.zcashAlwaysPendingRewind = true
+                ZcashPlugin.shared.settings.alwaysPendingRewind = true
                 completion?()
                 return
             }
@@ -563,7 +563,7 @@ class ZcashSyncService {
             .sink(receiveCompletion: { [weak self] result in
                       switch result {
                       case .finished:
-                          Core.shared.localStorage.zcashAlwaysPendingRewind = true
+                          ZcashPlugin.shared.settings.alwaysPendingRewind = true
                           completion?()
                       case .failure:
                           self?.rewindQuick(completion: completion)
@@ -580,7 +580,7 @@ class ZcashSyncService {
             .sink(receiveCompletion: { [weak self] result in
                       switch result {
                       case .finished:
-                          Core.shared.localStorage.zcashAlwaysPendingRewind = true
+                          ZcashPlugin.shared.settings.alwaysPendingRewind = true
                           self?.logger?.log(level: .debug, message: "rewind Successful")
                           completion?()
                       case let .failure(error):
@@ -645,8 +645,8 @@ extension ZcashSyncService {
         let action = Self.stallAction(
             attempt: attempt,
             gaveUp: gaveUp,
-            isActive: Core.shared.appManager.isActive,
-            autoSelectEnabled: Core.shared.zcashNodeManager.autoSelectEnabled,
+            isActive: ZcashPlugin.shared.appManager.isActive,
+            autoSelectEnabled: ZcashPlugin.shared.nodeManager.autoSelectEnabled,
             rebuildsThisForeground: stallRebuildsThisForeground,
             alreadyRequestedAutoSelect: stallAutoSelectRequested
         )

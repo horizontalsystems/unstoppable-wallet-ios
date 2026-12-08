@@ -6,7 +6,6 @@ class BackupSelectContentViewModel: ObservableObject {
     private let contactManager = Core.shared.contactManager
     private let watchlistManager = Core.shared.watchlistManager
     private let evmSyncSourceManager = Core.shared.evmSyncSourceManager
-    private let zcashNodeManager = Core.shared.zcashNodeManager
     private let cloudBackupManager = Core.shared.cloudBackupManager
     private let registry = Core.shared.registry
 
@@ -25,7 +24,6 @@ class BackupSelectContentViewModel: ObservableObject {
             contactManager: contactManager,
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            zcashNodeManager: zcashNodeManager,
             settingsBackupCapabilities: registry.settingsBackupCapabilities
         )
 
@@ -68,7 +66,6 @@ class BackupSelectContentViewModel: ObservableObject {
         contactManager: ContactBookManager,
         watchlistManager: WatchlistManager,
         evmSyncSourceManager: EvmSyncSourceManager,
-        zcashNodeManager: ZcashNodeManager,
         settingsBackupCapabilities: [SettingsBackupCapability]
     ) -> [BackupModule.DataItem] {
         var items: [BackupModule.DataItem] = []
@@ -92,7 +89,6 @@ class BackupSelectContentViewModel: ObservableObject {
         }
 
         let rpcCount = evmSyncSourceManager.customSyncSources(blockchainType: nil).count
-            + zcashNodeManager.customNodeRecords.count
             + settingsBackupCapabilities.map(\.customNodeCount).reduce(0, +)
         if rpcCount > 0 {
             items.append(.init(

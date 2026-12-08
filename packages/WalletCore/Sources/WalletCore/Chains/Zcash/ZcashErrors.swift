@@ -14,6 +14,8 @@ enum ZcashWalletError: Error {
     case migrationFailed
     case syncStalled
     case syncRequired
+    /// The SDK found too little to fund a proposal: shown as the insufficient-balance caution (`ZcashSendHelper.caution`).
+    case insufficientFunds
 }
 
 /// A `ZcashWalletError` shown to the user, with the texts `AppError.zcash(reason:)` had.
@@ -25,7 +27,7 @@ struct ZcashAppError: LocalizedError {
         case .sendToSelf: return "error.send.self_transfer".localized
         case .noAccountId: return "send.error.invalid_address".localized
         case .noReceiveAddress: return "send.error.invalid_address".localized
-        case .notEnough: return "fee_settings.errors.insufficient_balance".localized
+        case .notEnough, .insufficientFunds: return "fee_settings.errors.insufficient_balance".localized
         case .seedRequired, .cantCreateKeys: return "Seed Required"
         case .sendInProgress: return "error.send.in_progress".localized
         case .migrationFailed: return "error.zcash.migration_failed".localized

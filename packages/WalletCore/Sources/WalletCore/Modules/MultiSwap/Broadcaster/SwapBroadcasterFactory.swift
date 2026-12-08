@@ -31,7 +31,6 @@ public extension SwapBroadcasterFactory {
     static let unstoppableBroadcasters: [ISwapBroadcasterType.Type] = [
         EvmSwapBroadcaster.self,
         UtxoSwapBroadcaster.self,
-        ZcashSwapBroadcaster.self,
         TronSwapBroadcaster.self,
     ]
 }

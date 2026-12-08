@@ -108,9 +108,6 @@ public class Core {
 
     let btcBlockchainManager: BtcBlockchainManager
     public let evmSyncSourceManager: EvmSyncSourceManager
-    let zcashNodeManager: ZcashNodeManager
-    let zcashNodeAutoSelector: NodeAutoSelector
-    private let zcashNodeUpdateSignalProvider: ZcashNodeUpdateSignalProvider
     let restoreStateManager: RestoreStateManager
     public let evmBlockchainManager: EvmBlockchainManager
     let evmLabelManager: EvmLabelManager
@@ -260,9 +257,6 @@ public class Core {
         let evmSyncSourceStorage = EvmSyncSourceStorage(dbPool: dbPool)
         evmSyncSourceManager = EvmSyncSourceManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, evmSyncSourceStorage: evmSyncSourceStorage)
 
-        let zcashNodeStorage = ZcashNodeStorage(dbPool: dbPool)
-        zcashNodeManager = ZcashNodeManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, zcashNodeStorage: zcashNodeStorage)
-
         let restoreStateStorage = RestoreStateStorage(dbPool: dbPool)
         restoreStateManager = RestoreStateManager(storage: restoreStateStorage)
 
@@ -321,7 +315,6 @@ public class Core {
         let adapterFactory = AdapterFactory(
             evmBlockchainManager: evmBlockchainManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            zcashNodeManager: zcashNodeManager,
             btcBlockchainManager: btcBlockchainManager,
             tronKitManager: tronKitManager,
             registry: registry,
@@ -336,8 +329,7 @@ public class Core {
             evmBlockchainManager: evmBlockchainManager,
             tronKitManager: tronKitManager,
             registry: registry,
-            btcBlockchainManager: btcBlockchainManager,
-            zcashNodeManager: zcashNodeManager
+            btcBlockchainManager: btcBlockchainManager
         )
         pluginContext.attach(adapterManager: adapterManager)
         transactionAdapterManager = TransactionAdapterManager(
@@ -356,7 +348,6 @@ public class Core {
             walletManager: walletManager,
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            zcashNodeManager: zcashNodeManager,
             btcBlockchainManager: btcBlockchainManager,
             restoreSettingsManager: restoreSettingsManager,
             chartRepository: chartRepository,
@@ -429,13 +420,6 @@ public class Core {
 
         backgroundTaskManager = BackgroundTaskManager()
 
-        zcashNodeUpdateSignalProvider = ZcashNodeUpdateSignalProvider(adapterManager: adapterManager)
-        zcashNodeAutoSelector = NodeAutoSelector(
-            engine: ZcashNodeAutoSelectEngine(nodeManager: zcashNodeManager, coinManager: coinManager, adapterManager: adapterManager),
-            updateSignalProvider: zcashNodeUpdateSignalProvider,
-            reachabilityManager: reachabilityManager
-        )
-
         appManager = AppManager(
             widgetRefresher: widgetRefresher,
             accountManager: accountManager,
@@ -454,8 +438,7 @@ public class Core {
             balanceHiddenManager: balanceHiddenManager,
             statManager: statManager,
             registry: registry,
-            swapHistoryManager: swapHistoryManager,
-            zcashNodeAutoSelector: zcashNodeAutoSelector
+            swapHistoryManager: swapHistoryManager
         )
         pluginContext.attach(appManager: appManager, backgroundTaskManager: backgroundTaskManager)
 

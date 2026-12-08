@@ -1,0 +1,9 @@
+extension TestTags {
+    static let publicKeysZcashViewingKey = "public_keys_zcash_viewing_key"
+    static let zcashViewingKeyValue = "zcash_viewing_key_value"
+    static let zcashViewingKeyCopy = "zcash_viewing_key_copy"
+    static let zcashNodeUrlInput = "zcash_node_url_input"
+    static let zcashNodeUrlScan = "zcash_node_url_scan"
+    static let zcashNodeUrlPaste = "zcash_node_url_paste"
+    static let zcashNodeUrlClear = "zcash_node_url_clear"
+}
