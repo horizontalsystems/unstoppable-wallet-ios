@@ -24,8 +24,8 @@ class ZcashSwapBroadcaster: ISwapBroadcaster {
         }
 
         let hash = try await adapter.send(proposal: proposal)
-        // the next sell names a new shielded-only address
-        ZcashSwapAddresses.forgetShieldedUnifiedAddress()
+        // the next sell names a new unified address
+        ZcashSwapAddresses.forgetUnifiedAddresses()
 
         return BroadcastResult(txHash: hash, trackingHandle: nil)
     }

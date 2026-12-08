@@ -16,7 +16,7 @@ extension ZcashReceiver {
 enum ZcashSwapAddresses {
     private static let lock = NSLock()
 
-    static func forgetShieldedUnifiedAddress() {
+    static func forgetUnifiedAddresses() {
         guard let accountId = ZcashPlugin.shared.accountManager.activeAccount?.id else {
             return
         }

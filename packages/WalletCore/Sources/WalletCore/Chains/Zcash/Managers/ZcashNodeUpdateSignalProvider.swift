@@ -23,7 +23,7 @@ class ZcashNodeUpdateSignalProvider {
     private var cancellables: [AnyCancellable] = []
 
     init(adapterManager: AdapterManager, appLabel: String, appManager: AppManager) {
-        queue = DispatchQueue(label: "\(appLabel).zcash-node-update-signal", qos: .utility)
+        queue = DispatchQueue(label: "\(appLabel).zcash-node-update-signal", qos: .userInitiated)
 
         // foreground return resets the backoff
         appManager.didBecomeActivePublisher
