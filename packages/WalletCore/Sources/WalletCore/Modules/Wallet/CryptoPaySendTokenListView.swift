@@ -55,6 +55,7 @@ struct CryptoPaySendTokenListView: View {
                 ThemeButton(text: "button.retry".localized, style: .secondary, mode: .transparent, size: .small) {
                     Task { await viewModel.load() }
                 }
+                .accessibilityIdentifier(TestTags.cryptoPayTokenListRetry)
             }
         case let .loaded(payment):
             LoadedTokenList(viewModel: viewModel, payment: payment) { sendData in

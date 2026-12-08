@@ -6,6 +6,7 @@ public enum TestTags {
     static let introAgreement = "intro_agreement"
 
     static let sheetClose = "sheet_close"
+    static let syncErrorRetry = "sync_error_retry"
 
     static let onboardingNewWallet = "onboarding_new_wallet"
     static let onboardingExistingWallet = "onboarding_existing_wallet"
@@ -200,6 +201,10 @@ public enum TestTags {
     static func sendTab(_ tab: String) -> String {
         "send_tab_\(tab)"
     }
+
+    static let sendErrorCopy = "send_error_copy"
+
+    static let cryptoPayTokenListRetry = "crypto_pay_token_list_retry"
 
     static let enterAddressInput = "enter_address_input"
     static let enterAddressSubmit = "enter_address_submit"
@@ -401,6 +406,7 @@ public enum TestTags {
     static let contactAddressClear = "contact_address_clear"
 
     static let contactsAdd = "contacts_add"
+    static let contactsAddEmpty = "contacts_add_empty"
     static let contactsSettings = "contacts_settings"
 
     static let checkAddressInput = "check_address_input"

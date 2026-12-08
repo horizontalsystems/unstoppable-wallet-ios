@@ -23,6 +23,7 @@ struct ContactBookView: View {
                                 ThemeButton(text: "contacts.add_new_contact".localized, style: .secondary, mode: .transparent, size: .small) {
                                     openNewContact()
                                 }
+                                .accessibilityIdentifier(TestTags.contactsAddEmpty)
                             }
                         }
                     }

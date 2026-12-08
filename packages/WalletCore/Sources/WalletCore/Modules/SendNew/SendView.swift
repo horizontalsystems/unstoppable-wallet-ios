@@ -140,6 +140,7 @@ public struct SendView: View {
             ThemeButton(text: "button.copy_error".localized, style: .secondary, mode: .transparent, size: .small) {
                 CopyHelper.copyAndNotify(value: error.smartDescription)
             }
+            .accessibilityIdentifier(TestTags.sendErrorCopy)
         }
     }
 

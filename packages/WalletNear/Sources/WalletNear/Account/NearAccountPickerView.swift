@@ -27,12 +27,15 @@ struct NearAccountPickerView: View {
                             ThemeButton(text: "button.retry".localized, style: .secondary, mode: .transparent, size: .small) {
                                 Task { await viewModel.load() }
                             }
+                            .accessibilityIdentifier(TestTags.nearAccountPickerRetry)
                             ThemeButton(text: "restore.near_account.enter_name", bundle: .module, style: .secondary, mode: .transparent, size: .small) {
                                 nameEntryPresented = true
                             }
+                            .accessibilityIdentifier(TestTags.nearAccountPickerEnterName)
                             ThemeButton(text: "restore.near_account.use_default", bundle: .module, style: .secondary, mode: .transparent, size: .small) {
                                 Task { await viewModel.useDefault() }
                             }
+                            .accessibilityIdentifier(TestTags.nearAccountPickerUseDefault)
                         }
                     }
                 }

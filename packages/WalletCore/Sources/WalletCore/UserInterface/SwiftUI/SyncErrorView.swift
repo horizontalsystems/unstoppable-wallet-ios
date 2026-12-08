@@ -8,6 +8,7 @@ struct SyncErrorView: View {
             ThemeButton(text: "button.retry".localized, style: .secondary, mode: .transparent, size: .small) {
                 onRetry()
             }
+            .accessibilityIdentifier(TestTags.syncErrorRetry)
         }
     }
 }
