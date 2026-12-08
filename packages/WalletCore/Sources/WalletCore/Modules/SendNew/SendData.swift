@@ -1,4 +1,3 @@
-import BigInt
 import BitcoinCore
 import EvmKit
 import Foundation
@@ -16,7 +15,6 @@ public enum SendData {
     case zcashShield(amount: Decimal, recipient: Recipient?, memo: String?)
     case zcashMigration
     case tron(token: Token, contract: TronKit.Contract)
-    case tronGasFree(token: Token, receiver: TronKit.Address, value: BigUInt)
     /// A chain plugin's send: the plugin's send handler matches its own payload type.
     case chain(any ChainSendPayload)
     // recipientHolder: external delivery address entered before confirmation when the account
