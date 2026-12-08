@@ -4,9 +4,9 @@ import MarketKit
 import Testing
 @testable import WalletCore
 
-/// Freezes the JSON of the node settings in a full backup (`monero_nodes`, `zano_nodes`, `thorchain_sync_source`),
-/// which other app versions and the Android app read and write. The round trips go through the app's own backup
-/// provider, so they hold whichever code owns a section.
+/// Freezes the JSON of the node settings in a full backup (`monero_nodes`, `zano_nodes`, `thorchain_sync_source`,
+/// `zcash_endpoints`), which other app versions and the Android app read and write. The round trips go through the
+/// app's own backup provider, so they hold whichever code owns a section.
 /// The device-to-file suites below seed the test host's app database, and the Zano seed writes through the app's own
 /// database pool, where a write that finds the database locked by another connection fails at once; so every test in
 /// this suite and its child suites runs one at a time.
@@ -30,7 +30,11 @@ struct SettingsBackupWireFormatTests {
         "selected": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}],
         "custom": [{"blockchain_type_id": "zano", "url": "https://zano.node.example:443"}]
       },
-      "zcash_endpoints": {"selected": [], "custom": []},
+      "zcash_endpoints": {
+        "selected": [{"blockchain_type_id": "zcash", "url": "https://zcash.node.example:443"}],
+        "custom": [{"blockchain_type_id": "zcash", "url": "https://zcash.node.example:443"}],
+        "auto_select": false
+      },
       "thorchain_sync_source": {"blockchain_type_id": "mayachain", "name": "Mayanode"},
       "btc_modes": [],
       "swap_providers": [],
@@ -50,11 +54,10 @@ struct SettingsBackupWireFormatTests {
     }
     """
 
-    /// The same settings without the three node keys, as an older or Android backup may write them.
+    /// The same settings without the four node keys, as an older or Android backup may write them.
     private static let settingsWithoutNodesJson = """
     {
       "evm_sync_sources": {"selected": [], "custom": []},
-      "zcash_endpoints": {"selected": [], "custom": []},
       "btc_modes": [],
       "swap_providers": [],
       "indicators": {"ma": [], "rsi": [], "macd": []},
@@ -130,6 +133,7 @@ struct SettingsBackupWireFormatTests {
         let emptyNodes: NSDictionary = ["selected": [Any](), "custom": [Any]()]
         #expect(settings["monero_nodes"] as? NSDictionary == emptyNodes)
         #expect(settings["zano_nodes"] as? NSDictionary == emptyNodes)
+        #expect(settings["zcash_endpoints"] as? NSDictionary == emptyNodes)
         #expect(settings["thorchain_sync_source"] as? NSDictionary == ["blockchain_type_id": "thorchain"])
     }
 
@@ -342,6 +346,76 @@ struct SettingsBackupWireFormatTests {
             let settings = try #require(object["settings"] as? NSDictionary)
 
             return try #require(settings[Self.thorChainKey] as? NSDictionary)
+        }
+    }
+
+    /// The device-to-file path of the Zcash endpoints: the app's backup of the custom nodes, the selected node and the
+    /// auto-select flag on the device. A case writes custom Zcash nodes, a selection and the flag straight into the app
+    /// database, then deletes the seeded custom nodes and puts back the stored selection and flag, removing them when
+    /// there were none; so the cases run one at a time.
+    /// The suite seeds fake Zcash nodes, so it does not run on a host with an active Zcash wallet or with custom Zcash
+    /// nodes other than the seeded ones.
+    @Suite(.serialized, .enabled("Seeds fake Zcash nodes: needs a host without an active Zcash wallet or custom Zcash nodes other than the seeded ones") { try ZcashNodeSeed.canSeed() })
+    struct ZcashDeviceToFile {
+        private static let zcashKey = "zcash_endpoints"
+        private static let customNodesKey = "customZcashNodes"
+
+        /// What the code before the plugin extraction wrote for the seeded nodes: the selected node, every custom node
+        /// record and the auto-select flag.
+        private static let expectedEndpointsJson = """
+        {
+          "selected": [{"blockchain_type_id": "zcash", "url": "https://zcash.node.example:443"}],
+          "custom": [
+            {"blockchain_type_id": "zcash", "url": "https://192.0.2.1:443"},
+            {"blockchain_type_id": "zcash", "url": "https://zcash.node.example:443"}
+          ],
+          "auto_select": false
+        }
+        """
+
+        /// What the code before the plugin extraction wrote without the custom RPC section.
+        private static let expectedEmptyEndpointsJson = """
+        {"selected": [], "custom": []}
+        """
+
+        @Test func fullBackupWritesTheDeviceZcashEndpoints() throws {
+            let endpoints = try zcashEndpoints(sections: Set(BackupSection.allCases))
+
+            #expect(try endpoints == SettingsBackupWireFormatTests.object(Data(Self.expectedEndpointsJson.utf8)))
+        }
+
+        @Test func fullBackupWithoutCustomRpcWritesEmptyZcashEndpoints() throws {
+            let endpoints = try zcashEndpoints(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+
+            #expect(try endpoints == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyEndpointsJson.utf8)))
+        }
+
+        /// The `zcash_endpoints` object of a full backup of the seeded device, with `sections`. The file form has no
+        /// `customZcashNodes` key: the custom nodes are written inside `zcash_endpoints` only.
+        private func zcashEndpoints(sections: Set<BackupSection>) throws -> NSDictionary {
+            let database = try ZcashNodeSeed.database()
+
+            let stored = try ZcashNodeSeed.storedSettings(database: database)
+
+            defer {
+                do {
+                    try ZcashNodeSeed.cleanUp(database: database, stored: stored)
+                } catch {
+                    Issue.record(error)
+                }
+            }
+
+            try ZcashNodeSeed.seed(database: database)
+
+            let provider = Core.shared.appBackupProvider
+            let raw = try provider.fullBackup(accountIds: [], sections: sections)
+            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
+            let settings = try #require(object["settings"] as? NSDictionary)
+
+            #expect(settings[Self.customNodesKey] == nil)
+
+            return try #require(settings[Self.zcashKey] as? NSDictionary)
         }
     }
 
@@ -651,6 +725,108 @@ private enum ThorChainEndpointSeed {
 
             if let storedSelection {
                 try storedSelection.insert(db)
+            }
+        }
+    }
+}
+
+/// The Zcash endpoints `SettingsBackupWireFormatTests.ZcashDeviceToFile` writes into the app database, and their cleanup.
+/// Written straight into the tables, so the seed does not depend on the code that owns the Zcash section.
+private enum ZcashNodeSeed {
+    private static let nodeTable = "zcashNodes"
+    /// The `BlockchainSettingRecord` key the Zcash node manager stores the selected node's URL under.
+    private static let selectionKey = "zcash-node"
+    /// The `BlockchainSettingRecord` key the Zcash node manager stores the auto-select flag under.
+    private static let autoSelectKey = "endpoint-auto-select"
+    private static let selectedUrl = "https://zcash.node.example:443"
+
+    /// The custom nodes, in URL order, which is also the order the table returns them in.
+    private static let urls = ["https://192.0.2.1:443", selectedUrl]
+
+    private static var seededUrls: Set<String> {
+        Set(urls)
+    }
+
+    /// Whether the host has no active Zcash wallet and no custom Zcash node besides the seeded ones, so the seed
+    /// touches nothing a user relies on and the frozen JSON holds.
+    /// Leftover seeded nodes from an interrupted run do not block it: the next run's cleanup removes them.
+    static func canSeed() throws -> Bool {
+        // a core that failed to boot fails this suite's condition with a recorded issue instead of trapping on
+        // `Core.shared` while the runner plans the tests
+        try #require(Core.instance != nil)
+
+        if Core.shared.walletManager.activeWallets.contains(where: { $0.token.blockchainType == .zcash }) {
+            return false
+        }
+
+        return try deviceCustomUrls(database: database()).isSubset(of: seededUrls)
+    }
+
+    /// The app's database.
+    static func database() throws -> DatabaseQueue {
+        var configuration = Configuration()
+        configuration.busyMode = .timeout(10)
+        let url = Core.shared.databaseDirectoryURL.appendingPathComponent("bank.sqlite")
+        return try DatabaseQueue(path: url.path, configuration: configuration)
+    }
+
+    private static func filter(key: String) -> SQLExpression {
+        BlockchainSettingRecord.Columns.blockchainUid == BlockchainType.zcash.uid && BlockchainSettingRecord.Columns.key == key
+    }
+
+    static func deviceCustomUrls(database: DatabaseQueue) throws -> Set<String> {
+        try database.read { db in
+            try String.fetchSet(db, Table(nodeTable).select(Column("url")))
+        }
+    }
+
+    /// Writes the custom nodes, selects `selectedUrl` and turns auto-select off.
+    static func seed(database: DatabaseQueue) throws {
+        try database.write { db in
+            for url in urls {
+                try db.execute(
+                    sql: "INSERT OR REPLACE INTO \(nodeTable) (blockchainTypeUid, url) VALUES (?, ?)",
+                    arguments: [BlockchainType.zcash.uid, url]
+                )
+            }
+
+            try BlockchainSettingRecord.filter(filter(key: selectionKey)).deleteAll(db)
+            try BlockchainSettingRecord(blockchainUid: BlockchainType.zcash.uid, key: selectionKey, value: selectedUrl).insert(db)
+            try BlockchainSettingRecord.filter(filter(key: autoSelectKey)).deleteAll(db)
+            try BlockchainSettingRecord(blockchainUid: BlockchainType.zcash.uid, key: autoSelectKey, value: "false").insert(db)
+        }
+    }
+
+    /// The selection and the auto-select flag stored on the device before the seed. A selection that is a seeded node
+    /// left by an interrupted run reads as none; the seeded flag is a real value, so a flag a run left behind is kept
+    /// as the device's own.
+    static func storedSettings(database: DatabaseQueue) throws -> (selection: BlockchainSettingRecord?, autoSelect: BlockchainSettingRecord?) {
+        try database.read { db in
+            let selection = try BlockchainSettingRecord.filter(filter(key: selectionKey)).fetchOne(db)
+            let autoSelect = try BlockchainSettingRecord.filter(filter(key: autoSelectKey)).fetchOne(db)
+
+            return (selection.flatMap { seededUrls.contains($0.value) ? nil : $0 }, autoSelect)
+        }
+    }
+
+    /// Deletes the seeded custom nodes and puts the stored selection and flag back, removing each one that was not
+    /// stored. The seeded nodes are deleted even when they were already on the device: their hosts are reserved for
+    /// documentation (`zcash.node.example`, `192.0.2.1`), so in practice only a run of this suite that did not finish
+    /// its cleanup leaves them there.
+    static func cleanUp(database: DatabaseQueue, stored: (selection: BlockchainSettingRecord?, autoSelect: BlockchainSettingRecord?)) throws {
+        let seededUrls = seededUrls
+
+        try database.write { db in
+            try Table(nodeTable).filter(seededUrls.contains(Column("url"))).deleteAll(db)
+            try BlockchainSettingRecord.filter(filter(key: selectionKey)).deleteAll(db)
+            try BlockchainSettingRecord.filter(filter(key: autoSelectKey)).deleteAll(db)
+
+            if let selection = stored.selection {
+                try selection.insert(db)
+            }
+
+            if let autoSelect = stored.autoSelect {
+                try autoSelect.insert(db)
             }
         }
     }
