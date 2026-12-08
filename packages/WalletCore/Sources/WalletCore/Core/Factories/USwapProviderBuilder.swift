@@ -42,19 +42,23 @@ enum USwapProviderBuilder {
     private static func finalQuoteFactory(dependencies: Dependencies) -> USwapFinalQuoteFactory {
         let adapterManager = dependencies.adapterManager
 
-        let legacyBuilders: [USwapFinalQuoteBuilder] = [
+        var legacyBuilders: [USwapFinalQuoteBuilder] = [
             USwapEvmFinalQuoteBuilder(
                 evmBlockchainManager: dependencies.evmBlockchainManager,
                 evmFeeEstimator: EvmFeeEstimator(),
                 adapterManager: adapterManager
             ),
             USwapUtxoFinalQuoteBuilder(adapterManager: adapterManager),
-            USwapTronFinalQuoteBuilder(
-                tronKitManager: dependencies.tronKitManager,
-                adapterManager: adapterManager
-            ),
             USwapZcashFinalQuoteBuilder(adapterManager: adapterManager),
         ]
+        // A plugin that takes the built-in Tron entry's place builds Tron's final quotes itself: both would match a Tron
+        // sell, and the factory refuses an input more than one builder supports.
+        if dependencies.registry.swapCapability(for: .tron) == nil {
+            legacyBuilders.append(USwapTronFinalQuoteBuilder(
+                tronKitManager: dependencies.tronKitManager,
+                adapterManager: adapterManager
+            ))
+        }
         let pluginBuilders = dependencies.registry.swapCapabilities.flatMap { $0.uSwapFinalQuoteBuilders(adapterManager: adapterManager) }
 
         return USwapFinalQuoteFactory(builders: legacyBuilders + pluginBuilders)

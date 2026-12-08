@@ -18,7 +18,8 @@ public protocol SwapCapability: BlockchainPlugin {
     /// A constant: read before `bootstrap`, from an un-bootstrapped instance.
     var swapBroadcasters: [ISwapBroadcasterType.Type] { get }
 
-    /// Called once from `Core.init`, after `bootstrap` and before `Core.instance` is set: must not read `Core.shared`.
+    /// Called from `Core.init`, after `bootstrap` and before `Core.instance` is set: must not read `Core.shared`. An app with a
+    /// swap provider of its own may call it again, after launch.
     func uSwapFinalQuoteBuilders(adapterManager: AdapterManager) -> [USwapFinalQuoteBuilder]
 
     /// The account's own address on `blockchainType`, used as a swap destination when no wallet is enabled.
