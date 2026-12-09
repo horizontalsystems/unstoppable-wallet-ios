@@ -60,18 +60,10 @@ extension BlockchainSettingsStorage {
         try? storage.save(record: record)
     }
 
-    /// Chain-agnostic flag: explicit values win, absent/malformed falls back to the chain's
-    /// default (a corrupted record must not flip the feature). Monero does not use it: `MoneroNodeManager` in
-    /// `packages/WalletMonero` stores its flag under its own key, `keyAutoSelect` ("monero-auto-select").
-    func endpointAutoSelectEnabled(blockchainType: BlockchainType) -> Bool {
-        switch try? storage.record(blockchainUid: blockchainType.uid, key: keyEndpointAutoSelect)?.value {
-        case "true": return true
-        case "false": return false
-        default: return Self.defaultEndpointAutoSelect(blockchainType: blockchainType)
-        }
-    }
-
-    /// The explicitly stored flag, or `nil` when none is stored (or it is malformed), for callers that derive their own default.
+    /// The explicitly stored endpoint auto-select flag, or `nil` when none is stored (or it is malformed): the caller
+    /// derives its own default, so a corrupted record must not flip the feature. Read by `EvmSyncSourceManager` for
+    /// EVM chains and Tron. Zcash reads the same key through `ZcashSettingsStorage`; Monero stores its flag under its
+    /// own key, `keyAutoSelect` ("monero-auto-select") in `MoneroNodeManager` (`packages/WalletMonero`).
     func endpointAutoSelectValue(blockchainType: BlockchainType) -> Bool? {
         switch try? storage.record(blockchainUid: blockchainType.uid, key: keyEndpointAutoSelect)?.value {
         case "true": return true
@@ -83,10 +75,6 @@ extension BlockchainSettingsStorage {
     func save(endpointAutoSelectEnabled: Bool, blockchainType: BlockchainType) {
         let record = BlockchainSettingRecord(blockchainUid: blockchainType.uid, key: keyEndpointAutoSelect, value: endpointAutoSelectEnabled ? "true" : "false")
         try? storage.save(record: record)
-    }
-
-    private static func defaultEndpointAutoSelect(blockchainType _: BlockchainType) -> Bool {
-        false
     }
 
     /// A plugin-owned setting of `blockchainType`, stored under the plugin's own key.
