@@ -5,15 +5,8 @@ import MarketKit
 /// Builds the `/v3/preview` body: the addresses the route needs, resolved from the account, with the
 /// Zcash ones following the route's `addressRules` (`USwapZcashAddressPolicy`).
 public final class USwapCommitRequestBuilder {
-    private struct DestinationCacheKey: Hashable {
-        let accountId: String
-        let blockchainType: BlockchainType
-        let shielded: Bool
-    }
-
     private let shouldIncludeSourceAddress: (Token) -> Bool
-    private let cacheLock = NSLock()
-    private var temporaryDestinationAddresses = [DestinationCacheKey: String]()
+    private let temporaryDestinations = USwapTemporaryDestinationCache()
 
     public init(
         shouldIncludeSourceAddress: @escaping (Token) -> Bool = { token in
@@ -111,14 +104,12 @@ public final class USwapCommitRequestBuilder {
 
         let shielded = tokenOut.blockchainType == .zcash && kind != .transparent
 
-        let cacheKey = Core.shared.accountManager.activeAccount.map {
-            DestinationCacheKey(accountId: $0.id, blockchainType: tokenOut.blockchainType, shielded: shielded)
-        }
         // the cached address carries its account: `DestinationHelper` names it only while that account is active
-        let temporary = cacheKey.flatMap { key in
-            cacheLock.withLock { temporaryDestinationAddresses[key] }
-                .map { DestinationHelper.Destination(address: $0, type: .nonExisting, accountId: key.accountId) }
-        }
+        let temporary = temporaryDestinations.temporary(
+            accountId: Core.shared.accountManager.activeAccount?.id,
+            blockchainType: tokenOut.blockchainType,
+            shielded: shielded
+        )
         let resolved = if shielded {
             try await DestinationHelper.resolveDestinationUnified(
                 token: tokenOut,
@@ -130,10 +121,7 @@ public final class USwapCommitRequestBuilder {
         }
 
         // stored under the account the address was derived for, which may differ from the one read above
-        if resolved.type == .nonExisting, let accountId = resolved.accountId {
-            let key = DestinationCacheKey(accountId: accountId, blockchainType: tokenOut.blockchainType, shielded: shielded)
-            cacheLock.withLock { temporaryDestinationAddresses[key] = resolved.address }
-        }
+        temporaryDestinations.store(resolved, blockchainType: tokenOut.blockchainType, shielded: shielded)
 
         return resolved.address
     }
