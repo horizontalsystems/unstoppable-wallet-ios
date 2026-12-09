@@ -846,6 +846,7 @@
 "swap_info.amount" = "Сумма";
 "swap_info.refund_address" = "Адрес возврата";
 "swap_info.copy_details" = "Скопировать данные";
+"swap_info.copy_raw_data" = "Копировать необработанные данные";
 "swap_info.swap_stopped_by_provider" = "Своп остановлен маршрутом";
 "swap_info.swap_stopped_by_provider.description" = "Ваш депозит получен, но маршрут не смог завершить своп. Запросите возврат средств ниже.";
 "swap_info.split.swap_stopped_by_provider.description" = "Маршрут приостановил этот своп для проверки. Получатели, которым уже выплачено, сохраняют свои средства; по остальным свяжитесь с маршрутом ниже.";

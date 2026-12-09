@@ -160,6 +160,8 @@ public extension Swap {
     }
 }
 
+/// Every stored column is exported to the clipboard by Swap Info's "Copy Raw Data" (`SwapRawData.text(row:)`).
+/// A column holding sensitive data must be excluded there explicitly.
 struct SwapRecord: Codable {
     let uid: String
     let txHash: String?

@@ -846,6 +846,7 @@
 "swap_info.amount" = "Monto";
 "swap_info.refund_address" = "Dirección de reembolso";
 "swap_info.copy_details" = "Copiar detalles";
+"swap_info.copy_raw_data" = "Copiar datos sin procesar";
 "swap_info.swap_stopped_by_provider" = "Swap detenido por la ruta";
 "swap_info.swap_stopped_by_provider.description" = "Su depósito fue recibido, pero la ruta no pudo completar el swap. Solicite un reembolso a continuación para recuperar sus fondos.";
 "swap_info.split.swap_stopped_by_provider.description" = "La ruta pausó este swap para revisarlo. Los destinatarios ya pagados conservan sus fondos; contacte a la ruta a continuación por el resto.";

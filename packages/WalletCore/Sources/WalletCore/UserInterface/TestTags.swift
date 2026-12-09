@@ -279,6 +279,9 @@ public enum TestTags {
         "activity_item_\(uid.prefix(8))"
     }
 
+    static let swapInfoMore = "swap_info_more"
+    static let swapInfoCopyRawData = "swap_info_copy_raw_data"
+
     static let swapTokenIn = "swap_token_in"
     static let swapTokenOut = "swap_token_out"
     static let swapAmountIn = "swap_amount_in"

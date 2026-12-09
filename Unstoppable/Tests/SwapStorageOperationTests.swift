@@ -205,6 +205,30 @@ struct SwapStorageOperationTests {
         let secondPage = try storage.swaps(accountId: Self.accountId, addresses: [address], from: cursor, operations: [.privateSend], limit: 2)
         #expect(secondPage.map(\.uid) == ["match-3"])
     }
+
+    @Test func rawDataListsEveryStoredColumnInTableOrder() throws {
+        let (storage, dbPool) = try Self.storage()
+        try storage.save(swap: Self.swap(uid: "raw", operation: .swap))
+
+        let text = try #require(try storage.rawData(uid: "raw"))
+        let lines = text.components(separatedBy: "\n")
+        let names = lines.dropLast().map { $0.components(separatedBy: ": ").first ?? "" }
+        let tableColumns = try dbPool.read { try $0.columns(in: SwapRecord.databaseTableName).map(\.name) }
+
+        #expect(lines.last?.hasPrefix("checksum: ") == true)
+        #expect(names == tableColumns)
+        #expect(lines.contains("uid: raw"))
+        #expect(lines.contains("toAddress: bc1qrecipient"))
+        #expect(lines.contains("txHash: "))
+        #expect(lines.contains("estimatedTime: "))
+        #expect(lines.contains("status: not_started"))
+    }
+
+    @Test func rawDataIsNilForAnUnknownUid() throws {
+        let (storage, _) = try Self.storage()
+
+        #expect(try storage.rawData(uid: "missing") == nil)
+    }
 }
 
 extension SwapStorageOperationTests {

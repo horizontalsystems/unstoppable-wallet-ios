@@ -1,7 +1,6 @@
 import Combine
 import Foundation
 import SwiftUI
-import UIKit
 
 @MainActor
 public class SwapRequestRefundViewModel: ObservableObject {
@@ -147,10 +146,7 @@ public enum SwapRequestRefundBuilder {
     }
 
     static func copyBody(_ body: String) {
-        UIPasteboard.general.setItems(
-            [["public.utf8-plain-text": body]],
-            options: [.expirationDate: Date().addingTimeInterval(10 * 60)]
-        )
+        CopyHelper.copy(value: body, expiration: 10 * 60)
     }
 
     private static func firstNonEmpty(_ values: [String?]) -> String {

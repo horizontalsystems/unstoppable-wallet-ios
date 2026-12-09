@@ -143,6 +143,10 @@ public extension SwapHistoryManager {
         try? storage.lastSwap(accountId: accountId)
     }
 
+    internal func rawData(uid: String) -> String? {
+        try? storage.rawData(uid: uid)
+    }
+
     func swaps(
         accountId: String,
         token: Token? = nil,

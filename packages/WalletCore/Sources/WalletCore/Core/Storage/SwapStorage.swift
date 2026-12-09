@@ -295,4 +295,10 @@ extension SwapStorage {
 
         return try swaps(records: [record]).first
     }
+
+    func rawData(uid: String) throws -> String? {
+        try dbPool.read { db in
+            try Row.fetchOne(db, SwapRecord.filter(SwapRecord.Columns.uid == uid)).map { SwapRawData.text(row: $0) }
+        }
+    }
 }

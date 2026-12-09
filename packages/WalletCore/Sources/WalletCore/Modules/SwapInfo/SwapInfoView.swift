@@ -20,6 +20,22 @@ struct SwapInfoView: View {
             }
         }
         .navigationTitle(viewModel.swap.operation.title)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button("swap_info.copy_raw_data".localized) {
+                        if let rawData = viewModel.refreshRawData() {
+                            CopyHelper.copyAndNotify(value: rawData, expiration: 10 * 60)
+                        }
+                    }
+                    .accessibilityIdentifier(TestTags.swapInfoCopyRawData)
+                } label: {
+                    Image("more")
+                }
+                .disabled(viewModel.rawData == nil)
+                .accessibilityIdentifier(TestTags.swapInfoMore)
+            }
+        }
     }
 
     private var isSplitSwap: Bool {

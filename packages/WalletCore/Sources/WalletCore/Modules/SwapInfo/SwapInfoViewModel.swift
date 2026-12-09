@@ -14,6 +14,7 @@ class SwapInfoViewModel: ObservableObject {
 
     @Published private(set) var swap: Swap
     @Published private(set) var requestRefundLoading = false
+    @Published private(set) var rawData: String?
     private var rates = [RateKey: CurrencyValue]()
 
     @Published var sections = [SendDataSection]()
@@ -21,6 +22,7 @@ class SwapInfoViewModel: ObservableObject {
 
     init(swap: Swap) {
         self.swap = swap
+        rawData = manager.rawData(uid: swap.uid)
 
         subscribe(&cancellables, manager.swapUpdatePublisher) { [weak self] in self?.handleUpdated(swap: $0) }
         subscribe(disposeBag, rateService.rateUpdatedObservable) { [weak self] in self?.handle(rate: $0) }
@@ -52,9 +54,22 @@ class SwapInfoViewModel: ObservableObject {
 
         DispatchQueue.main.async {
             self.swap = swap
+            self.syncRawData()
 
             self.syncSections()
             self.syncLegs()
+        }
+    }
+
+    func refreshRawData() -> String? {
+        syncRawData()
+        return rawData
+    }
+
+    /// A failed re-read keeps the last good value; an unchanged value is not republished.
+    private func syncRawData() {
+        if let fresh = manager.rawData(uid: swap.uid), fresh != rawData {
+            rawData = fresh
         }
     }
 
