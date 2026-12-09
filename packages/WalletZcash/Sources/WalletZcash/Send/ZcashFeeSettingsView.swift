@@ -41,10 +41,10 @@ struct ZcashFeeSettingsView: View {
 
                             VStack(spacing: 0) {
                                 helper.headerRow(
-                                    title: "fee_settings.zcash_marginal_fee".localized,
+                                    title: String(localized: "fee_settings.zcash_marginal_fee", bundle: .module),
                                     infoDescription: .init(
-                                        title: "fee_settings.zcash_marginal_fee".localized,
-                                        description: "fee_settings.zcash_marginal_fee.info".localized
+                                        title: String(localized: "fee_settings.zcash_marginal_fee", bundle: .module),
+                                        description: String(localized: "fee_settings.zcash_marginal_fee.info", bundle: .module)
                                     )
                                 )
 

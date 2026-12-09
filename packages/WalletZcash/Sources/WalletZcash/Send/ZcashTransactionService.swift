@@ -123,14 +123,14 @@ extension ZcashTransactionService {
 
         if zip317MarginalFee.amount < ZcashAdapter.zip317MarginalFeeRange.lowerBound {
             cautions.append(.init(
-                title: "fee_settings.errors.invalid_value".localized,
-                text: "fee_settings.errors.zcash_marginal_fee_too_low".localized,
+                title: String(localized: "fee_settings.errors.invalid_value", bundle: .module),
+                text: String(localized: "fee_settings.errors.zcash_marginal_fee_too_low", bundle: .module),
                 type: .error
             ))
         } else if zip317MarginalFee.amount > ZcashAdapter.zip317MarginalFeeRange.upperBound {
             cautions.append(.init(
-                title: "fee_settings.errors.invalid_value".localized,
-                text: "fee_settings.errors.zcash_marginal_fee_too_high".localized,
+                title: String(localized: "fee_settings.errors.invalid_value", bundle: .module),
+                text: String(localized: "fee_settings.errors.zcash_marginal_fee_too_high", bundle: .module),
                 type: .error
             ))
         }

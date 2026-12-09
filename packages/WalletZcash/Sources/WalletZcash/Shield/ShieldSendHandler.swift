@@ -103,7 +103,7 @@ extension ShieldSendHandler {
         }
 
         var customSendButtonTitle: String? {
-            "send.confirmation.slide_to_shield".localized
+            String(localized: "send.confirmation.slide_to_shield", bundle: .module)
         }
 
         var canSend: Bool {
@@ -134,7 +134,7 @@ extension ShieldSendHandler {
             ))
             if let recipient {
                 flowFields.append(
-                    .selfAddress(value: recipient.stringEncoded, title: "send.confirmation.send_to_shielded".localized, identifier: TestTags.confirmRecipient)
+                    .selfAddress(value: recipient.stringEncoded, title: String(localized: "send.confirmation.send_to_shielded", bundle: .module), identifier: TestTags.confirmRecipient)
                 )
             }
 

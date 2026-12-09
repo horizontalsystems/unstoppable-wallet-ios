@@ -306,7 +306,6 @@
 "balance.hide_coin" = "코인 숨기기";
 "balance.rate_per_coin" = "%@ 당 %@";
 "balance.syncing" = "동기화 중입니다...";
-"balance.confirming" = "확인 중";
 "balance.searching" = "거래 검색 중...";
 "balance.connecting" = "연결 중...";
 "balance.stopped" = "은행 정지";
@@ -336,13 +335,6 @@
 "balance.token.not_relayed" = "방송";
 "balance.token.not_relayed.info.title" = "방송";
 "balance.token.not_relayed.info.description" = "이 금액을 보유한 거래는 방송되었지만 아직 네트워크에서 수락되지 않았습니다.";
-"balance.token.transparent" = "透明";
-"balance.token.transparent.info.title" = "투명 잔액";
-"balance.token.transparent.info.description" = "투명 주소에 보유 중인 ZEC 잔액이 있습니다. Unstoppable에서 사용하려면 완전한 프라이버시 보호를 위해 보호(Shield) 처리해야 합니다.";
-"balance.token.transparent.detected.title" = "투명 ZEC 감지됨";
-"balance.token.transparent.detected.description" = "투명 주소에 보유 중인 ZEC 잔액이 있습니다. Unstoppable에서 사용하려면 완전한 프라이버시 보호를 위해 보호(Shield) 처리해야 합니다.";
-"balance.token.shield" = "차폐(Shield)";
-"balance.token.migration.required" = "마이그레이션 필요";
 "activity.title" = "활동";
 "activity.tab.transfer" = "전송";
 "activity.tab.swap" = "스왑";
@@ -354,17 +346,6 @@
 "activity.empty.cross_pay" = "대기 중이거나 완료된 CrossPay 결제가 없습니다.";
 "transactions.migrate" = "마이그레이션";
 "transactions.migrate.to_ironwood" = "Ironwood로";
-"balance.token.migration.detected.title" = "ZEC 풀 마이그레이션";
-"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.
-\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.
-\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
-"balance.token.migrate" = "마이그레이션";
-"error.zcash.migration_failed" = "마이그레이션을 완료할 수 없습니다. 자금 손실은 없습니다 — 나중에 다시 시도할 수 있습니다.";
-"error.zcash.sync_stalled" = "동기화가 중단되었습니다. 아래로 당겨 다시 시도하세요.";
-"error.zcash.sync_required" = "지갑 동기화가 완료될 때까지 기다린 후 다시 시도하세요.";
-"zcash.migration.warning.title" = "공개적으로 표시되는 금액";
-"zcash.migration.warning" = "풀 간 자금 이동 시 마이그레이션된 금액이 블록체인에서 공개적으로 표시됩니다. 발신자, 수신자 및 귀하의 주소는 비공개로 유지됩니다.";
-"zcash.shielding" = "Shielding ZEC";
 
 "balance.token.receive_address" = "수신 주소";
 "balance.token.account.inactive.description" = "활성화 후 트랜잭션이 표시됩니다";
@@ -383,12 +364,6 @@
 // Deposit
 
 "deposit.receive_coin" = "수신%@";
-"deposit.zcash.title" = "주소 유형";
-"deposit.zcash.header" = "Zcash 수신 방식을 선택하세요.";
-"deposit.address_type.unified" = "차폐됨";
-"deposit.address_type.unified.description" = "지갑 간 개인적이고 프라이빗한 전송에 사용하세요.";
-"deposit.address_type.transparent" = "透明";
-"deposit.address_type.transparent.description" = "통합 주소를 지원하지 않는 거래소나 서비스로부터 수신할 때 사용하세요.";
 
 "deposit.address" = "주소";
 "receive_alert.not_backed_up_description" = "%@를 백업해야 %@를 받을 수 있습니다.";
@@ -510,7 +485,6 @@
 "send.confirmation.replaced_transactions" = "대체된 거래";
 "send.confirmation.input" = "입력";
 "send.confirmation.send_to_own" = "交易将发送至自己的地址";
-"send.confirmation.send_to_shielded" = "내 보호 주소로";
 
 "send.confirmation.edit_fee" = "수수료 편집";
 "send.confirmation.transaction_nonce" = "트랜잭션 Nonce";
@@ -519,8 +493,6 @@
 "send.confirmation.refresh" = "새로고침";
 "send.confirmation.refreshing" = "새로 고침 중";
 "send.confirmation.slide_to_send" = "슬라이드하여 보내기";
-"send.confirmation.shield_title" = "보호 확인";
-"send.confirmation.slide_to_shield" = "슬라이드하여 보호(Shield)";
 "send.confirmation.sending" = "전송중";
 "send.confirmation.unexpected_error" = "예기치 못한 오류";
 "send.confirmation.unexpected_error.text" = "트랜잭션 전송 중 문제가 발생했습니다. 다시 시도하거나 오류 코드를 복사하여 지원팀에 문의하세요.";
@@ -568,7 +540,6 @@
 "send.token_syncing" = "토큰 동기화 중";
 "send.token_not_synced" = "토큰 동기화되지 않음";
 "send.insufficient_balance" = "잔액 부족";
-"send.shield_coin" = "전송용 %@ Shield";
 "send.continue_anyway" = "그래도 계속하기";
 
 "send.address.enter_address" = "주소 입력";
@@ -697,7 +668,6 @@
 "swap.error.memo_recipient_mismatch" = "스왑 메모의 수신자가 선택한 수신자와 일치하지 않습니다.";
 "swap.token_not_enabled" = "토큰 활성화되지 않음";
 "swap.enable_coin" = "%@ 활성화";
-"swap.shield_coin" = "스왑용 %@ Shield";
 "swap.token_not_synced" = "토큰 동기화되지 않음";
 "swap.insufficient_balance" = "잔액 부족";
 
@@ -738,8 +708,6 @@
 "swap.price_impact.info" = "표시된 가격 대비 예상 가격 편차로, 일반적으로 스왑 금액이 클수록 증가합니다.";
 "swap.high_price_impact" = "높은 가격 영향";
 "swap.recipient" = "수령인";
-"swap.recipient.error.transparent_zcash_required" = "선택한 제공자는 투명한(t-) Zcash 주소로만 전송할 수 있습니다";
-"swap.recipient.error.shielded_zcash_required" = "여기에는 보호된(u- 또는 zs-) Zcash 주소만 사용할 수 있습니다";
 "swap.external_recipient.description" = "스왑된 자금을 받을 지갑입니다.";
 "swap.slippage" = "미끄러짐";
 "swap.swapped_time" = "스왑 시간";
@@ -2139,8 +2107,6 @@
 "public_keys.tron_address.description" = "TRON 블록체인에 자산을 보유한 지갑을 읽기 전용으로 모니터링할 수 있습니다.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "Bitcoin 및 기타 UTXO 기반 암호화폐(예: Litecoin, Bitcoin Cash, Dash 등)를 보유한 지갑의 읽기 전용 모니터링을 허용합니다.";
-"public_keys.zcash_viewing_key" = "Zcash 조회 키";
-"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Zcash 지갑의 잔액과 모든 거래를 보여주지만 자금을 사용할 수는 없습니다.";
 
 // Manage Account -> Private Keys
 
@@ -2208,11 +2174,7 @@
 "xrp_network.description" = "Unstoppable 앱이 지갑 동기화에 사용할 노드를 선택하세요.";
 "near-protocol_network.description" = "Unstoppable 앱이 지갑 동기화에 사용할 노드를 선택하세요.";
 
-"add_zcash_node.title" = "서버 추가";
 "add_zcash_node.description" = "lightwalletd 서버 주소를 입력하세요 (호스트 또는 호스트:포트).";
-"add_zcash_node.node_url" = "서버 주소";
-"add_zcash_node.warning.url_exists" = "이 주소의 서버가 이미 존재합니다";
-"add_zcash_node.error.invalid_url" = "입력한 주소가 유효하지 않습니다. 호스트 또는 호스트:포트를 사용하세요";
 
 // Send Settings
 
@@ -2239,8 +2201,6 @@
 
 "fee_settings.network_fee" = "네트워크 수수료";
 "fee_settings.network_fee.info" = "네트워크에서 주어진 거래를 보내는 데 예상되는 비용.";
-"fee_settings.zcash_marginal_fee" = "한계 수수료";
-"fee_settings.zcash_marginal_fee.info" = "한계 수수료는 트랜잭션에서 사용되는 각 출력(output)에 대해 지불하는 자토시(zatoshi) 금액입니다.\n\n지갑이 많은 소액 출력을 사용하면 총 네트워크 수수료가 더 높아집니다.";
 "fee_settings.l1_fee" = "L1 수수료";
 "fee_settings.l1_fee.info" = "계층 1 네트워크에서 특정 거래를 전송하는 예상 비용.";
 "fee_settings.gas_limit" = "Gas Limit";
@@ -2261,9 +2221,6 @@
 "fee_settings.errors.insufficient_balance.info" = "현재 %@ 잔액은 거래 수수료를 포함하여이 거래를 처리하는 데 필요한 금액보다 적습니다.";
 "fee_settings.errors.low_max_fee" = "적은 수수료";
 "fee_settings.errors.low_max_fee.info" = "설정된 거래 수수료 금액이 현재 이 거래를 처리하기에 충분하지 않습니다.";
-"fee_settings.errors.invalid_value" = "잘못된 값";
-"fee_settings.errors.zcash_marginal_fee_too_low" = "수수료 값이 너무 낮습니다.";
-"fee_settings.errors.zcash_marginal_fee_too_high" = "수수료 값이 너무 높습니다.";
 "fee_settings.errors.nonce_already_in_block" = "트랜잭션을 대체할 수 없습니다.";
 "fee_settings.errors.replacement_transaction_underpriced" = "교체 거래에 대한 낮은 수수료";
 "fee_settings.errors.transaction_underpriced" = "낮은 거래 수수료";

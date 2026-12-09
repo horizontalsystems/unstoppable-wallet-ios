@@ -306,7 +306,6 @@
 "balance.hide_coin" = "Ocultar moneda";
 "balance.rate_per_coin" = "%@ pro %@";
 "balance.syncing" = "Synchronisieren...";
-"balance.confirming" = "Bestätigung";
 "balance.searching" = "Transaktionen werden gesucht...";
 "balance.connecting" = "Verbinde...";
 "balance.stopped" = "Stoppen";
@@ -336,13 +335,6 @@
 "balance.token.not_relayed" = "Übertragung";
 "balance.token.not_relayed.info.title" = "Übertragung";
 "balance.token.not_relayed.info.description" = "Die Transaktion, die diesen Betrag hält, wurde übertragen, aber noch nicht vom Netzwerk akzeptiert";
-"balance.token.transparent" = "Transparente";
-"balance.token.transparent.info.title" = "Transparenter Betrag";
-"balance.token.transparent.info.description" = "Sie besitzen ein ZEC-Guthaben auf einer transparenten Adresse. Um es in Unstoppable zu verwenden, muss es für vollständige Privatsphäre abgeschirmt werden.";
-"balance.token.transparent.detected.title" = "Transparenter ZEC erkannt";
-"balance.token.transparent.detected.description" = "Sie besitzen ein ZEC-Guthaben auf einer transparenten Adresse. Um es in Unstoppable zu verwenden, muss es für vollständige Privatsphäre abgeschirmt werden.";
-"balance.token.shield" = "Abschirmen";
-"balance.token.migration.required" = "Migration erforderlich";
 "activity.title" = "Aktivität";
 "activity.tab.transfer" = "Überweisungen";
 "activity.tab.swap" = "Swaps";
@@ -354,17 +346,6 @@
 "activity.empty.cross_pay" = "Sie haben noch keine ausstehenden oder vergangenen CrossPay-Zahlungen.";
 "transactions.migrate" = "Migrieren";
 "transactions.migrate.to_ironwood" = "nach Ironwood";
-"balance.token.migration.detected.title" = "ZEC-Pool-Migration";
-"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.
-\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.
-\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
-"balance.token.migrate" = "Migrieren";
-"error.zcash.migration_failed" = "Die Migration konnte nicht abgeschlossen werden. Es sind keine Mittel verloren gegangen — Sie können es später erneut versuchen.";
-"error.zcash.sync_stalled" = "Die Synchronisierung ist ins Stocken geraten. Zum Wiederholen nach unten ziehen.";
-"error.zcash.sync_required" = "Warten Sie, bis die Wallet die Synchronisierung abgeschlossen hat, und versuchen Sie es erneut.";
-"zcash.migration.warning.title" = "Öffentlich sichtbarer Betrag";
-"zcash.migration.warning" = "Das Verschieben von Mitteln zwischen Pools erfordert, dass der migrierte Betrag auf der Blockchain öffentlich sichtbar ist. Der Absender, der Empfänger und Ihre Adressen bleiben privat.";
-"zcash.shielding" = "Shielding ZEC";
 
 "balance.token.receive_address" = "Dirección de recepción";
 "balance.token.account.inactive.description" = "Transaktionen werden nach der Aktivierung angezeigt";
@@ -383,12 +364,6 @@
 // Deposit
 
 "deposit.receive_coin" = "%@ Anfordern ";
-"deposit.zcash.title" = "Adresstyp";
-"deposit.zcash.header" = "Wählen Sie, wie Sie Zcash empfangen möchten.";
-"deposit.address_type.unified" = "Geschützt";
-"deposit.address_type.unified.description" = "Verwenden Sie diese Option für persönliche und private Transfers zwischen Wallets.";
-"deposit.address_type.transparent" = "Transparente";
-"deposit.address_type.transparent.description" = "Verwenden Sie diese Option, um Zahlungen von Börsen oder Diensten zu empfangen, die keine vereinheitlichten Adressen unterstützen.";
 
 "deposit.address" = "Adresse";
 "receive_alert.not_backed_up_description" = "Sie müssen %@ sichern, bevor Sie %@ empfangen können.";
@@ -510,7 +485,6 @@
 "send.confirmation.replaced_transactions" = "Ersetzte Transaktionen";
 "send.confirmation.input" = "Eingabe";
 "send.confirmation.send_to_own" = "Transaktion wird an eigene Adresse gesendet";
-"send.confirmation.send_to_shielded" = "An Ihre abgeschirmte Adresse";
 
 "send.confirmation.edit_fee" = "Gebühr bearbeiten";
 "send.confirmation.transaction_nonce" = "Transaktion Nonce";
@@ -519,8 +493,6 @@
 "send.confirmation.refresh" = "Aktualisieren";
 "send.confirmation.refreshing" = "Aktualisierung läuft";
 "send.confirmation.slide_to_send" = "Zum Senden wischen";
-"send.confirmation.shield_title" = "Abschirmung bestätigen";
-"send.confirmation.slide_to_shield" = "Zum Abschirmen wischen";
 "send.confirmation.sending" = "Wird gesendet";
 "send.confirmation.unexpected_error" = "Unerwarteter Fehler";
 "send.confirmation.unexpected_error.text" = "Beim Senden deiner Transaktion ist ein Fehler aufgetreten. Bitte versuche es erneut oder kopiere den Fehlercode und kontaktiere den Support.";
@@ -568,7 +540,6 @@
 "send.token_syncing" = "Token-Synchronisation";
 "send.token_not_synced" = "Token nicht synchronisiert";
 "send.insufficient_balance" = "Unzureichendes Guthaben";
-"send.shield_coin" = "Shield %@ zum Senden";
 "send.continue_anyway" = "Trotzdem fortfahren";
 
 "send.address.enter_address" = "Adresse eingeben";
@@ -697,7 +668,6 @@
 "swap.error.memo_recipient_mismatch" = "Der Empfänger im Swap-Memo stimmt nicht mit dem ausgewählten Empfänger überein.";
 "swap.token_not_enabled" = "Token nicht aktiviert";
 "swap.enable_coin" = "%@ aktivieren";
-"swap.shield_coin" = "Shield %@ zum Tauschen";
 "swap.token_not_synced" = "Token nicht synchronisiert";
 "swap.insufficient_balance" = "Unzureichendes Guthaben";
 
@@ -738,8 +708,6 @@
 "swap.price_impact.info" = "Die erwartete Preisabweichung vom angezeigten Preis, die sich in der Regel mit der Swap-Menge erhöht.";
 "swap.high_price_impact" = "Hohe Preisbeeinflussung";
 "swap.recipient" = "Empfänger";
-"swap.recipient.error.transparent_zcash_required" = "Der ausgewählte Anbieter kann nur an eine transparente (t-) Zcash-Adresse liefern";
-"swap.recipient.error.shielded_zcash_required" = "Hier kann nur eine geschützte (u- oder zs-) Zcash-Adresse verwendet werden";
 "swap.external_recipient.description" = "Das Wallet, das die getauschten Guthaben erhalten wird.";
 "swap.slippage" = "Preisabweichung";
 "swap.swapped_time" = "Swap-Zeit";
@@ -2139,8 +2107,6 @@
 "public_keys.tron_address.description" = "Ermöglicht die schreibgeschützte Überwachung von Wallets, die Assets auf der TRON-Blockchain halten.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "Ermöglicht die schreibgeschützte Überwachung von Brieftaschen mit Bitcoin und anderen auf UTXO basierenden Verschlüsselungen (z.B. Litecoin, Bitcoin Cash, Dash, etc.).";
-"public_keys.zcash_viewing_key" = "Zcash-Viewing-Key";
-"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Zeigt das Guthaben und alle Transaktionen der Zcash-Wallet an, kann aber keine Gelder ausgeben.";
 
 // Manage Account -> Private Keys
 
@@ -2208,11 +2174,7 @@
 "xrp_network.description" = "Wählen Sie den Knoten aus, den die Unstoppable-App zur Synchronisierung der Wallet(s) verwenden soll.";
 "near-protocol_network.description" = "Wählen Sie den Knoten aus, den die Unstoppable-App zur Synchronisierung der Wallet(s) verwenden soll.";
 
-"add_zcash_node.title" = "Server hinzufügen";
 "add_zcash_node.description" = "Geben Sie die Adresse des lightwalletd-Servers ein (Host oder Host:Port).";
-"add_zcash_node.node_url" = "Serveradresse";
-"add_zcash_node.warning.url_exists" = "Ein Server mit dieser Adresse existiert bereits";
-"add_zcash_node.error.invalid_url" = "Die eingegebene Adresse ist ungültig. Verwenden Sie Host oder Host:Port";
 
 // Send Settings
 
@@ -2239,8 +2201,6 @@
 
 "fee_settings.network_fee" = "Netzwerkgebühr";
 "fee_settings.network_fee.info" = "Die geschätzten Kosten für den Versand der Transaktion im Netzwerk.";
-"fee_settings.zcash_marginal_fee" = "Grenzgebühr";
-"fee_settings.zcash_marginal_fee.info" = "Die Grenzgebühr ist der Betrag in Zatoshi, der für jeden von der Transaktion verwendeten Output gezahlt wird.\n\nWenn das Wallet viele kleine Outputs verwendet, wird die gesamte Netzwerkgebühr höher sein.";
 "fee_settings.l1_fee" = "L1 Gebühr";
 "fee_settings.l1_fee.info" = "Die geschätzten Kosten für das Senden einer bestimmten Transaktion im Layer-1-Netzwerk.";
 "fee_settings.gas_limit" = "Gaslimit";
@@ -2261,9 +2221,6 @@
 "fee_settings.errors.insufficient_balance.info" = "Das aktuelle %@-Guthaben liegt unter dem für die Abwicklung dieser Transaktion erforderlichen Betrag einschließlich der Transaktionsgebühr.";
 "fee_settings.errors.low_max_fee" = "Niedrige Gebühr";
 "fee_settings.errors.low_max_fee.info" = "Der eingestellte Betrag der Transaktionsgebühr reicht nicht aus, um diese Transaktion jetzt zu bearbeiten.";
-"fee_settings.errors.invalid_value" = "Ungültiger Wert";
-"fee_settings.errors.zcash_marginal_fee_too_low" = "Der Gebührenwert ist zu niedrig.";
-"fee_settings.errors.zcash_marginal_fee_too_high" = "Der Gebührenwert ist zu hoch.";
 "fee_settings.errors.nonce_already_in_block" = "Transaktion kann nicht ersetzt werden.";
 "fee_settings.errors.replacement_transaction_underpriced" = "Niedrige Gebühr für Ersatztransaktionen";
 "fee_settings.errors.transaction_underpriced" = "Niedrige Transaktionsgebühr";

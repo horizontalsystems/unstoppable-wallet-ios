@@ -12,8 +12,8 @@ class ZcashReceiveAddressSelectViewModel: ObservableObject {
 
     private func sync() {
         viewItems = [
-            .init(title: "deposit.address_type.unified".localized, description: "deposit.address_type.unified.description".localized, addressType: .shielded),
-            .init(title: "deposit.address_type.transparent".localized, description: "deposit.address_type.transparent.description".localized, addressType: .transparent),
+            .init(title: String(localized: "deposit.address_type.unified", bundle: .module), description: String(localized: "deposit.address_type.unified.description", bundle: .module), addressType: .shielded),
+            .init(title: String(localized: "deposit.address_type.transparent", bundle: .module), description: String(localized: "deposit.address_type.transparent.description", bundle: .module), addressType: .transparent),
         ]
     }
 }

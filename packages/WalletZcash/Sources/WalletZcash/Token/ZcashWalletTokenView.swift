@@ -45,7 +45,7 @@ struct ZcashWalletTokenView: View {
     private func view(transparent: Decimal) -> some View {
         Cell(
             middle: {
-                MiddleTextIcon(text: "balance.token.transparent".localized)
+                MiddleTextIcon(text: String(localized: "balance.token.transparent", bundle: .module))
             },
             right: {
                 RightTextIcon(
@@ -62,14 +62,14 @@ struct ZcashWalletTokenView: View {
                         items: [
                             .title(
                                 icon: ThemeImage.shieldOff,
-                                title: "balance.token.transparent.info.title".localized
+                                title: String(localized: "balance.token.transparent.info.title", bundle: .module)
                             ),
-                            .text(text: "balance.token.transparent.info.description".localized),
+                            .text(text: String(localized: "balance.token.transparent.info.description", bundle: .module)),
                             .buttonGroup(.init(buttons: [
                                     .init(style: .secondary, title: "button.cancel".localized) {
                                         isPresented.wrappedValue = false
                                     },
-                                    .init(style: .primary, title: "balance.token.shield".localized) {
+                                    .init(style: .primary, title: String(localized: "balance.token.shield", bundle: .module)) {
                                         isPresented.wrappedValue = false
 
                                         Coordinator.shared.present { _ in
@@ -90,7 +90,7 @@ struct ZcashWalletTokenView: View {
     private func view(orchard: Decimal) -> some View {
         Cell(
             middle: {
-                MiddleTextIcon(text: ComponentText(text: "balance.token.migration.required".localized, colorStyle: .warning))
+                MiddleTextIcon(text: ComponentText(text: String(localized: "balance.token.migration.required", bundle: .module), colorStyle: .warning))
             },
             right: {
                 RightTextIcon(
@@ -107,14 +107,14 @@ struct ZcashWalletTokenView: View {
                         items: [
                             .title(
                                 icon: ThemeImage.warning,
-                                title: "balance.token.migration.detected.title".localized
+                                title: String(localized: "balance.token.migration.detected.title", bundle: .module)
                             ),
-                            .text(text: "balance.token.migration.detected.description".localized),
+                            .text(text: String(localized: "balance.token.migration.detected.description", bundle: .module)),
                             .buttonGroup(.init(buttons: [
                                     .init(style: .secondary, title: "button.cancel".localized) {
                                         isPresented.wrappedValue = false
                                     },
-                                    .init(style: .primary, title: "balance.token.migrate".localized) {
+                                    .init(style: .primary, title: String(localized: "balance.token.migrate", bundle: .module)) {
                                         isPresented.wrappedValue = false
 
                                         Coordinator.shared.present { _ in

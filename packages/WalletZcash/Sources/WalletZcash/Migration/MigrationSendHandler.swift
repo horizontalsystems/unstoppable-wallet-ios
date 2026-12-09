@@ -59,8 +59,8 @@ extension MigrationSendHandler {
 
         func cautions(baseToken _: Token, currency _: Currency, rates _: [String: Decimal]) -> [CautionNew] {
             [CautionNew(
-                title: "zcash.migration.warning.title".localized,
-                text: "zcash.migration.warning".localized,
+                title: String(localized: "zcash.migration.warning.title", bundle: .module),
+                text: String(localized: "zcash.migration.warning", bundle: .module),
                 type: .warning
             )]
         }

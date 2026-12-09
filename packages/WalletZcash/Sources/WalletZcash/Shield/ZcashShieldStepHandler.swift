@@ -94,13 +94,13 @@ class ZcashShieldStepHandler: SpendStepHandler {
         switch step {
         case .shield:
             switch purpose {
-            case .send: return "send.shield_coin".localized(token.coin.code)
-            case .swap: return "swap.shield_coin".localized(token.coin.code)
+            case .send: return String(localized: "send.shield_coin \(token.coin.code)", bundle: .module)
+            case .swap: return String(localized: "swap.shield_coin \(token.coin.code)", bundle: .module)
             }
         case .shielding:
-            return "zcash.shielding".localized
+            return String(localized: "zcash.shielding", bundle: .module)
         case .confirming:
-            return "balance.confirming".localized
+            return String(localized: "balance.confirming", bundle: .module)
         }
     }
 }

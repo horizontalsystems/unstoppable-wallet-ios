@@ -27,7 +27,7 @@ struct ZcashReceiveAddressSelectView: View {
                         cell(viewItem: viewItem)
                     }
                 } header: {
-                    ThemeText("deposit.zcash.header".localized, style: .subhead, colorStyle: .secondary)
+                    ThemeText(String(localized: "deposit.zcash.header", bundle: .module), style: .subhead, colorStyle: .secondary)
                         .padding(.horizontal, .margin32)
                         .padding(.top, .margin12)
                         .padding(.bottom, .margin32)
@@ -37,7 +37,7 @@ struct ZcashReceiveAddressSelectView: View {
                 }
             }
         }
-        .navigationTitle("deposit.zcash.title".localized)
+        .navigationTitle(String(localized: "deposit.zcash.title", bundle: .module))
         .navigationDestination(for: ZcashAdapter.AddressType.self, destination: { addressType in
             destinationView(for: addressType)
         })

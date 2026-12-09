@@ -1,5 +1,4 @@
 import Foundation
-import MarketKit
 import RxSwift
 import Testing
 @testable import WalletCore
@@ -53,7 +52,8 @@ struct ZcashTransparentFilterTests {
             Issue.record("expected the filter reason")
         } catch let AddressParserChain.ParserError.fetchError(error) {
             #expect(error as? ZcashAddressParserItem.ParseError == .onlyTransparent)
-            #expect(error.localizedDescription == "swap.recipient.error.transparent_zcash_required".localized)
+            // the English text of `swap.recipient.error.transparent_zcash_required`, read from WalletZcash's bundle
+            #expect(error.localizedDescription == "The selected provider can only deliver to a transparent (t-) Zcash address")
         }
     }
 

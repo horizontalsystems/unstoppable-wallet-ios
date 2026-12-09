@@ -306,7 +306,6 @@
 "balance.hide_coin" = "Скрыть";
 "balance.rate_per_coin" = "%@ за %@";
 "balance.syncing" = "Идет синхронизация...";
-"balance.confirming" = "Подтверждение";
 "balance.searching" = "Поиск транзакций...";
 "balance.connecting" = "Подключение...";
 "balance.stopped" = "Остановлено";
@@ -336,13 +335,6 @@
 "balance.token.not_relayed" = "Трансляция";
 "balance.token.not_relayed.info.title" = "Передача";
 "balance.token.not_relayed.info.description" = "Транзакция, содержащая эту сумму, транслирована, но еще не принята сетью";
-"balance.token.transparent" = "Transparent";
-"balance.token.transparent.info.title" = "Transparent баланс";
-"balance.token.transparent.info.description" = "У вас есть ZEC, находящийся на transparent адресе. Чтобы использовать его в Unstoppable, необходимо выполнить shielding для полной приватности.";
-"balance.token.transparent.detected.title" = "Обнаружен Transparent ZEC";
-"balance.token.transparent.detected.description" = "У вас есть ZEC, находящийся на transparent адресе. Чтобы использовать его в Unstoppable, необходимо выполнить shielding для полной приватности.";
-"balance.token.shield" = "Shield";
-"balance.token.migration.required" = "Требуется миграция";
 "activity.title" = "Активность";
 "activity.tab.transfer" = "Переводы";
 "activity.tab.swap" = "Свопы";
@@ -354,17 +346,6 @@
 "activity.empty.cross_pay" = "У вас пока нет ожидающих или завершённых платежей CrossPay.";
 "transactions.migrate" = "Мигрировать";
 "transactions.migrate.to_ironwood" = "в Ironwood";
-"balance.token.migration.detected.title" = "Миграция пула ZEC";
-"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.
-\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.
-\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
-"balance.token.migrate" = "Мигрировать";
-"error.zcash.migration_failed" = "Миграцию не удалось завершить. Средства не были потеряны — вы можете попробовать позже.";
-"error.zcash.sync_stalled" = "Синхронизация остановилась. Потяните вниз, чтобы повторить.";
-"error.zcash.sync_required" = "Дождитесь окончания синхронизации кошелька и попробуйте снова.";
-"zcash.migration.warning.title" = "Публично видимая сумма";
-"zcash.migration.warning" = "Перемещение средств между пулами требует, чтобы мигрируемая сумма была публично видна в блокчейне. Отправитель, получатель и ваши адреса остаются конфиденциальными.";
-"zcash.shielding" = "Shielding ZEC";
 
 "balance.token.receive_address" = "Адрес получателя";
 "balance.token.account.inactive.description" = "Транзакции появятся после активации";
@@ -383,12 +364,6 @@
 // Deposit
 
 "deposit.receive_coin" = "Получить %@";
-"deposit.zcash.title" = "Тип адреса";
-"deposit.zcash.header" = "Выберите, как вы хотите получать Zcash.";
-"deposit.address_type.unified" = "Защищённый";
-"deposit.address_type.unified.description" = "Используйте для личных и приватных переводов между кошельками.";
-"deposit.address_type.transparent" = "Transparent";
-"deposit.address_type.transparent.description" = "Используйте для получения от бирж или сервисов, которые не поддерживают унифицированные адреса.";
 
 "deposit.address" = "Адрес";
 "receive_alert.not_backed_up_description" = "Вам нужно сделать резервную копию %@ перед получением %@.";
@@ -510,7 +485,6 @@
 "send.confirmation.replaced_transactions" = "Замененные транзакции";
 "send.confirmation.input" = "Ввод";
 "send.confirmation.send_to_own" = "Транзакция будет отправлена на собственный адрес";
-"send.confirmation.send_to_shielded" = "На ваш shielded адрес";
 
 "send.confirmation.edit_fee" = "Изменить комиссию";
 "send.confirmation.transaction_nonce" = "Nonce транзакции";
@@ -519,8 +493,6 @@
 "send.confirmation.refresh" = "Обновить";
 "send.confirmation.refreshing" = "Перезагрузка";
 "send.confirmation.slide_to_send" = "Проведите для отправки";
-"send.confirmation.shield_title" = "Подтвердить shielding";
-"send.confirmation.slide_to_shield" = "Проведите для shielding";
 "send.confirmation.sending" = "Отправка";
 "send.confirmation.unexpected_error" = "Непредвиденная ошибка";
 "send.confirmation.unexpected_error.text" = "При отправке транзакции произошла ошибка. Пожалуйста, попробуйте ещё раз или скопируйте код ошибки и обратитесь в службу поддержки.";
@@ -568,7 +540,6 @@
 "send.token_syncing" = "Синхронизация токенов";
 "send.token_not_synced" = "Токен не синхронизирован";
 "send.insufficient_balance" = "Недостаточный баланс";
-"send.shield_coin" = "Shield %@ для отправки";
 "send.continue_anyway" = "Всё равно продолжить";
 
 "send.address.enter_address" = "Введите адрес";
@@ -697,7 +668,6 @@
 "swap.error.memo_recipient_mismatch" = "Получатель в мемо свопа не совпадает с выбранным получателем.";
 "swap.token_not_enabled" = "Токен не включен";
 "swap.enable_coin" = "Включить %@";
-"swap.shield_coin" = "Shield %@ для обмена";
 "swap.token_not_synced" = "Токен не синхронизирован";
 "swap.insufficient_balance" = "Недостаточный баланс";
 
@@ -738,8 +708,6 @@
 "swap.price_impact.info" = "Ожидаемое отклонение цены от отображаемой. Обычно увеличивается с ростом суммы обмена.";
 "swap.high_price_impact" = "Высокое отклонение цены";
 "swap.recipient" = "Получатель";
-"swap.recipient.error.transparent_zcash_required" = "Выбранный провайдер может доставить только на прозрачный (t-) адрес Zcash";
-"swap.recipient.error.shielded_zcash_required" = "Здесь можно использовать только защищённый (u- или zs-) адрес Zcash";
 "swap.external_recipient.description" = "Кошелёк, который получит обменянные средства.";
 "swap.slippage" = "Отклонение от курса";
 "swap.swapped_time" = "Время свопа";
@@ -2139,8 +2107,6 @@
 "public_keys.tron_address.description" = "Позволяет отслеживать в режиме только для чтения кошельки с активами в блокчейне TRON.";
 "public_keys.account_extended_public_key" = "Расширенный публичный ключ аккаунта";
 "public_keys.account_extended_public_key.description" = "Позволяет осуществлять мониторинг кошельков, содержащих Bitcoin и другие криптовалюты на основе UTXO (например, Litecoin, Bitcoin Cash, Dash и т.д.), только для чтения.";
-"public_keys.zcash_viewing_key" = "Ключ просмотра Zcash";
-"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Показывает баланс и все транзакции кошелька Zcash, но не позволяет тратить средства.";
 
 // Manage Account -> Private Keys
 
@@ -2208,11 +2174,7 @@
 "xrp_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
 "near-protocol_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
 
-"add_zcash_node.title" = "Добавить сервер";
 "add_zcash_node.description" = "Введите адрес сервера lightwalletd (хост или хост:порт).";
-"add_zcash_node.node_url" = "Адрес сервера";
-"add_zcash_node.warning.url_exists" = "Сервер с таким адресом уже существует";
-"add_zcash_node.error.invalid_url" = "Введённый адрес недействителен. Используйте хост или хост:порт";
 
 // Send Settings
 
@@ -2239,8 +2201,6 @@
 
 "fee_settings.network_fee" = "Сетевая комиссия";
 "fee_settings.network_fee.info" = "Ориентировочная стоимость отправки данной транзакции по сети.";
-"fee_settings.zcash_marginal_fee" = "Предельная комиссия";
-"fee_settings.zcash_marginal_fee.info" = "Предельная комиссия — это сумма в затоши, уплачиваемая за каждый выход, используемый транзакцией.\n\nЕсли кошелёк использует много мелких выходов, общая сетевая комиссия будет выше.";
 "fee_settings.l1_fee" = "L1 комиссия";
 "fee_settings.l1_fee.info" = "Оценочная стоимость отправки указанной транзакции по сети уровня 1.";
 "fee_settings.gas_limit" = "Gas Limit";
@@ -2261,9 +2221,6 @@
 "fee_settings.errors.insufficient_balance.info" = "Текущий баланс %@ ниже суммы, необходимой для обработки этой транзакции, включая комиссию за транзакцию.";
 "fee_settings.errors.low_max_fee" = "Низкая комиссия";
 "fee_settings.errors.low_max_fee.info" = "Установленная сумма комиссии недостаточно для обработки этой транзакции.";
-"fee_settings.errors.invalid_value" = "Недопустимое значение";
-"fee_settings.errors.zcash_marginal_fee_too_low" = "Значение комиссии слишком низкое.";
-"fee_settings.errors.zcash_marginal_fee_too_high" = "Значение комиссии слишком высокое.";
 "fee_settings.errors.nonce_already_in_block" = "Не удается заменить транзакцию.";
 "fee_settings.errors.replacement_transaction_underpriced" = "Низкая комиссия на замену транзакции";
 "fee_settings.errors.transaction_underpriced" = "Низкая комиссия за транзакцию";

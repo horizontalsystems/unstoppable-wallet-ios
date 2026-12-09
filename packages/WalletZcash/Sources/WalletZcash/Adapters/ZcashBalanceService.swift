@@ -120,13 +120,13 @@ class ZcashBalanceService {
             Coordinator.shared.present(type: .bottomSheet) { isPresented in
                 BottomSheetView(
                     items: [
-                        .title(icon: ThemeImage.shieldOff, title: "balance.token.transparent.detected.title".localized),
-                        .text(text: "balance.token.transparent.detected.description".localized),
+                        .title(icon: ThemeImage.shieldOff, title: String(localized: "balance.token.transparent.detected.title", bundle: .module)),
+                        .text(text: String(localized: "balance.token.transparent.detected.description", bundle: .module)),
                         .buttonGroup(.init(buttons: [
                                 .init(style: .secondary, title: "button.cancel".localized) {
                                     isPresented.wrappedValue = false
                                 },
-                                .init(style: .primary, title: "balance.token.shield".localized) {
+                                .init(style: .primary, title: String(localized: "balance.token.shield", bundle: .module)) {
                                     isPresented.wrappedValue = false
 
                                     Coordinator.shared.present { _ in

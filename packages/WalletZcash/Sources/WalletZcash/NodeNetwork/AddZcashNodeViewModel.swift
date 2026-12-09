@@ -41,12 +41,12 @@ class AddZcashNodeViewModel: ObservableObject {
               parsed.path.isEmpty || parsed.path == "/",
               parsed.query == nil, parsed.fragment == nil
         else {
-            cautionState = .caution(Caution(text: "add_zcash_node.error.invalid_url".localized, type: .error))
+            cautionState = .caution(Caution(text: String(localized: "add_zcash_node.error.invalid_url", bundle: .module), type: .error))
             return
         }
         let port = parsed.port ?? 443
         guard (1 ... 65535).contains(port) else {
-            cautionState = .caution(Caution(text: "add_zcash_node.error.invalid_url".localized, type: .error))
+            cautionState = .caution(Caution(text: String(localized: "add_zcash_node.error.invalid_url", bundle: .module), type: .error))
             return
         }
 
@@ -56,12 +56,12 @@ class AddZcashNodeViewModel: ObservableObject {
         components.port = port
 
         guard let url = components.url else {
-            cautionState = .caution(Caution(text: "add_zcash_node.error.invalid_url".localized, type: .error))
+            cautionState = .caution(Caution(text: String(localized: "add_zcash_node.error.invalid_url", bundle: .module), type: .error))
             return
         }
 
         guard !zcashNodeManager.allNodes(blockchainType: blockchainType).contains(where: { $0.url == url }) else {
-            cautionState = .caution(Caution(text: "add_zcash_node.warning.url_exists".localized, type: .warning))
+            cautionState = .caution(Caution(text: String(localized: "add_zcash_node.warning.url_exists", bundle: .module), type: .warning))
             return
         }
 

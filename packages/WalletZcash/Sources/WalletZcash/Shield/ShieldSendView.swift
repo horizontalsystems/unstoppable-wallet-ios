@@ -1,4 +1,3 @@
-import MarketKit
 import SwiftUI
 import WalletCore
 import ZODLSwiftWalletSDK
@@ -18,7 +17,7 @@ struct ShieldSendView: View {
 
     var body: some View {
         ThemeView {
-            RegularSendView(sendData: sendData, title: "send.confirmation.shield_title".localized) {
+            RegularSendView(sendData: sendData, title: String(localized: "send.confirmation.shield_title", bundle: .module)) {
                 HudHelper.instance.show(banner: .sent)
                 presentationMode.wrappedValue.dismiss()
                 onSuccess?()

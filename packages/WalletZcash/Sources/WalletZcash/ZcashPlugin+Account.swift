@@ -48,8 +48,8 @@ extension ZcashPlugin: AccountCapability {
 
         return [
             KeyScreenItem(
-                title: "public_keys.zcash_viewing_key".localized,
-                description: "public_keys.zcash_viewing_key.description".localized,
+                title: String(localized: "public_keys.zcash_viewing_key", bundle: .module),
+                description: String(localized: "public_keys.zcash_viewing_key.description", bundle: .module),
                 statPage: .zcashViewingKey,
                 testTag: TestTags.publicKeysZcashViewingKey,
                 placement: .last,

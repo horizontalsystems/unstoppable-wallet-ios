@@ -306,7 +306,6 @@
 "balance.hide_coin" = "Coin’i Gizle";
 "balance.rate_per_coin" = "%@ = 1 %@";
 "balance.syncing" = "Eşitleniyor...";
-"balance.confirming" = "Onaylanıyor";
 "balance.searching" = "İşlemler aranıyor ...";
 "balance.connecting" = "Bağlanıyor...";
 "balance.stopped" = "Durduruldu";
@@ -336,13 +335,6 @@
 "balance.token.not_relayed" = "Yayınlama";
 "balance.token.not_relayed.info.title" = "Yayın";
 "balance.token.not_relayed.info.description" = "Bu miktarı içeren işlem yayınlandı ancak henüz ağ tarafından kabul edilmedi";
-"balance.token.transparent" = "Şeffaf";
-"balance.token.transparent.info.title" = "Şeffaf Tutar";
-"balance.token.transparent.info.description" = "Şeffaf bir adreste tutulan ZEC bakiyeniz var. Unstoppable’da kullanmak için tam gizlilik amacıyla shield edilmesi gerekir.";
-"balance.token.transparent.detected.title" = "Şeffaf ZEC Tespit Edildi";
-"balance.token.transparent.detected.description" = "Şeffaf bir adreste tutulan ZEC bakiyeniz var. Unstoppable’da kullanmak için tam gizlilik amacıyla shield edilmesi gerekir.";
-"balance.token.shield" = "Shield";
-"balance.token.migration.required" = "Geçiş Gerekli";
 "activity.title" = "Etkinlik";
 "activity.tab.transfer" = "Transferler";
 "activity.tab.swap" = "Swaplar";
@@ -354,17 +346,6 @@
 "activity.empty.cross_pay" = "Henüz bekleyen veya geçmiş bir CrossPay ödemeniz yok.";
 "transactions.migrate" = "Geçiş Yap";
 "transactions.migrate.to_ironwood" = "Ironwood'a";
-"balance.token.migration.detected.title" = "ZEC Havuz Geçişi";
-"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.
-\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.
-\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
-"balance.token.migrate" = "Geçiş Yap";
-"error.zcash.migration_failed" = "Geçiş tamamlanamadı. Hiçbir fon kaybedilmedi — daha sonra tekrar deneyebilirsiniz.";
-"error.zcash.sync_stalled" = "Senkronizasyon durdu. Yeniden denemek için aşağı çekin.";
-"error.zcash.sync_required" = "Cüzdanın senkronizasyonu tamamlamasını bekleyin ve tekrar deneyin.";
-"zcash.migration.warning.title" = "Herkese Açık Görünür Tutar";
-"zcash.migration.warning" = "Havuzlar arasında fon taşımak, taşınan tutarın blok zincirinde herkese açık olarak görünür olmasını gerektirir. Gönderen, alıcı ve adresleriniz gizli kalır.";
-"zcash.shielding" = "Shielding ZEC";
 
 "balance.token.receive_address" = "Alım Adresi";
 "balance.token.account.inactive.description" = "Cüzdan etkinleştirildikten sonra işlemler görünecektir.";
@@ -383,12 +364,6 @@
 // Deposit
 
 "deposit.receive_coin" = "%@ al";
-"deposit.zcash.title" = "Adres Türü";
-"deposit.zcash.header" = "Zcash’i nasıl almak istediğinizi seçin.";
-"deposit.address_type.unified" = "Korumalı";
-"deposit.address_type.unified.description" = "Cüzdanlar arası kişisel ve özel transferler için kullanılır.";
-"deposit.address_type.transparent" = "Şeffaf";
-"deposit.address_type.transparent.description" = "Birleşik adresleri desteklemeyen borsa veya hizmetlerden alım yapmak için kullanılır.";
 
 "deposit.address" = "Adres";
 "receive_alert.not_backed_up_description" = "%@ almadan önce %@ anahtarlarınızı yedeklemeniz gerekiyor.";
@@ -510,7 +485,6 @@
 "send.confirmation.replaced_transactions" = "Değiştirilmiş İşlemler";
 "send.confirmation.input" = "Giriş";
 "send.confirmation.send_to_own" = "İşlem kendi adresinize gönderilecek";
-"send.confirmation.send_to_shielded" = "Shielded adresinize";
 
 "send.confirmation.edit_fee" = "Ücret Düzenle";
 "send.confirmation.transaction_nonce" = "İşlem Nonce";
@@ -519,8 +493,6 @@
 "send.confirmation.refresh" = "Yenile";
 "send.confirmation.refreshing" = "Yenileniyor";
 "send.confirmation.slide_to_send" = "Göndermek için Kaydırın";
-"send.confirmation.shield_title" = "Shield işlemini onaylayın";
-"send.confirmation.slide_to_shield" = "Shield etmek için Kaydırın";
 "send.confirmation.sending" = "Gönderiliyor";
 "send.confirmation.unexpected_error" = "Beklenmeyen hata";
 "send.confirmation.unexpected_error.text" = "İşleminiz gönderilirken bir hata oluştu. Lütfen tekrar deneyin veya hata kodunu kopyalayıp destek ekibiyle iletişime geçin.";
@@ -568,7 +540,6 @@
 "send.token_syncing" = "Token Senkronizasyonu";
 "send.token_not_synced" = "Jeton Senkronize Edilmedi";
 "send.insufficient_balance" = "Yetersiz Bakiye";
-"send.shield_coin" = "Göndermek için %@ Shield";
 "send.continue_anyway" = "Yine de Devam Et";
 
 "send.address.enter_address" = "Adresini Giriniz";
@@ -697,7 +668,6 @@
 "swap.error.memo_recipient_mismatch" = "Swap notundaki alıcı, seçilen alıcıyla eşleşmiyor.";
 "swap.token_not_enabled" = "Jeton Etkin Değil";
 "swap.enable_coin" = "%@ Etkinleştir";
-"swap.shield_coin" = "Takas için %@ Shield";
 "swap.token_not_synced" = "Jeton Senkronize Edilmedi";
 "swap.insufficient_balance" = "Yetersiz Bakiye";
 
@@ -738,8 +708,6 @@
 "swap.price_impact.info" = "Gösterilen fiyattan beklenen fiyat sapması, genellikle takas miktarıyla artar.";
 "swap.high_price_impact" = "Yüksek Fiyat Etkisi";
 "swap.recipient" = "Alıcı";
-"swap.recipient.error.transparent_zcash_required" = "Seçilen sağlayıcı yalnızca şeffaf (t-) Zcash adresine teslim edebilir";
-"swap.recipient.error.shielded_zcash_required" = "Burada yalnızca korumalı (u- veya zs-) Zcash adresi kullanılabilir";
 "swap.external_recipient.description" = "Takas edilen fonları alacak cüzdan.";
 "swap.slippage" = "Kayma";
 "swap.swapped_time" = "Swap Süresi";
@@ -2139,8 +2107,6 @@
 "public_keys.tron_address.description" = "TRON blok zincirinde varlık tutan cüzdanların salt okunur izlenmesine olanak tanır.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "Bitcoin ve diğer UTXO tabanlı kriptoları (örneğin Litecoin, Bitcoin Cash, Dash vb.) tutan cüzdanların salt okunur olarak izlenmesine izin verir.";
-"public_keys.zcash_viewing_key" = "Zcash Görüntüleme Anahtarı";
-"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Zcash cüzdanının bakiyesini ve tüm işlemlerini gösterir, ancak harcama yapamaz.";
 
 // Manage Account -> Private Keys
 
@@ -2208,11 +2174,7 @@
 "xrp_network.description" = "Unstoppable uygulamasının cüzdan(lar)ı senkronize etmek için kullanacağı node’u seçin.";
 "near-protocol_network.description" = "Unstoppable uygulamasının cüzdan(lar)ı senkronize etmek için kullanacağı node’u seçin.";
 
-"add_zcash_node.title" = "Sunucu Ekle";
 "add_zcash_node.description" = "lightwalletd sunucu adresini girin (ana bilgisayar veya ana bilgisayar:port).";
-"add_zcash_node.node_url" = "Sunucu Adresi";
-"add_zcash_node.warning.url_exists" = "Bu adrese sahip bir sunucu zaten mevcut";
-"add_zcash_node.error.invalid_url" = "Girilen adres geçersiz. Ana bilgisayar veya ana bilgisayar:port kullanın";
 
 // Send Settings
 
@@ -2239,8 +2201,6 @@
 
 "fee_settings.network_fee" = "Ağ Ücreti";
 "fee_settings.network_fee.info" = "Ağda belirli bir işlemi göndermenin tahmini maliyeti.";
-"fee_settings.zcash_marginal_fee" = "Marjinal Ücret";
-"fee_settings.zcash_marginal_fee.info" = "Marjinal Ücret, işlem tarafından kullanılan her çıktı için ödenen zatoshi miktarıdır.\n\nCüzdan çok sayıda küçük çıktı kullanırsa, toplam ağ ücreti daha yüksek olacaktır.";
 "fee_settings.l1_fee" = "L1 Ücret";
 "fee_settings.l1_fee.info" = "Katman 1 ağında belirtilen işlemin gönderim tahmini maliyeti.";
 "fee_settings.gas_limit" = "Gas Limit";
@@ -2261,9 +2221,6 @@
 "fee_settings.errors.insufficient_balance.info" = "Mevcut %@ bakiyesi, işlem ücreti dahil bu işlemi gerçekleştirmek için gereken miktarın altında.";
 "fee_settings.errors.low_max_fee" = "Düşük Ücret";
 "fee_settings.errors.low_max_fee.info" = "Belirlenen işlem ücreti, bu işlemin şimdi işlenmesi için yetersiz.";
-"fee_settings.errors.invalid_value" = "Geçersiz Değer";
-"fee_settings.errors.zcash_marginal_fee_too_low" = "Ücret değeri çok düşük.";
-"fee_settings.errors.zcash_marginal_fee_too_high" = "Ücret değeri çok yüksek.";
 "fee_settings.errors.nonce_already_in_block" = "İşlem değiştirilemiyor";
 "fee_settings.errors.replacement_transaction_underpriced" = "Değiştirme işlemi için Düşük Ücret";
 "fee_settings.errors.transaction_underpriced" = "İşlem Ücreti Düşük";

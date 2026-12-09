@@ -76,8 +76,8 @@ extension ZcashAddressParserItem {
 
         var errorDescription: String? {
             switch self {
-            case .onlyTransparent: return "swap.recipient.error.transparent_zcash_required".localized
-            case .onlyShielded: return "swap.recipient.error.shielded_zcash_required".localized
+            case .onlyTransparent: return String(localized: "swap.recipient.error.transparent_zcash_required", bundle: .module)
+            case .onlyShielded: return String(localized: "swap.recipient.error.shielded_zcash_required", bundle: .module)
             }
         }
     }

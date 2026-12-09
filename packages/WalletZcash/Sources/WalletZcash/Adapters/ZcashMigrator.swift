@@ -144,13 +144,13 @@ class ZcashMigrator {
         Coordinator.shared.present(type: .bottomSheet) { isPresented in
             BottomSheetView(
                 items: [
-                    .title(icon: ThemeImage.warning, title: "balance.token.migration.detected.title".localized),
-                    .text(text: "balance.token.migration.detected.description".localized),
+                    .title(icon: ThemeImage.warning, title: String(localized: "balance.token.migration.detected.title", bundle: .module)),
+                    .text(text: String(localized: "balance.token.migration.detected.description", bundle: .module)),
                     .buttonGroup(.init(buttons: [
                             .init(style: .secondary, title: "button.cancel".localized) {
                                 isPresented.wrappedValue = false
                             },
-                            .init(style: .primary, title: "balance.token.migrate".localized) {
+                            .init(style: .primary, title: String(localized: "balance.token.migrate", bundle: .module)) {
                                 isPresented.wrappedValue = false
 
                                 Coordinator.shared.present { _ in

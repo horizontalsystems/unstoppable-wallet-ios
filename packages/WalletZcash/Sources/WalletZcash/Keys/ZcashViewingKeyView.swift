@@ -10,7 +10,7 @@ struct ZcashViewingKeyView: View {
 
     var body: some View {
         KeyScreenScaffold(
-            title: "public_keys.zcash_viewing_key".localized,
+            title: String(localized: "public_keys.zcash_viewing_key", bundle: .module),
             statPage: .zcashViewingKey,
             showsInfoButton: false,
             buttonIdentifier: TestTags.zcashViewingKeyCopy,

@@ -19,7 +19,7 @@ struct AddZcashNodeView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ListSectionHeader(text: "add_zcash_node.node_url".localized)
+                            ListSectionHeader(text: String(localized: "add_zcash_node.node_url", bundle: .module))
 
                             ThemeInput(
                                 caution: viewModel.cautionState,
@@ -40,7 +40,7 @@ struct AddZcashNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: "add_zcash_node.node_url".localized,
+                                    placeholder: String(localized: "add_zcash_node.node_url", bundle: .module),
                                     text: $viewModel.address
                                 )
                                 .textInputAutocapitalization(.never)
@@ -59,7 +59,7 @@ struct AddZcashNodeView: View {
                     }
                 }
             }
-            .navigationTitle("add_zcash_node.title".localized)
+            .navigationTitle(String(localized: "add_zcash_node.title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

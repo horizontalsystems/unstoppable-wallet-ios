@@ -9,7 +9,7 @@ class ZCashReceiveAddressViewItemFactory: ReceiveAddressViewItemFactory {
     }
 
     override func networkName(item _: BaseReceiveAddressService.AssetReceiveAddress) -> String {
-        "deposit.zcash.title".localized + ": " + addressType.title
+        String(localized: "deposit.zcash.title", bundle: .module) + ": " + addressType.title
     }
 
     override func networkIdentifier(item _: BaseReceiveAddressService.AssetReceiveAddress) -> String {
@@ -20,8 +20,8 @@ class ZCashReceiveAddressViewItemFactory: ReceiveAddressViewItemFactory {
 extension ZcashAdapter.AddressType {
     var title: String {
         switch self {
-        case .shielded: return "deposit.address_type.unified".localized
-        case .transparent: return "deposit.address_type.transparent".localized
+        case .shielded: return String(localized: "deposit.address_type.unified", bundle: .module)
+        case .transparent: return String(localized: "deposit.address_type.transparent", bundle: .module)
         }
     }
 }
