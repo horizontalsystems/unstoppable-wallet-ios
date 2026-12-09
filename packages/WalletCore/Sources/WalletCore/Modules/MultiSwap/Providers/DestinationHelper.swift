@@ -102,23 +102,8 @@ public enum DestinationHelper {
             return .init(address: address.eip55, type: .existing)
         }
 
-        // until the plugin answers by kind
-        if blockchainType == .zcash {
-            let address: String
-            switch zcash {
-            case .transparent:
-                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
-            case .shielded:
-                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
-            case .unified:
-                address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
-            }
-
-            return .init(address: address, type: .nonExisting, accountId: account.id)
-        }
-
         if let capability = Core.shared.registry.swapCapability(for: blockchainType),
-           let address = try await capability.swapDestinationAddress(token: token, account: account)
+           let address = try await capability.swapDestinationAddress(token: token, account: account, kind: zcash)
         {
             return .init(address: address, type: .nonExisting, accountId: account.id)
         }
@@ -196,14 +181,6 @@ extension DestinationHelper {
         case noDestinationAddress
     }
 
-    /// The kind of Zcash address `resolveDestination(token:account:zcash:)` derives
-    enum ZcashKind {
-        /// The default transparent address
-        case transparent
-        /// The address the wallet's receive screen shows: unified, or Sapling for a viewing key with a Sapling part.
-        /// For sending only: a swap route refuses a Sapling recipient
-        case shielded
-        /// Always a unified address, never a Sapling one: for swap recipients
-        case unified
-    }
+    /// The kind of Zcash address `resolveDestination(token:account:zcash:)` derives: the plugin contract's kind
+    typealias ZcashKind = SwapAccountAddressKind
 }

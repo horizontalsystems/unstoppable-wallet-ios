@@ -22,6 +22,18 @@ public enum SwapExistingDestination {
     case unavailable
 }
 
+/// The kind of account address `SwapCapability.swapDestinationAddress(token:account:kind:)` derives, for a chain
+/// with transparent and shielded addresses such as Zcash. Every other chain has only `.transparent`, its one address.
+public enum SwapAccountAddressKind: Equatable {
+    /// The account's default address: the transparent one where the chain has several
+    case transparent
+    /// The address the wallet's receive screen shows: unified, or Sapling for a Zcash viewing key with a Sapling
+    /// part. For sending only: a swap route refuses a Sapling recipient
+    case shielded
+    /// Always a unified address, never a Sapling one: for swap recipients
+    case unified
+}
+
 /// An account address a plugin built from named receivers, such as a Zcash unified address.
 public struct SwapBuiltAddress {
     public let address: String
@@ -71,6 +83,14 @@ public protocol SwapCapability: BlockchainPlugin {
     /// main thread; nil when the plugin has no rule for the token. Defaults to `swapDestinationAddress(blockchainType:account:)`.
     func swapDestinationAddress(token: Token, account: Account) async throws -> String?
 
+    /// The account's own address of `kind` for `token`, derived from the account alone: no running adapter is
+    /// consulted and the account need not be the active one (the address page offers other wallets' addresses
+    /// through it). Called off the main thread; nil when the plugin has no rule for the token or the kind.
+    /// Defaults to `swapDestinationAddress(token:account:)` for `.transparent` and nil for the other kinds. A plugin
+    /// whose `swapDestinationAddress(token:account:)` forwards to this method must implement this method too, since
+    /// the default forwards `.transparent` back to the two-argument one.
+    func swapDestinationAddress(token: Token, account: Account, kind: SwapAccountAddressKind) async throws -> String?
+
     /// The enabled wallet's own address as a swap destination, asked before the generic receive address of the
     /// adapter. nil when the plugin has no rule of its own for this adapter, so the generic resolution applies.
     func swapExistingDestinationAddress(token: Token, adapter: IAdapter) -> SwapExistingDestination?
@@ -102,6 +122,14 @@ public protocol SwapCapability: BlockchainPlugin {
 public extension SwapCapability {
     func swapDestinationAddress(token: Token, account: Account) async throws -> String? {
         try swapDestinationAddress(blockchainType: token.blockchainType, account: account)
+    }
+
+    func swapDestinationAddress(token: Token, account: Account, kind: SwapAccountAddressKind) async throws -> String? {
+        guard kind == .transparent else {
+            return nil
+        }
+
+        return try await swapDestinationAddress(token: token, account: account)
     }
 
     func swapExistingDestinationAddress(token _: Token, adapter _: IAdapter) -> SwapExistingDestination? {

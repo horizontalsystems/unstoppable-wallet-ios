@@ -13,11 +13,24 @@ extension ZcashPlugin: SwapCapability {
 
     /// The account's transparent address, the one a swap delivers ZEC to when no wallet runs.
     public func swapDestinationAddress(token: Token, account: Account) async throws -> String? {
+        try await swapDestinationAddress(token: token, account: account, kind: .transparent)
+    }
+
+    /// The account's address of `kind`, derived without a running adapter (see `ZcashAdapter.firstAddress` and
+    /// `ZcashAdapter.firstUnifiedAddress`).
+    public func swapDestinationAddress(token: Token, account: Account, kind: SwapAccountAddressKind) async throws -> String? {
         guard token.blockchainType == .zcash else {
             return nil
         }
 
-        return try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
+        switch kind {
+        case .transparent:
+            return try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
+        case .shielded:
+            return try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
+        case .unified:
+            return try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
+        }
     }
 
     /// The running wallet's transparent address; a wallet without one (a viewing key without the transparent
