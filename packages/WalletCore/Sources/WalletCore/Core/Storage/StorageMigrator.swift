@@ -942,12 +942,13 @@ public enum StorageMigrator {
             }
         }
 
+        // the table and column names of `ZcashNodeRecord` in WalletZcash, written out: the record type left WalletCore
         migrator.registerMigration("Create ZcashNodeRecord") { db in
-            try db.create(table: ZcashNodeRecord.databaseTableName) { t in
-                t.column(ZcashNodeRecord.Columns.blockchainTypeUid.name, .text).notNull()
-                t.column(ZcashNodeRecord.Columns.url.name, .text).notNull()
+            try db.create(table: "zcashNodes") { t in
+                t.column("blockchainTypeUid", .text).notNull()
+                t.column("url", .text).notNull()
 
-                t.primaryKey([ZcashNodeRecord.Columns.blockchainTypeUid.name, ZcashNodeRecord.Columns.url.name], onConflict: .replace)
+                t.primaryKey(["blockchainTypeUid", "url"], onConflict: .replace)
             }
         }
 

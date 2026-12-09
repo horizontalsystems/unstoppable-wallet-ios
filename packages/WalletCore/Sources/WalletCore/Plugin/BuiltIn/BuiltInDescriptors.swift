@@ -6,7 +6,6 @@ import MarketKit
 enum BuiltInDescriptors {
     static let families: [(id: String, descriptors: [BlockchainDescriptor])] = [
         (id: "bitcoin", descriptors: bitcoin),
-        (id: "zcash", descriptors: zcash),
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
     ]
@@ -105,25 +104,6 @@ enum BuiltInDescriptors {
             ),
         ]
     }()
-
-    static let zcash: [BlockchainDescriptor] = [
-        BlockchainDescriptor(
-            type: .zcash,
-            family: "zcash",
-            order: 3,
-            restoreSettingTypes: [.birthdayHeight],
-            // shielded memos are encrypted to the recipient; transparent addresses carry no memo at all
-            memo: MemoPolicy(type: .onChainPrivate, maxBytes: 512, ridesOpReturn: false),
-            uriScheme: "zcash",
-            blockTime: 75,
-            description: "ZEC",
-            // the native coin cannot be sent to the wallet's own address; other token types can
-            sendToSelfAllowed: false,
-            tokenSendToSelfAllowed: true,
-            removesUriScheme: true,
-            flags: [.transactionContactFilter, .swapPrivateSendExcluded, .appStatusVisible]
-        ),
-    ]
 
     /// EvmPreSendHandler ignores the memo entirely. Sequencer-run chains (optimism, arbitrumOne, base, zkSync,
     /// robinhood, arc) are not resendable: replacing a pending transaction by nonce does not apply there.

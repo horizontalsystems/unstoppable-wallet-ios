@@ -117,25 +117,6 @@ struct SwapExecutableTests {
         #expect(executable.sendParameters === sendParameters)
     }
 
-    @Test func zcashQuoteCarriesTokenAndProposal() throws {
-        // Proposal wraps an FFI type and is not constructible in tests; nil verifies the pass-through shape
-        let quote = ZcashSwapFinalQuote(
-            expectedBuyAmount: 1,
-            proposal: nil,
-            slippage: 1,
-            recipient: nil,
-            transactionError: nil,
-            fee: 0.001,
-            toAddress: "to"
-        )
-        let token = Self.token(blockchainType: .zcash)
-
-        let executable = try #require(quote.executable(tokenIn: token) as? ZcashExecutable)
-
-        #expect(executable.token == token)
-        #expect(executable.proposal == nil)
-    }
-
     @Test func tronQuoteCarriesCreatedTransactionAndNilTransferIntent() throws {
         let created = try Mapper<CreatedTransactionResponse>().map(JSON: [
             "visible": false,

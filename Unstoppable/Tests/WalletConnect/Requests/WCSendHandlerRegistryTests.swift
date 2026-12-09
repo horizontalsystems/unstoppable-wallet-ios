@@ -17,7 +17,7 @@ struct WCSendHandlerRegistryTests {
         registry.register(matching)
 
         let request = try request()
-        let handler = registry.handler(request: request, inner: .zcashMigration)
+        let handler = registry.handler(request: request, inner: .chain(StubChainPayload()))
 
         #expect(handler != nil)
         #expect(skipping.calls == 1)
@@ -27,7 +27,7 @@ struct WCSendHandlerRegistryTests {
     @Test func emptyRegistryYieldsNil() throws {
         let registry = WCSendHandlerRegistry()
         let request = try request()
-        let handler = registry.handler(request: request, inner: .zcashMigration)
+        let handler = registry.handler(request: request, inner: .chain(StubChainPayload()))
         #expect(handler == nil)
     }
 
@@ -38,7 +38,7 @@ struct WCSendHandlerRegistryTests {
         WCSendHandlerProvider.registry = registry
         defer { WCSendHandlerProvider.registry = nil }
 
-        let unrelated = WCSendHandlerProvider.instance(sendData: .zcashMigration)
+        let unrelated = WCSendHandlerProvider.instance(sendData: .chain(StubChainPayload()))
         #expect(unrelated == nil)
         #expect(factory.calls == 0)
 
@@ -51,7 +51,7 @@ struct WCSendHandlerRegistryTests {
     @Test func providerWithoutRegistryYieldsNil() throws {
         WCSendHandlerProvider.registry = nil
         let request = try request()
-        let handler = WCSendHandlerProvider.instance(sendData: .walletConnect(inner: .zcashMigration, request: request))
+        let handler = WCSendHandlerProvider.instance(sendData: .walletConnect(inner: .chain(StubChainPayload()), request: request))
         #expect(handler == nil)
     }
 }
@@ -81,3 +81,6 @@ private final class StubHandler: ISendHandler {
 
     func send(data _: ISendData) async throws {}
 }
+
+/// A chain send of no particular chain: the inner send data these cases carry is never read.
+private struct StubChainPayload: ChainSendPayload {}

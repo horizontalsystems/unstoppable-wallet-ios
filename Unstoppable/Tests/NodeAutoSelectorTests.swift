@@ -109,22 +109,4 @@ struct NodeAutoSelectorTests {
         )
         #expect(winner == "b")
     }
-
-    // MARK: - Backup codec
-
-    @Test func backupRoundTripKeepsAutoSelect() throws {
-        let backup = ZcashNodeManager.NodeBackup(selected: [], custom: [], autoSelect: false)
-        let data = try JSONEncoder().encode(backup)
-        let decoded = try JSONDecoder().decode(ZcashNodeManager.NodeBackup.self, from: data)
-        #expect(decoded.autoSelect == false)
-
-        let json = String(data: data, encoding: .utf8) ?? ""
-        #expect(json.contains("auto_select"))
-    }
-
-    @Test func oldBackupWithoutFlagDecodesNil() throws {
-        let data = Data("{\"selected\":[],\"custom\":[]}".utf8)
-        let decoded = try JSONDecoder().decode(ZcashNodeManager.NodeBackup.self, from: data)
-        #expect(decoded.autoSelect == nil)
-    }
 }

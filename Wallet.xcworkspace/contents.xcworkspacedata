@@ -31,4 +31,7 @@
    <FileRef
       location = "group:packages/WalletXrp">
    </FileRef>
+   <FileRef
+      location = "group:packages/WalletZcash">
+   </FileRef>
 </Workspace>

@@ -17,7 +17,7 @@ struct WCRequestServiceTests {
     }
 
     @Test func passingTransactionYieldsSendData() async throws {
-        parsers.register(StubParser(kind: .transaction, sendData: .zcashMigration))
+        parsers.register(StubParser(kind: .transaction, sendData: .chain(StubChainPayload())))
         let request = try WCTestFixtures.request()
 
         let outcome = await service().process(request: request, context: nil, session: session)
@@ -187,3 +187,6 @@ private final class StubVerifier: IWCVerifier {
 }
 
 private struct RelayDown: Error {}
+
+/// A chain send of no particular chain: the inner send data these cases carry is never read.
+private struct StubChainPayload: ChainSendPayload {}
