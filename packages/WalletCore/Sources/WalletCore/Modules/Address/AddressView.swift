@@ -11,9 +11,19 @@ struct AddressView: View {
     private let allowRemoval: Bool
     private let walletsPurpose: OtherWalletAddresses.Purpose
     private let zcashRecipientRule: OtherWalletAddresses.ZcashRecipientRule?
+    /// How long the single `Contacts` tab must have been on screen before it counts as seen. Wallets that arrive within
+    /// it become the current tab; later ones are only added to the header. The interval covers the screen's own
+    /// appearance animation (about 0.35 s, during which the rows are not yet in place) plus less than the time a user
+    /// needs to read a row and aim a tap at it, so no tap can have been aimed at a contact when the rows change
+    private static let walletsArrivalGrace: Duration = .milliseconds(500)
+
     @State private var foregroundColor: Color = .themeLeah
-    // nil until the user picks a tab: the first tab (`Wallets` when present) is then the current one
+    /// nil until the user picks a tab (tapping the single Contacts tab while the wallets load counts)
     @State private var selectedTab: AddressViewModel.Tab?
+    /// true once the single `Contacts` tab has been on screen for `walletsArrivalGrace`. From then on `Contacts` is the
+    /// default tab: wallets arriving later must not replace the rows under the user's finger with wallet rows, whose
+    /// tap would fill in another wallet's address
+    @State private var contactsShownAlone = false
     // The state shown while the typed text is being parsed: the last one before parsing began. Each keystroke parses
     // the text again and passes through `.loading`, which the view model reports as `.checking`; showing that would
     // swap the tabs, the caption and the button title on every character
@@ -61,6 +71,10 @@ struct AddressView: View {
 
         if let selectedTab, tabs.contains(selectedTab) {
             return selectedTab
+        }
+
+        if contactsShownAlone {
+            return .contacts
         }
 
         return tabs.first ?? .contacts
@@ -170,25 +184,45 @@ struct AddressView: View {
     @ViewBuilder private var lowerSection: some View {
         switch presentedState {
         case .empty, .invalid:
-            // empty until the other wallets are resolved, so the tab set does not change under the user
-            if viewModel.walletsLoaded {
-                VStack(spacing: 0) {
-                    FolderTabHeaderView(items: viewModel.tabs, currentItem: Binding(get: { currentTab }, set: { selectedTab = $0 })) { tab in
-                        FolderTabHeaderView.Tab(
-                            title: tab == .wallets ? "send.address.wallets".localized : "send.address.contacts".localized,
-                            accessibilityIdentifier: TestTags.enterAddressTab(tab.rawValue)
-                        )
-                    }
+            // Contacts need no lookup, so they show at once, as the single tab shown when no other wallet has an
+            // address. `Wallets` joins when the other wallets' addresses arrive
+            VStack(spacing: 0) {
+                FolderTabHeaderView(items: viewModel.tabs, currentItem: Binding(get: { currentTab }, set: { selectedTab = $0 })) { tab in
+                    FolderTabHeaderView.Tab(
+                        title: tab == .wallets ? "send.address.wallets".localized : "send.address.contacts".localized,
+                        accessibilityIdentifier: TestTags.enterAddressTab(tab.rawValue)
+                    )
+                }
+                // a new tab set is a new header: the tabs shifting their indices are not played as a selection change
+                .id(viewModel.tabs)
 
-                    FolderTabContentView(items: viewModel.tabs, currentItem: currentTab) { tab in
-                        switch tab {
-                        case .wallets: walletsList
-                        case .contacts: contactsList
-                        }
+                FolderTabContentView(items: viewModel.tabs, currentItem: currentTab) { tab in
+                    switch tab {
+                    case .wallets: walletsList
+                    case .contacts: contactsList
                     }
                 }
-                .transition(.identity)
+                // Within the grace interval an arrival makes `Wallets` current: the content is re-created with it
+                // rather than played as a tab switch, which would also close the keyboard. Once Contacts has been
+                // seen the identity is fixed and an arrival leaves the current tab, so the content, its scroll
+                // position and a touch in progress stay as they are
+                .id(contactsShownAlone ? [.contacts] : viewModel.tabs)
             }
+            .task(id: viewModel.tabs) {
+                guard !contactsShownAlone, viewModel.tabs == [.contacts] else {
+                    return
+                }
+
+                try? await Task.sleep(for: Self.walletsArrivalGrace)
+
+                // the task is cancelled when the tab set changes or the tabs leave the screen
+                guard !Task.isCancelled, viewModel.tabs == [.contacts] else {
+                    return
+                }
+
+                contactsShownAlone = true
+            }
+            .transition(.identity)
         case .checking, .valid:
             ScrollView {
                 VStack(spacing: 0) {

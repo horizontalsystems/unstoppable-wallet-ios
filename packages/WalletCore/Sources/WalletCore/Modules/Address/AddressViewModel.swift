@@ -22,7 +22,6 @@ public class AddressViewModel: ObservableObject {
 
     @Published private(set) var contacts: [Contact] = []
     @Published private(set) var wallets: [OtherWalletAddresses.Item] = []
-    @Published private(set) var walletsLoaded = false
 
     public init(token: Token, destination: AddressViewModel.Destination, address: String?) {
         self.token = token
@@ -156,7 +155,6 @@ public class AddressViewModel: ObservableObject {
             .map { (account: $0, name: $0.name) }
 
         guard !accounts.isEmpty else {
-            walletsLoaded = true
             return
         }
 
@@ -181,7 +179,6 @@ public class AddressViewModel: ObservableObject {
             }
 
             wallets = items
-            walletsLoaded = true
         }
     }
 
