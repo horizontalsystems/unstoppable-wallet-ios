@@ -211,8 +211,20 @@ public enum TestTags {
     static let enterAddressError = "enter_address_error"
     static let enterAddressScan = "enter_address_scan"
     static let enterAddressPaste = "enter_address_paste"
-    static let enterAddressContacts = "enter_address_contacts"
     static let enterAddressClear = "enter_address_clear"
+    static func enterAddressTab(_ tab: String) -> String {
+        "enter_address_tab_\(tab)"
+    }
+
+    static func enterAddressWallet(_ index: Int) -> String {
+        "enter_address_wallet_\(index)"
+    }
+
+    static func enterAddressContact(_ index: Int) -> String {
+        "enter_address_contact_\(index)"
+    }
+
+    static let enterAddressAddContact = "enter_address_add_contact"
 
     public static let confirmAmount = "confirm_amount"
     public static let confirmRecipient = "confirm_recipient"

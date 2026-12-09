@@ -106,20 +106,15 @@ extension MultiSwapSendHandler: ISendHandler {
 
                 // A ZEC recipient follows the route's own `addressRules.destination` (forced to transparent
                 // for a vault deposit from an OP_RETURN-memo chain): the same kind the preview request names.
-                let rules = multiSwapQuote.zcashAddressRules
-                let parserFilter: AddressParserFactory.ParserFilter? = tokenOut.blockchainType == .zcash
-                    ? USwapZcashAddressPolicy.recipientParserFilter(
-                        kind: USwapMultiSwapProvider.destinationKind(quote: multiSwapQuote, rules: rules, tokenIn: tokenIn),
-                        acceptsTransparent: USwapZcashAddressPolicy.destinationAcceptsTransparent(
-                            rules: rules,
-                            sellBlockchainType: tokenIn.blockchainType,
-                            executionType: multiSwapQuote.venue.executionType
-                        )
-                    )
-                    : nil
+                let rule = USwapMultiSwapProvider.zcashRecipientRule(quote: multiSwapQuote, tokenIn: tokenIn, tokenOut: tokenOut)
 
                 Coordinator.shared.present { _ in
-                    MultiSwapRecipientView(address: self.recipient, token: self.tokenOut, allowRemoval: !self.recipientRequired, parserFilter: parserFilter) { [weak self] recipient in
+                    MultiSwapRecipientView(
+                        address: self.recipient,
+                        token: self.tokenOut,
+                        allowRemoval: !self.recipientRequired,
+                        zcashRecipientRule: rule
+                    ) { [weak self] recipient in
                         guard let self else {
                             return
                         }

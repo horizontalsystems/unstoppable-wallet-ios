@@ -37,7 +37,7 @@ struct SendTokenListView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case let .address(wallet, options):
-                        SendAddressView(wallet: wallet, address: options.address, buttonTitle: "send.next_button".localized) { resolvedAddress in
+                        SendAddressView(wallet: wallet, address: options.address, buttonTitle: "send.next_button".localized, walletsPurpose: .send) { resolvedAddress in
                             path.append(Route.preSend(wallet, options, resolvedAddress))
                         }
                         .toolbarRole(.editor)

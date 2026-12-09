@@ -116,6 +116,15 @@ extension ContactBookContactViewModel {
             .first
     }
 
+    /// The blockchain of `type` while the contact has no address on it yet
+    func unusedBlockchain(type: BlockchainType) -> Blockchain? {
+        guard BlockchainType.supported.contains(type), !addresses.contains(where: { $0.blockchainUid == type.uid }) else {
+            return nil
+        }
+
+        return try? marketKit.blockchain(uid: type.uid)
+    }
+
     func set(address: ContactAddress) {
         if let index = addresses.firstIndex(where: { $0.blockchainUid == address.blockchainUid }) {
             addresses[index] = address

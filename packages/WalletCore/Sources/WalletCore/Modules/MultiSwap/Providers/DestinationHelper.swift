@@ -97,7 +97,7 @@ public enum DestinationHelper {
     }
 
     /// The ZEC destination for a unified-rule route: the account's unified address built from `receivers`
-    /// when the wallet runs, else the generated first shielded address (`nonExisting`, cached by the caller).
+    /// when the wallet runs, else the generated default unified address (`nonExisting`, cached by the caller).
     static func resolveDestinationUnified(token: Token, receivers: [ZcashReceiver], temporary: Destination? = nil) async throws -> Destination {
         if Core.shared.adapterManager.adapter(for: token) is ZcashAdapter {
             let address = try await unifiedAddress(token: token, receivers: receivers)
@@ -112,13 +112,12 @@ public enum DestinationHelper {
             throw SwapError.noActiveAccount
         }
 
-        let address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
+        // never a Sapling address: a unified-rule route refuses one
+        let address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
         return .init(address: address, type: .nonExisting)
     }
 
     public static func resolveDestination(token: Token, temporary: Destination? = nil) async throws -> Destination {
-        let blockchainType = token.blockchainType
-
         switch Core.shared.adapterManager.adapter(for: token) {
         case let adapter as ZcashAdapter:
             if let tAddress = adapter.tAddress?.stringEncoded {
@@ -132,14 +131,24 @@ public enum DestinationHelper {
             throw SwapError.noActiveAccount
         }
 
+        // an EVM address is derived from the account even when a temporary one is given
+        if !token.blockchainType.isEvm, let temporary {
+            return temporary
+        }
+
+        return try await resolveDestination(token: token, account: account)
+    }
+
+    /// The token's address in `account`, derived from the account alone: no running adapter is consulted and the
+    /// account need not be the active one. For Zcash, `zcash` picks the kind of address; swaps use the default
+    /// transparent one
+    static func resolveDestination(token: Token, account: Account, zcash: ZcashKind = .transparent) async throws -> Destination {
+        let blockchainType = token.blockchainType
+
         if blockchainType.isEvm {
             let address = try AccountAddress.evmAddress(account: account, blockchainType: blockchainType)
 
             return .init(address: address.eip55, type: .existing)
-        }
-
-        if let temporary {
-            return temporary
         }
 
         if let capability = Core.shared.registry.swapCapability(for: blockchainType),
@@ -163,8 +172,14 @@ public enum DestinationHelper {
         case .tron:
             address = try AccountAddress.tronAddress(account: account).base58
         case .zcash:
-            // provide transparent address for zcash swap
-            address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
+            switch zcash {
+            case .transparent:
+                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .transparent)
+            case .shielded:
+                address = try await ZcashAdapter.firstAddress(accountType: account.type, addressType: .shielded)
+            case .unified:
+                address = try await ZcashAdapter.firstUnifiedAddress(accountType: account.type)
+            }
         default:
             throw SwapError.noDestinationAddress
         }
@@ -214,5 +229,16 @@ extension DestinationHelper {
     enum SwapError: Error {
         case noActiveAccount
         case noDestinationAddress
+    }
+
+    /// The kind of Zcash address `resolveDestination(token:account:zcash:)` derives
+    enum ZcashKind {
+        /// The default transparent address
+        case transparent
+        /// The address the wallet's receive screen shows: unified, or Sapling for a viewing key with a Sapling part.
+        /// For sending only: a swap route refuses a Sapling recipient
+        case shielded
+        /// Always a unified address, never a Sapling one: for swap recipients
+        case unified
     }
 }

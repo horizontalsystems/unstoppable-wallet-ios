@@ -25,6 +25,11 @@ final class PrivatePreSendViewModel: BasePreSendViewModel {
             .store(in: &cancellables)
     }
 
+    /// A private send is paid through a swap route, so the address page offers what a swap recipient takes
+    override var addressWalletsPurpose: OtherWalletAddresses.Purpose {
+        .swap
+    }
+
     /// Never calls `handler.set(address:)`: the shared handler's address-dependent state belongs to the
     /// Standard tab, and the private deposit address does not exist until the order is committed.
     override func syncSendData() {

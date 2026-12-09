@@ -177,20 +177,6 @@ struct AppearanceView: View {
                 }
 
                 VStack(spacing: 0) {
-                    ListSectionHeader(text: "appearance.send_screen".localized, uppercased: false)
-                    ListSection {
-                        Cell(
-                            middle: {
-                                MultiText(title: "appearance.recently_sent".localized, subtitle: "appearance.recently_sent.description".localized)
-                            },
-                            right: {
-                                ThemeToggle(isOn: $viewModel.showRecentlySent.animation())
-                            }
-                        )
-                    }
-                }
-
-                VStack(spacing: 0) {
                     ListSectionHeader(text: "appearance.app_icon".localized, uppercased: false)
                     ListSection {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: .margin16) {

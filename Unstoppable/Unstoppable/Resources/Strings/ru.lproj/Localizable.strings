@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "Введите адрес";
 "send.address.invalid_address" = "Неверный адрес";
-"send.address.recent" = "Недавние";
 "send.address.contacts" = "Контакты";
-"send.address.checking" = "Проверка";
+"send.address.wallets" = "Кошельки";
+"send.address.no_saved_addresses" = "Нет сохранённых адресов";
 "send.address.check.clear" = "Чисто";
 "send.address.check.detected" = "Обнаружено";
 "send.address.check.disabled" = "Выкл.";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "Вкладка баланс";
 "appearance.amount_rounding" = "Округление суммы";
 "appearance.amount_rounding.description" = "Отображать округлённые балансы и суммы транзакций.";
-"appearance.send_screen" = "Экран отправки";
-"appearance.recently_sent" = "Недавно отправленные";
-"appearance.recently_sent.description" = "Показывать недавно отправленный адрес для токена.";
 "appearance.hide_buttons" = "Скрыть кнопки";
 "appearance.hide_buttons.description" = "Скрыть кнопки Отправить, Получить и Обмен на вкладке Баланс.";
 "appearance.balance_value" = "Балансы токенов";

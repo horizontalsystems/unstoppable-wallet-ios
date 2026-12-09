@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "输入地址";
 "send.address.invalid_address" = "地址无效";
-"send.address.recent" = "最近使用";
 "send.address.contacts" = "联系人";
-"send.address.checking" = "正在检查";
+"send.address.wallets" = "钱包";
+"send.address.no_saved_addresses" = "没有已保存的地址";
 "send.address.check.clear" = "清除";
 "send.address.check.detected" = "已检测到";
 "send.address.check.disabled" = "已禁用";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "余额标签";
 "appearance.amount_rounding" = "金额取整";
 "appearance.amount_rounding.description" = "显示经过取整处理的余额和交易金额。";
-"appearance.send_screen" = "发送界面";
-"appearance.recently_sent" = "最近发送";
-"appearance.recently_sent.description" = "显示该代币最近发送的地址。";
 "appearance.hide_buttons" = "隐藏按钮";
 "appearance.hide_buttons.description" = "在余额页面中隐藏“发送”、“接收”和“兑换”按钮。";
 "appearance.balance_value" = "币种余额";

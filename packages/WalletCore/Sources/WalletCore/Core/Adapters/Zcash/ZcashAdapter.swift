@@ -261,28 +261,50 @@ extension ZcashAdapter {
             throw AppError.ZcashError.cantCreateKeys
         }
 
+        // A throwaway wallet: its databases are only needed for the address reads. The synchronizer is stopped,
+        // awaited and released inside `throwawayAddresses` on every path before its files are removed
         let uniqueId = UUID().uuidString
-        let initializer = try ZcashAdapter.initializer(network: network, uniqueId: uniqueId)
-        let synchronizer = SDKSynchronizer(initializer: initializer)
+        let result = await throwawayAddresses(seed: seedData, network: network, uniqueId: uniqueId)
+        ZcashFileStore.remove(uniqueId: uniqueId)
 
-        let result = try await synchronizer.prepare(with: seedData, walletBirthday: nil, name: "", keySource: nil)
-        switch result {
-        case .seedRequired, .seedNotRelevant:
-            throw AppError.ZcashError.seedRequired
-        case .success:
-            break
+        return try result.get()
+    }
+
+    private static func throwawayAddresses(seed: [UInt8], network: ZcashNetwork, uniqueId: String) async -> Result<(unified: UnifiedAddress, transparent: TransparentAddress), Error> {
+        let synchronizer: SDKSynchronizer
+
+        do {
+            synchronizer = try SDKSynchronizer(initializer: ZcashAdapter.initializer(network: network, uniqueId: uniqueId))
+        } catch {
+            return .failure(error)
         }
 
-        guard let account = try await synchronizer.listAccounts().first,
-              let uAddress = try? await synchronizer.getUnifiedAddress(accountUUID: account.id),
-              let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id)
-        else {
-            throw AppError.ZcashError.noReceiveAddress
+        let result: Result<(unified: UnifiedAddress, transparent: TransparentAddress), Error>
+
+        do {
+            let prepareResult = try await synchronizer.prepare(with: seed, walletBirthday: nil, name: "", keySource: nil)
+            switch prepareResult {
+            case .seedRequired, .seedNotRelevant:
+                throw AppError.ZcashError.seedRequired
+            case .success:
+                break
+            }
+
+            guard let account = try await synchronizer.listAccounts().first,
+                  let uAddress = try? await synchronizer.getUnifiedAddress(accountUUID: account.id),
+                  let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id)
+            else {
+                throw AppError.ZcashError.noReceiveAddress
+            }
+
+            result = .success((uAddress, tAddress))
+        } catch {
+            result = .failure(error)
         }
 
-        synchronizer.stop()
+        await synchronizer.stopAndWait()
 
-        return (uAddress, tAddress)
+        return result
     }
 
     /// A Unified Full Viewing Key of the network the app runs on; the only key a Zcash watch account accepts
@@ -349,10 +371,83 @@ extension ZcashAdapter {
         }
     }
 
-    static func firstAddress(accountType: AccountType, addressType: AddressType) async throws -> String {
+    private static let seedAddressLock = NSLock()
+    private static var seedAddressCache = [String: (unified: String, transparent: String)]()
+
+    /// The default unified and transparent addresses of a seed wallet, derived through a throwaway synchronizer on the
+    /// first call and cached for the app session, keyed by network and viewing key (never the seed)
+    private static func seedAddresses(accountType: AccountType) async throws -> (unified: String, transparent: String) {
         let network = ZcashNetworkBuilder.network(for: networkType)
+        let cacheKey = unifiedFullViewingKey(accountType: accountType).map { network.networkType.chainName + $0 }
+
+        if let cacheKey, let cached = seedAddressLock.withLock({ seedAddressCache[cacheKey] }) {
+            return cached
+        }
+
         let (uAddress, tAddress) = try await addresses(for: accountType, network: network)
-        return addressType == .shielded ? uAddress.stringEncoded : tAddress.stringEncoded
+        let pair = (unified: uAddress.stringEncoded, transparent: tAddress.stringEncoded)
+
+        guard let cacheKey else {
+            return pair
+        }
+
+        // two calls may miss the cache together: the first stored pair wins
+        return seedAddressLock.withLock {
+            if let existing = seedAddressCache[cacheKey] {
+                return existing
+            }
+            seedAddressCache[cacheKey] = pair
+            return pair
+        }
+    }
+
+    /// A wallet's address without a running adapter. `.shielded` is what its receive screen shows: the default unified
+    /// address of a seed wallet; for a viewing key its default Sapling address, or unified address when the key has no
+    /// Sapling part. `.transparent` is the transparent address; a viewing key without a transparent component has none
+    static func firstAddress(accountType: AccountType, addressType: AddressType) async throws -> String {
+        switch accountType {
+        case .mnemonic:
+            let pair = try await seedAddresses(accountType: accountType)
+            return addressType == .shielded ? pair.unified : pair.transparent
+        case let .zcashViewingKey(ufvk):
+            switch addressType {
+            case .shielded:
+                guard let address = watchAddress(ufvk: ufvk) else {
+                    throw AdapterError.unsupportedAccount
+                }
+                return address
+            case .transparent:
+                guard hasTransparentAddress(accountType: accountType),
+                      let unifiedAddress = viewingKeyUnifiedAddress(ufvk: ufvk),
+                      let address = try? DerivationTool(networkType: networkType).transparentReceiver(from: unifiedAddress)
+                else {
+                    throw AdapterError.unsupportedAccount
+                }
+                return address.stringEncoded
+            }
+        default:
+            throw AdapterError.unsupportedAccount
+        }
+    }
+
+    /// Always a unified address, never a Sapling one: the default unified address of a seed wallet, or the one a viewing
+    /// key derives with whatever receivers the key has. For swap recipients, where a Sapling address fits no rule
+    static func firstUnifiedAddress(accountType: AccountType) async throws -> String {
+        switch accountType {
+        case .mnemonic:
+            return try await seedAddresses(accountType: accountType).unified
+        case let .zcashViewingKey(ufvk):
+            guard let address = viewingKeyUnifiedAddress(ufvk: ufvk) else {
+                throw AdapterError.unsupportedAccount
+            }
+            return address.stringEncoded
+        default:
+            throw AdapterError.unsupportedAccount
+        }
+    }
+
+    private static func viewingKeyUnifiedAddress(ufvk: String) -> UnifiedAddress? {
+        try? DerivationTool(networkType: networkType).deriveUnifiedAddressFrom(ufvk: ufvk)
     }
 }
 

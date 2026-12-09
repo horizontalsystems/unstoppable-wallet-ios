@@ -90,6 +90,11 @@ final class CrossPayPreSendViewModel: BasePreSendViewModel {
         tokenOut
     }
 
+    /// CrossPay pays through a swap route, chosen only once the recipient is known, so no route rule applies yet.
+    override var addressWalletsPurpose: OtherWalletAddresses.Purpose {
+        .swap
+    }
+
     /// The recipient is on the destination chain, so there is no source address to compare against.
     override var addressFromAddress: String? {
         nil

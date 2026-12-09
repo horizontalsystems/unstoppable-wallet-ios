@@ -310,20 +310,20 @@ struct MultiSwapView: View {
             return
         }
 
-        // A unified ZEC recipient is accepted when the route the confirmation opens on resolves to a
-        // unified destination (its rule after the OP_RETURN memo guard), so an address the preview
+        // A ZEC recipient follows the rule of the route the confirmation opens on: its kind after the
+        // OP_RETURN memo guard, and whether it takes a transparent address. So an address the preview
         // would refuse is refused here. `confirmationQuote` is set by `showSwap` before this runs.
-        let allowsUnifiedZcash = vm.tokenIn.flatMap { tokenIn in
-            vm.confirmationQuote.map { item in
-                USwapMultiSwapProvider.destinationKind(quote: item.quote, rules: item.quote.zcashAddressRules, tokenIn: tokenIn) != .transparent
+        let zcashRecipientRule = vm.tokenIn.flatMap { tokenIn in
+            vm.confirmationQuote.flatMap { item in
+                USwapMultiSwapProvider.zcashRecipientRule(quote: item.quote, tokenIn: tokenIn, tokenOut: tokenOut)
             }
-        } ?? false
+        }
 
         Coordinator.shared.present { isPresented in
             MultiSwapExternalRecipientView(
                 token: tokenOut,
                 initialAddress: vm.externalRecipient,
-                allowsUnifiedZcash: allowsUnifiedZcash,
+                zcashRecipientRule: zcashRecipientRule,
                 isPresented: isPresented
             ) { address in
                 vm.setExternalRecipient(address: address)

@@ -153,6 +153,7 @@ struct SplitSwapRecipientsView: View {
                 token: tokenOut,
                 fromAddress: nil,
                 address: viewModel.recipients[index]?.address,
+                walletsPurpose: .swap,
                 isPresented: isPresented
             ) { resolved in
                 viewModel.set(recipient: resolved, index: index)

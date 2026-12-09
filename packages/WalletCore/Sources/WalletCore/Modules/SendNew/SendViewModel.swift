@@ -8,7 +8,6 @@ public class SendViewModel: ObservableObject {
 
     private let currencyManager = Core.shared.currencyManager
     private let marketKit = Core.shared.marketKit
-    private let recentAddressStorage = Core.shared.recentAddressStorage
     private let appManager = Core.shared.appManager
 
     private var syncTask: AnyTask?
@@ -21,8 +20,6 @@ public class SendViewModel: ObservableObject {
     public let handler: ISendHandler?
     let transactionService: ITransactionService?
     public let currency: Currency
-
-    private let address: String?
 
     @Published public var rates = [String: Decimal]()
 
@@ -77,10 +74,10 @@ public class SendViewModel: ObservableObject {
         }
     }
 
-    public init(sendData: SendData, address: String? = nil, feePriority: FeePriority? = nil) {
+    /// `address` is accepted for source compatibility with existing callers and is not used.
+    public init(sendData: SendData, address _: String? = nil, feePriority: FeePriority? = nil) {
         handler = SendHandlerFactory.handler(sendData: sendData)
         currency = currencyManager.baseCurrency
-        self.address = address
 
         if let handler {
             transactionService = TransactionServiceFactory.transactionService(
@@ -283,10 +280,6 @@ public extension SendViewModel {
             sending = true
 
             _ = try await handler.send(data: sendData)
-
-            if let address {
-                try? recentAddressStorage.save(address: address, blockchainUid: handler.baseToken.blockchain.uid)
-            }
         } catch {
             sending = false
             if !(error is IHandledSendError) {

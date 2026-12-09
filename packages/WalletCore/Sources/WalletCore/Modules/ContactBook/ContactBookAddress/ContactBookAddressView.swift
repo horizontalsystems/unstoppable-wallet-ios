@@ -34,7 +34,7 @@ struct ContactBookAddressView: View {
 
                             VStack(spacing: .margin12) {
                                 AddressViewNew(
-                                    initial: .init(blockchainType: viewModel.selectedBlockchain.type, showContacts: false),
+                                    initial: .init(blockchainType: viewModel.selectedBlockchain.type),
                                     text: $viewModel.text,
                                     result: $viewModel.addressResult,
                                     parserFilter: nil,
@@ -43,7 +43,6 @@ struct ContactBookAddressView: View {
                                     buttonIdentifiers: .init(
                                         scan: TestTags.contactAddressScan,
                                         paste: TestTags.contactAddressPaste,
-                                        contacts: nil,
                                         clear: TestTags.contactAddressClear
                                     )
                                 )

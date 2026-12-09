@@ -287,12 +287,6 @@ extension CrossPayHandler: ISendHandler {
             }
         }
 
-        // Saved under the DESTINATION chain; the generic save would key on baseToken (ZEC).
-        try? Core.shared.recentAddressStorage.save(
-            address: order.request.recipient,
-            blockchainUid: order.request.tokenOut.blockchainType.uid
-        )
-
         // No wallet auto-add for tokenOut: paying a third party enables nothing for this account.
     }
 }

@@ -5,7 +5,7 @@ import UIKit
 public struct ThemeInputButton: Identifiable {
     enum Kind {
         case icon(String)
-        case text(String)
+        case text(String, style: ThemeButton.Style)
     }
 
     public let id: String
@@ -24,12 +24,12 @@ public struct ThemeInputButton: Identifiable {
         ThemeInputButton(id: name, kind: .icon(name), identifier: identifier, action: action)
     }
 
-    static func text(_ text: String, identifier: String? = nil, action: @escaping @MainActor () -> Void) -> ThemeInputButton {
-        ThemeInputButton(id: text, kind: .text(text), identifier: identifier, action: action)
+    static func text(_ text: String, style: ThemeButton.Style, identifier: String? = nil, action: @escaping @MainActor () -> Void) -> ThemeInputButton {
+        ThemeInputButton(id: text, kind: .text(text, style: style), identifier: identifier, action: action)
     }
 
     public static func paste(identifier: String? = nil, onPaste: @escaping @MainActor (String) -> Void) -> ThemeInputButton {
-        .text("button.paste".localized, identifier: identifier) {
+        .text("button.paste".localized, style: .primary, identifier: identifier) {
             if let string = UIPasteboard.general.string {
                 onPaste(string)
             }

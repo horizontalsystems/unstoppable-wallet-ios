@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "주소 입력";
 "send.address.invalid_address" = "잘못된 주소";
-"send.address.recent" = "최근";
 "send.address.contacts" = "연락처";
-"send.address.checking" = "확인 중";
+"send.address.wallets" = "지갑";
+"send.address.no_saved_addresses" = "저장된 주소가 없습니다";
 "send.address.check.clear" = "없음";
 "send.address.check.detected" = "탐지됨";
 "send.address.check.disabled" = "비활성화됨";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "잔고 탭";
 "appearance.amount_rounding" = "금액 반올림";
 "appearance.amount_rounding.description" = "잔액 및 트랜잭션 금액을 반올림하여 표시합니다.";
-"appearance.send_screen" = "보내기 화면";
-"appearance.recently_sent" = "최근 전송";
-"appearance.recently_sent.description" = "토큰의 최근 전송 주소를 표시합니다.";
 "appearance.hide_buttons" = "숨김 버튼";
 "appearance.hide_buttons.description" = "잔액 탭에서 전송, 수신 및 스왑 버튼을 숨깁니다.";
 "appearance.balance_value" = "코인 잔액";

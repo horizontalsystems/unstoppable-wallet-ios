@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "Entrer l'adresse";
 "send.address.invalid_address" = "Adresse invalide";
-"send.address.recent" = "Récent";
 "send.address.contacts" = "Contacts";
-"send.address.checking" = "Vérification en cours";
+"send.address.wallets" = "Portefeuilles";
+"send.address.no_saved_addresses" = "Aucune adresse enregistrée";
 "send.address.check.clear" = "Effacer";
 "send.address.check.detected" = "Détecté";
 "send.address.check.disabled" = "Désactivé";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "Balance Tab";
 "appearance.amount_rounding" = "Arrondi du montant";
 "appearance.amount_rounding.description" = "Afficher les soldes et les montants des transactions arrondis.";
-"appearance.send_screen" = "Écran d'envoi";
-"appearance.recently_sent" = "Envoyés récemment";
-"appearance.recently_sent.description" = "Afficher l’adresse récemment utilisée pour l’envoi de ce jeton.";
 "appearance.hide_buttons" = "Masquer les boutons";
 "appearance.hide_buttons.description" = "Masquer les boutons Envoyer, Recevoir et Permuter de l'onglet Solde.";
 "appearance.balance_value" = "Soldes des coins";

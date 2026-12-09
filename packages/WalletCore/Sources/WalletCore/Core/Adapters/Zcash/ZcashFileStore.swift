@@ -83,6 +83,26 @@ enum ZcashFileStore {
         }
     }
 
+    /// Removes every file and directory of one wallet id (databases, their journals, caches), leaving the shared
+    /// Sapling parameters and every other wallet in place
+    static func remove(uniqueId: String) {
+        // only a full UUID: a short or empty id could match the files of a real wallet
+        guard UUID(uuidString: uniqueId) != nil else {
+            return
+        }
+
+        let fileManager = FileManager.default
+        guard let fileUrls = try? fileManager.contentsOfDirectory(at: dataDirectoryUrl(), includingPropertiesForKeys: nil) else {
+            return
+        }
+
+        let preservedFilenames: Set<String> = [spendParamsFilename, outputParamsFilename]
+
+        for url in fileUrls where !preservedFilenames.contains(url.lastPathComponent) && url.lastPathComponent.contains(uniqueId) {
+            try? fileManager.removeItem(at: url)
+        }
+    }
+
     static func clear(except excludedWalletIds: [String]) throws {
         let fileManager = FileManager.default
         let fileUrls = try fileManager.contentsOfDirectory(at: dataDirectoryUrl(), includingPropertiesForKeys: nil)

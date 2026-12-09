@@ -899,6 +899,26 @@ extension USwapMultiSwapProvider {
         )
     }
 
+    /// The ZEC recipient rule of this quote's route: its destination kind and whether it takes a transparent
+    /// address. Nil unless the output is ZEC. The one place a recipient page's rule is built, so swap
+    /// confirmation > "Set recipient" and the mandatory external-recipient page read a route alike.
+    static func zcashRecipientRule(quote: MultiSwapQuote, tokenIn: Token, tokenOut: Token) -> OtherWalletAddresses.ZcashRecipientRule? {
+        guard tokenOut.blockchainType == .zcash else {
+            return nil
+        }
+
+        let rules = quote.zcashAddressRules
+
+        return OtherWalletAddresses.ZcashRecipientRule(
+            kind: destinationKind(quote: quote, rules: rules, tokenIn: tokenIn),
+            acceptsTransparent: USwapZcashAddressPolicy.destinationAcceptsTransparent(
+                rules: rules,
+                sellBlockchainType: tokenIn.blockchainType,
+                executionType: quote.venue.executionType
+            )
+        )
+    }
+
     private func assets(tokenIn: Token, tokenOut: Token) throws -> (String, String) {
         guard let assetIn = assetCatalog.asset(token: tokenIn) else {
             throw SwapError.unsupportedTokenIn

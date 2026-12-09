@@ -1052,6 +1052,13 @@ public enum StorageMigrator {
             try SwapAssetSyncInfo.filter(SwapAssetSyncInfo.Columns.provider != USwapAssetCatalog.storageKey).deleteAll(db)
         }
 
+        migrator.registerMigration("Drop RecentAddress") { db in
+            // The "Recently Sent" feature was removed; its table is no longer read or written.
+            if try db.tableExists("RecentAddress") {
+                try db.drop(table: "RecentAddress")
+            }
+        }
+
         try migrator.migrate(dbPool)
     }
 

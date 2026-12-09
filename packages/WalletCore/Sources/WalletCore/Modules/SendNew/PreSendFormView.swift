@@ -245,6 +245,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                 token: addressToken,
                 fromAddress: viewModel.addressFromAddress,
                 address: viewModel.resolvedAddress?.address,
+                walletsPurpose: viewModel.addressWalletsPurpose,
                 isPresented: isPresented
             ) { resolved in
                 viewModel.set(address: resolved)

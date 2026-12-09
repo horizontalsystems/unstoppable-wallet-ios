@@ -63,6 +63,10 @@ public struct ThemeInput<Content: View>: View {
     public var body: some View {
         VStack(spacing: .margin8) {
             form
+                // Content never shows outside the border, also while the form resizes with an animation that its
+                // content does not take part in. The content sits inside the form's padding, so a form at rest
+                // shows no difference; the border stroke is drawn after the clip and stays whole
+                .clipShape(RoundedRectangle(cornerRadius: .cornerRadius16, style: .continuous))
                 // sits behind the content, so it only gets the taps that miss the field and the buttons
                 .background {
                     Color.clear
@@ -123,8 +127,8 @@ public struct ThemeInput<Content: View>: View {
             switch button.kind {
             case let .icon(name):
                 IconButton(icon: name, style: .secondary, size: .small) { button.action() }
-            case let .text(text):
-                ThemeButton(text: text, style: .secondary, size: .small) { button.action() }
+            case let .text(text, style):
+                ThemeButton(text: text, style: style, size: .small) { button.action() }
             }
         }
 

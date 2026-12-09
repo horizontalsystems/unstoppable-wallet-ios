@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "Ingresar dirección";
 "send.address.invalid_address" = "Dirección inválida";
-"send.address.recent" = "Reciente";
 "send.address.contacts" = "Contactos";
-"send.address.checking" = "Verificando";
+"send.address.wallets" = "Carteras";
+"send.address.no_saved_addresses" = "No hay direcciones guardadas";
 "send.address.check.clear" = "Sin alertas";
 "send.address.check.detected" = "Detectado";
 "send.address.check.disabled" = "Desabilitado";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "Pestaña de saldo";
 "appearance.amount_rounding" = "Redondeo de montos";
 "appearance.amount_rounding.description" = "Mostrar saldos y montos de transacciones redondeados.";
-"appearance.send_screen" = "Pantalla de envío";
-"appearance.recently_sent" = "Enviados recientemente";
-"appearance.recently_sent.description" = "Mostrar la dirección usada recientemente para enviar este token.";
 "appearance.hide_buttons" = "Ocultar Botones";
 "appearance.hide_buttons.description" = "Ocultar los botones Send, Receive y Swap de la pestaña Balance.";
 "appearance.balance_value" = "Saldos de monedas";

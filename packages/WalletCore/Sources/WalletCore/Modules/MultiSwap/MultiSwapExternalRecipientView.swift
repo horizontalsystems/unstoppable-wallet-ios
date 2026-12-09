@@ -7,9 +7,10 @@ import SwiftUI
 struct MultiSwapExternalRecipientView: View {
     let token: Token
     let initialAddress: String?
-    /// Whether any quoted route takes a unified ZEC address (`addressRules.destination.unified`);
-    /// otherwise an external ZEC recipient is restricted to transparent addresses, which every route takes.
-    let allowsUnifiedZcash: Bool
+    /// The ZEC recipient rule of the route the confirmation opens on (`confirmationQuote`); nil when the
+    /// output is not ZEC or there is no such quote. A ZEC recipient without a rule is restricted to
+    /// transparent addresses, which every route takes.
+    let zcashRecipientRule: OtherWalletAddresses.ZcashRecipientRule?
     @Binding var isPresented: Bool
     let onProceed: (String) -> Void
 
@@ -27,7 +28,9 @@ struct MultiSwapExternalRecipientView: View {
                         buttonTitle: "button.next".localized,
                         destination: .swap,
                         address: initialAddress,
-                        allowRemoval: false
+                        allowRemoval: false,
+                        walletsPurpose: .swap,
+                        zcashRecipientRule: zcashRecipientRule
                     ) { resolvedAddress in
                         guard let resolvedAddress else {
                             return
@@ -54,10 +57,14 @@ struct MultiSwapExternalRecipientView: View {
     }
 
     private var parserFilter: AddressParserFactory.ParserFilter? {
-        guard token.blockchainType == .zcash, !allowsUnifiedZcash else {
+        guard token.blockchainType == .zcash else {
             return nil
         }
 
-        return .zCashTransparentOnly
+        guard let zcashRecipientRule else {
+            return .zCashTransparentOnly
+        }
+
+        return zcashRecipientRule.parserFilter
     }
 }

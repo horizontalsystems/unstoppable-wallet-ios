@@ -6,13 +6,16 @@ struct ContactBookContactView: View {
     @Binding private var isPresented: Bool
 
     private let onSave: (() -> Void)?
+    private let initialBlockchainType: BlockchainType?
 
     @FocusState private var isNameFocused: Bool
 
-    init(mode: ContactBookContactViewModel.Mode, isPresented: Binding<Bool>, onSave: (() -> Void)? = nil) {
+    /// `initialBlockchainType`: the blockchain a new address starts on, while the contact has no address on it
+    init(mode: ContactBookContactViewModel.Mode, isPresented: Binding<Bool>, onSave: (() -> Void)? = nil, initialBlockchainType: BlockchainType? = nil) {
         _viewModel = StateObject(wrappedValue: ContactBookContactViewModel(mode: mode))
         _isPresented = isPresented
         self.onSave = onSave
+        self.initialBlockchainType = initialBlockchainType
     }
 
     var body: some View {
@@ -192,12 +195,12 @@ struct ContactBookContactView: View {
             mode = .edit(ContactAddress(blockchainUid: item.blockchain.uid, address: item.address))
             blockchain = item.blockchain
         } else {
-            guard let firstUnusedBlockchain = viewModel.firstUnusedBlockchain else {
+            guard let unusedBlockchain = initialBlockchainType.flatMap({ viewModel.unusedBlockchain(type: $0) }) ?? viewModel.firstUnusedBlockchain else {
                 return
             }
 
             mode = .create(existingAddresses: viewModel.addresses)
-            blockchain = firstUnusedBlockchain
+            blockchain = unusedBlockchain
         }
 
         Coordinator.shared.present { isPresented in

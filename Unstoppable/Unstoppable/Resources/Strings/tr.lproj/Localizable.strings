@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "Adresini Giriniz";
 "send.address.invalid_address" = "Geçersiz adres";
-"send.address.recent" = "Son İşlemler";
 "send.address.contacts" = "Kişiler";
-"send.address.checking" = "Kontrol ediliyor";
+"send.address.wallets" = "Cüzdanlar";
+"send.address.no_saved_addresses" = "Kayıtlı adres yok";
 "send.address.check.clear" = "Temizle";
 "send.address.check.detected" = "Tespit Edildi";
 "send.address.check.disabled" = "Etkisizleştirildi";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "Bakiye Sekmesi";
 "appearance.amount_rounding" = "Tutar Yuvarlama";
 "appearance.amount_rounding.description" = "Yuvarlatılmış bakiyeleri ve işlem tutarlarını gösterin.";
-"appearance.send_screen" = "Gönderme Ekranı";
-"appearance.recently_sent" = "Son Gönderilenler";
-"appearance.recently_sent.description" = "Token için son gönderilen adresi görüntüle.";
 "appearance.hide_buttons" = "Düğmeleri Gizle";
 "appearance.hide_buttons.description" = "Balance sekmesindeki Send, Receive ve Swap butonlarını gizler.";
 "appearance.balance_value" = "Coin Bakiyeleri";

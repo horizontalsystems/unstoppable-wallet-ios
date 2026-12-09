@@ -10,10 +10,6 @@ public class AddressViewModelNew: ObservableObject {
     private var addressUriParser: AddressUriParser
     private let parserChain: AddressParserChain
 
-    let blockchainType: BlockchainType?
-    private let contactBookManager: ContactBookManager = Core.shared.contactManager
-    private let showContacts: Bool
-
     private var expectedTextValue: String?
 
     @Published public var text: String = "" {
@@ -43,15 +39,6 @@ public class AddressViewModelNew: ObservableObject {
     init(initial: AddressInput.Initial, parserFilter: AddressParserFactory.ParserFilter?) {
         addressUriParser = AddressParserFactory.parser(blockchainType: initial.blockchainType, tokenType: nil)
         parserChain = AddressParserFactory.parserChain(blockchainType: initial.blockchainType, filter: parserFilter)
-
-        blockchainType = initial.blockchainType
-
-        // show contact book if initial shows and we have contacts for defined blockchain
-        if let blockchainType, initial.showContacts {
-            showContacts = !contactBookManager.contacts(blockchainUid: blockchainType.uid).isEmpty
-        } else {
-            showContacts = false
-        }
 
         sync()
     }
@@ -138,19 +125,12 @@ public class AddressViewModelNew: ObservableObject {
 extension AddressViewModelNew {
     /// Shortcut section
     var shortcuts: [ShortCutButtonType] {
-        let items: [ShortCutButtonType] = showContacts ? [.icon("user")] : []
-        return items + [.icon("scan"), .text("button.paste".localized)]
+        [.icon("scan"), .text("button.paste".localized)]
     }
 
+    /// `index` is the position in `shortcuts`
     func onTap(index: Int) {
-        let updatedIndex = index - (showContacts ? 1 : 0)
-        switch updatedIndex {
-        case -1:
-            if let blockchainType {
-                Coordinator.shared.present { isPresented in
-                    ContactBookView(mode: .select(blockchainType, onSelect: { [weak self] in self?.text = $0 }), isPresented: isPresented)
-                }
-            }
+        switch index {
         case 0:
             Coordinator.shared.present { isPresented in
                 ScanQrView(isPresented: isPresented) { [weak self] in
@@ -178,6 +158,7 @@ extension AddressViewModelNew {
 public enum AddressInput {
     public struct Initial {
         public let blockchainType: BlockchainType?
+        /// Accepted for source compatibility and ignored: the address input no longer offers a contacts shortcut
         public let showContacts: Bool
 
         public init(blockchainType: BlockchainType? = nil, showContacts: Bool = false) {
@@ -219,6 +200,13 @@ public enum AddressInput {
         var isInvalid: Bool {
             switch self {
             case .invalid: return true
+            default: return false
+            }
+        }
+
+        var isLoading: Bool {
+            switch self {
+            case .loading: return true
             default: return false
             }
         }

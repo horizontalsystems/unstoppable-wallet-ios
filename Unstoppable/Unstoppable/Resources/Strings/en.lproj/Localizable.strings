@@ -573,9 +573,9 @@
 
 "send.address.enter_address" = "Enter Address";
 "send.address.invalid_address" = "Invalid Address";
-"send.address.recent" = "Recent";
 "send.address.contacts" = "Contacts";
-"send.address.checking" = "Checking";
+"send.address.wallets" = "Wallets";
+"send.address.no_saved_addresses" = "No saved addresses";
 "send.address.check.clear" = "Clear";
 "send.address.check.detected" = "Detected";
 "send.address.check.disabled" = "Disabled";
@@ -1801,9 +1801,6 @@
 "appearance.balance_tab" = "Balance Tab";
 "appearance.amount_rounding" = "Amount Rounding";
 "appearance.amount_rounding.description" = "Display rounded balances and transaction amounts.";
-"appearance.send_screen" = "Send Screen";
-"appearance.recently_sent" = "Recently Sent";
-"appearance.recently_sent.description" = "Display recently sent address for token.";
 "appearance.hide_buttons" = "Hide Buttons";
 "appearance.hide_buttons.description" = "Hide the Send, Receive, and Swap buttons from the Balance tab.";
 "appearance.balance_value" = "Coin Balances";

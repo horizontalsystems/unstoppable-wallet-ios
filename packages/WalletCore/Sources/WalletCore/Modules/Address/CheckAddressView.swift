@@ -20,7 +20,7 @@ struct CheckAddressView: View {
             ScrollableThemeView {
                 VStack(spacing: .margin16) {
                     AddressViewNew(
-                        initial: .init(showContacts: false),
+                        initial: .init(),
                         text: $viewModel.address,
                         result: $viewModel.addressResult,
                         parserFilter: parserFilter,
@@ -29,7 +29,6 @@ struct CheckAddressView: View {
                         buttonIdentifiers: .init(
                             scan: TestTags.checkAddressScan,
                             paste: TestTags.checkAddressPaste,
-                            contacts: nil,
                             clear: TestTags.checkAddressClear
                         )
                     )
