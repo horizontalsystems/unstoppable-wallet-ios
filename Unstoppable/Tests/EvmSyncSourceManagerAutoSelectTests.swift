@@ -107,14 +107,87 @@ struct EvmSyncSourceManagerAutoSelectTests {
         #expect(env.manager.autoSelectEnabled(blockchainType: ethereum))
     }
 
-    @Test func tronIsOff() throws {
+    // MARK: Tron
+
+    @Test func tronIsSupportedAndOnByDefault() throws {
         let env = try EvmSyncSourceTestEnvironment()
 
-        #expect(!env.manager.autoSelectSupported(blockchainType: .tron))
-        #expect(!env.manager.autoSelectEnabled(blockchainType: .tron))
+        #expect(env.manager.autoSelectSupported(blockchainType: .tron))
+        #expect(env.manager.autoSelectEnabled(blockchainType: .tron))
+    }
 
-        env.settingsStorage.save(endpointAutoSelectEnabled: true, blockchainType: .tron)
+    @Test func tronStoredPublicNodeIsOff() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+
+        env.select(url: Self.tronPublicNodeUrl, blockchainType: .tron)
+
         #expect(!env.manager.autoSelectEnabled(blockchainType: .tron))
+    }
+
+    @Test func tronExplicitFalseWins() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+
+        env.settingsStorage.save(endpointAutoSelectEnabled: false, blockchainType: .tron)
+
+        #expect(!env.manager.autoSelectEnabled(blockchainType: .tron))
+    }
+
+    @Test func tronMainnetPoolIsPredefinedNodesThenCustomHttpNode() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+        try env.addCustom(url: "https://tron-custom.example", blockchainType: .tron)
+        try env.addCustom(url: "wss://tron-custom-ws.example", blockchainType: .tron)
+
+        let nodes = env.manager.autoSelectNodes(blockchainType: .tron)
+
+        #expect(nodes.map(\.url.absoluteString) == [Self.tronUnstoppableUrl, Self.tronPublicNodeUrl, "https://tron-custom.example"])
+        #expect(nodes[0].headers == HsApiKey.headers)
+        #expect(nodes[1].headers.isEmpty)
+        #expect(nodes[2].isUserAdded)
+        #expect(nodes.allSatisfy { $0.auth == nil })
+
+        guard case let .httpPool(kitNodes) = env.manager.kitRpcSource(blockchainType: .tron) else {
+            Issue.record("expected a pool")
+            return
+        }
+
+        #expect(kitNodes == nodes)
+    }
+
+    @Test func tronTestnetPoolIsNileOnly() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+        try env.addCustom(url: "https://tron-custom.example", blockchainType: .tron)
+        env.testNetManager.set(testNetEnabled: true)
+
+        let nodes = env.manager.autoSelectNodes(blockchainType: .tron)
+
+        #expect(nodes.map(\.url.absoluteString) == ["https://nile.trongrid.io/"])
+    }
+
+    @Test func autoSelectSettingsIncludeTron() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+        env.settingsStorage.save(endpointAutoSelectEnabled: false, blockchainType: .tron)
+
+        let tronSettings = env.manager.autoSelectSettings.filter { $0.blockchainTypeUid == BlockchainType.tron.uid }
+
+        #expect(tronSettings.count == 1)
+        #expect(tronSettings.first?.enabled == false)
+    }
+
+    @Test func restoredTronAutoSelectIsWrittenAndRebuildsKitOnce() throws {
+        let env = try EvmSyncSourceTestEnvironment()
+        env.settingsStorage.save(endpointAutoSelectEnabled: true, blockchainType: .tron)
+        let disposeBag = DisposeBag()
+        var notified = [BlockchainType]()
+        env.manager.syncSourceObservable.subscribe(onNext: { notified.append($0) }).disposed(by: disposeBag)
+
+        env.manager.restore(
+            selected: [],
+            custom: [],
+            autoSelect: [EvmSyncSourceManager.AutoSelect(blockchainTypeUid: BlockchainType.tron.uid, enabled: false)]
+        )
+
+        #expect(!env.manager.autoSelectEnabled(blockchainType: .tron))
+        #expect(notified.filter { $0 == .tron }.count == 1)
     }
 
     // MARK: Pool
@@ -298,6 +371,9 @@ struct EvmSyncSourceManagerAutoSelectTests {
     }
 
     // MARK: Helpers
+
+    private static let tronUnstoppableUrl = "https://tron-rpc.unstoppable.money"
+    private static let tronPublicNodeUrl = "https://tron-rpc.publicnode.com"
 
     private static func headers(of source: EvmSyncSource) -> [String: String] {
         source.rpcSource.nodes?.first?.headers ?? [:]

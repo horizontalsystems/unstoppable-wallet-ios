@@ -1,5 +1,5 @@
 {
-  "originHash" : "927fe7aacf0acd1b4153876f9dbc39e5312cbced0e92c1c90e7bda285aacfc06",
+  "originHash" : "87febed574d5b1f33b0df8b5b5fa028977464f3939ec6890e4754d28fae6dd37",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -618,8 +618,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/TronKit.Swift.git",
       "state" : {
-        "revision" : "99256ec5b32929d3faca0a73008f00ba78d3e068",
-        "version" : "1.7.0"
+        "revision" : "e6f82f4de7b3ee8bc4f51def774a47651bd9fde3",
+        "version" : "1.8.0"
       }
     },
     {

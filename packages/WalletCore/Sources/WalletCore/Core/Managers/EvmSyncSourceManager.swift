@@ -5,6 +5,10 @@ import RxRelay
 import RxSwift
 
 public class EvmSyncSourceManager {
+    /// The chains that have sync sources: the EVM chains and Tron.
+    private static let syncSourceBlockchainTypes = EvmBlockchainManager.blockchainTypes + [BlockchainType.tron]
+    private static let autoSelectBlockchainTypes = syncSourceBlockchainTypes
+
     private let testNetManager: TestNetManager
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let evmSyncSourceStorage: EvmSyncSourceStorage
@@ -375,9 +379,9 @@ extension EvmSyncSourceManager {
 
     // MARK: Auto-Select
 
-    /// Tron goes through TronKit, which has no node failover.
+    /// The chains whose kit takes a pool of nodes and fails over between them.
     public func autoSelectSupported(blockchainType: BlockchainType) -> Bool {
-        blockchainType != .tron
+        Self.autoSelectBlockchainTypes.contains(blockchainType)
     }
 
     /// An explicitly saved flag wins. Without one, Auto-Select is on while the chain is on its first predefined source,
@@ -480,7 +484,7 @@ extension EvmSyncSourceManager {
     }
 
     var selectedSources: [SelectedSource] {
-        (EvmBlockchainManager.blockchainTypes + [BlockchainType.tron])
+        Self.syncSourceBlockchainTypes
             .map { type in
                 SelectedSource(
                     blockchainTypeUid: type.uid,
@@ -490,8 +494,7 @@ extension EvmSyncSourceManager {
     }
 
     var autoSelectSettings: [AutoSelect] {
-        EvmBlockchainManager.blockchainTypes
-            .filter { autoSelectSupported(blockchainType: $0) }
+        Self.autoSelectBlockchainTypes
             .map { type in
                 AutoSelect(blockchainTypeUid: type.uid, enabled: autoSelectEnabled(blockchainType: type))
             }
@@ -555,7 +558,7 @@ extension EvmSyncSourceManager {
             let blockchainType = BlockchainType(uid: setting.blockchainTypeUid)
 
             // Unknown or unsupported chains in the backup are ignored without writing a row or firing a relay
-            guard EvmBlockchainManager.blockchainTypes.contains(blockchainType), autoSelectSupported(blockchainType: blockchainType) else {
+            guard autoSelectSupported(blockchainType: blockchainType) else {
                 continue
             }
 
@@ -564,7 +567,7 @@ extension EvmSyncSourceManager {
         }
 
         // In Auto-Select mode the live kit holds the pool without the restored custom nodes
-        for blockchainType in blockchainTypes where EvmBlockchainManager.blockchainTypes.contains(blockchainType) && autoSelectEnabled(blockchainType: blockchainType) {
+        for blockchainType in blockchainTypes where autoSelectSupported(blockchainType: blockchainType) && autoSelectEnabled(blockchainType: blockchainType) {
             changedSyncSourceTypes.insert(blockchainType)
         }
 

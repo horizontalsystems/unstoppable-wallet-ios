@@ -38,7 +38,7 @@ let package = Package(
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
         .package(url: "https://github.com/SnapKit/SnapKit.git", from: "5.7.1"),
         .package(url: "https://github.com/daltoniam/Starscream", from: "3.1.2"),
-        .package(url: "https://github.com/horizontalsystems/TronKit.Swift.git", exact: "1.7.0"),
+        .package(url: "https://github.com/horizontalsystems/TronKit.Swift.git", exact: "1.8.0"),
         .package(url: "https://github.com/horizontalsystems/UIExtensions.Swift", exact: "1.0.2"),
         .package(url: "https://github.com/horizontalsystems/UniswapKit.Swift", exact: "3.3.0"),
         // Upstream zodl 7.0.0 + HS static birthday estimation and lightwalletd ping APIs;

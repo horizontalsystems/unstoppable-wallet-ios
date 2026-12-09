@@ -98,7 +98,8 @@ class BlockchainSettingsViewModel: ObservableObject {
     private func syncTronItem() {
         guard let blockchain = try? marketKit.blockchain(uid: BlockchainType.tron.uid) else { return }
         let syncSource = evmSyncSourceManager.syncSource(blockchainType: .tron)
-        tronItem = Item(blockchain: blockchain, type: .evm(syncSource: syncSource, autoSelect: false))
+        let autoSelect = evmSyncSourceManager.autoSelectEnabled(blockchainType: .tron)
+        tronItem = Item(blockchain: blockchain, type: .evm(syncSource: syncSource, autoSelect: autoSelect))
     }
 }
 

@@ -40,18 +40,6 @@ public class TronKitManager {
         }
     }
 
-    private func rpcSource(network: Network, syncSource: EvmSyncSource) -> TronKit.RpcSource {
-        if syncSource.rpcSource.url.absoluteString.contains("trongrid") {
-            return .tronGrid(network: network, apiKeys: AppConfig.tronGridApiKeys)
-        }
-
-        guard let node = syncSource.rpcSource.nodes?.first else {
-            return TronKit.RpcSource(urls: [syncSource.rpcSource.url], apiKeys: [], auth: nil)
-        }
-
-        return TronKit.RpcSource(urls: [node.url], apiKeys: [], auth: node.auth, headers: node.headers)
-    }
-
     private func _tronKitWrapper(account: Account) throws -> TronKitWrapper {
         if let _tronKitWrapper, let currentAccount, currentAccount == account {
             return _tronKitWrapper
@@ -78,13 +66,17 @@ public class TronKitManager {
         default:
             throw AdapterError.unsupportedAccount
         }
-        let syncSource = evmSyncSourceManager.syncSource(blockchainType: .tron)
         let gaslessAccount = gaslessAccountProvider.gasless(account: account)
+        let rpcSource = TronRpcSourceFactory.rpcSource(
+            evmRpcSource: evmSyncSourceManager.kitRpcSource(blockchainType: .tron),
+            network: network,
+            tronGridApiKeys: AppConfig.tronGridApiKeys
+        )
         let tronKit = try TronKit.Kit.instance(
             address: address,
             network: network,
             walletId: account.id,
-            rpcSource: rpcSource(network: network, syncSource: syncSource),
+            rpcSource: rpcSource,
             transactionSource: .tronGrid(network: network, apiKeys: AppConfig.tronGridApiKeys),
             minLogLevel: .error,
             gaslessAccount: gaslessAccount
