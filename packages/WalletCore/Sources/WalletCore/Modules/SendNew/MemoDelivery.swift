@@ -33,7 +33,7 @@ public extension BlockchainType {
     // Where a chain's answer varies by address this returns the MOST reachable of the possibilities
     // (Zcash: .onChainPrivate shielded, .none transparent), so `deliversAttachment == false` here is
     // conclusive for every address on the chain, while `true` may still need narrowing by address —
-    // which is what ZcashPreSendHandler.memoType(address:) overrides to do.
+    // which is what ZcashPreSendHandler.memoType(address:) in packages/WalletZcash overrides to do.
     //
     // Each chain's answer is its descriptor's `memo`; a chain no plugin describes carries none.
     var memoType: MemoType {

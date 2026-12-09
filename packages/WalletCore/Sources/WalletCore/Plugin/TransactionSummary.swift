@@ -68,7 +68,7 @@ public struct TransactionSummary {
         case migrate
 
         /// The info screen's title of the move.
-        public var txTitle: String {
+        var txTitle: String {
             switch self {
             case .shield: return "transactions.shield".localized
             case .unshield: return "transactions.unshield".localized
@@ -76,7 +76,7 @@ public struct TransactionSummary {
             }
         }
 
-        public var txSubtitle: String {
+        var txSubtitle: String {
             switch self {
             case .shield, .unshield: return "transactions.transfer".localized
             case .migrate: return "transactions.migrate.to_ironwood".localized
@@ -84,7 +84,7 @@ public struct TransactionSummary {
         }
 
         /// The info screen's icon of the move.
-        public var txIconName: String {
+        var txIconName: String {
             switch self {
             case .shield: return "shield"
             case .unshield: return "shield_off"

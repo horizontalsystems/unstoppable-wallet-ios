@@ -86,7 +86,7 @@ extension PrivateSendHandler: ISendHandler {
     }
 
     /// Correct rather than a compromise: the protocol default is nil and EVM/Tron regular sends
-    /// return nil too. Only ZcashSendHandler (resend) overrides it.
+    /// return nil too. Only the Zcash send handler (resend, `packages/WalletZcash`) overrides it.
     var initialTransactionSettings: InitialTransactionSettings? {
         nil
     }

@@ -8,8 +8,8 @@ public protocol IUpdateSignalProvider: AnyObject {
     var updateSignalPublisher: AnyPublisher<Void, Never> { get }
 }
 
-/// Chain-side operations behind the seam (analog: ZcashMigrator ↔ IZcashMigrationEngine);
-/// pingNodes() reports every node (nil responseTime = unreachable or chain-invalid) —
+/// Chain-side operations behind the seam (analog: the Zcash migrator and its migration engine in
+/// `packages/WalletZcash`); pingNodes() reports every node (nil responseTime = unreachable or chain-invalid) —
 /// eligibility filtering is the selector's job.
 public protocol INodeAutoSelectEngine: AnyObject {
     var autoSelectEnabled: Bool { get set }

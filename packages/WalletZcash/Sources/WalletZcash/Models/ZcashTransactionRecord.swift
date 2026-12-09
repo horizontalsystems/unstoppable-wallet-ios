@@ -1,5 +1,4 @@
 import Foundation
-import MarketKit
 import WalletCore
 
 class ZcashTransactionRecord: TransactionRecord {
