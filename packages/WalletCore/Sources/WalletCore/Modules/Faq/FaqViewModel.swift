@@ -76,13 +76,12 @@ final class FaqViewModel: ObservableObject {
             return nil
         }
 
-        let items = faqSection.items.compactMap { item -> Item? in
-            guard let faq = item[language] ?? item[fallbackLanguage] else {
-                return nil
+        let items = faqSection.items
+            .compactMap { item in item[language] ?? item[fallbackLanguage] }
+            .enumerated()
+            .map { index, faq in
+                Item(id: index, text: faq.text, url: URL(string: faq.fileUrl, relativeTo: AppConfig.faqIndexUrl))
             }
-
-            return Item(text: faq.text, url: URL(string: faq.fileUrl, relativeTo: AppConfig.faqIndexUrl))
-        }
 
         return Section(title: title, items: items)
     }
@@ -106,7 +105,9 @@ extension FaqViewModel {
         let items: [Item]
     }
 
-    struct Item: Hashable {
+    struct Item: Hashable, Identifiable {
+        /// Position within its section, so identical remote entries stay distinct rows
+        let id: Int
         let text: String
         let url: URL?
     }

@@ -6,6 +6,7 @@ public struct UsedAddressesView: View {
     let description: String
     let hasChangeAddresses: Bool
     let usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]]
+    private let chains: [HDReceiveAddressViewModel.AddressChain]
     var onDismiss: (() -> Void)?
 
     public init(
@@ -17,61 +18,35 @@ public struct UsedAddressesView: View {
         self.description = description
         self.hasChangeAddresses = hasChangeAddresses
         self.usedAddresses = usedAddresses
+        chains = usedAddresses.keys.sorted()
         self.onDismiss = onDismiss
     }
 
-    @State private var currentTabIndex: Int = HDReceiveAddressViewModel.AddressChain.external.rawValue
+    @State private var currentChain: HDReceiveAddressViewModel.AddressChain = .external
 
     @Environment(\.presentationMode) private var presentationMode
 
     public var body: some View {
-        ScrollableThemeView {
-            VStack(spacing: .margin12) {
-                Text(description).textSubhead2().padding(.padding16)
+        ThemeView {
+            VStack(spacing: 0) {
+                ThemeText(description, style: .subhead)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(EdgeInsets(top: .margin12, leading: .margin32, bottom: .margin12, trailing: .margin32))
 
                 if hasChangeAddresses {
-                    TabHeaderView(
-                        tabs: usedAddresses.map { key, _ in key }.sorted().map(\.title),
-                        currentTabIndex: $currentTabIndex
-                    )
-                }
-
-                ListSection {
-                    if let key = HDReceiveAddressViewModel.AddressChain(rawValue: currentTabIndex), let addresses = usedAddresses[key] {
-                        ForEach(addresses, id: \.self) { address in
-                            Cell(
-                                left: {
-                                    ThemeText("\(address.index)", style: .subhead)
-                                        .frame(width: width(index: addresses.last?.index ?? 0 + 1), alignment: .leading)
-                                },
-                                middle: {
-                                    VStack(alignment: .leading, spacing: .margin4) {
-                                        ThemeText(address.address, style: .subhead, colorStyle: .primary)
-
-                                        if let transactionsCount = address.transactionsCount {
-                                            ThemeText("deposit.subaddresses.transactions_count".localized("\(transactionsCount)"), style: .captionSB)
-                                        }
-                                    }
-                                },
-                                right: {
-                                    HStack(spacing: .margin8) {
-                                        if let explorerUrl = address.explorerUrl {
-                                            IconButton(icon: "globe", style: .secondary, size: .small) {
-                                                Coordinator.shared.present(url: explorerUrl)
-                                            }
-                                        }
-
-                                        IconButton(icon: "copy", style: .secondary, size: .small) {
-                                            CopyHelper.copyAndNotify(value: address.address)
-                                        }
-                                    }
-                                }
-                            )
-                        }
+                    FolderTabHeaderView(items: chains, currentItem: $currentChain) { chain in
+                        FolderTabHeaderView.Tab(
+                            title: chain.title,
+                            accessibilityIdentifier: TestTags.usedAddressesTab(chain.testTag)
+                        )
                     }
                 }
+
+                FolderTabContentView(items: chains, currentItem: currentChain) { chain in
+                    addressList(addresses: usedAddresses[chain] ?? [])
+                }
+                .background(Color.themeLawrence.ignoresSafeArea(edges: .bottom))
             }
-            .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
         }
         .navigationTitle(title)
         .toolbar {
@@ -86,6 +61,39 @@ public struct UsedAddressesView: View {
                     Image("check")
                 }
             }
+        }
+    }
+
+    private func addressList(addresses: [UsedAddress]) -> some View {
+        ThemeList(addresses, showsTopDivider: false) { address in
+            Cell(
+                left: {
+                    ThemeText("\(address.index)", style: .subhead)
+                        .frame(width: width(index: addresses.last?.index ?? 0 + 1), alignment: .leading)
+                },
+                middle: {
+                    VStack(alignment: .leading, spacing: .margin4) {
+                        ThemeText(address.address, style: .subhead, colorStyle: .primary)
+
+                        if let transactionsCount = address.transactionsCount {
+                            ThemeText("deposit.subaddresses.transactions_count".localized("\(transactionsCount)"), style: .captionSB)
+                        }
+                    }
+                },
+                right: {
+                    HStack(spacing: .margin8) {
+                        if let explorerUrl = address.explorerUrl {
+                            IconButton(icon: "globe", style: .secondary, size: .small) {
+                                Coordinator.shared.present(url: explorerUrl)
+                            }
+                        }
+
+                        IconButton(icon: "copy", style: .secondary, size: .small) {
+                            CopyHelper.copyAndNotify(value: address.address)
+                        }
+                    }
+                }
+            )
         }
     }
 

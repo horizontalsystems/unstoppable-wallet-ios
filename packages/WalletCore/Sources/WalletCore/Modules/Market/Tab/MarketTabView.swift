@@ -11,25 +11,16 @@ struct MarketTabView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollableTabHeaderView(
-                tabs: MarketModule.Tab.allCases.map { .init(title: $0.title, highlighted: false) },
-                currentTabIndex: Binding(
-                    get: {
-                        MarketModule.Tab.allCases.firstIndex(of: viewModel.currentTab) ?? 0
-                    },
-                    set: { index in
-                        viewModel.currentTab = MarketModule.Tab.allCases[index]
-                    }
-                )
-            )
+            FolderTabHeaderView(items: MarketModule.Tab.allCases, currentItem: $viewModel.currentTab) {
+                FolderTabHeaderView.Tab(title: $0.title, accessibilityIdentifier: TestTags.marketTab($0.rawValue))
+            }
 
-            VStack {
-                switch viewModel.currentTab {
+            FolderTabContentView(items: MarketModule.Tab.allCases, currentItem: viewModel.currentTab) { tab in
+                switch tab {
                 case .coins: MarketCoinsView(viewModel: coinsViewModel, watchlistViewModel: watchlistViewModel)
                 case .watchlist: MarketWatchlistView(viewModel: marketWatchlistViewModel)
                 }
             }
-            .frame(maxHeight: .infinity)
             .onChange(of: viewModel.currentTab) { tab in
                 stat(page: .markets, event: .switchTab(tab: tab.statTab))
                 load(tab: tab)

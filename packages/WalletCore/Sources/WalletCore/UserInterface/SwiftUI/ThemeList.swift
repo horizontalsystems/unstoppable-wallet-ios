@@ -16,12 +16,13 @@ public struct ThemeList<Content: View>: View {
         _ items: [Item],
         bottomSpacing: CGFloat? = nil,
         onMove: ((IndexSet, Int) -> Void)? = nil,
+        showsTopDivider: Bool = true,
         @ViewBuilder itemContent: @escaping (Item) -> ItemContent
     ) where Content == ListForEach<ItemContent, Item> {
         self.bottomSpacing = bottomSpacing
 
         content = {
-            ListForEach(items, onMove: onMove, itemContent: itemContent)
+            ListForEach(items, onMove: onMove, showsTopDivider: showsTopDivider, itemContent: itemContent)
         }
     }
 
@@ -77,11 +78,13 @@ public struct ThemeListSectionHeader: View {
 public struct ListForEach<Content: View, Item: Hashable>: View {
     private let items: [Item]
     private let onMove: ((IndexSet, Int) -> Void)?
+    private let showsTopDivider: Bool
     private let itemContent: (Item) -> Content
 
-    public init(_ items: [Item], onMove: ((IndexSet, Int) -> Void)? = nil, @ViewBuilder itemContent: @escaping (Item) -> Content) {
+    public init(_ items: [Item], onMove: ((IndexSet, Int) -> Void)? = nil, showsTopDivider: Bool = true, @ViewBuilder itemContent: @escaping (Item) -> Content) {
         self.items = items
         self.onMove = onMove
+        self.showsTopDivider = showsTopDivider
         self.itemContent = itemContent
     }
 
@@ -94,7 +97,7 @@ public struct ListForEach<Content: View, Item: Hashable>: View {
 
     private func view(_ item: Item) -> some View {
         VStack(spacing: 0) {
-            if items.first == item {
+            if showsTopDivider, items.first == item {
                 HorizontalDivider()
             }
 

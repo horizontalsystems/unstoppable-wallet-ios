@@ -99,7 +99,8 @@ struct MarketWatchlistView: View {
                 bottomSpacing: 16,
                 onMove: viewModel.sortBy == .manual ? { source, destination in
                     viewModel.move(source: source, destination: destination)
-                } : nil
+                } : nil,
+                showsTopDivider: false
             ) { marketInfo in
                 let coin = marketInfo.fullCoin.coin
 
@@ -142,7 +143,7 @@ struct MarketWatchlistView: View {
     }
 
     private func loadingList() -> some View {
-        ThemeList(Array(0 ... 10)) { index in
+        ThemeList(Array(0 ... 10), showsTopDivider: false) { index in
             cell(
                 coin: nil,
                 marketCap: 123_456,

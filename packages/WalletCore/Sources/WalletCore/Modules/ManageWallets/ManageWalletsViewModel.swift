@@ -2,6 +2,10 @@ import Combine
 import Foundation
 import MarketKit
 
+/// All state is read and written on the main actor. The token fetch, a MarketKit database query, runs on a background
+/// queue from a snapshot of the inputs taken on main, and its result is applied on main only if no later reload has
+/// started since, so a slow result for an older filter never replaces a newer one.
+@MainActor
 class ManageWalletsViewModel: ObservableObject {
     private let account: Account
     private let walletManager = Core.shared.walletManager
@@ -9,13 +13,16 @@ class ManageWalletsViewModel: ObservableObject {
 
     private let tokenFetcher = ManageWalletsTokenFetcher()
     private let tokenInfoProvider: ManageWalletsTokenInfoProvider
+    private let fetchQueue = DispatchQueue(label: "\(AppConfig.label).manage_wallets", qos: .userInitiated)
 
     private var tokens = [Token]()
+    private var tokensBlockchainFilter: Blockchain?
+    private var tokensRequestId = 0
     private var wallets = Set<Wallet>()
     private var cancellables = Set<AnyCancellable>()
 
-    @Published var items = [Item]()
-    @Published var enabledTokens: [Int: Bool] = [:]
+    /// The list and the chain filter it was built for, published together
+    @Published private(set) var itemList = ItemList(blockchainFilter: nil, items: [])
 
     @Published var filter = ""
 
@@ -48,7 +55,7 @@ class ManageWalletsViewModel: ObservableObject {
 
     private func setupBindings() {
         $filter
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.global(qos: .userInitiated))
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .removeDuplicates()
             .sink { [weak self] _ in
                 self?.reloadTokens()
@@ -56,14 +63,14 @@ class ManageWalletsViewModel: ObservableObject {
             .store(in: &cancellables)
 
         walletManager.activeWalletDataUpdatedPublisher
-            .receive(on: DispatchQueue.global(qos: .userInitiated))
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] walletData in
                 self?.handleWalletsUpdated(walletData.wallets)
             }
             .store(in: &cancellables)
 
         restoreSettingsService.approveSettingsPublisher
-            .receive(on: DispatchQueue.global(qos: .userInitiated))
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] tokenWithSettings in
                 self?.handleApproveRestoreSettings(token: tokenWithSettings.token, settings: tokenWithSettings.settings)
             }
@@ -72,15 +79,43 @@ class ManageWalletsViewModel: ObservableObject {
         restoreSettingsService.rejectApproveSettingsPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.reloadTokens()
+                self?.reloadItems()
             }
             .store(in: &cancellables)
     }
 
+    /// The first load runs synchronously, so the screen opens with its list; later loads fetch in the background.
     private func reloadTokens(initial: Bool = false) {
-        let enabledTokens = wallets
-            .map(\.token)
+        tokensRequestId += 1
 
+        let requestId = tokensRequestId
+        let filter = filter
+        let blockchainFilter = blockchainFilter
+        let enabledTokens = wallets.map(\.token)
+        let account = account
+        let tokenFetcher = tokenFetcher
+
+        if initial {
+            let tokens = Self.fetchTokens(tokenFetcher: tokenFetcher, filter: filter, account: account, enabledTokens: enabledTokens, blockchainFilter: blockchainFilter)
+            apply(tokens: tokens, blockchainFilter: blockchainFilter)
+            return
+        }
+
+        fetchQueue.async { [weak self] in
+            let tokens = ManageWalletsViewModel.fetchTokens(tokenFetcher: tokenFetcher, filter: filter, account: account, enabledTokens: enabledTokens, blockchainFilter: blockchainFilter)
+
+            DispatchQueue.main.async {
+                // a reload started after this one makes its result stale
+                guard let self, requestId == self.tokensRequestId else {
+                    return
+                }
+
+                self.apply(tokens: tokens, blockchainFilter: blockchainFilter)
+            }
+        }
+    }
+
+    private nonisolated static func fetchTokens(tokenFetcher: ManageWalletsTokenFetcher, filter: String, account: Account, enabledTokens: [Token], blockchainFilter: Blockchain?) -> [Token] {
         let fetched = tokenFetcher.fetch(
             filter: filter,
             account: account,
@@ -96,39 +131,26 @@ class ManageWalletsViewModel: ObservableObject {
             ? SortCriterion.tokenByBlockchain
             : SortCriterion.tokenFilteredByBlockchain
 
-        tokens = fetched.sorted(by: criteria, context: context)
-        reloadItems(initial: initial)
+        return fetched.sorted(by: criteria, context: context)
     }
 
-    private func reloadItems(initial: Bool = false) {
-        var enabled: [Int: Bool] = [:]
-        let items = tokens.map { token in
-            let (item, isEnabled) = item(token: token)
-            enabled[token.hashValue] = isEnabled
-
-            return item
-        }
-
-        if initial {
-            self.items = items
-            enabledTokens = enabled
-        } else {
-            DispatchQueue.main.async {
-                self.items = items
-                self.enabledTokens = enabled
-            }
-        }
+    private func apply(tokens: [Token], blockchainFilter: Blockchain?) {
+        self.tokens = tokens
+        tokensBlockchainFilter = blockchainFilter
+        reloadItems()
     }
 
-    private func item(token: Token) -> (Item, Bool) {
+    private func reloadItems() {
+        itemList = ItemList(blockchainFilter: tokensBlockchainFilter, items: tokens.map { item(token: $0) })
+    }
+
+    private func item(token: Token) -> Item {
         let isEnabled = wallets.contains { $0.token == token }
 
-        return (
-            Item(
-                token: token,
-                hasInfo: tokenInfoProvider.hasInfo(token: token, isEnabled: isEnabled)
-            ),
-            isEnabled
+        return Item(
+            token: token,
+            hasInfo: tokenInfoProvider.hasInfo(token: token, isEnabled: isEnabled),
+            isEnabled: isEnabled
         )
     }
 
@@ -209,13 +231,26 @@ extension ManageWalletsViewModel {
     struct Item: Identifiable, Equatable, Hashable {
         let token: Token
         let hasInfo: Bool
+        let isEnabled: Bool
 
         var id: Int {
             token.hashValue
         }
 
         static func == (lhs: Item, rhs: Item) -> Bool {
-            lhs.id == rhs.id && lhs.hasInfo == rhs.hasInfo
+            lhs.id == rhs.id && lhs.hasInfo == rhs.hasInfo && lhs.isEnabled == rhs.isEnabled
         }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(id)
+            hasher.combine(hasInfo)
+            hasher.combine(isEnabled)
+        }
+    }
+
+    /// A list of items with the chain filter it was built for, `nil` being "All"
+    struct ItemList: Equatable {
+        let blockchainFilter: Blockchain?
+        let items: [Item]
     }
 }

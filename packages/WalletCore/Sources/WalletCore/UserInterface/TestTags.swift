@@ -171,6 +171,10 @@ public enum TestTags {
     static let receiveShare = "receive_share"
     static let receiveCopy = "receive_copy"
 
+    static func usedAddressesTab(_ tab: String) -> String {
+        "used_addresses_tab_\(tab)"
+    }
+
     static func manageCoin(_ coinCode: String, _ blockchainUid: String) -> String {
         "manage_coin_\(coinCode)_\(blockchainUid)"
     }
@@ -179,6 +183,14 @@ public enum TestTags {
 
     static func manageCoinsInfo(_ coinCode: String, _ blockchainUid: String) -> String {
         "manage_coins_info_\(coinCode)_\(blockchainUid)"
+    }
+
+    static func manageCoinsTab(_ tab: String) -> String {
+        "manage_coins_tab_\(tab)"
+    }
+
+    static func walletPickerTab(_ tab: String) -> String {
+        "wallet_picker_tab_\(tab)"
     }
 
     static let sendAmountInput = "send_amount_input"
@@ -272,6 +284,10 @@ public enum TestTags {
         "activity_item_\(uid.prefix(8))"
     }
 
+    static func marketTab(_ tab: String) -> String {
+        "market_tab_\(tab)"
+    }
+
     static let swapInfoMore = "swap_info_more"
     static let swapInfoCopyRawData = "swap_info_copy_raw_data"
 
@@ -324,6 +340,10 @@ public enum TestTags {
     static let settingsDebugSimulateFailSwap = "settings_debug_simulate_fail_swap"
     static let settingsDebugBrandColor = "settings_debug_brand_color"
     static let settingsDebugTestNet = "settings_debug_test_net"
+
+    static func faqTab(_ index: Int) -> String {
+        "faq_tab_\(index)"
+    }
 
     static let premiumClose = "premium_close"
     /// The button under the feature list; it opens the list of plans

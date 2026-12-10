@@ -77,7 +77,7 @@ struct MarketCoinsView: View {
 
     private func list(marketInfos: [MarketInfo]) -> some View {
         ScrollViewReader { proxy in
-            ThemeList(marketInfos, bottomSpacing: 16) { marketInfo in
+            ThemeList(marketInfos, bottomSpacing: 16, showsTopDivider: false) { marketInfo in
                 let coin = marketInfo.fullCoin.coin
 
                 cell(
@@ -101,7 +101,7 @@ struct MarketCoinsView: View {
     }
 
     private func loadingList() -> some View {
-        ThemeList(Array(0 ... 10)) { index in
+        ThemeList(Array(0 ... 10), showsTopDivider: false) { index in
             cell(
                 coin: nil,
                 marketCap: 123_456,

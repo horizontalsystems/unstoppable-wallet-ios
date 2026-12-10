@@ -42,6 +42,13 @@ public extension HDReceiveAddressViewModel {
             }
         }
 
+        var testTag: String {
+            switch self {
+            case .external: return "external"
+            case .change: return "change"
+            }
+        }
+
         public static func < (lhs: AddressChain, rhs: AddressChain) -> Bool {
             lhs.rawValue < rhs.rawValue
         }

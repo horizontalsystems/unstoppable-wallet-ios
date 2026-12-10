@@ -4,10 +4,12 @@ import UIKit
 /// Content under a `FolderTabHeaderView`. When the current item changes, the outgoing content fades out quickly while
 /// sliding away, and the incoming content slides in from the side of the switch and fades in after a short delay. Each
 /// property runs on its own explicit animation, so a switch during the animation continues from the current state.
-/// A switch ends text editing, so the keyboard starts closing with its own animation at the switch.
+/// A switch ends text editing, so the keyboard starts closing with its own animation at the switch, unless the screen
+/// opts out because its text field sits outside the content (a navigation bar search field filtering the content).
 struct FolderTabContentView<Item: Hashable, Content: View>: View {
     private let items: [Item]
     private let currentItem: Item
+    private let endsEditingOnSwitch: Bool
     private let content: (Item) -> Content
 
     @State private var displayedItem: Item
@@ -18,9 +20,10 @@ struct FolderTabContentView<Item: Hashable, Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(items: [Item], currentItem: Item, @ViewBuilder content: @escaping (Item) -> Content) {
+    init(items: [Item], currentItem: Item, endsEditingOnSwitch: Bool = true, @ViewBuilder content: @escaping (Item) -> Content) {
         self.items = items
         self.currentItem = currentItem
+        self.endsEditingOnSwitch = endsEditingOnSwitch
         self.content = content
         _displayedItem = State(initialValue: currentItem)
     }
@@ -61,7 +64,9 @@ struct FolderTabContentView<Item: Hashable, Content: View>: View {
 
             // the outgoing content stays on screen for the transition: a field in it would otherwise keep the keyboard
             // up until the layer is removed, and the keyboard would then vanish without its animation
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            if endsEditingOnSwitch {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
         }
         .task(id: switchCount) {
             guard switchCount > 0 else {

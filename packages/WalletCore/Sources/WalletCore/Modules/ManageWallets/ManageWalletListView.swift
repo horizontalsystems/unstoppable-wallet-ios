@@ -4,17 +4,28 @@ import SwiftUI
 
 struct ManageWalletListView: View {
     @ObservedObject var viewModel: ManageWalletsViewModel
+    let items: [ManageWalletsViewModel.Item]
+    /// False for the outgoing layer of a chain switch, which keeps its scroll position while it fades out
+    let isCurrent: Bool
 
     var body: some View {
         ScrollViewReader { proxy in
             ThemeList {
-                ListForEachIdentifiable(viewModel.items) { item in
+                ListForEachIdentifiable(items, showsTopDivider: false) { item in
                     view(item: item, forceToggleOn: nil)
                 }
             }
-            .onChange(of: viewModel.filter) { _ in withAnimation { proxy.scrollTo(THEME_LIST_TOP_VIEW_ID) } }
-            .onChange(of: viewModel.blockchainFilterIndex) { _ in withAnimation { proxy.scrollTo(THEME_LIST_TOP_VIEW_ID) } }
+            .onChange(of: viewModel.filter) { _ in scrollToTop(proxy: proxy) }
+            .onChange(of: viewModel.blockchainFilterIndex) { _ in scrollToTop(proxy: proxy) }
         }
+    }
+
+    private func scrollToTop(proxy: ScrollViewProxy) {
+        guard isCurrent else {
+            return
+        }
+
+        withAnimation { proxy.scrollTo(THEME_LIST_TOP_VIEW_ID) }
     }
 
     private func view(item: ManageWalletsViewModel.Item, forceToggleOn _: Bool? = nil) -> some View {
@@ -38,8 +49,9 @@ struct ManageWalletListView: View {
                             .accessibilityIdentifier(TestTags.manageCoinsInfo(item.token.coin.code, item.token.blockchainType.uid))
                     }
 
+                    // the item carries its state, so a layer's list snapshot keeps its toggles while it fades out
                     ThemeToggle(isOn: Binding(get: {
-                        viewModel.enabledTokens[item.id] ?? false
+                        item.isEnabled
                     }, set: { isEnabled in
                         viewModel.toggle(item: item, enabled: isEnabled)
                     }).animation())
