@@ -46,7 +46,7 @@ public class CrossPayData: ISendData {
     }
 
     public var customSendButtonTitle: String? {
-        inner.customSendButtonTitle
+        inner.resolvedSendButtonTitle
     }
 
     public func cautions(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [CautionNew] {

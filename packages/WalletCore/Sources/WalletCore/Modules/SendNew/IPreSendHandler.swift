@@ -1,10 +1,17 @@
 import Combine
 import Foundation
+import MarketKit
 import SwiftUI
 
 public protocol IPreSendHandler {
+    /// The blockchain whose plugin owns the handler: only that plugin's `PreSendSettingsUI` is asked for its settings
+    /// screen. nil asks every provider.
+    var blockchainType: BlockchainType? { get }
     func title(_ code: String) -> String
     var hasSettings: Bool { get }
+    /// `settingsView(onChangeSettings:)` is the handler's own screen. false for a handler whose screen a host's
+    /// `PreSendSettingsUI` supplies: without one the settings button is hidden.
+    var hasBuiltInSettingsView: Bool { get }
     var state: AdapterState { get }
     var statePublisher: AnyPublisher<AdapterState, Never> { get }
     var balance: Decimal { get }
@@ -35,6 +42,24 @@ public protocol IPreSendHandler {
     func set(address: String?)
 }
 
+/// The settings screen of a pre-send handler: the host's `PreSendSettingsUI` first, then the handler's own.
+/// Called on the main thread.
+enum PreSendSettingsScreen {
+    /// The handler has settings and a screen for them: its own, or one a host's `PreSendSettingsUI` supplies.
+    static func isAvailable(handler: IPreSendHandler) -> Bool {
+        guard handler.hasSettings else {
+            return false
+        }
+
+        return handler.hasBuiltInSettingsView || Core.shared.registry.hasPreSendSettingsView(handler: handler)
+    }
+
+    static func view(handler: IPreSendHandler, onChangeSettings: @escaping () -> Void) -> AnyView {
+        Core.shared.registry.preSendSettingsView(handler: handler, onChangeSettings: onChangeSettings)
+            ?? handler.settingsView(onChangeSettings: onChangeSettings)
+    }
+}
+
 /// What the destination tag input shows: nothing, an optional field, a field the destination
 /// account insists on (`RequireDestTag`), or a value pinned by the pasted X-address.
 public enum DestinationTagState: Equatable {
@@ -45,12 +70,20 @@ public enum DestinationTagState: Equatable {
 }
 
 public extension IPreSendHandler {
+    var blockchainType: BlockchainType? {
+        nil
+    }
+
     func title(_ code: String) -> String {
         "send.title".localized(code)
     }
 
     var hasSettings: Bool {
         false
+    }
+
+    var hasBuiltInSettingsView: Bool {
+        hasSettings
     }
 
     func memoType(address _: String?) -> MemoType {

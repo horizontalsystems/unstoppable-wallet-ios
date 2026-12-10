@@ -122,6 +122,10 @@ class MoneroPreSendHandler: PreSendHandler {
 }
 
 extension MoneroPreSendHandler: IPreSendHandler {
+    var blockchainType: BlockchainType? {
+        token.blockchainType
+    }
+
     var hasSettings: Bool {
         true
     }

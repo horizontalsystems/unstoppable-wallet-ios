@@ -183,14 +183,16 @@ struct MultiSwapView: View {
 
     /// the sell wallet's own step, such as shielding ZEC: its screen comes from the wallet's handler, not the provider
     private func presentSpendStep(vm: MultiSwapViewModel) {
-        guard let handler = vm.spendStepHandler else {
+        // no screen for the step in this host: nothing opens, quoting goes on and the step stays required, as after
+        // a dismiss
+        guard let handler = vm.spendStepHandler, SpendStepScreen.isAvailable(handler: handler) else {
             return
         }
 
         vm.stopAutoQuoting()
 
         Coordinator.shared.present { isPresented in
-            handler.view(isPresented: isPresented) {
+            SpendStepScreen.view(handler: handler, isPresented: isPresented) {
                 vm.syncSpendStep()
             }
         } onDismiss: {

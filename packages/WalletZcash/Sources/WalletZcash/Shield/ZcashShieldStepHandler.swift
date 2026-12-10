@@ -106,6 +106,10 @@ class ZcashShieldStepHandler: SpendStepHandler {
 }
 
 extension ZcashShieldStepHandler: ISpendStepHandler {
+    var blockchainType: BlockchainType? {
+        token.blockchainType
+    }
+
     func step(amount: Decimal) -> SpendStep? {
         let snapshot = snapshot
         let balance = snapshot.balance

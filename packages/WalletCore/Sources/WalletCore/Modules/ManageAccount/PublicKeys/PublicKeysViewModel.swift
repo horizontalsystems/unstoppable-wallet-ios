@@ -1,3 +1,5 @@
+import Foundation
+
 struct PublicKeysViewModel {
     let account: Account
     let showEvmAddress: Bool
@@ -29,7 +31,7 @@ struct PublicKeysViewModel {
         default: showAccountExtendedPublicKey = false
         }
 
-        let allPluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.publicKeyItems(account: account) }
+        let allPluginItems = Core.shared.registry.publicKeyItems(account: account)
         pluginItems = allPluginItems.filter { $0.placement == .standard }
         endPluginItems = allPluginItems.filter { $0.placement == .end }
         lastPluginItems = allPluginItems.filter { $0.placement == .last }

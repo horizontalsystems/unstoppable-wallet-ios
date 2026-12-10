@@ -1,8 +1,10 @@
+import Foundation
+
 /// An action the plugin offers on one of its transactions, shown as an option row of the transaction info screen.
 public struct TransactionAction {
     public let title: String
-    /// An icon of the asset catalog.
-    public let icon: String
+    /// An icon of the asset catalog; nil shows the row without one.
+    public let icon: String?
     /// Called on the main thread on a tap. It calls `onSent` once the action has sent a transaction (the screen then
     /// shows the sent toast) and throws when it cannot start (the screen shows the error's description).
     public let perform: @MainActor (_ onSent: @escaping () -> Void) throws -> Void
@@ -10,6 +12,13 @@ public struct TransactionAction {
     public init(title: String, icon: String, perform: @escaping @MainActor (_ onSent: @escaping () -> Void) throws -> Void) {
         self.title = title
         self.icon = icon
+        self.perform = perform
+    }
+
+    /// An action titled with the host's words; the host picks its icon.
+    public init(title: ActionTitle, perform: @escaping @MainActor (_ onSent: @escaping () -> Void) throws -> Void) {
+        self.title = title.localized
+        icon = title.icon
         self.perform = perform
     }
 }

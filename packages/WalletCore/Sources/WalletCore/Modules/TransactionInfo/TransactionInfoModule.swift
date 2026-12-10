@@ -30,6 +30,9 @@ enum TransactionInfoModule {
 }
 
 extension TransactionInfoModule {
+    /// The icon of the rows that send a transaction again: the speed-up row and a plugin's resend action.
+    static let resendIcon = "arrow_m_up"
+
     enum Option {
         case resend(type: ResendTransactionType)
         case pluginAction(TransactionAction)

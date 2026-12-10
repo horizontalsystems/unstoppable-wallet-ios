@@ -3,6 +3,13 @@ import SwiftUI
 
 class FeeSettingsViewFactory {
     static func createSettingsView(transactionService: ITransactionService, feeData: FeeData, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AnyView? {
+        // only the provider of the plugin that owns the fee token's blockchain is asked
+        if let view = Core.shared.registry.feeSettingsUI(for: feeToken.blockchainType)?.feeSettingsView(
+            transactionService: transactionService, feeData: feeData, feeToken: feeToken, currency: currency, feeTokenRate: feeTokenRate
+        ) {
+            return view
+        }
+
         for capability in Core.shared.registry.sendCapabilities {
             if let view = capability.feeSettingsView(transactionService: transactionService, feeData: feeData, feeToken: feeToken, currency: currency, feeTokenRate: feeTokenRate) {
                 return view

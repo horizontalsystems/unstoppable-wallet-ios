@@ -1,4 +1,3 @@
-
 import MarketKit
 import SwiftUI
 
@@ -29,7 +28,7 @@ public struct RegularSendView: View {
             } bottomContent: {
                 if showSlideButton {
                     SlideButton(
-                        styling: .text(start: sendViewModel.sendData?.customSendButtonTitle ?? "send.confirmation.slide_to_send".localized, end: "", success: ""),
+                        styling: .text(start: sendViewModel.sendData?.resolvedSendButtonTitle ?? "send.confirmation.slide_to_send".localized, end: "", success: ""),
                         identifier: TestTags.confirmSend,
                         action: {
                             try await sendViewModel.send()
@@ -45,7 +44,7 @@ public struct RegularSendView: View {
                                 .disabled(true)
                         }
                     case .success:
-                        if let title = sendViewModel.sendData?.customSendButtonTitle {
+                        if let title = sendViewModel.sendData?.resolvedSendButtonTitle {
                             ThemeButton(text: title, style: .secondary) {}
                                 .disabled(true)
                         } else {

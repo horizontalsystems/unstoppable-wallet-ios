@@ -186,9 +186,14 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         ThemeButton(text: state.title, spinner: state.showProgress, style: state.style) {
             // the wallet's own step comes first: its screen is the handler's, not the confirmation
             if case .required = viewModel.spendStep, let handler = viewModel.spendStepHandler {
+                // no screen for the step in this host: nothing opens and the step stays required, as after a dismiss
+                guard SpendStepScreen.isAvailable(handler: handler) else {
+                    return
+                }
+
                 focusField = nil
                 Coordinator.shared.present { isPresented in
-                    handler.view(isPresented: isPresented) {
+                    SpendStepScreen.view(handler: handler, isPresented: isPresented) {
                         viewModel.syncSpendStep()
                     }
                 }

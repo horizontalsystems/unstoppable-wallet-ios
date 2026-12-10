@@ -6,8 +6,9 @@ public struct NodeNetworkView: View {
     @StateObject private var viewModel: NodeNetworkViewModel
     @Binding private var isPresented: Bool
 
-    public init(blockchain: Blockchain, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: NodeNetworkViewModel(blockchain: blockchain))
+    /// `stats`: the events the screen sends; nil sends none.
+    public init(blockchain: Blockchain, isPresented: Binding<Bool>, stats: NodeNetworkStats? = nil) {
+        _viewModel = .init(wrappedValue: NodeNetworkViewModel(blockchain: blockchain, stats: stats))
         _isPresented = isPresented
     }
 

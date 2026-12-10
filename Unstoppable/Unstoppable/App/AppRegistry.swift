@@ -109,8 +109,14 @@ enum AppRegistry {
         ]
     )
 
+    /// The app's screens of the plugins above, each paired with its plugin through `ChainUI.pluginId`. A plugin with
+    /// no entry runs with the generic screens.
+    static func chainUIs() -> [ChainUI] {
+        []
+    }
+
     static func initCore(widgetRefresher: IWidgetRefresher) throws {
-        try Core.initApp(config: Core.Config(productDefaults: productDefaults), plugins: plugins(), widgetRefresher: widgetRefresher)
+        try Core.initApp(config: Core.Config(productDefaults: productDefaults), plugins: plugins(), chainUIs: chainUIs(), widgetRefresher: widgetRefresher)
     }
 
     /// A non-empty string value of the app's Info.plist, or nil.

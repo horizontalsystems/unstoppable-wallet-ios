@@ -43,7 +43,7 @@ public struct Caution: Equatable, Hashable {
     }
 }
 
-public enum CautionType: Equatable, Hashable {
+public enum CautionType: Equatable, Hashable, Sendable {
     case error
     case warning
     case regular
@@ -109,5 +109,15 @@ public struct CautionNew: Equatable, Hashable {
         self.title = title
         self.text = text
         self.type = type
+    }
+
+    /// A plugin's caution, in the host's words.
+    public init(_ kind: CautionKind) {
+        self = kind.cautionNew
+    }
+
+    /// A plugin's rejection of a recipient address, in the host's words.
+    public init(_ issue: AddressValidationIssue) {
+        self = issue.cautionNew
     }
 }

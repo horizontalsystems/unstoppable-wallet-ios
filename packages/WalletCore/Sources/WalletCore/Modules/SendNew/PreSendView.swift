@@ -51,10 +51,10 @@ struct PreSendView: View {
         .navigationTitle(viewModel.title)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                if let handler = viewModel.handler, handler.hasSettings {
+                if let handler = viewModel.handler, viewModel.hasSettingsScreen {
                     Button(action: {
                         Coordinator.shared.present { _ in
-                            handler.settingsView {
+                            PreSendSettingsScreen.view(handler: handler) {
                                 viewModel.syncSendData()
                             }
                         }

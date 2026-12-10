@@ -504,6 +504,10 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
         isPresented: Binding<Bool>,
         onSuccess: @escaping () -> Void
     ) -> AnyView {
+        if let view = Core.instance?.registry.preSwapUI(for: tokenOut.blockchainType)?.preSwapView(step: step, tokenOut: tokenOut, isPresented: isPresented, onSuccess: onSuccess) {
+            return view
+        }
+
         if let view = Core.instance?.registry.swapCapability(for: tokenOut.blockchainType)?.preSwapView(step: step, tokenOut: tokenOut, isPresented: isPresented, onSuccess: onSuccess) {
             return view
         }

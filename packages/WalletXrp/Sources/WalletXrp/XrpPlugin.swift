@@ -34,7 +34,7 @@ public final class XrpPlugin: BlockchainPlugin, SendCapability {
         ),
     ]
 
-    // Handler lists are constants: `HandlerRegistrations` reads them from an un-bootstrapped instance.
+    // Handler lists are constants, independent of `bootstrap` (tests read them unbootstrapped); `Core.init` reads them after it.
     public let sendHandlers: [SendHandler.Type] = [XrpSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [XrpPreSendHandler.self]
     public let nodeNetworkHandlers: [NodeNetworkHandlerProvider.Type] = [XrpNodeNetworkHandler.self]

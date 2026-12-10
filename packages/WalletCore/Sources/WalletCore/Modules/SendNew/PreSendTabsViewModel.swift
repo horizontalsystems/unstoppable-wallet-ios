@@ -10,6 +10,8 @@ final class PreSendTabsViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     let handler: IPreSendHandler?
+    /// The toolbar offers the handler's settings: worked out once, as the handler is fixed for the screen's life.
+    let hasSettingsScreen: Bool
     let standard: PreSendViewModel
     let privateSend: PrivatePreSendViewModel
     let crossPay: CrossPayPreSendViewModel
@@ -24,6 +26,7 @@ final class PreSendTabsViewModel: ObservableObject {
 
         let handler = SendHandlerFactory.preSendHandler(wallet: wallet, address: predefinedAddress)
         self.handler = handler
+        hasSettingsScreen = handler.map { PreSendSettingsScreen.isAvailable(handler: $0) } ?? false
         let spendStepHandler = SpendStepHandlerFactory.handler(wallet: wallet, purpose: .send)
 
         standard = PreSendViewModel(wallet: wallet, handler: handler, spendStepHandler: spendStepHandler, predefinedAddress: predefinedAddress, amount: amount, memo: memo, destinationTag: destinationTag)

@@ -14,7 +14,8 @@ class NearAccountRestoreSettingsHandler: RestoreSettingsHandler {
     }
 
     override class func instance(blockchainType: BlockchainType, accountType: AccountType?) -> IRestoreSettingsHandler? {
-        guard blockchainType == .near, NearPlugin.shared.kitManager.network == .mainNet, case .mnemonic = accountType,
+        // the account before the kit manager: a call with no account (the debug check at launch) returns here
+        guard blockchainType == .near, case .mnemonic = accountType, NearPlugin.shared.kitManager.network == .mainNet,
               let seed = accountType?.mnemonicSeed, let publicKey = try? NearKit.Signer.publicKey(seed: seed)
         else {
             return nil

@@ -28,7 +28,7 @@ class OpenCryptoPaySendData: ISendData {
     }
 
     var customSendButtonTitle: String? {
-        isExpired ? "open_crypto_pay.button.expired".localized : inner.customSendButtonTitle
+        isExpired ? "open_crypto_pay.button.expired".localized : inner.resolvedSendButtonTitle
     }
 
     func cautions(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [CautionNew] {

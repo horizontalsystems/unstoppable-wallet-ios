@@ -57,13 +57,11 @@ class BlockchainSettingsViewModel: ObservableObject {
 
         var afterSyncSourcesItems = [Item]()
 
-        for capability in registry.networkSettingsCapabilities {
-            for item in capability.networkSettingsItems() {
-                if let blockchain = try? marketKit.blockchain(uid: item.blockchainType.uid) {
-                    switch item.placement {
-                    case .standard: items.append(.init(blockchain: blockchain, type: .plugin(item)))
-                    case .afterSyncSources: afterSyncSourcesItems.append(.init(blockchain: blockchain, type: .plugin(item)))
-                    }
+        for item in registry.networkSettingsItems() {
+            if let blockchain = try? marketKit.blockchain(uid: item.blockchainType.uid) {
+                switch item.placement {
+                case .standard: items.append(.init(blockchain: blockchain, type: .plugin(item)))
+                case .afterSyncSources: afterSyncSourcesItems.append(.init(blockchain: blockchain, type: .plugin(item)))
                 }
             }
         }

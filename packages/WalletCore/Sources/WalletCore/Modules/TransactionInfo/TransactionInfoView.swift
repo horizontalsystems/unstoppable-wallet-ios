@@ -206,7 +206,9 @@ struct TransactionInfoView: View {
 
         return Cell(
             left: {
-                ThemeImage(item.icon, size: .iconSize24, colorStyle: item.colorStyle)
+                if let icon = item.icon {
+                    ThemeImage(icon, size: .iconSize24, colorStyle: item.colorStyle)
+                }
             },
             middle: {
                 ThemeText(item.title, style: .body, colorStyle: item.colorStyle)
@@ -215,13 +217,13 @@ struct TransactionInfoView: View {
         )
     }
 
-    private func optionItem(option: TransactionInfoModule.Option) -> (icon: String, title: String, colorStyle: ColorStyle?, action: () -> Void) {
+    private func optionItem(option: TransactionInfoModule.Option) -> (icon: String?, title: String, colorStyle: ColorStyle?, action: () -> Void) {
         switch option {
         case let .resend(type):
             let action = { viewModel.resend(type: type) }
 
             switch type {
-            case .speedUp: return ("arrow_m_up", "tx_info.options.speed_up".localized, nil, action)
+            case .speedUp: return (TransactionInfoModule.resendIcon, "tx_info.options.speed_up".localized, nil, action)
             case .cancel: return ("outgoingraw", "tx_info.options.cancel".localized, .red, action)
             }
         case let .pluginAction(action):

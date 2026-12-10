@@ -37,7 +37,7 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
         ),
     ]
 
-    // Handler lists are constants: `HandlerRegistrations` reads them from an un-bootstrapped instance.
+    // Handler lists are constants, independent of `bootstrap` (tests read them unbootstrapped); `Core.init` reads them after it.
     public let sendHandlers: [SendHandler.Type] = [ThorChainSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [ThorChainPreSendHandler.self]
     public let swapBroadcasters: [ISwapBroadcasterType.Type] = [ThorChainSwapBroadcaster.self]

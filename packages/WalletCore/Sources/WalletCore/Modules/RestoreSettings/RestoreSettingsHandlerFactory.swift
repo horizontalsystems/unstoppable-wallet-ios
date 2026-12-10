@@ -1,19 +1,23 @@
 import MarketKit
 
 enum RestoreSettingsHandlerFactory {
-    private static var providers: [RestoreSettingsHandler.Type] = []
-
-    static func register(_ provider: RestoreSettingsHandler.Type) {
-        providers.append(provider)
+    /// A registered handler and the blockchains it may be asked about; nil for any.
+    struct Entry {
+        let handler: RestoreSettingsHandler.Type
+        let blockchainTypes: Set<BlockchainType>?
     }
 
-    static func prepend(_ provider: RestoreSettingsHandler.Type) {
-        providers.insert(provider, at: 0)
+    private static var providers: [Entry] = []
+
+    /// `blockchainTypes`: the only blockchains the handler is asked about (a plugin's or a host's handler is limited to
+    /// its plugin's); nil for any. Written once, on the main thread, at launch (`HandlerRegistrations.install`).
+    static func register(_ provider: RestoreSettingsHandler.Type, blockchainTypes: Set<BlockchainType>? = nil) {
+        providers.append(Entry(handler: provider, blockchainTypes: blockchainTypes))
     }
 
     static func handler(blockchainType: BlockchainType, accountType: AccountType?) -> IRestoreSettingsHandler? {
-        for provider in providers {
-            if let handler = provider.instance(blockchainType: blockchainType, accountType: accountType) {
+        for provider in providers where provider.blockchainTypes?.contains(blockchainType) ?? true {
+            if let handler = provider.handler.instance(blockchainType: blockchainType, accountType: accountType) {
                 return handler
             }
         }

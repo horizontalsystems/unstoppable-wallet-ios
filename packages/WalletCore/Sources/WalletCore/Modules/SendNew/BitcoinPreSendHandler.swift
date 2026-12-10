@@ -152,6 +152,10 @@ class BitcoinPreSendHandler: PreSendHandler {
 }
 
 extension BitcoinPreSendHandler: IPreSendHandler {
+    var blockchainType: BlockchainType? {
+        token.blockchainType
+    }
+
     var hasSettings: Bool {
         true
     }

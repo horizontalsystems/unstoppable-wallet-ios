@@ -104,10 +104,10 @@ struct WCSendSheetView: View {
                 switch sendViewModel.state {
                 case .syncing:
                     // shown disabled (not hidden) so the button row stays put while the fee estimates
-                    ThemeButton(text: (previewData ?? sendViewModel.sendData)?.customSendButtonTitle ?? "wallet_connect.button.confirm".localized) {}
+                    ThemeButton(text: (previewData ?? sendViewModel.sendData)?.resolvedSendButtonTitle ?? "wallet_connect.button.confirm".localized) {}
                         .disabled(true)
                 case .success:
-                    ThemeButton(text: sendViewModel.sendData?.customSendButtonTitle ?? "wallet_connect.button.confirm".localized, spinner: sendViewModel.sending) {
+                    ThemeButton(text: sendViewModel.sendData?.resolvedSendButtonTitle ?? "wallet_connect.button.confirm".localized, spinner: sendViewModel.sending) {
                         send()
                     }
                     .disabled(sendViewModel.sending || !(sendViewModel.sendData?.canSend ?? false))

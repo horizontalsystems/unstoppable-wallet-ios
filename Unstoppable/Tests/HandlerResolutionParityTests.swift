@@ -5,6 +5,8 @@ import Testing
 /// Pins what is load-bearing in the handler lists (see `HandlerRegistrations.builtIn`): chain handlers claim
 /// disjoint inputs, so their relative order is free; what matters is which handlers are registered and where the
 /// generic providers sit.
+/// On the main actor: the registry is built with the app's `ChainUI` providers, which belong there.
+@MainActor
 @Suite(.serialized)
 struct HandlerResolutionParityTests {
     private static let leadingSendProviders = [
@@ -99,8 +101,10 @@ struct HandlerResolutionParityTests {
         "ZcashShieldStepHandler",
     ]
 
+    /// Built from a registry, as `Core.init` builds them: the accepted plugins and providers only.
     private var registrations: HandlerRegistrations {
-        HandlerRegistrations.builtIn(plugins: AppRegistry.plugins())
+        let registry = BlockchainRegistry(plugins: AppRegistry.plugins(), chainUIs: AppRegistry.chainUIs())
+        return HandlerRegistrations.builtIn(plugins: registry.plugins, chainUIs: registry.chainUIs)
     }
 
     @Test func sendHandlerSet() {

@@ -37,7 +37,7 @@ public final class WCSendData: ISendData {
     }
 
     public var customSendButtonTitle: String? {
-        request.payload.isSignOnly ? "button.sign".localized : inner.customSendButtonTitle
+        request.payload.isSignOnly ? "button.sign".localized : inner.resolvedSendButtonTitle
     }
 
     public func feeFields(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [SendField] {

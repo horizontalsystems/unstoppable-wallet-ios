@@ -7,6 +7,8 @@ public protocol ISendData {
     var canSend: Bool { get }
     var rateCoins: [Coin] { get }
     var customSendButtonTitle: String? { get }
+    /// The send button's title in the host's words; preferred over `customSendButtonTitle`. nil for none.
+    var sendButtonTitle: ActionTitle? { get }
     var amountAdjusted: Bool { get }
     func fields(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [SendField]
     func feeFields(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [SendField]
@@ -17,6 +19,16 @@ public protocol ISendData {
 public extension ISendData {
     var customSendButtonTitle: String? {
         nil
+    }
+
+    var sendButtonTitle: ActionTitle? {
+        nil
+    }
+
+    /// The text the send button shows in place of the screen's default: `sendButtonTitle`'s words, else
+    /// `customSendButtonTitle`. A host's send screen reads this, not `customSendButtonTitle`, so a typed title shows.
+    var resolvedSendButtonTitle: String? {
+        sendButtonTitle?.localized ?? customSendButtonTitle
     }
 
     func fields(baseToken _: Token, currency _: Currency, rates _: [String: Decimal]) -> [SendField] {

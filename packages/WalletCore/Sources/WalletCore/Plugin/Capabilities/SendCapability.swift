@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Supplies the send and pre-send handlers of the plugin's blockchains.
 ///
-/// Handler lists are constants: they are read before `bootstrap`, from an un-bootstrapped instance.
+/// Handler lists are constants: they must not depend on `bootstrap`, since they may be read from an un-bootstrapped
+/// instance (tests); `Core.init` reads them once, on the main thread, after `bootstrap`.
 public protocol SendCapability: BlockchainPlugin {
     var sendHandlers: [SendHandler.Type] { get }
     var preSendHandlers: [PreSendHandler.Type] { get }

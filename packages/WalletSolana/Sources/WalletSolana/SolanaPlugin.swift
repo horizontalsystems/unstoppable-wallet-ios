@@ -23,7 +23,7 @@ public final class SolanaPlugin: BlockchainPlugin, SendCapability {
         ),
     ]
 
-    // Handler lists are constants: `HandlerRegistrations` reads them from an un-bootstrapped instance.
+    // Handler lists are constants, independent of `bootstrap` (tests read them unbootstrapped); `Core.init` reads them after it.
     public let sendHandlers: [SendHandler.Type] = [SolanaSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [SolanaPreSendHandler.self]
     public let swapBroadcasters: [ISwapBroadcasterType.Type] = [SolanaSwapBroadcaster.self]

@@ -11,12 +11,16 @@ public class Core {
     }
 
     /// Starts `Core` with `plugins`. Generic code reaches a chain only through the registry, so a list without
-    /// a plugin runs without that chain.
-    public static func initApp(config: Config, plugins: [BlockchainPlugin], widgetRefresher: IWidgetRefresher? = nil) throws {
-        let core = try Core(config: config, plugins: plugins, widgetRefresher: widgetRefresher)
+    /// a plugin runs without that chain. `chainUIs` are the host's screens of those plugins: a plugin without one
+    /// runs with the generic screens. Called on the main thread.
+    public static func initApp(config: Config, plugins: [BlockchainPlugin], chainUIs: [ChainUI] = [], widgetRefresher: IWidgetRefresher? = nil) throws {
+        dispatchPrecondition(condition: .onQueue(.main))
+
+        let core = try Core(config: config, plugins: plugins, chainUIs: chainUIs, widgetRefresher: widgetRefresher)
         instance = core
 
-        core.handlerRegistrations.install()
+        core.handlerRegistrations.install(blockchainTypes: core.registry.supportedTypes)
+        core.registry.chainUIs.forEach { $0.start() }
         if let walletConnect = core.walletConnect {
             WCSendHandlerProvider.registry = walletConnect.sendHandlerRegistry
             SendHandlerFactory.register(WCSendHandlerProvider.self)
@@ -168,7 +172,7 @@ public class Core {
 
     public let createPasskeyAccountService: CreatePasskeyAccountService
 
-    init(config: Config, plugins: [BlockchainPlugin], widgetRefresher: IWidgetRefresher?) throws {
+    init(config: Config, plugins: [BlockchainPlugin], chainUIs: [ChainUI], widgetRefresher: IWidgetRefresher?) throws {
         self.config = config
 
         databaseDirectoryURL = try FileManager.default
@@ -241,7 +245,7 @@ public class Core {
         enabledWalletCacheManager = EnabledWalletCacheManager(storage: enabledWalletCacheStorage, accountManager: accountManager)
 
         // no dependencies: built before the managers that need it, bootstrapped below once its context exists
-        let registry = BlockchainRegistry(plugins: plugins)
+        let registry = BlockchainRegistry(plugins: plugins, chainUIs: chainUIs)
 
         let enabledWalletStorage = EnabledWalletStorage(dbPool: dbPool)
         let walletStorage = WalletStorage(marketKit: marketKit, storage: enabledWalletStorage, registry: registry)
@@ -310,7 +314,7 @@ public class Core {
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry
-        handlerRegistrations = HandlerRegistrations.builtIn(plugins: registry.plugins)
+        handlerRegistrations = HandlerRegistrations.builtIn(plugins: registry.plugins, chainUIs: registry.chainUIs)
 
         let adapterFactory = AdapterFactory(
             evmBlockchainManager: evmBlockchainManager,

@@ -68,7 +68,8 @@ public struct SwapRecipientDescription: Equatable {
 
 /// Supplies the swap pieces of the plugin's blockchains.
 public protocol SwapCapability: BlockchainPlugin {
-    /// A constant: read before `bootstrap`, from an un-bootstrapped instance.
+    /// A constant: must not depend on `bootstrap`, since it may be read from an un-bootstrapped instance (tests);
+    /// `Core.init` reads it once, on the main thread, after `bootstrap`.
     var swapBroadcasters: [ISwapBroadcasterType.Type] { get }
 
     /// Called from `Core.init`, after `bootstrap` and before `Core.instance` is set: must not read `Core.shared`. An app with a

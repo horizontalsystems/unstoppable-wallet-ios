@@ -44,7 +44,7 @@ open class PrivateSendData: ISendData {
     }
 
     public var customSendButtonTitle: String? {
-        inner.customSendButtonTitle
+        inner.resolvedSendButtonTitle
     }
 
     open func cautions(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [CautionNew] {

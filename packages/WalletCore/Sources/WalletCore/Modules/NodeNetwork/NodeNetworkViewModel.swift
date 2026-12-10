@@ -2,6 +2,25 @@ import Combine
 import Foundation
 import MarketKit
 
+/// The stat events of the generic node screen, which the host that opens it supplies for its chain. UI-side: built
+/// and read on the main thread only, so deliberately not `Sendable` (its closure is not).
+public struct NodeNetworkStats {
+    let page: StatPage
+    /// The event of a saved manual node choice, given the node's name, or "custom" for a node the user added.
+    let switchNode: (_ name: String) -> StatEvent
+    /// Sent when the add-node screen is opened; nil sends none.
+    let openAddNode: StatEvent?
+    /// Sent after a custom node is deleted; nil sends none.
+    let deleteCustomNode: StatEvent?
+
+    public init(page: StatPage, switchNode: @escaping (_ name: String) -> StatEvent, openAddNode: StatEvent? = nil, deleteCustomNode: StatEvent? = nil) {
+        self.page = page
+        self.switchNode = switchNode
+        self.openAddNode = openAddNode
+        self.deleteCustomNode = deleteCustomNode
+    }
+}
+
 class NodeNetworkViewModel: ObservableObject {
     let blockchain: Blockchain
     private let nodeProvider: INodeProvider?
@@ -9,6 +28,7 @@ class NodeNetworkViewModel: ObservableObject {
     // Retained: a signal provider distinct from the node provider would deallocate otherwise
     private let updateSignalProvider: IUpdateSignalProvider?
     private let customNodeHandler: ICustomNodeHandler?
+    private let stats: NodeNetworkStats?
     private var cancellables = Set<AnyCancellable>()
 
     @Published var defaultItems: [NodeItem] = []
@@ -34,8 +54,9 @@ class NodeNetworkViewModel: ObservableObject {
     private var lastPings: [NodeAutoSelector.PingResult] = []
     private var pingTask: Task<Void, Never>?
 
-    init(blockchain: Blockchain) {
+    init(blockchain: Blockchain, stats: NodeNetworkStats? = nil) {
         self.blockchain = blockchain
+        self.stats = stats
 
         let handlers = NodeNetworkHandlerFactory.handlers(blockchain: blockchain)
         nodeProvider = handlers?.nodeProvider
@@ -186,15 +207,31 @@ extension NodeNetworkViewModel {
     }
 
     func removeCustomNode(_ item: NodeItem) {
+        guard let customNodeHandler else {
+            return
+        }
+
         do {
-            try customNodeHandler?.removeNode(id: item.id)
+            try customNodeHandler.removeNode(id: item.id)
+
+            if let stats, let event = stats.deleteCustomNode {
+                stat(page: stats.page, event: event)
+            }
         } catch {
             HudHelper.instance.show(banner: .error(string: error.localizedDescription))
         }
     }
 
     func addNode() {
-        customNodeHandler?.presentAddNode()
+        guard let customNodeHandler else {
+            return
+        }
+
+        if let stats, let event = stats.openAddNode {
+            stat(page: stats.page, event: event)
+        }
+
+        customNodeHandler.presentAddNode()
     }
 
     func save() {
@@ -209,8 +246,21 @@ extension NodeNetworkViewModel {
             // toggle was flipped is superseded by the fastest-node result.
             applyFastestNode(pings: lastPings)
         } else if selectedNodeId != nodeProvider.currentNodeId {
+            if let stats, let name = statNodeName(id: selectedNodeId) {
+                stat(page: stats.page, event: stats.switchNode(name))
+            }
+
             nodeProvider.setCurrent(id: selectedNodeId)
         }
+    }
+
+    /// "custom" for a node the user added, else the default node's name; nil for an unknown id.
+    private func statNodeName(id: String) -> String? {
+        if customItems.contains(where: { $0.id == id }) {
+            return "custom"
+        }
+
+        return defaultItems.first { $0.id == id }?.name
     }
 
     @MainActor

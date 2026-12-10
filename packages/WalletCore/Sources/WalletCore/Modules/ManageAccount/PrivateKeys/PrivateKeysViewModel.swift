@@ -1,3 +1,5 @@
+import Foundation
+
 struct PrivateKeysViewModel {
     let account: Account
     let showEvmPrivateKey: Bool
@@ -24,7 +26,7 @@ struct PrivateKeysViewModel {
         default: showTronPrivateKey = false
         }
 
-        let allPluginItems = Core.shared.registry.accountCapabilities.flatMap { $0.privateKeyItems(account: account) }
+        let allPluginItems = Core.shared.registry.privateKeyItems(account: account)
         pluginItems = allPluginItems.filter { $0.placement == .standard }
         endPluginItems = allPluginItems.filter { $0.placement == .end }
         lastPluginItems = allPluginItems.filter { $0.placement == .last }

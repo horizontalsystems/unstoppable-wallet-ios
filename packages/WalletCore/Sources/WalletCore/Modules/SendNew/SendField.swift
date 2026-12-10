@@ -577,6 +577,31 @@ public extension SendField {
     }
 }
 
+/// The fields a plugin builds with the host's words (see `SendFieldTitle`).
+public extension SendField {
+    static func simpleValue(icon: String? = nil, title: SendFieldTitle, value: CustomStringConvertible) -> SendField {
+        .simpleValue(icon: icon, title: title.localized, value: value)
+    }
+
+    static func simpleValue(title: SendFieldTitle, value: SendFieldValue) -> SendField {
+        .simpleValue(title: title.localized, value: value.localized)
+    }
+
+    /// `.networkFee` and `.fee` carry the network fee explanation.
+    static func fee(title: SendFieldTitle, amountData: AmountData?, identifier: String? = nil) -> SendField {
+        .fee(title: title.informedTitle, amountData: amountData, identifier: identifier)
+    }
+
+    /// `.networkFee` and `.fee` carry the network fee explanation.
+    static func value(title: SendFieldTitle, appValue: AppValue?, currencyValue: CurrencyValue?, formatFull: Bool) -> SendField {
+        .value(title: title.informedTitle, appValue: appValue, currencyValue: currencyValue, formatFull: formatFull)
+    }
+
+    static func recipient(title: SendFieldTitle, value: String, copyable: Bool, blockchainType: BlockchainType) -> SendField {
+        .recipient(title: title.localized, value: value, copyable: copyable, blockchainType: blockchainType)
+    }
+}
+
 public extension SendField {
     static func recipient(_ recipient: String, copyable: Bool = false, blockchainType: BlockchainType) -> SendField {
         .recipient(

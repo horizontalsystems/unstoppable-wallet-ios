@@ -1,3 +1,5 @@
+import Foundation
+
 /// A chain plugin's transaction, described without kit types. The generic list, info, rate and
 /// spam code render it, so a plugin supplies no view code for an ordinary transfer or contract call.
 /// Built by the plugin per record, on demand.
@@ -126,6 +128,11 @@ public struct TransactionSummary {
             self.title = title
             self.value = value
         }
+
+        /// A row titled with the host's words.
+        public init(title: SendFieldTitle, value: String) {
+            self.init(title: title.localized, value: value)
+        }
     }
 
     public let kind: Kind
@@ -173,5 +180,18 @@ public struct TransactionSummary {
         self.failedActions = failedActions
         self.memoSection = memoSection
         self.showsRawTransaction = showsRawTransaction
+    }
+}
+
+/// The kinds a plugin words with the host's vocabulary.
+public extension TransactionSummary.Kind {
+    /// `.unsupported` with the type named by the host.
+    static func unsupported(typeValue: SendFieldValue, chainTitle: String, memo: String?, typeTitle: String? = nil) -> Self {
+        .unsupported(type: typeValue.localized, chainTitle: chainTitle, memo: memo, typeTitle: typeTitle)
+    }
+
+    /// `.chainAction` with the subtitle named by the host.
+    static func chainAction(title: String, subtitleValue: SendFieldValue) -> Self {
+        .chainAction(title: title, subtitle: subtitleValue.localized)
     }
 }
