@@ -95,11 +95,13 @@ public class PasskeyManager: NSObject {
         try await assert(credentialID: credentialID)
     }
 
-    func login() async throws -> Passkey {
-        try await assert(credentialID: nil)
+    /// Login ceremony. With a `challenge` the passkey signs it and returns the assertion alongside the seed (one Face ID
+    /// gives both); without one it signs a random challenge and returns no assertion.
+    func login(challenge: Data? = nil) async throws -> Passkey {
+        try await assert(credentialID: nil, challenge: challenge)
     }
 
-    private func assert(credentialID: Data?) async throws -> Passkey {
+    private func assert(credentialID: Data?, challenge: Data? = nil) async throws -> Passkey {
         guard #available(iOS 18.0, *) else {
             throw PasskeyError.prfNotSupported
         }
@@ -108,10 +110,15 @@ public class PasskeyManager: NSObject {
             relyingPartyIdentifier: domain
         )
         let request = provider.createCredentialAssertionRequest(
-            challenge: generateChallenge()
+            challenge: challenge ?? generateChallenge()
         )
 
         request.prf = .inputValues(.init(saltInput1: Self.prfSalt))
+
+        // a signature a server checks must carry the user-verified flag
+        if challenge != nil {
+            request.userVerificationPreference = .required
+        }
 
         if let credentialID {
             request.allowedCredentials = [
@@ -131,7 +138,7 @@ public class PasskeyManager: NSObject {
 
         let name = prfOutput.userId.components(separatedBy: "::").first ?? ""
         let mnemonic = Mnemonic.generate(entropy: prfOutput.data)
-        return .init(credentialID: prfOutput.credentialID, name: name, mnemonic: mnemonic)
+        return .init(credentialID: prfOutput.credentialID, name: name, mnemonic: mnemonic, assertion: challenge != nil ? prfOutput.assertion : nil)
     }
 }
 
@@ -179,7 +186,13 @@ extension PasskeyManager: ASAuthorizationControllerDelegate {
         let userId = String(data: credential.userID, encoding: .utf8)
         let prfOutput = prfAssertionOutput.first.withUnsafeBytes { Data($0) }
 
-        assertionContinuation?.resume(returning: PrfOutput(credentialID: credential.credentialID, userId: userId ?? "", data: prfOutput))
+        let assertion = WebAuthnSignature(
+            authenticatorData: credential.rawAuthenticatorData,
+            clientDataJSON: credential.rawClientDataJSON,
+            signature: credential.signature
+        )
+
+        assertionContinuation?.resume(returning: PrfOutput(credentialID: credential.credentialID, userId: userId ?? "", data: prfOutput, assertion: assertion))
         assertionContinuation = nil
     }
 
@@ -248,6 +261,7 @@ extension PasskeyManager {
         let credentialID: Data
         let userId: String
         let data: Data
+        let assertion: WebAuthnSignature
     }
 
     public enum PasskeyError: Error, LocalizedError {

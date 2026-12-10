@@ -3,11 +3,11 @@ import HdWalletKit
 import MarketKit
 
 /// Credential material handed to a provisioner: a fresh registration's attestation (which carries the
-/// credential's public key) on create, or nothing on restore (the provisioner recovers the public key
-/// out-of-band). Neutral WebAuthn/account-creation type.
+/// credential's public key) on create; on restore the login's assertion over the provisioner's `restoreChallenge`,
+/// nil without one (the provisioner recovers the public key out-of-band). Neutral WebAuthn/account-creation type.
 public enum ProvisioningCredentials {
     case create(attestation: Data)
-    case restore
+    case restore(assertion: WebAuthnSignature?)
 }
 
 public protocol IAccountProvisioner {
@@ -20,6 +20,16 @@ public protocol IAccountProvisioner {
     // Builds the account type from the credential the ceremony produced. nil only if construction fails.
     func accountType(abstract: AccountType.Abstract, credentialID: Data, mnemonic: [String]) -> AccountType?
     func provision(account: Account, seed: Data, credentials: ProvisioningCredentials) throws -> [Token]
+    /// What the restore login signs, for a provisioner that shows the assertion to a server; nil (the default) signs a
+    /// random challenge. Awaited before the Face ID prompt: an implementation returns promptly (a short timeout) and
+    /// nil on any failure, so a restore never waits on or fails for it.
+    func restoreChallenge() async -> Data?
+}
+
+public extension IAccountProvisioner {
+    func restoreChallenge() async -> Data? {
+        nil
+    }
 }
 
 public class CreatePasskeyAccountService {
@@ -70,7 +80,7 @@ public extension CreatePasskeyAccountService {
         let provisioner = try Self.provisioner(for: abstract)
         let ceremony = PasskeyManager(domain: provisioner.domain)
 
-        let passkey = try await ceremony.login()
+        let passkey = try await ceremony.login(challenge: provisioner.restoreChallenge())
         // Restore must not fail on a missing/odd display name — the credential's userID is outside our
         // control. Fall back to a default; wallet identity comes from the credential, not the name.
         let trimmed = passkey.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -81,7 +91,7 @@ public extension CreatePasskeyAccountService {
         return try finalize(
             provisioner: provisioner, abstract: abstract,
             credentialID: passkey.credentialID, mnemonic: passkey.mnemonic,
-            credentials: .restore, origin: .restored,
+            credentials: .restore(assertion: passkey.assertion), origin: .restored,
             name: name, statPage: .importWalletPasskey
         ) { .importWallet(walletType: $0) }
     }
