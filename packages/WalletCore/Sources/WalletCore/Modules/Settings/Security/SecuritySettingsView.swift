@@ -204,11 +204,13 @@ struct SecuritySettingsView: View {
                         .init(style: .secondary, title: "settings_security.disable_robbery_protection.button".localized, identifier: TestTags.robberyProtectionDisableConfirm) {
                             isPresented.wrappedValue = false
 
-                            guard viewModel.currentPasscodeLevel == passcodeLevel else {
-                                return
-                            }
+                            Coordinator.shared.performAfterUnlock {
+                                guard viewModel.currentPasscodeLevel == passcodeLevel else {
+                                    return
+                                }
 
-                            viewModel.removeDuressPasscode()
+                                viewModel.removeDuressPasscode()
+                            }
                         },
                     ])),
                 ]
@@ -262,9 +264,7 @@ struct SecuritySettingsView: View {
                         .accessibilityIdentifier(TestTags.securityRobberyProtectionEdit)
 
                         IconButton(icon: "trash", style: .secondary, size: .small) {
-                            Coordinator.shared.performAfterUnlock {
-                                presentDisableRobberyProtectionSheet()
-                            }
+                            presentDisableRobberyProtectionSheet()
                         }
                         .accessibilityIdentifier(TestTags.securityRobberyProtectionDisable)
                     }
