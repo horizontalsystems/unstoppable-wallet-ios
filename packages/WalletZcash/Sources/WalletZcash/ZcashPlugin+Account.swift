@@ -26,7 +26,7 @@ extension ZcashPlugin: AccountCapability {
     }
 
     public func watchAccountType(viewingKey: String) -> AccountType? {
-        ZcashAdapter.isValidViewingKey(viewingKey) ? .zcashViewingKey(ufvk: viewingKey) : nil
+        ZcashAdapter.isValidViewingKey(viewingKey, networkType: networkType) ? .zcashViewingKey(ufvk: viewingKey) : nil
     }
 
     public func watchAddress(accountType: AccountType) -> String? {
@@ -34,6 +34,7 @@ extension ZcashPlugin: AccountCapability {
             return nil
         }
 
+        // the adapter's network, not the plugin's: the package's tests call this on an un-bootstrapped plugin
         return ZcashAdapter.watchAddress(ufvk: ufvk)
     }
 
@@ -69,7 +70,7 @@ extension ZcashPlugin: AddressCapability {
             return []
         }
 
-        let network = ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)
+        let network = ZcashNetworkBuilder.network(for: networkType)
         let validator = ZcashAddressValidator(network: network)
 
         let addressType: ZcashAdapter.AddressType? = filter.map {
@@ -82,7 +83,7 @@ extension ZcashPlugin: AddressCapability {
 
         var handlers: [IAddressParserItem] = [zcashParserItem]
         // name services only where ENS runs (send, contacts), as on Android; the ZNS indexer is mainnet only
-        if withEns, ZcashAdapter.networkType == .mainnet {
+        if withEns, networkType == .mainnet {
             let resolver = ZnsResolver(networkManager: networkManager)
             handlers.append(ZnsAddressParserItem(resolver: resolver, rawAddressParserItem: zcashParserItem))
         }
@@ -102,6 +103,6 @@ extension ZcashPlugin: RestoreSettingsCapability {
             return nil
         }
 
-        return "\(ZcashAdapter.newBirthdayHeight(network: ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)))"
+        return "\(ZcashAdapter.newBirthdayHeight(network: ZcashNetworkBuilder.network(for: networkType)))"
     }
 }

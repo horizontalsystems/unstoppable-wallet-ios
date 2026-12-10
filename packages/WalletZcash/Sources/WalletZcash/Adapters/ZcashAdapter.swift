@@ -14,9 +14,14 @@ class ZcashAdapter {
     static let zip317MarginalFeeRange = ZcashSendService.zip317MarginalFeeRange
     static let defaultTxExpiryHeightDelta = ZcashSendService.defaultTxExpiryHeightDelta
 
-    /// Mainnet without a registered plugin (the package's tests have no `Core`).
+    /// Mainnet without a registered plugin (the package's tests have no `Core`); a read before registration in the app
+    /// asserts in debug builds.
     static var networkType: NetworkType {
-        ZcashPlugin.registered?.networkType ?? .mainnet
+        guard let plugin = ZcashPlugin.registered else {
+            assert(ZcashTestRun.isActive, "ZcashAdapter.networkType read before ZcashPlugin is registered")
+            return .mainnet
+        }
+        return plugin.networkType
     }
 
     static var defaultEndpoint: LightWalletEndpoint {
@@ -306,7 +311,7 @@ extension ZcashAdapter {
     }
 
     /// A Unified Full Viewing Key of the network the app runs on; the only key a Zcash watch account accepts
-    static func isValidViewingKey(_ ufvk: String) -> Bool {
+    static func isValidViewingKey(_ ufvk: String, networkType: NetworkType = ZcashAdapter.networkType) -> Bool {
         DerivationTool(networkType: networkType).isValidUnifiedFullViewingKey(ufvk)
     }
 

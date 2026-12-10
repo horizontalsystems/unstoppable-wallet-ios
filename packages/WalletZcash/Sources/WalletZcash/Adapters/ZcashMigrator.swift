@@ -49,8 +49,7 @@ class ZcashMigrator {
     /// can be exercised on mainnet; otherwise the real SDK/FFI activation height is used.
     var activationHeight: BlockHeight? {
         #if DEBUG
-            // off without a registered plugin (the package's tests have no `Core`)
-            if ZcashPlugin.registered?.settings.emulateMigration ?? false, network.networkType == .mainnet {
+            if Self.emulateMigration, network.networkType == .mainnet {
                 return 3_420_000
             }
         #endif
@@ -62,6 +61,18 @@ class ZcashMigrator {
         default: return nil
         }
     }
+
+    #if DEBUG
+        /// Off without a registered plugin (the package's tests have no `Core`); a read before registration in the app
+        /// asserts.
+        private static var emulateMigration: Bool {
+            guard let plugin = ZcashPlugin.registered else {
+                assert(ZcashTestRun.isActive, "ZcashMigrator read the emulation flag before ZcashPlugin is registered")
+                return false
+            }
+            return plugin.settings.emulateMigration
+        }
+    #endif
 
     func ironwoodActive(latestHeight: Int) -> Bool {
         guard let activationHeight else {

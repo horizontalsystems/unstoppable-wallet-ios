@@ -52,8 +52,11 @@ struct ZcashTransparentFilterTests {
             Issue.record("expected the filter reason")
         } catch let AddressParserChain.ParserError.fetchError(error) {
             #expect(error as? ZcashAddressParserItem.ParseError == .onlyTransparent)
-            // the English text of `swap.recipient.error.transparent_zcash_required`, read from WalletZcash's bundle
-            #expect(error.localizedDescription == "The selected provider can only deliver to a transparent (t-) Zcash address")
+            // the text of `swap.recipient.error.transparent_zcash_required`, resolved from WalletZcash's bundle
+            let key = "swap.recipient.error.transparent_zcash_required"
+            let expected = String(localized: String.LocalizationValue(key), bundle: walletZcashBundle)
+            #expect(expected != key)
+            #expect(error.localizedDescription == expected)
         }
     }
 
