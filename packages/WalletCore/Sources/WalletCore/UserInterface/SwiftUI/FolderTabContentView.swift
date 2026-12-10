@@ -63,9 +63,13 @@ struct FolderTabContentView<Item: Hashable, Content: View>: View {
             }
 
             // the outgoing content stays on screen for the transition: a field in it would otherwise keep the keyboard
-            // up until the layer is removed, and the keyboard would then vanish without its animation
+            // up until the layer is removed, and the keyboard would then vanish without its animation.
+            // The resign is deferred one run-loop turn to keep the keyboard's safe-area relayout out of the tab-switch
+            // update, which would otherwise make the header's tab titles jump
             if endsEditingOnSwitch {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                DispatchQueue.main.async {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
             }
         }
         .task(id: switchCount) {

@@ -43,14 +43,17 @@ struct FolderTabHeaderView: View {
             }
             .onChange(of: currentTabIndex) { _, index in
                 withAnimation(FolderTab.fade) {
-                    proxy.scrollTo(index, anchor: .center)
+                    proxy.scrollTo(index, anchor: FolderTab.scrollAnchor)
                 }
             }
             .onFirstAppear {
-                proxy.scrollTo(currentTabIndex, anchor: .center)
+                proxy.scrollTo(currentTabIndex, anchor: FolderTab.scrollAnchor)
             }
         }
         .padding(.top, FolderTab.topInset)
+        // resolves the header's geometry as one unit, like `FolderTabContentLayer`, so a parent relayout animated by
+        // the keyboard cannot animate the tabs from stale frames
+        .geometryGroup()
         .background(Color.themeTyler)
     }
 
@@ -90,6 +93,8 @@ private enum FolderTab {
     static let topInset: CGFloat = 9
     static let earWidth: CGFloat = 22
     static let inactiveOffset: CGFloat = 1
+    /// Centers the tab horizontally and targets the content top vertically, so scrolling never moves the strip vertically
+    static let scrollAnchor = UnitPoint(x: 0.5, y: 0)
 
     static let fade = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.22)
     static let shift = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.3)

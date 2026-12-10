@@ -123,7 +123,11 @@ struct MultiSwapView: View {
     }
 
     private func onChange(tab: MultiSwapTab) {
-        focusedField = nil
+        // deferred like the resign in `FolderTabContentView`: clearing focus inside the tab-switch update would hide
+        // the keyboard re-entrantly and make the header's tab titles jump
+        DispatchQueue.main.async {
+            focusedField = nil
+        }
 
         // the left tab's provider check is dropped: its result would open that tab's confirmation or risk
         // sheet under the shown tab's header
