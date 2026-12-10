@@ -45,7 +45,7 @@ struct PendingLoaderRing: View {
 /// The clock a pending row animates by: the ring turns once per `period`, and the pending subtitle fades
 /// once per `period`, both read from the same date, so they stay in step
 enum PendingAnimation {
-    static let period: Double = 1.0
+    static let period: Double = 2.0
 
     /// 0 at the start of a turn, 1 halfway, back to 0 at its end; the turn's progress is computed
     /// as `ContinuousSpinningModifier` computes the ring's angle
