@@ -89,7 +89,7 @@ extension WalletManager {
         }
     }
 
-    func handle(newWallets: [Wallet], deletedWallets: [Wallet]) {
+    public func handle(newWallets: [Wallet], deletedWallets: [Wallet]) {
         storage.handle(newWallets: newWallets, deletedWallets: deletedWallets)
         reloadWallets()
     }
