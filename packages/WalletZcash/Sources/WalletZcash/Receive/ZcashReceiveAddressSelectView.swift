@@ -11,6 +11,8 @@ struct ZcashReceiveAddressSelectView: View {
 
     @Environment(\.presentationMode) private var presentationMode
 
+    @State private var isRoot: Bool?
+
     init(wallet: Wallet, path: Binding<NavigationPath>, onDismiss: (() -> Void)? = nil) {
         self.wallet = wallet
         _path = path
@@ -41,6 +43,34 @@ struct ZcashReceiveAddressSelectView: View {
         .navigationDestination(for: ZcashAdapter.AddressType.self, destination: { addressType in
             destinationView(for: addressType)
         })
+        .onAppear {
+            // Read the path here rather than in init: a binding captured by a parent's
+            // navigationDestination closure can still hold the pre-push (empty) value in init.
+            // Resolved once (nil until then), so pushing and popping the address page does not change it.
+            if isRoot == nil {
+                isRoot = path.isEmpty
+            }
+        }
+        .toolbar {
+            if isRoot == true {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(action: {
+                        close()
+                    }) {
+                        Image("close")
+                    }
+                    .accessibilityIdentifier(TestTags.zcashReceiveAddressSelectClose)
+                }
+            }
+        }
+    }
+
+    private func close() {
+        if let onDismiss {
+            onDismiss()
+        } else {
+            presentationMode.wrappedValue.dismiss()
+        }
     }
 
     private func cell(viewItem: ZcashReceiveAddressSelectViewModel.ViewItem) -> some View {

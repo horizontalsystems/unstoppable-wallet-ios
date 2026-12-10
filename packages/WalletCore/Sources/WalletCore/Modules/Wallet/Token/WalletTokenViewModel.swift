@@ -161,9 +161,11 @@ extension WalletTokenViewModel {
     }
 
     func onTapReceive() {
-        Coordinator.shared.present { [wallet] _ in
+        Coordinator.shared.present { [wallet] isPresented in
             EmptyThemeNavigationStack { path in
-                ReceiveAddressModule.instance(wallet: wallet, path: path)
+                ReceiveAddressModule.instance(wallet: wallet, path: path, onDismiss: {
+                    isPresented.wrappedValue = false
+                })
             }
         }
 

@@ -8,6 +8,7 @@ extension TestTags {
     static let zcashNodeUrlScan = "zcash_node_url_scan"
     static let zcashNodeUrlPaste = "zcash_node_url_paste"
     static let zcashNodeUrlClear = "zcash_node_url_clear"
+    static let zcashReceiveAddressSelectClose = "zcash_receive_address_select_close"
     static let feeSettingsMarginalFeeInput = "fee_settings_marginal_fee_input"
     static let feeSettingsMarginalFeeMinus = "fee_settings_marginal_fee_minus"
     static let feeSettingsMarginalFeePlus = "fee_settings_marginal_fee_plus"
