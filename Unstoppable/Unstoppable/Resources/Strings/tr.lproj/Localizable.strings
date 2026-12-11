@@ -330,6 +330,10 @@
 
 // Token Balance Page
 "balance.token.locked" = "Kilitli";
+"balance.token.locked.stellar.description.wallet_activation" = "Cüzdan aktivasyonu";
+"balance.token.locked.xrp.description" = "XRP Ledger, cüzdanı etkinleştirmek için 1 XRP'yi ve cüzdanınıza ait her güven satırı veya diğer nesne için 0,2 XRP'yi rezerv olarak kilitler. Nesne kaldırıldığında rezerv serbest bırakılır.";
+"balance.token.locked.xrp.other_objects" = "Diğer nesneler (%@)";
+"balance.token.xrp.account_not_activated" = "Bu hesap henüz etkinleştirilmedi. İlk para yatırma en az 1 XRP olmalıdır; ağ daha küçük ödemeleri reddeder.";
 "balance.token.locked.info.title" = "TiemLock";
 "balance.token.locked.info.description" = "Gönderici bu fonları belirtilen tarihte sona erecek şekilde bir harcama kilidiyle gönderdi.\n\nEndişelenmeyin, alınan Bitcoin'ler zaten sizindir ancak kilitleme süresi sona erene kadar bunları Bitcoin ağında harcayamazsınız.";
 "balance.token.not_relayed" = "Yayınlama";
@@ -372,6 +376,8 @@
 
 "deposit.address_format" = "Biçim";
 "deposit.address_network" = "Ağ";
+"deposit.trustline" = "Trustline";
+"deposit.trustline.not_activated" = "Aktif değil";
 "deposit.activate" = "Aktiveet";
 
 "deposit.amount" = "Tutar";
@@ -385,6 +391,8 @@
 "deposit.not_active.title" = "TRON Aktif Değil";
 "deposit.not_active.tron_description" = "TRON’un etkinleştirilebilmesi için en az 1 TRX gereklidir.\n\nCüzdan etkinleştirilene kadar token’lar alınabilir, ancak bakiyeler görüntülenmeyebilir.";
 "deposit.not_active.view_address" = "Adresimi görüntüle";
+"deposit.stellar.inactive_asset.title" = "Token’i Aktive Et";
+"deposit.xrp.inactive_asset.description" = "%@ almak için tokeni etkinleştirmeniz gerekir. XRP Ledger her token için bir güven çizgisi gerektirir ve bu da bakiyenizin 0,2 XRP'sini varlığı süresince kilitler. Bunu olmadan, cüzdanınız %@ alamaz – işlem reddedilir ve fonlar iletilmez.";
 
 "deposit.used_addresses.title" = "Kullanılan Adresler";
 "deposit.used_addresses.description" = "%@ adresi gizlilik ve güvenlik nedeniyle değişiyor. Bu cüzdanın kullanılan adreslerinin bir listesi aşağıda verilmiştir.";
@@ -468,7 +476,6 @@
 "send.memo.private_warning" = "Bu not blok zincirinde şifrelenmiş biçimde yayınlanacaktır.";
 "send.memo.local_warning" = "Bu not yalnızca telefonunuzda kaydedilecektir.";
 "send.memo.too_long" = "Not çok uzun";
-"send.xrp.destination_tag" = "Hedef Etiketi";
 "send.xrp.destination_tag.title" = "Hedef etiketi";
 "send.xrp.destination_tag.info" = "Borsalar ve bazı hizmetler, paranızı yatırmak için bir hedef etiketi gerektirir. Etiket defter üzerinde halka açıktır.";
 "send.xrp.destination_tag.invalid" = "Hedef etiketi 0 ile 4294967295 arasında bir tam sayı olmalıdır.";

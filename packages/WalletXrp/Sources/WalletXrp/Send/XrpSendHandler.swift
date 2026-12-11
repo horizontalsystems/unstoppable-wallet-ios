@@ -120,9 +120,9 @@ extension XrpSendHandler {
 
         /// An amount below the reserve or a missing destination tag needs new input, not a refresh:
         /// a disabled Send, as on Android. Every other error keeps Refresh
-        var customSendButtonTitle: String? {
+        var sendButtonTitle: ActionTitle? {
             switch transactionError as? XrpSendHelper.TransactionError {
-            case .belowMinimumFirstDeposit, .destinationRequiresTag: return "button.send".localized
+            case .belowMinimumFirstDeposit, .destinationRequiresTag: return .send
             default: return nil
             }
         }
@@ -183,7 +183,7 @@ extension XrpSendHandler {
             var fields = [SendField]()
 
             if let destinationTag {
-                fields.append(.simpleValue(title: "send.xrp.destination_tag".localized, value: String(destinationTag)))
+                fields.append(.simpleValue(title: .xrpDestinationTag, value: String(destinationTag)))
             }
 
             return fields

@@ -330,6 +330,10 @@
 
 // Token Balance Page
 "balance.token.locked" = "Заблокировано";
+"balance.token.locked.stellar.description.wallet_activation" = "Активация кошелька:";
+"balance.token.locked.xrp.description" = "XRP Ledger блокирует 1 XRP для активации кошелька и 0,2 XRP в качестве резерва для каждой доверительной линии или другого объекта, принадлежащего вашему кошельку. Резерв освобождается при удалении объекта.";
+"balance.token.locked.xrp.other_objects" = "Другие объекты (%@)";
+"balance.token.xrp.account_not_activated" = "Этот счёт ещё не активирован. Первый депозит должен быть не менее 1 XRP; сеть отклоняет меньшие платежи.";
 "balance.token.locked.info.title" = "TimeLock";
 "balance.token.locked.info.description" = "Отправитель отправил эти средства с временной блокировкой, которая истекает в указанную дату.\n\nНе волнуйтесь, полученные биткоины уже принадлежат вам, но до истечения срока блокировки вы не сможете потратить их в сети Bitcoin.";
 "balance.token.not_relayed" = "Трансляция";
@@ -372,6 +376,8 @@
 
 "deposit.address_format" = "Формат";
 "deposit.address_network" = "Сеть";
+"deposit.trustline" = "Trustline";
+"deposit.trustline.not_activated" = "Не активировано";
 "deposit.activate" = "Активировать";
 
 "deposit.amount" = "Сумма";
@@ -385,6 +391,8 @@
 "deposit.not_active.title" = "TRON не активирован";
 "deposit.not_active.tron_description" = "Для активации TRON требуется не менее 1 TRX.\n\nПока wallet не активирован, токены могут поступать, но их балансы могут не отображаться.";
 "deposit.not_active.view_address" = "Посмотреть мой адрес";
+"deposit.stellar.inactive_asset.title" = "Активировать токен";
+"deposit.xrp.inactive_asset.description" = "Чтобы получить %@, необходимо активировать токен. XRP Ledger требует доверительную линию для каждого токена, которая блокирует 0,2 XRP вашего баланса, пока она существует. Без неё ваш кошелёк не сможет получить %@ – транзакция будет отклонена и средства не будут доставлены.";
 
 "deposit.used_addresses.title" = "Использованные адреса";
 "deposit.used_addresses.description" = "%@ адресов изменены для повышения конфиденциальности и безопасности. Ниже приведен список использованных адресов в этом кошельке.";
@@ -468,7 +476,6 @@
 "send.memo.private_warning" = "Эта заметка будет опубликована в блокчейне в зашифрованном виде.";
 "send.memo.local_warning" = "Это примечание будет сохранено только на вашем телефоне.";
 "send.memo.too_long" = "Заметка слишком длинная";
-"send.xrp.destination_tag" = "Тег назначения";
 "send.xrp.destination_tag.title" = "Тег назначения";
 "send.xrp.destination_tag.info" = "Биржи и некоторые сервисы требуют тег назначения для зачисления вашего депозита. Тег является открытым в реестре.";
 "send.xrp.destination_tag.invalid" = "Тег назначения должен быть целым числом от 0 до 4294967295.";

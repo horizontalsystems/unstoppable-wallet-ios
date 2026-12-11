@@ -33,7 +33,7 @@ extension XrpPlugin: TransactionPresentationCapability {
             signedByAccount: ownSend,
             notProcessed: false,
             // the tag is the counterparty's crediting id, shown next to the memo as on Android
-            extraFields: record.destinationTag.map { [TransactionSummary.Field(title: "send.xrp.destination_tag".localized, value: String($0))] } ?? []
+            extraFields: record.destinationTag.map { [TransactionSummary.Field(title: .xrpDestinationTag, value: String($0))] } ?? []
         )
     }
 }

@@ -330,6 +330,10 @@
 
 // Token Balance Page
 "balance.token.locked" = "잠김";
+"balance.token.locked.stellar.description.wallet_activation" = "지갑 활성화";
+"balance.token.locked.xrp.description" = "XRP 원장은 지갑 활성화를 위해 1 XRP를 잠그고 지갑이 소유한 각 신뢰선 또는 기타 객체에 대해 0.2 XRP를 예비금으로 잠급니다. 객체를 제거하면 예비금이 해제됩니다.";
+"balance.token.locked.xrp.other_objects" = "기타 객체 (%@)";
+"balance.token.xrp.account_not_activated" = "이 계정은 아직 활성화되지 않았습니다. 첫 입금은 최소 1 XRP 이상이어야 하며, 더 작은 금액은 네트워크에서 거부됩니다.";
 "balance.token.locked.info.title" = "시간 자물쇠";
 "balance.token.locked.info.description" = "발송자는 이러한 자금들을 표시된 날짜에 만료가 되는 잠금 지출과 함께 보냈습니다.\n\n걱정 하지마십시오, 수신된 비트코인은 이미 귀하의 것입니다 하지만 잠금 기간이 만료될때 까지 비트코인 네트워크에서 사용하실 수 없습니다.";
 "balance.token.not_relayed" = "방송";
@@ -372,6 +376,8 @@
 
 "deposit.address_format" = "형식";
 "deposit.address_network" = "회로망";
+"deposit.trustline" = "신뢰 라인";
+"deposit.trustline.not_activated" = "미활성화됨";
 "deposit.activate" = "활성화";
 
 "deposit.amount" = "양";
@@ -385,6 +391,8 @@
 "deposit.not_active.title" = "TRON이 활성화되지 않음";
 "deposit.not_active.tron_description" = "TRON을 활성화하려면 최소 1 TRX가 필요합니다.\n\n지갑이 활성화되기 전까지 토큰을 수신할 수는 있지만, 잔액이 표시되지 않을 수 있습니다.";
 "deposit.not_active.view_address" = "내 주소 보기";
+"deposit.stellar.inactive_asset.title" = "토큰 활성화";
+"deposit.xrp.inactive_asset.description" = "%@을(를) 받으려면 토큰을 활성화해야 합니다. XRP 레져는 각 토큰에 대한 신뢰선이 필요하며, 이는 존재하는 동안 잔액의 0.2 XRP를 잠급니다. 신뢰선이 없으면 지갑이 %@을(를) 받을 수 없습니다. 트랜잭션이 거부되고 자금이 전달되지 않습니다.";
 
 "deposit.used_addresses.title" = "사용된 주소들";
 "deposit.used_addresses.description" = "%@ 주소는 개인 정보 보호와 보안을 위해 변경됩니다. 이 지갑에서 사용된 주소 목록은 아래와 같습니다.";
@@ -468,7 +476,6 @@
 "send.memo.private_warning" = "이 메모는 암호화된 형태로 블록체인에 게시됩니다.";
 "send.memo.local_warning" = "이 메모는 휴대폰에만 저장됩니다.";
 "send.memo.too_long" = "메모가 너무 깁니다";
-"send.xrp.destination_tag" = "수신인 태그";
 "send.xrp.destination_tag.title" = "대상 태그";
 "send.xrp.destination_tag.info" = "거래소 및 일부 서비스에서는 입금을 송금하기 위해 대상 태그가 필요합니다. 태그는 원장에 공개됩니다.";
 "send.xrp.destination_tag.invalid" = "대상 태그는 0부터 4294967295까지의 정수여야 합니다.";

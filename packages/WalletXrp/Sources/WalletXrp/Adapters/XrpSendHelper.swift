@@ -7,37 +7,34 @@ import XrpKit
 /// handler, the swap deposit leg and the Cross Pay deposit (StellarSendHelper form).
 enum XrpSendHelper {
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-        let title: String
-        let text: String
+        let kind: CautionKind
 
         if let xrpError = transactionError as? TransactionError {
             switch xrpError {
             case let .insufficientXrpBalance(balance):
                 let balanceString = AppValue(token: feeToken, value: balance).formattedShort()
 
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                kind = .insufficientFeeBalance(balanceString ?? "")
             case .insufficientTokenBalance:
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "swap.insufficient_balance".localized
+                kind = .insufficientBalance
             case .insufficientActivationBalance:
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = String(localized: "send.xrp.activation.insufficient_balance", bundle: .module)
+                kind = .insufficientBalanceDescribed(String(localized: "send.xrp.activation.insufficient_balance", bundle: .module))
             case let .belowMinimumFirstDeposit(minimum):
                 let minimumString = AppValue(token: feeToken, value: minimum).formattedFull()
 
-                title = "send.amount_error.minimum_amount.title".localized
-                text = "send.amount_error.minimum_amount.description".localized(minimumString ?? "")
+                kind = .minimumAmount(minimumString ?? "")
             case .destinationRequiresTag:
-                title = "send.xrp.destination_tag".localized
-                text = String(localized: "send.xrp.destination_tag.required", bundle: .module)
+                kind = .custom(
+                    title: XrpText.destinationTag,
+                    text: String(localized: "send.xrp.destination_tag.required", bundle: .module),
+                    type: .error
+                )
             }
         } else {
-            title = "ethereum_transaction.error.title".localized
-            text = transactionError.convertedError.smartDescription
+            kind = .error(transactionError.convertedError.smartDescription)
         }
 
-        return CautionNew(title: title, text: text, type: .error)
+        return CautionNew(kind)
     }
 
     /// The gates that need the ledger's answer about the recipient, asked at the confirmation and
@@ -95,7 +92,7 @@ enum XrpSendHelper {
 
         return [
             .fee(
-                title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                title: .networkFee,
                 amountData: .init(appValue: appValue, currencyValue: currencyValue),
                 identifier: identifier
             ),

@@ -330,6 +330,10 @@
 
 // Token Balance Page
 "balance.token.locked" = "Locked Balance";
+"balance.token.locked.stellar.description.wallet_activation" = "Wallet activation";
+"balance.token.locked.xrp.description" = "The XRP Ledger locks 1 XRP to activate the wallet and 0.2 XRP as a reserve for each trust line or other object owned by your wallet. The reserve is released when the object is removed.";
+"balance.token.locked.xrp.other_objects" = "Other objects (%@)";
+"balance.token.xrp.account_not_activated" = "This account is not activated yet. The first deposit must be at least 1 XRP; smaller payments are rejected by the network.";
 "balance.token.locked.info.title" = "TimeLock";
 "balance.token.locked.info.description" = "The sender sent these funds with a spending lock that will expire on the shown date. \n\nNo worries, the received Bitcoins are already yours, but until the lock period expires you cannot spend them on the Bitcoin network.";
 "balance.token.not_relayed" = "Broadcasting";
@@ -372,6 +376,8 @@
 
 "deposit.address_format" = "Format";
 "deposit.address_network" = "Network";
+"deposit.trustline" = "Trustline";
+"deposit.trustline.not_activated" = "Not activated";
 "deposit.activate" = "Activate";
 
 "deposit.amount" = "Amount";
@@ -385,6 +391,8 @@
 "deposit.not_active.title" = "TRON Not Activated";
 "deposit.not_active.tron_description" = "TRON requires at least 1 TRX for activation. Until the wallet is activated, tokens can be received, but balances may not be shown.";
 "deposit.not_active.view_address" = "View my address";
+"deposit.stellar.inactive_asset.title" = "Activate Token";
+"deposit.xrp.inactive_asset.description" = "To receive %@, you need to activate the token. The XRP Ledger requires a trust line for each token, which locks 0.2 XRP of your balance while it exists. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
 
 "deposit.used_addresses.title" = "Used Addresses";
 "deposit.used_addresses.description" = "%@ addresses change for privacy and security. Below a list of used addresses in this wallet.";
@@ -468,7 +476,6 @@
 "send.memo.private_warning" = "This note will be published on the blockchain in encrypted form.";
 "send.memo.local_warning" = "This memo will be saved only on your phone.";
 "send.memo.too_long" = "Memo is too long";
-"send.xrp.destination_tag" = "Destination Tag";
 "send.xrp.destination_tag.title" = "Destination tag";
 "send.xrp.destination_tag.info" = "Exchanges and some services require a destination tag to credit your deposit. The tag is public on the ledger.";
 "send.xrp.destination_tag.invalid" = "Destination tag must be a whole number from 0 to 4294967295.";
