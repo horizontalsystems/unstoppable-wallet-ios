@@ -441,7 +441,7 @@ class ZcashSyncService {
             lastSyncProgress = progress
         }
 
-        let mapped = Self.mapState(Snapshot(state: state), started: started, birthday: birthday, lastBlockHeight: lastBlockHeight, stallTerminal: stallState == .terminal)
+        let mapped = Self.mapState(Snapshot(state: state), started: started, lastBlockHeight: lastBlockHeight, stallTerminal: stallState == .terminal)
         let spendableChanged = mapped.effectiveSpendable != areFundsSpendable
         // assigned before the state publish so the send gate reads the new value with the new state
         areFundsSpendable = mapped.effectiveSpendable
@@ -645,16 +645,19 @@ extension ZcashSyncService {
         let isSpendableMasked: Bool
         let isRecovering: Bool
         let latestHeight: Int
+        // height below which every block has been scanned; 0 until the SDK reports one
+        let scannedHeight: Int
 
-        init(syncStatus: SyncStatus, isSpendableMasked: Bool, isRecovering: Bool, latestHeight: Int) {
+        init(syncStatus: SyncStatus, isSpendableMasked: Bool, isRecovering: Bool, latestHeight: Int, scannedHeight: Int = 0) {
             self.syncStatus = syncStatus
             self.isSpendableMasked = isSpendableMasked
             self.isRecovering = isRecovering
             self.latestHeight = latestHeight
+            self.scannedHeight = scannedHeight
         }
 
         init(state: SynchronizerState) {
-            self.init(syncStatus: state.syncStatus, isSpendableMasked: state.isSpendableMasked, isRecovering: state.isRecovering, latestHeight: state.latestBlockHeight)
+            self.init(syncStatus: state.syncStatus, isSpendableMasked: state.isSpendableMasked, isRecovering: state.isRecovering, latestHeight: state.latestBlockHeight, scannedHeight: state.fullyScannedHeight)
         }
     }
 
@@ -664,7 +667,7 @@ extension ZcashSyncService {
     }
 
     // Pure mapping of one SDK snapshot; the caller applies side effects (heights, started flag).
-    static func mapState(_ snapshot: Snapshot, started: Bool, birthday: Int, lastBlockHeight: Int, stallTerminal: Bool) -> Mapped {
+    static func mapState(_ snapshot: Snapshot, started: Bool, lastBlockHeight: Int, stallTerminal: Bool) -> Mapped {
         var state: ZCashAdapterState
         var spendable = false
 
@@ -678,15 +681,16 @@ extension ZcashSyncService {
             spendable = true
         case let .syncing(progress, areFundsSpendable):
             spendable = areFundsSpendable
-            // Progress 0 (nothing scanned yet — the real scan range is unknown, and for a
-            // new wallet the SDK starts near the tip, not at the nominal birthday) and
-            // progress 1 (pre-scan housekeeping) carry no usable numbers: show an
-            // indeterminate spinner instead of a count extrapolated from the birthday.
+            // Progress 0 (nothing scanned yet) and progress 1 (pre-scan housekeeping) carry no
+            // usable numbers: show an indeterminate spinner. Progress measures the current
+            // catch-up only (it restarts from 0 on a new engine handle and may drop), so the
+            // remaining count comes from the heights, not from extrapolating the progress.
             if progress == 0 || progress == 1 {
                 state = .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
             } else {
                 let newProgress = min(99, Int(progress * 100))
-                let newRemaining = max(1, Int(Float(lastBlockHeight - birthday) * (1 - progress)))
+                let scanned = snapshot.scannedHeight
+                let newRemaining = scanned > 0 && lastBlockHeight > scanned ? lastBlockHeight - scanned : nil
                 state = .syncing(progress: newProgress, remaining: newRemaining, lastBlockDate: nil)
             }
         case let .error(error):

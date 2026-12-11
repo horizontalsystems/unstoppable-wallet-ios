@@ -51,6 +51,7 @@ class ZcashTransactionPool {
         // One batched read for all transactions instead of two per transaction: the SDK's getMemos
         // and getRecipients are both just a read of the same outputs (MOB-1953)
         let outputsByRawID = await synchronizer.getTransactionOutputs(for: transactions)
+        let scannedHeight = synchronizer.latestState.fullyScannedHeight
 
         var wrapped = [ZcashTransactionWrapper]()
         for tx in transactions {
@@ -61,7 +62,7 @@ class ZcashTransactionPool {
                 .first
             let recipients = outputs.map(\.recipient)
 
-            if let tx = ZcashTransactionWrapper(accountId: accountId, tx: tx, memo: firstMemo, recipients: recipients, lastBlockHeight: lastBlockHeight) {
+            if let tx = ZcashTransactionWrapper(accountId: accountId, tx: tx, memo: firstMemo, recipients: recipients, lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight) {
                 wrapped.append(tx)
             }
         }

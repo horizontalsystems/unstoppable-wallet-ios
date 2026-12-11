@@ -1,5 +1,5 @@
 {
-  "originHash" : "bf604704d3d43ec90788a524fed97c24d781d3316b76cdda433966a3ebdfb8b5",
+  "originHash" : "47ee88f87d883d5828c161e9032bf8d8b54e6f0a4f632ec6fe95017c6e787bb9",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -717,8 +717,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/zodl-swift-wallet-sdk",
       "state" : {
-        "revision" : "0dc7e58aada76f0d43a19f39df585c81499303b1",
-        "version" : "7.0.0-hs.2"
+        "revision" : "31de3776d623f6b6ec0ff8d836928e2cf7906082",
+        "version" : "8.2.0-hs.1"
       }
     }
   ],

@@ -384,6 +384,9 @@
 "error.zcash.migration_failed" = "Die Migration konnte nicht abgeschlossen werden. Es sind keine Mittel verloren gegangen — Sie können es später erneut versuchen.";
 "error.zcash.sync_stalled" = "Die Synchronisierung ist ins Stocken geraten. Zum Wiederholen nach unten ziehen.";
 "error.zcash.sync_required" = "Warten Sie, bis die Wallet die Synchronisierung abgeschlossen hat, und versuchen Sie es erneut.";
+"error.zcash.transaction_too_large" = "Diese Transaktion ist zu groß für einen Block. Senden Sie einen kleineren Betrag und versuchen Sie es erneut.";
+"error.zcash.transparent_memo" = "An eine transparente Adresse kann kein Memo gesendet werden. Entfernen Sie das Memo und versuchen Sie es erneut.";
+"error.zcash.unsupported_address" = "Das Senden an diesen Adresstyp wird nicht unterstützt.";
 "zcash.migration.warning.title" = "Öffentlich sichtbarer Betrag";
 "zcash.migration.warning" = "Das Verschieben von Mitteln zwischen Pools erfordert, dass der migrierte Betrag auf der Blockchain öffentlich sichtbar ist. Der Absender, der Empfänger und Ihre Adressen bleiben privat.";
 "zcash.shielding" = "Shielding ZEC";
