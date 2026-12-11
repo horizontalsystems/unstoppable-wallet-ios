@@ -119,478 +119,6 @@
         }
       }
     },
-    "balance.token.locked.stellar.description.wallet_activation" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wallet-Aktivierung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wallet activation"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activación de la billetera"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activation du portefeuille"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지갑 활성화"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ativação da carteira"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Активация кошелька:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cüzdan aktivasyonu"
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "錢包啟用"
-          }
-        }
-      }
-    },
-    "balance.token.locked.xrp.description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das XRP Ledger sperrt 1 XRP zur Aktivierung des Wallets und 0,2 XRP als Reserve für jede Vertrauenslinie oder jedes andere Objekt, das sich in Ihrem Wallet befindet. Die Reserve wird freigegeben, wenn das Objekt entfernt wird."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The XRP Ledger locks 1 XRP to activate the wallet and 0.2 XRP as a reserve for each trust line or other object owned by your wallet. The reserve is released when the object is removed."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "XRP Ledger bloquea 1 XRP para activar la billetera y 0,2 XRP como reserva para cada línea de confianza u otro objeto que sea propiedad de tu billetera. La reserva se libera cuando se elimina el objeto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "XRP Ledger bloque 1 XRP pour activer le portefeuille et 0,2 XRP en tant que réserve pour chaque ligne de confiance ou autre objet appartenant à votre portefeuille. La réserve est libérée lorsque l'objet est supprimé."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "XRP 원장은 지갑 활성화를 위해 1 XRP를 잠그고 지갑이 소유한 각 신뢰선 또는 기타 객체에 대해 0.2 XRP를 예비금으로 잠급니다. 객체를 제거하면 예비금이 해제됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O XRP Ledger bloqueia 1 XRP para ativar a carteira e 0,2 XRP como reserva para cada linha de confiança ou outro objeto de propriedade de sua carteira. A reserva é liberada quando o objeto é removido."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "XRP Ledger блокирует 1 XRP для активации кошелька и 0,2 XRP в качестве резерва для каждой доверительной линии или другого объекта, принадлежащего вашему кошельку. Резерв освобождается при удалении объекта."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "XRP Ledger, cüzdanı etkinleştirmek için 1 XRP'yi ve cüzdanınıza ait her güven satırı veya diğer nesne için 0,2 XRP'yi rezerv olarak kilitler. Nesne kaldırıldığında rezerv serbest bırakılır."
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "XRP账本锁定1 XRP以激活钱包，并为您的钱包拥有的每条信任线或其他对象锁定0.2 XRP作为储备。删除对象时，储备将被释放。"
-          }
-        }
-      }
-    },
-    "balance.token.locked.xrp.other_objects %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Andere Objekte (%@)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other objects (%@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otros objetos (%@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autres objets (%@)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기타 객체 (%@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Outros objetos (%@)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другие объекты (%@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diğer nesneler (%@)"
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其他对象 (%@)"
-          }
-        }
-      }
-    },
-    "balance.token.xrp.account_not_activated" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Konto ist noch nicht aktiviert. Die erste Einzahlung muss mindestens 1 XRP betragen; kleinere Zahlungen werden vom Netzwerk abgelehnt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This account is not activated yet. The first deposit must be at least 1 XRP; smaller payments are rejected by the network."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta cuenta aún no está activada. El primer depósito debe ser de al menos 1 XRP; la red rechaza pagos más pequeños."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce compte n'est pas encore activé. Le premier dépôt doit être d'au moins 1 XRP; les paiements plus petits sont rejetés par le réseau."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 계정은 아직 활성화되지 않았습니다. 첫 입금은 최소 1 XRP 이상이어야 하며, 더 작은 금액은 네트워크에서 거부됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta conta ainda não foi ativada. O primeiro depósito deve ser de pelo menos 1 XRP; pagamentos menores são rejeitados pela rede."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот счёт ещё не активирован. Первый депозит должен быть не менее 1 XRP; сеть отклоняет меньшие платежи."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hesap henüz etkinleştirilmedi. İlk para yatırma en az 1 XRP olmalıdır; ağ daha küçük ödemeleri reddeder."
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此账户尚未激活。首次存款必须至少为1 XRP；网络会拒绝更小的付款。"
-          }
-        }
-      }
-    },
-    "deposit.stellar.inactive_asset.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Token aktivieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activate Token"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar token"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activer le jeton"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "토큰 활성화"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ativar Token"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Активировать токен"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Token’i Aktive Et"
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "啟用代幣"
-          }
-        }
-      }
-    },
-    "deposit.trustline" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "신뢰 라인"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trustline"
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "信任線"
-          }
-        }
-      }
-    },
-    "deposit.trustline.not_activated" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht aktiviert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not activated"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No activada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non activé"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "미활성화됨"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não ativado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не активировано"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktif değil"
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未啟用"
-          }
-        }
-      }
-    },
-    "deposit.xrp.inactive_asset.description %@ %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um %@ zu empfangen, müssen Sie das Token aktivieren. Das XRP Ledger erfordert eine Vertrauenslinie für jedes Token, die 0,2 XRP Ihres Guthabens sperrt, solange sie existiert. Ohne diese kann Ihr Wallet %@ nicht empfangen – die Transaktion wird abgelehnt und die Gelder werden nicht übermittelt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To receive %@, you need to activate the token. The XRP Ledger requires a trust line for each token, which locks 0.2 XRP of your balance while it exists. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para recibir %@, necesita activar el token. XRP Ledger requiere una línea de confianza para cada token, que bloquea 0,2 XRP de su saldo mientras exista. Sin ella, su billetera no puede recibir %@ – la transacción será rechazada y los fondos no se entregarán."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour recevoir %@, vous devez activer le token. Le ledger XRP nécessite une ligne de confiance pour chaque token, qui bloque 0,2 XRP de votre solde tant qu'elle existe. Sans elle, votre portefeuille ne peut pas recevoir %@ – la transaction sera rejetée et les fonds ne seront pas livrés."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@을(를) 받으려면 토큰을 활성화해야 합니다. XRP 레져는 각 토큰에 대한 신뢰선이 필요하며, 이는 존재하는 동안 잔액의 0.2 XRP를 잠급니다. 신뢰선이 없으면 지갑이 %@을(를) 받을 수 없습니다. 트랜잭션이 거부되고 자금이 전달되지 않습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para receber %@, você precisa ativar o token. O XRP Ledger requer uma linha de confiança para cada token, que bloqueia 0,2 XRP do seu saldo enquanto existir. Sem ela, sua carteira não pode receber %@ – a transação será rejeitada e os fundos não serão entregues."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чтобы получить %@, необходимо активировать токен. XRP Ledger требует доверительную линию для каждого токена, которая блокирует 0,2 XRP вашего баланса, пока она существует. Без неё ваш кошелёк не сможет получить %@ – транзакция будет отклонена и средства не будут доставлены."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ almak için tokeni etkinleştirmeniz gerekir. XRP Ledger her token için bir güven çizgisi gerektirir ve bu da bakiyenizin 0,2 XRP'sini varlığı süresince kilitler. Bunu olmadan, cüzdanınız %@ alamaz – işlem reddedilir ve fonlar iletilmez."
-          }
-        },
-        "zh" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要接收 %@，您需要激活代币。XRP Ledger 要求每个代币都有一条信任线，它会在存在期间锁定您余额中的 0.2 个 XRP。没有信任线，您的钱包无法接收 %@ – 交易将被拒绝，资金将不会被交付。"
-          }
-        }
-      }
-    },
     "send.stellar.no_trustline.description" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -882,6 +410,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "网络无效：此地址属于其他 XRP 网络。"
+          }
+        }
+      }
+    },
+    "send.xrp.destination_tag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel-Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destination Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta de Destino"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balise de Destination"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신인 태그"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag de Destino"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тег назначения"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef Etiketi"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标标签"
           }
         }
       }

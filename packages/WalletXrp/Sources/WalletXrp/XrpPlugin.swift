@@ -71,10 +71,6 @@ public final class XrpPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.coinManager
     }
 
-    var balanceHiddenManager: BalanceHiddenManager {
-        bootstrapped.context.balanceHiddenManager
-    }
-
     public func bootstrap(context: PluginContext) throws {
         let nodeManager = XrpNodeManager(blockchainSettingsStorage: context.blockchainSettingsStorage)
         let kitManager = XrpKitManager(

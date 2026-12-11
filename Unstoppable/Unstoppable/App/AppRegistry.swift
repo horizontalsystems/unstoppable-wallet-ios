@@ -16,6 +16,8 @@ enum AppRegistry {
     /// The one THORChain plugin instance of the process, created lazily on first use: `plugins()` and `chainUIs()` both
     /// use it, so `ThorChainUI` acts on the plugin `Core` bootstraps.
     private static let thorChain = ThorChainPlugin()
+    /// The one XRP plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
+    private static let xrp = XrpPlugin()
 
     /// In the order of `BlockchainType.supported`; each extracted family replaces its built-in entry in place.
     static func plugins() -> [BlockchainPlugin] {
@@ -25,7 +27,7 @@ enum AppRegistry {
             thorChain,
             TonPlugin(),
             StellarPlugin(),
-            XrpPlugin(),
+            xrp,
             NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey")),
             SolanaPlugin(alchemyApiKeys: infoPlistList(key: "SolanaAlchemyApiKeys"), jupiterApiKey: infoPlistString(key: "JupiterApiKey")),
         ]
@@ -118,6 +120,7 @@ enum AppRegistry {
     static func chainUIs() -> [ChainUI] {
         [
             ThorChainUI(plugin: thorChain),
+            XrpUI(plugin: xrp),
         ]
     }
 

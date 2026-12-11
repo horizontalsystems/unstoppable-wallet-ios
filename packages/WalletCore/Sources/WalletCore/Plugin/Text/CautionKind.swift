@@ -10,6 +10,8 @@ public enum CautionKind: Equatable, Sendable {
     case insufficientFeeBalance(String)
     /// "Insufficient balance"
     case insufficientBalance
+    /// "Insufficient balance" with the plugin's own text, which says what the balance does not cover.
+    case insufficientBalanceDescribed(String)
     /// "Minimum amount": the value is the formatted minimum.
     case minimumAmount(String)
     /// An error with the generic "Error" title and the plugin's text.

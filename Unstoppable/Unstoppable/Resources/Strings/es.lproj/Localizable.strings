@@ -330,6 +330,10 @@
 
 // Token Balance Page
 "balance.token.locked" = "Bloqueado";
+"balance.token.locked.stellar.description.wallet_activation" = "Activación de la billetera";
+"balance.token.locked.xrp.description" = "XRP Ledger bloquea 1 XRP para activar la billetera y 0,2 XRP como reserva para cada línea de confianza u otro objeto que sea propiedad de tu billetera. La reserva se libera cuando se elimina el objeto.";
+"balance.token.locked.xrp.other_objects" = "Otros objetos (%@)";
+"balance.token.xrp.account_not_activated" = "Esta cuenta aún no está activada. El primer depósito debe ser de al menos 1 XRP; la red rechaza pagos más pequeños.";
 "balance.token.locked.info.title" = "Timelock";
 "balance.token.locked.info.description" = "El remitente envió estos fondos con un bloqueo del gasto que expirará en la fecha mostrada.\n\nNo te preocupes, los Bitcoins recibidos ya son tuyos, pero hasta que el período de bloqueo expire, no puedes gastarlos en la red Bitcoin.";
 "balance.token.not_relayed" = "Transmisión";
@@ -372,6 +376,8 @@
 
 "deposit.address_format" = "Formatear";
 "deposit.address_network" = "La red";
+"deposit.trustline" = "Trustline";
+"deposit.trustline.not_activated" = "No activada";
 "deposit.activate" = "Activar";
 
 "deposit.amount" = "Importe";
@@ -385,6 +391,8 @@
 "deposit.not_active.title" = "TRON no activado";
 "deposit.not_active.tron_description" = "TRON requiere al menos 1 TRX para la activación.\n\nHasta que el wallet esté activado, se pueden recibir tokens, pero es posible que los saldos no se muestren.";
 "deposit.not_active.view_address" = "Ver mi dirección";
+"deposit.stellar.inactive_asset.title" = "Activar token";
+"deposit.xrp.inactive_asset.description" = "Para recibir %@, necesita activar el token. XRP Ledger requiere una línea de confianza para cada token, que bloquea 0,2 XRP de su saldo mientras exista. Sin ella, su billetera no puede recibir %@ – la transacción será rechazada y los fondos no se entregarán.";
 
 "deposit.used_addresses.title" = "Direcciones Utilizadas";
 "deposit.used_addresses.description" = "%@ direcciones cambian por privacidad y seguridad. A continuación, una lista de las direcciones utilizadas en esta billetera.";
@@ -468,7 +476,6 @@
 "send.memo.private_warning" = "Esta nota se publicará en la blockchain de forma encriptada.";
 "send.memo.local_warning" = "Este memo se guardará solo en tu teléfono.";
 "send.memo.too_long" = "El memo es demasiado largo";
-"send.xrp.destination_tag" = "Etiqueta de Destino";
 "send.xrp.destination_tag.title" = "Etiqueta de destino";
 "send.xrp.destination_tag.info" = "Los intercambios y algunos servicios requieren una etiqueta de destino para acreditar su depósito. La etiqueta es pública en el libro mayor.";
 "send.xrp.destination_tag.invalid" = "La etiqueta de destino debe ser un número entero de 0 a 4294967295.";

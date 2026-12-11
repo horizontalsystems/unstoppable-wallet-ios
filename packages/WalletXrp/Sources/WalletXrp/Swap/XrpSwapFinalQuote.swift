@@ -60,7 +60,7 @@ class XrpSwapFinalQuote: SwapFinalQuote {
         var fields = super.fields(tokenIn: tokenIn, tokenOut: tokenOut, baseToken: baseToken, currency: currency, tokenInRate: tokenInRate, tokenOutRate: tokenOutRate, baseTokenRate: baseTokenRate)
 
         if let destinationTag {
-            fields.append(.simpleValue(title: "send.xrp.destination_tag".localized, value: String(destinationTag)))
+            fields.append(.simpleValue(title: .xrpDestinationTag, value: String(destinationTag)))
         }
 
         return fields

@@ -45,6 +45,8 @@ extension CautionKind {
             )
         case .insufficientBalance:
             return CautionNew(title: "fee_settings.errors.insufficient_balance".localized, text: "swap.insufficient_balance".localized, type: .error)
+        case let .insufficientBalanceDescribed(text):
+            return CautionNew(title: "fee_settings.errors.insufficient_balance".localized, text: text, type: .error)
         case let .minimumAmount(value):
             return CautionNew(
                 title: "send.amount_error.minimum_amount.title".localized,

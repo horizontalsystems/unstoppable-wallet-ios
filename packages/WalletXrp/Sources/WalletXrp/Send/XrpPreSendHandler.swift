@@ -152,8 +152,8 @@ class XrpPreSendHandler: PreSendHandler {
         return max(0, available - adapter.fee)
     }
 
-    private func invalid(_ text: String, title: String? = nil) -> SendDataResult {
-        .invalid(cautions: [CautionNew(title: title, text: text, type: .error)])
+    private func invalid(_ issue: AddressValidationIssue) -> SendDataResult {
+        .invalid(cautions: [CautionNew(issue)])
     }
 }
 
@@ -205,13 +205,17 @@ extension XrpPreSendHandler: IPreSendHandler {
 
     func sendData(amount: Decimal, address _: String, memo _: String?, destinationTagInput: String) -> SendDataResult {
         guard let destination else {
-            return invalid((addressError ?? XrpKit.AddressError.invalidFormat).smartDescription)
+            guard let addressError else {
+                return invalid(.invalidAddress)
+            }
+
+            return invalid(.custom(title: nil, text: addressError.smartDescription))
         }
 
         // as Tron: the ledger refuses a payment to the sending account (temREDUNDANT), so refuse it
         // here; compared on the classic address so an own X-address is caught too
         guard destination.classic != adapter.address else {
-            return invalid("send.address_error.own_address".localized(token.coin.code), title: "send.address.invalid_address".localized)
+            return invalid(.ownAddress(coinCode: token.coin.code))
         }
 
         let tag: UInt32?
@@ -224,17 +228,18 @@ extension XrpPreSendHandler: IPreSendHandler {
             } else if let parsed = DestinationTag.parse(input) {
                 tag = parsed
             } else {
-                return invalid("send.xrp.destination_tag.invalid".localized, title: "send.xrp.destination_tag".localized)
+                // the form already shows the invalid-tag text under the tag input
+                return .invalid(cautions: [])
             }
         }
 
         // a definite "no" is a property of the address, so it belongs here; an unknown answer is not
         if requiresTag == true, tag == nil {
-            return invalid(String(localized: "send.xrp.destination_tag.required", bundle: .module), title: "send.xrp.destination_tag".localized)
+            return invalid(.custom(title: XrpText.destinationTag, text: String(localized: "send.xrp.destination_tag.required", bundle: .module)))
         }
 
         if !token.type.isNative, canReceive == false {
-            return invalid(String(localized: "send.stellar.no_trustline.description", bundle: .module), title: String(localized: "send.stellar.no_trustline.title", bundle: .module))
+            return invalid(.custom(title: String(localized: "send.stellar.no_trustline.title", bundle: .module), text: String(localized: "send.stellar.no_trustline.description", bundle: .module)))
         }
 
         // the entered address, not the classic one: an X-address stays as typed, with its tag beside it

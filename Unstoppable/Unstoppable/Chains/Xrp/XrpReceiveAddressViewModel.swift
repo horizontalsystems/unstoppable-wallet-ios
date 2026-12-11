@@ -2,6 +2,7 @@ import Combine
 import Foundation
 import SwiftUI
 import WalletCore
+import WalletXrp
 
 class XrpReceiveAddressViewModel: BaseReceiveAddressViewModel {
     private var cancellables = Set<AnyCancellable>()

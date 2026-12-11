@@ -13,20 +13,14 @@ class XrpNodeNetworkHandler: NodeNetworkHandlerProvider {
         }
 
         return NodeNetworkHandlers(
-            nodeProvider: XrpNodeNetworkHandler(blockchain: blockchain),
+            nodeProvider: XrpNodeNetworkHandler(),
             autoSelectEngine: nil,
             updateSignalProvider: nil,
             customNodeHandler: nil
         )
     }
 
-    private let blockchain: Blockchain
     private let nodeManager = XrpPlugin.shared.nodeManager
-
-    init(blockchain: Blockchain) {
-        self.blockchain = blockchain
-        super.init()
-    }
 
     private var network: XrpKit.Network {
         XrpKitManager.network
@@ -64,9 +58,6 @@ extension XrpNodeNetworkHandler: INodeProvider {
 
     func setCurrent(id: String) {
         guard let node = node(id: id) else { return }
-
-        stat(page: .blockchainSettingsXrp, event: .switchXrpNode(chainUid: blockchain.uid, name: node.name))
-
         nodeManager.setCurrent(node: node, network: network)
     }
 

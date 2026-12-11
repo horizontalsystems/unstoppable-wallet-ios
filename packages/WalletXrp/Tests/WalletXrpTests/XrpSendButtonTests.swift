@@ -4,12 +4,12 @@ import Testing
 @testable import WalletCore
 @testable import WalletXrp
 
-/// Android send v2 parity on the confirmation: a refusal that needs new input shows a disabled
-/// Send (a custom button title); every other error leaves the title empty, so Refresh stays.
+/// Android send v2 parity on the confirmation: a refusal that needs new input titles the button
+/// Send, which stays disabled; every other error leaves the title nil, so Refresh stays.
 struct XrpSendButtonTests {
     @Test func xrpInputRefusalsDisableSend() {
-        #expect(xrpTitle(XrpSendHelper.TransactionError.belowMinimumFirstDeposit(minimum: 1)) == "button.send".localized)
-        #expect(xrpTitle(XrpSendHelper.TransactionError.destinationRequiresTag) == "button.send".localized)
+        #expect(xrpTitle(XrpSendHelper.TransactionError.belowMinimumFirstDeposit(minimum: 1)) == .send)
+        #expect(xrpTitle(XrpSendHelper.TransactionError.destinationRequiresTag) == .send)
     }
 
     @Test func xrpRefreshableErrorsKeepRefresh() {
@@ -22,7 +22,7 @@ struct XrpSendButtonTests {
 }
 
 extension XrpSendButtonTests {
-    private func xrpTitle(_ error: Error?) -> String? {
+    private func xrpTitle(_ error: Error?) -> ActionTitle? {
         XrpSendHandler.SendData(
             token: Self.xrpToken,
             data: .payment(amount: 1, address: "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"),
@@ -30,7 +30,7 @@ extension XrpSendButtonTests {
             fee: 0.00001,
             ownerReserve: 0.2,
             transactionError: error
-        ).customSendButtonTitle
+        ).sendButtonTitle
     }
 
     private static let xrpToken = Token(
