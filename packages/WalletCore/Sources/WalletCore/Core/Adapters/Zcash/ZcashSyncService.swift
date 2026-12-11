@@ -682,15 +682,18 @@ extension ZcashSyncService {
         case let .syncing(progress, areFundsSpendable):
             spendable = areFundsSpendable
             // Progress 0 (nothing scanned yet) and progress 1 (pre-scan housekeeping) carry no
-            // usable numbers: show an indeterminate spinner. Progress measures the current
-            // catch-up only (it restarts from 0 on a new engine handle and may drop), so the
-            // remaining count comes from the heights, not from extrapolating the progress.
+            // usable numbers: show an indeterminate spinner. The remaining count scales the
+            // still-unscanned range by the progress, not the range from the birthday: progress
+            // covers the current catch-up only, and during a recent-first recovery the fully
+            // scanned height stays near the birthday until the old blocks are done.
             if progress == 0 || progress == 1 {
                 state = .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
             } else {
                 let newProgress = min(99, Int(progress * 100))
                 let scanned = snapshot.scannedHeight
-                let newRemaining = scanned > 0 && lastBlockHeight > scanned ? lastBlockHeight - scanned : nil
+                let newRemaining = scanned > 0 && lastBlockHeight > scanned
+                    ? max(1, Int(Float(lastBlockHeight - scanned) * (1 - progress)))
+                    : nil
                 state = .syncing(progress: newProgress, remaining: newRemaining, lastBlockDate: nil)
             }
         case let .error(error):
