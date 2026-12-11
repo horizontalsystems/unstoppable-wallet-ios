@@ -1,14 +1,14 @@
 import MarketKit
 import SwiftUI
-import ThorChainKit
 import WalletCore
+import WalletThorChain
 
 struct ThorChainNetworkView: View {
     @StateObject private var viewModel: ThorChainNetworkViewModel
     @Binding private var isPresented: Bool
 
-    init(blockchain: Blockchain, endpointManager: ThorChainEndpointManager, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: ThorChainNetworkViewModel(blockchain: blockchain, endpointManager: endpointManager))
+    init(blockchain: Blockchain, endpointSelection: ThorChainEndpointSelection, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: ThorChainNetworkViewModel(blockchain: blockchain, endpointSelection: endpointSelection))
         _isPresented = isPresented
     }
 
@@ -23,7 +23,7 @@ struct ThorChainNetworkView: View {
                                     middle: {
                                         MultiText(
                                             title: endpointFamily.id,
-                                            subtitle: "\(endpointFamily.cosmosRestURL.host ?? "")\n\(endpointFamily.cometBftURL.host ?? "")"
+                                            subtitle: "\(endpointFamily.cosmosRestHost)\n\(endpointFamily.cometBftHost)"
                                         )
                                     },
                                     right: {

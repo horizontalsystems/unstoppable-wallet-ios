@@ -1,74 +1,12 @@
 import Combine
 import Foundation
-import MarketKit
-import SwiftUI
 import WalletCore
 
+/// The host supplies the Blockchain settings rows and the endpoint screen through `endpointSelection(blockchainType:)`;
+/// the plugin only announces a new endpoint selection of either network.
 extension ThorChainPlugin: NetworkSettingsCapability {
-    /// The THORChain row, and the Maya row once Maya has a second endpoint family: a single family leaves nothing to
-    /// select. Both are listed after the built-in sync-source rows (`.afterSyncSources`).
-    public func networkSettingsItems() -> [NetworkSettingsItem] {
-        var items = [NetworkSettingsItem]()
-
-        if let endpointFamily = try? thorChainEndpointManager.endpointFamily() {
-            items.append(item(blockchainType: .thorChain, title: endpointFamily.id))
-        }
-
-        if hasEndpointChoice(endpointManager: mayaChainEndpointManager),
-           let endpointFamily = try? mayaChainEndpointManager.endpointFamily()
-        {
-            items.append(item(blockchainType: .mayaChain, title: endpointFamily.id))
-        }
-
-        return items
-    }
-
     public var networkSettingsUpdated: AnyPublisher<Void, Never> {
         endpointUpdatedPublisher
-    }
-
-    /// A THORChain or Maya wallet that does not sync offers the endpoint selection of its network only when the endpoint
-    /// manager of that network has more than one endpoint family. One family or none, or families that cannot be read,
-    /// leave nothing to select, and the result is nil.
-    public func changeSourceDestination(wallet: Wallet) -> ((Binding<Bool>) -> AnyView)? {
-        let blockchainType = wallet.token.blockchainType
-        guard blockchainType == .thorChain || blockchainType == .mayaChain else {
-            return nil
-        }
-
-        let endpointManager = endpointManager(blockchainType: blockchainType)
-        guard hasEndpointChoice(endpointManager: endpointManager) else {
-            return nil
-        }
-
-        let blockchain = wallet.token.blockchain
-
-        return { isPresented in
-            AnyView(ThorChainNetworkView(blockchain: blockchain, endpointManager: endpointManager, isPresented: isPresented))
-        }
-    }
-
-    /// More than one endpoint family; false when the families cannot be read.
-    private func hasEndpointChoice(endpointManager: ThorChainEndpointManager) -> Bool {
-        guard let endpointFamilies = try? endpointManager.endpointFamilies() else {
-            return false
-        }
-
-        return endpointFamilies.count > 1
-    }
-
-    private func item(blockchainType: BlockchainType, title: String) -> NetworkSettingsItem {
-        let endpointManager = endpointManager(blockchainType: blockchainType)
-
-        return NetworkSettingsItem(
-            blockchainType: blockchainType,
-            title: title,
-            openStatEvent: nil,
-            placement: .afterSyncSources,
-            destination: { blockchain, isPresented in
-                AnyView(ThorChainNetworkView(blockchain: blockchain, endpointManager: endpointManager, isPresented: isPresented))
-            }
-        )
     }
 }
 

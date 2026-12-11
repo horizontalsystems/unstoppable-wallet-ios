@@ -23,7 +23,7 @@ extension ThorChainPlugin: TransactionPresentationCapability {
         default:
             kind = .chainAction(
                 title: record.transaction.type.capitalized,
-                subtitle: memo ?? "transactions.unknown_transaction.description".localized()
+                subtitleValue: memo.map { .custom($0) } ?? .unparsedTransaction
             )
             fee = record.fee
         }

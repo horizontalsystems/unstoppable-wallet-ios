@@ -58,11 +58,11 @@ final class ThorChainSendData: ISendData {
 
         var detailsFields = [SendField]()
         if let memo = quote.memo {
-            detailsFields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+            detailsFields.append(.simpleValue(title: .memo, value: memo))
         }
         detailsFields.append(
             .fee(
-                title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                title: .networkFee,
                 amountData: AmountData(
                     appValue: feeValue,
                     currencyValue: rates[baseToken.coin.uid].map { CurrencyValue(currency: currency, value: $0 * fee) }
