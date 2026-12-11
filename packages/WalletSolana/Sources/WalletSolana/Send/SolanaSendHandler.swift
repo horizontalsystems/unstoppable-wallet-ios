@@ -137,33 +137,26 @@ extension SolanaSendHandler {
         }
 
         private func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-            let title: String
-            let text: String
+            let kind: CautionKind
 
             if let solanaError = transactionError as? SolanaSendHandler.TransactionError {
+                let appValue: AppValue
+
                 switch solanaError {
                 case let .insufficientSolBalance(balance):
-                    let appValue = AppValue(token: feeToken, value: balance)
-                    let balanceString = appValue.formattedShort()
-
-                    title = "fee_settings.errors.insufficient_balance".localized
-                    text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
-
+                    appValue = AppValue(token: feeToken, value: balance)
                 case let .insufficientTokenBalance(balance, token):
                     // The sent token, not feeToken: an SPL shortfall formatted with SOL decimals would
                     // show a wrong figure, not merely a wrong symbol.
-                    let appValue = AppValue(token: token, value: balance)
-                    let balanceString = appValue.formattedShort()
-
-                    title = "fee_settings.errors.insufficient_balance".localized
-                    text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                    appValue = AppValue(token: token, value: balance)
                 }
+
+                kind = .insufficientFeeBalance(appValue.formattedShort() ?? "")
             } else {
-                title = "ethereum_transaction.error.title".localized
-                text = transactionError.convertedError.smartDescription
+                kind = .error(transactionError.convertedError.smartDescription)
             }
 
-            return CautionNew(title: title, text: text, type: .error)
+            return CautionNew(kind)
         }
 
         func cautions(baseToken: Token, currency _: Currency, rates _: [String: Decimal]) -> [CautionNew] {
@@ -196,7 +189,7 @@ extension SolanaSendHandler {
             var fields = [SendField]()
 
             if let memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             return fields
@@ -208,7 +201,7 @@ extension SolanaSendHandler {
 
             return [
                 .fee(
-                    title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                    title: .networkFee,
                     amountData: .init(appValue: appValue, currencyValue: currencyValue),
                     identifier: TestTags.confirmNetworkFee
                 ),

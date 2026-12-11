@@ -48,13 +48,9 @@ class WCSolanaSendData: ISendData {
         if let transactionError {
             if case let WCSolanaSendHandler.TransactionError.insufficientBalance(balance) = transactionError {
                 let balanceString = AppValue(token: baseToken, value: balance).formattedShort() ?? ""
-                cautions.append(CautionNew(
-                    title: "fee_settings.errors.insufficient_balance".localized,
-                    text: "fee_settings.errors.insufficient_balance.info".localized(balanceString),
-                    type: .error
-                ))
+                cautions.append(CautionNew(.insufficientFeeBalance(balanceString)))
             } else {
-                cautions.append(CautionNew(title: "ethereum_transaction.error.title".localized, text: transactionError.convertedError.smartDescription, type: .error))
+                cautions.append(CautionNew(.error(transactionError.convertedError.smartDescription)))
             }
         }
 
@@ -85,7 +81,7 @@ class WCSolanaSendData: ISendData {
         }
         return [
             .value(
-                title: ComponentInformedTitle("send.confirmation.fee".localized, info: .fee),
+                title: .fee,
                 appValue: AppValue(token: baseToken, value: fee),
                 currencyValue: rates[baseToken.coin.uid].map { CurrencyValue(currency: currency, value: fee * $0) },
                 formatFull: true

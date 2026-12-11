@@ -163,8 +163,8 @@ struct WCSolanaTransactionSummary {
         var fields = [SendField]()
 
         if let method {
-            let value = method == .swap ? "swap.title".localized : String(localized: "wallet_connect.solana.method_transfer", bundle: .module)
-            fields.append(.simpleValue(title: "send.confirmation.method".localized, value: value))
+            let value: SendFieldValue = method == .swap ? .swap : .custom(String(localized: "wallet_connect.solana.method_transfer", bundle: .module))
+            fields.append(.simpleValue(title: .method, value: value))
         }
 
         for transfer in transfers {
@@ -185,9 +185,9 @@ struct WCSolanaTransactionSummary {
             }
             switch transfer.destination {
             case let .address(address):
-                fields.append(.recipient(title: "send.confirmation.to".localized, value: address, copyable: true, blockchainType: baseToken.blockchainType))
+                fields.append(.recipient(title: .to, value: address, copyable: true, blockchainType: baseToken.blockchainType))
             case .lookupTable:
-                fields.append(.simpleValue(title: "send.confirmation.to".localized, value: String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: .module)))
+                fields.append(.simpleValue(title: .to, value: String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: .module)))
             }
         }
 

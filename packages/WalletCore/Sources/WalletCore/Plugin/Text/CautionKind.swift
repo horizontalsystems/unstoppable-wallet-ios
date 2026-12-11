@@ -3,8 +3,10 @@ import Foundation
 /// A caution a plugin shows on a send or swap form: the host supplies its title, text and type.
 public enum CautionKind: Equatable, Sendable {
     /// "Insufficient balance": the balance does not cover the amount and the fee. The value is put as is into the text
-    /// ("The current %@ balance is below …"): most chains pass the formatted fee-token balance (`AppValue.formattedShort()`,
-    /// such as "0.01 TON", or "" when it does not format), Zcash passes the fee token's coin code ("ZEC").
+    /// ("The current %@ balance is below …"): it is the formatted balance the chain reports as insufficient
+    /// (`AppValue.formattedShort()`, such as "0.01 TON", or "" when it does not format). That is usually the fee token's
+    /// balance, but some chains pass the sent token's balance (Solana for an SPL shortfall); Zcash passes the fee token's
+    /// coin code ("ZEC").
     case insufficientFeeBalance(String)
     /// "Insufficient balance"
     case insufficientBalance

@@ -76,7 +76,7 @@ struct WCSolanaSendDataTests {
         #expect(cautions.map(\.title) == [String(localized: "wallet_connect.solana.hidden_recipient.title", bundle: walletSolanaBundle), String(localized: "wallet_connect.solana.unreadable_transaction.title", bundle: walletSolanaBundle), String(localized: "wallet_connect.solana.unknown_instructions.title", bundle: walletSolanaBundle)])
         #expect(cautions.map(\.type) == [.error, .warning, .warning])
         let values = data.sections(baseToken: Self.token, currency: currency, rates: [:])[0].fields.compactMap { $0.content as? SimpleValueField }
-        #expect(values.filter { $0.title.description == "send.confirmation.to".localized && $0.value.description == String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: walletSolanaBundle) }.count == 2)
+        #expect(values.filter { $0.title.description == SendFieldTitle.to.localized && $0.value.description == String(localized: "wallet_connect.solana.unknown_lookup_address", bundle: walletSolanaBundle) }.count == 2)
     }
 
     @Test func lookupAuthorityIsDisclosedAsUnknownSource() throws {
