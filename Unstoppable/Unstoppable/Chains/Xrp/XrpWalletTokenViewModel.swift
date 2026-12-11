@@ -38,7 +38,8 @@ class XrpWalletTokenViewModel: ObservableObject {
     }
 
     private func sync() {
-        accountActive = service.accountActive
-        reserveInfo = service.reserve
+        let reserve = service.reserve
+        reserveInfo = reserve
+        accountActive = reserve != nil
     }
 }
