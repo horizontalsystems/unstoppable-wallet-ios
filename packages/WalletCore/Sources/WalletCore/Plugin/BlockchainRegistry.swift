@@ -22,7 +22,8 @@ public final class BlockchainRegistry {
 
     /// The host's UI providers of the accepted plugins, in registration order.
     public let chainUIs: [ChainUI]
-    /// Asked in turn for a handler that does not name its blockchain.
+    /// Asked in turn for a handler that does not name its blockchain: the first provider of each plugin, in
+    /// registration order; a second provider of the same kind for a plugin is never asked.
     private let spendStepUIs: [SpendStepUI]
     private let preSendSettingsUIs: [PreSendSettingsUI]
 
@@ -80,8 +81,8 @@ public final class BlockchainRegistry {
         sendCapabilities = accepted.compactMap { $0 as? SendCapability }
 
         self.chainUIs = acceptedUIs
-        spendStepUIs = acceptedUIs.compactMap { $0 as? SpendStepUI }
-        preSendSettingsUIs = acceptedUIs.compactMap { $0 as? PreSendSettingsUI }
+        spendStepUIs = Self.firstOfEachPlugin(acceptedUIs.compactMap { $0 as? SpendStepUI }) { $0.pluginId }
+        preSendSettingsUIs = Self.firstOfEachPlugin(acceptedUIs.compactMap { $0 as? PreSendSettingsUI }) { $0.pluginId }
 
         receiveUIsByPluginId = Self.firstByPluginId(acceptedUIs.compactMap { $0 as? ReceiveUI }) { $0.pluginId }
         tokenPageUIsByPluginId = Self.firstByPluginId(acceptedUIs.compactMap { $0 as? TokenPageUI }) { $0.pluginId }
@@ -204,7 +205,8 @@ public final class BlockchainRegistry {
     }
 
     /// The provider asked for a spend step's screen: for a handler that names its blockchain, the provider of the plugin
-    /// that owns it, which may have no screen for it; otherwise the first provider that has one. Called on the main thread.
+    /// that owns it, which may have no screen for it; otherwise the first, in registration order, of the plugins' first
+    /// providers that has one. Called on the main thread.
     private func spendStepUI(handler: ISpendStepHandler) -> SpendStepUI? {
         if let type = handler.blockchainType {
             return pluginId(for: type).flatMap { spendStepUIsByPluginId[$0] }
@@ -230,8 +232,8 @@ public final class BlockchainRegistry {
     }
 
     /// The provider asked for a pre-send handler's settings screen: for a handler that names its blockchain, the
-    /// provider of the plugin that owns it, which may have no screen for it; otherwise the first provider that has one.
-    /// Called on the main thread.
+    /// provider of the plugin that owns it, which may have no screen for it; otherwise the first, in registration order,
+    /// of the plugins' first providers that has one. Called on the main thread.
     private func preSendSettingsUI(handler: IPreSendHandler) -> PreSendSettingsUI? {
         if let type = handler.blockchainType {
             return pluginId(for: type).flatMap { preSendSettingsUIsByPluginId[$0] }
@@ -363,6 +365,12 @@ extension BlockchainRegistry {
         }
 
         return result
+    }
+
+    /// `providers` in order, keeping only the first of each plugin.
+    static func firstOfEachPlugin<T>(_ providers: [T], pluginId: (T) -> String) -> [T] {
+        var seenIds = Set<String>()
+        return providers.filter { seenIds.insert(pluginId($0)).inserted }
     }
 
     /// Keeps, in order, the providers whose `pluginId` is one of `pluginIds`; the others are the orphans' ids.
