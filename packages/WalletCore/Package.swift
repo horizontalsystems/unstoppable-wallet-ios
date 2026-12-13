@@ -53,9 +53,8 @@ let package = Package(
         .package(url: "https://github.com/horizontalsystems/UIExtensions.Swift", exact: "1.0.2"),
         .package(url: "https://github.com/horizontalsystems/UniswapKit.Swift", exact: "3.3.0"),
         .package(url: "https://github.com/horizontalsystems/XrpKit.Swift", exact: "1.0.1"),
-        // Upstream zodl 8.2.0 + HS static birthday estimation and lightwalletd ping APIs;
-        // binary FFI from the upstream 8.2.0 release
-        .package(url: "https://github.com/horizontalsystems/zodl-swift-wallet-sdk", exact: "8.2.0-hs.1"),
+        // HS release includes the NU8 bridge and its matching Rust binary.
+        .package(url: "https://github.com/horizontalsystems/zodl-swift-wallet-sdk", exact: "8.2.0-hs.2"),
     ],
     targets: [
         .target(

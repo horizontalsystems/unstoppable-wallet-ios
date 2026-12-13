@@ -47,6 +47,7 @@ class ZcashSendService {
             throw AppError.ZcashError.noAccountId
         }
 
+        try checkSaplingDeposit(to: [address])
         let amountInZatoshi = Zatoshi.from(decimal: amount)
 
         do {
@@ -69,6 +70,7 @@ class ZcashSendService {
             throw AppError.ZcashError.noAccountId
         }
 
+        try checkSaplingDeposit(to: outputs.map(\.address))
         let paymentURI = createPaymentURI(outputs: outputs)
 
         do {
@@ -78,6 +80,15 @@ class ZcashSendService {
             )
         } catch {
             throw ZcashSendHelper.converted(error)
+        }
+    }
+
+    // Every payment the wallet proposes, swaps included, passes here: the address checks in the UI
+    // are for the user, this one is for the network (ZIP 219 from NU8).
+    private func checkSaplingDeposit(to recipients: [Recipient]) throws {
+        let latestHeight = syncService?.lastBlockHeight ?? 0
+        for recipient in recipients {
+            try ZcashAdapter.checkSaplingDeposit(to: recipient, latestHeight: latestHeight, networkType: ZcashAdapter.networkType)
         }
     }
 
@@ -161,6 +172,7 @@ class ZcashSendService {
         return Single.create { [weak self] observer in
             Task { [weak self] in
                 do {
+                    try self?.checkSaplingDeposit(to: [address])
                     guard let proposal = try await self?.synchronizer.proposeTransfer(
                         accountUUID: accountId,
                         recipient: address,

@@ -717,8 +717,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/zodl-swift-wallet-sdk",
       "state" : {
-        "revision" : "31de3776d623f6b6ec0ff8d836928e2cf7906082",
-        "version" : "8.2.0-hs.1"
+        "revision" : "1a09d639bae6426b10429f9a1534c97fa577beac",
+        "version" : "8.2.0-hs.2"
       }
     }
   ],

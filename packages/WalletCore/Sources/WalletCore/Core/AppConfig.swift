@@ -5,6 +5,10 @@ import UIKit
 enum AppConfig {
     static let label = "io.horizontalsystems.unstoppable"
 
+    // NU8 bridge: take the NU8 activation height from default lightwalletd nodes while the
+    // Rust core has none compiled in. A compiled-in height always wins.
+    static let zcashNu8ServerDiscovery = true
+
     static let companyName = "Horizontal Systems"
     static let reportEmail = "support.unstoppable@protonmail.com"
     static let companyWebPageLink = "https://horizontalsystems.io"

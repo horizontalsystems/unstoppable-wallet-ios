@@ -108,6 +108,9 @@ public extension AppManager {
             Task { [zcashNodeAutoSelector] in
                 await zcashNodeAutoSelector.autoSelectFastestNodeOnStartup()
             }
+            Task {
+                await Core.shared.zcashNodeManager.refreshNu8ActivationHeight()
+            }
         }
 
         evmLabelManager.sync()

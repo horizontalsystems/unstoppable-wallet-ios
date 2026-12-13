@@ -387,6 +387,7 @@
 "error.zcash.transaction_too_large" = "Cette transaction est trop volumineuse pour tenir dans un bloc. Envoyez un montant plus petit et réessayez.";
 "error.zcash.transparent_memo" = "Impossible d'envoyer un mémo à une adresse transparente. Supprimez le mémo et réessayez.";
 "error.zcash.unsupported_address" = "L'envoi vers ce type d'adresse n'est pas pris en charge.";
+"error.zcash.sapling_deposits_closed" = "Les adresses Sapling n'acceptent plus de nouveaux fonds. Demandez au destinataire une adresse unifiée (Unified Address).";
 "zcash.migration.warning.title" = "Montant publiquement visible";
 "zcash.migration.warning" = "Le transfert de fonds entre les pools nécessite que le montant migré soit publiquement visible sur la blockchain. L'expéditeur, le destinataire et vos adresses restent privés.";
 "zcash.shielding" = "Shielding ZEC";

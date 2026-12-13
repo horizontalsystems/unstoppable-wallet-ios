@@ -246,9 +246,9 @@ class ZcashSyncService {
                     }
 
                     self?.logger?.log(level: .debug, message: "Successful prepared!")
+                    // no Sapling receiver required: ZIP 219 moves new addresses off Sapling
                     guard let uAddress = try? await synchronizer.getUnifiedAddress(accountUUID: account.id),
-                          let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id),
-                          let saplingAddress = try? uAddress.saplingReceiver()
+                          let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id)
                     else {
                         throw AppError.ZcashError.noReceiveAddress
                     }
@@ -262,9 +262,9 @@ class ZcashSyncService {
                         self?.depositAddressSubject.send(.completed(DepositAddress(uAddress.stringEncoded)))
                     }
 
-                    self?.logger?.log(level: .debug, message: "Successful get address for 0 account! \(saplingAddress.stringEncoded)")
+                    self?.logger?.log(level: .debug, message: "Successful get address for 0 account! \(uAddress.stringEncoded)")
 
-                    let transactionPool = ZcashTransactionPool(accountId: account.id, receiveAddress: saplingAddress, synchronizer: synchronizer)
+                    let transactionPool = ZcashTransactionPool(accountId: account.id, synchronizer: synchronizer)
                     await self?.historyService.initialize(transactionPool: transactionPool)
 
                     let height = try await synchronizer.latestHeight()

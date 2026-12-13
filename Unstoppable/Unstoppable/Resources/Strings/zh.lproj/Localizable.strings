@@ -387,6 +387,7 @@
 "error.zcash.transaction_too_large" = "此交易过大，无法放入一个区块。请发送较小的金额后重试。";
 "error.zcash.transparent_memo" = "无法向透明地址发送备注。请删除备注后重试。";
 "error.zcash.unsupported_address" = "不支持向此类型的地址发送。";
+"error.zcash.sapling_deposits_closed" = "Sapling 地址不再接收新资金。请向收款方索取统一地址（Unified Address）。";
 "zcash.migration.warning.title" = "公开可见金额";
 "zcash.migration.warning" = "在池之间转移资金需要迁移金额在区块链上公开可见。发送方、接收方和您的地址仍然保持私密。";
 "zcash.shielding" = "Shielding ZEC";

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import GRDB
 import HsToolKit
@@ -115,6 +116,7 @@ public class Core {
     let nearNodeManager: NearNodeManager
     let zcashNodeAutoSelector: NodeAutoSelector
     private let zcashNodeUpdateSignalProvider: ZcashNodeUpdateSignalProvider
+    private var zcashNu8Cancellables = Set<AnyCancellable>()
     let thorChainEndpointManager: ThorChainEndpointManager
     let mayaChainEndpointManager: ThorChainEndpointManager
     let restoreStateManager: RestoreStateManager
@@ -279,7 +281,14 @@ public class Core {
         zanoNodeManager = ZanoNodeManager(blockchainSettingsStorage: blockchainSettingsStorage, zanoNodeStorage: zanoNodeStorage)
 
         let zcashNodeStorage = ZcashNodeStorage(dbPool: dbPool)
-        zcashNodeManager = ZcashNodeManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, zcashNodeStorage: zcashNodeStorage)
+        // NU8 bridge: the stored height reaches the Rust core before anything touches Zcash.
+        // Off under XCTest: the test host must not pick up a height a manual run left in UserDefaults.
+        let zcashNu8ActivationManager = ZcashNu8ActivationManager(
+            discoveryEnabled: AppConfig.zcashNu8ServerDiscovery && ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+            logger: logger.scoped(with: "ZcashNU8")
+        )
+        zcashNu8ActivationManager.applyStored()
+        zcashNodeManager = ZcashNodeManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, zcashNodeStorage: zcashNodeStorage, nu8ActivationManager: zcashNu8ActivationManager)
 
         xrpNodeManager = XrpNodeManager(blockchainSettingsStorage: blockchainSettingsStorage)
         nearNodeManager = NearNodeManager(blockchainSettingsStorage: blockchainSettingsStorage)
@@ -498,6 +507,20 @@ public class Core {
             updateSignalProvider: zcashNodeUpdateSignalProvider,
             reachabilityManager: reachabilityManager
         )
+
+        // A stalled sync may be NU8 activating; a new NU8 height needs the synchronizer to re-check its server.
+        zcashNodeUpdateSignalProvider.updateSignalPublisher
+            .sink { [zcashNodeManager] in
+                Task { await zcashNodeManager.refreshNu8ActivationHeight() }
+            }
+            .store(in: &zcashNu8Cancellables)
+        zcashNu8ActivationManager.heightChangedPublisher
+            .sink { [adapterManager] _ in
+                for (wallet, adapter) in adapterManager.adapterData.adapterMap where wallet.token.blockchainType == .zcash {
+                    adapter.refresh()
+                }
+            }
+            .store(in: &zcashNu8Cancellables)
 
         appManager = AppManager(
             widgetRefresher: widgetRefresher,

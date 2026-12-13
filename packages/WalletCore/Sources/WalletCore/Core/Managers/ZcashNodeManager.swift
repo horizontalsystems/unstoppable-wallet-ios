@@ -7,15 +7,17 @@ public class ZcashNodeManager {
     private let testNetManager: TestNetManager
     private let blockchainSettingsStorage: BlockchainSettingsStorage
     private let zcashNodeStorage: ZcashNodeStorage
+    let nu8ActivationManager: ZcashNu8ActivationManager
 
     // senders are user/restore flows — effectively serialized, honoring the send() contract
     private let nodeUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
     private let nodesUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
 
-    public init(testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage, zcashNodeStorage: ZcashNodeStorage) {
+    init(testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage, zcashNodeStorage: ZcashNodeStorage, nu8ActivationManager: ZcashNu8ActivationManager) {
         self.testNetManager = testNetManager
         self.blockchainSettingsStorage = blockchainSettingsStorage
         self.zcashNodeStorage = zcashNodeStorage
+        self.nu8ActivationManager = nu8ActivationManager
     }
 
     private func saveCurrent(nodeUrl: URL, blockchainType: BlockchainType) {
@@ -181,6 +183,18 @@ extension ZcashNodeManager {
 
             return (node: node, responseTime: result.responseTime, height: result.blockHeight)
         }
+    }
+
+    // NU8 bridge, at startup and on a stalled sync: ask the two NU8 hosts while the height is not
+    // compiled in.
+    func refreshNu8ActivationHeight() async {
+        let networkType: NetworkType = testNetManager.testNetEnabled ? .testnet : .mainnet
+        let hosts = nu8ActivationManager.hosts(networkType: networkType)
+        guard !hosts.isEmpty else { return }
+
+        let endpoints = hosts.map { LightWalletEndpoint(address: $0, port: 443) }
+        let results = await SDKSynchronizer.pingEndpoints(endpoints)
+        nu8ActivationManager.observe(results: results, networkType: networkType)
     }
 
     var customNodeRecords: [ZcashNodeRecord] {

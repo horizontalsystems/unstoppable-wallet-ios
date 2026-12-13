@@ -32,6 +32,7 @@ enum AppError: Error {
         case transactionTooLarge
         case transparentMemo
         case unsupportedAddress
+        case saplingDepositsClosed
     }
 
     enum EthereumError: Error {
@@ -69,6 +70,7 @@ extension AppError: LocalizedError {
             case .transactionTooLarge: return "error.zcash.transaction_too_large".localized
             case .transparentMemo: return "error.zcash.transparent_memo".localized
             case .unsupportedAddress: return "error.zcash.unsupported_address".localized
+            case .saplingDepositsClosed: return "error.zcash.sapling_deposits_closed".localized
             }
         case let .ethereum(reason):
             switch reason {
