@@ -551,6 +551,7 @@
 
 "send.address.enter_address" = "주소 입력";
 "send.address.invalid_address" = "잘못된 주소";
+"send.address.recents" = "최근";
 "send.address.contacts" = "연락처";
 "send.address.wallets" = "지갑";
 "send.address.no_saved_addresses" = "저장된 주소가 없습니다";
@@ -1783,6 +1784,10 @@
 "appearance.balance_value.description" = "잔액을 crypto 또는 fiat 기준으로 강조 표시합니다.";
 "appearance.balance_value.coin_fiat" = "코인/피아트";
 "appearance.balance_value.fiat_coin" = "피아트/코인";
+
+"appearance.send_screen" = "보내기 화면";
+"appearance.show_recent_addresses" = "최근 주소 표시";
+"appearance.show_recent_addresses.description" = "주소 입력 화면에 최근 전송한 주소를 표시합니다.";
 
 "appearance.app_icon" = "앱 아이콘";
 

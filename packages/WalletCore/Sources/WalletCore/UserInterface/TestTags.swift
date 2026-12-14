@@ -214,7 +214,13 @@ public enum TestTags {
 
     static let cryptoPayTokenListRetry = "crypto_pay_token_list_retry"
 
+    /// The text an address input shows in place of its field while it is not focused
+    static func inputValue(_ input: String) -> String {
+        "\(input)_value"
+    }
+
     static let enterAddressInput = "enter_address_input"
+    static let enterAddressInputValue = inputValue(enterAddressInput)
     static let enterAddressSubmit = "enter_address_submit"
     static let enterAddressError = "enter_address_error"
     static let enterAddressScan = "enter_address_scan"
@@ -222,6 +228,10 @@ public enum TestTags {
     static let enterAddressClear = "enter_address_clear"
     static func enterAddressTab(_ tab: String) -> String {
         "enter_address_tab_\(tab)"
+    }
+
+    static func enterAddressRecent(_ index: Int) -> String {
+        "enter_address_recent_\(index)"
     }
 
     static func enterAddressWallet(_ index: Int) -> String {
@@ -367,6 +377,7 @@ public enum TestTags {
     static let appearancePriceChange = "appearance_price_change"
     static let appearanceLaunchScreen = "appearance_launch_screen"
     static let appearanceBalanceValue = "appearance_balance_value"
+    static let appearanceShowRecentAddresses = "appearance_show_recent_addresses"
     static let appearanceLanguage = "appearance_language"
     static func currency(_ code: String) -> String {
         "currency_\(code)"

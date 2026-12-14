@@ -177,6 +177,21 @@ struct AppearanceView: View {
                 }
 
                 VStack(spacing: 0) {
+                    ListSectionHeader(text: "appearance.send_screen".localized, uppercased: false)
+                    ListSection {
+                        Cell(
+                            middle: {
+                                MultiText(title: "appearance.show_recent_addresses".localized, subtitle: "appearance.show_recent_addresses.description".localized)
+                            },
+                            right: {
+                                ThemeToggle(isOn: $viewModel.showRecentAddresses.animation())
+                                    .accessibilityIdentifier(TestTags.appearanceShowRecentAddresses)
+                            }
+                        )
+                    }
+                }
+
+                VStack(spacing: 0) {
                     ListSectionHeader(text: "appearance.app_icon".localized, uppercased: false)
                     ListSection {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: .margin16) {

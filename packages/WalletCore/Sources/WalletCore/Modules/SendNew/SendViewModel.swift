@@ -9,6 +9,7 @@ public class SendViewModel: ObservableObject {
     private let currencyManager = Core.shared.currencyManager
     private let marketKit = Core.shared.marketKit
     private let appManager = Core.shared.appManager
+    private let recentAddressManager = Core.shared.recentAddressManager
 
     private var syncTask: AnyTask?
     // a refresh the user asked for may wait on authentication; a background one does not replace it
@@ -20,6 +21,9 @@ public class SendViewModel: ObservableObject {
     public let handler: ISendHandler?
     let transactionService: ITransactionService?
     public let currency: Currency
+
+    /// The recipient saved to the recent addresses after a successful send, with the chain it is on
+    private let recentAddress: (address: String, blockchainType: BlockchainType)?
 
     @Published public var rates = [String: Decimal]()
 
@@ -74,10 +78,18 @@ public class SendViewModel: ObservableObject {
         }
     }
 
-    /// `address` is accepted for source compatibility with existing callers and is not used.
-    public init(sendData: SendData, address _: String? = nil, feePriority: FeePriority? = nil) {
+    /// A successful send saves `address` to the recent addresses under `addressBlockchainType`, the chain the recipient
+    /// is on (for CrossPay the destination token's, not the paid ZEC). Only a caller that passes both saves: the
+    /// Enter Address flows do, a confirmation that merely shows the address (Stable, a resend) does not
+    public init(sendData: SendData, address: String? = nil, addressBlockchainType: BlockchainType? = nil, feePriority: FeePriority? = nil) {
         handler = SendHandlerFactory.handler(sendData: sendData)
         currency = currencyManager.baseCurrency
+
+        if let address, !address.isEmpty, let blockchainType = addressBlockchainType {
+            recentAddress = (address: address, blockchainType: blockchainType)
+        } else {
+            recentAddress = nil
+        }
 
         if let handler {
             transactionService = TransactionServiceFactory.transactionService(
@@ -280,6 +292,11 @@ public extension SendViewModel {
             sending = true
 
             _ = try await handler.send(data: sendData)
+
+            // written off the main thread, and not cancelled when the screen closes on success
+            if let recentAddress {
+                recentAddressManager.saveInBackground(address: recentAddress.address, blockchainType: recentAddress.blockchainType)
+            }
         } catch {
             sending = false
             if !(error is IHandledSendError) {

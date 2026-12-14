@@ -13,6 +13,7 @@ class AppearanceViewModel: ObservableObject {
     private let priceChangeModeManager = Core.shared.priceChangeModeManager
     private let currencyManager = Core.shared.currencyManager
     private let amountRoundingManager = Core.shared.amountRoundingManager
+    private let recentAddressManager = Core.shared.recentAddressManager
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -71,6 +72,16 @@ class AppearanceViewModel: ObservableObject {
         }
     }
 
+    @Published var showRecentAddresses: Bool {
+        didSet {
+            guard recentAddressManager.showRecentAddresses != showRecentAddresses else {
+                return
+            }
+            stat(page: .appearance, event: .showRecentAddresses(shown: showRecentAddresses))
+            recentAddressManager.showRecentAddresses = showRecentAddresses
+        }
+    }
+
     @Published var hideBalanceButtons: Bool {
         didSet {
             guard walletButtonHiddenManager.buttonHidden != hideBalanceButtons else {
@@ -107,6 +118,7 @@ class AppearanceViewModel: ObservableObject {
         priceChangeMode = priceChangeModeManager.priceChangeMode
         launchScreen = launchScreenManager.launchScreen
         useAmountRounding = amountRoundingManager.useAmountRounding
+        showRecentAddresses = recentAddressManager.showRecentAddresses
         hideBalanceButtons = walletButtonHiddenManager.buttonHidden
         balancePrimaryValue = appSettingManager.balancePrimaryValue
         appIcon = appIconManager.appIcon
@@ -129,6 +141,7 @@ extension AppearanceViewModel {
             || priceChangeMode != PriceChangeModeManager.defaultPriceChangeMode
             || launchScreen != LaunchScreenManager.defaultLaunchScreen
             || useAmountRounding != AmountRoundingManager.defaultUseAmountRounding
+            || showRecentAddresses != RecentAddressManager.defaultShowRecentAddresses
             || hideBalanceButtons != WalletButtonHiddenManager.defaultButtonHidden
             || balancePrimaryValue != AppSettingManager.defaultBalancePrimaryValue
             || appIcon != AppIconManager.defaultAppIcon
@@ -143,6 +156,7 @@ extension AppearanceViewModel {
         hideBalanceButtons = WalletButtonHiddenManager.defaultButtonHidden
         useAmountRounding = AmountRoundingManager.defaultUseAmountRounding
         balancePrimaryValue = AppSettingManager.defaultBalancePrimaryValue
+        showRecentAddresses = RecentAddressManager.defaultShowRecentAddresses
 
         let defaultCurrency = currencyManager.defaultCurrency
         if currencyManager.baseCurrency.code != defaultCurrency.code {

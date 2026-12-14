@@ -9,6 +9,8 @@ public struct MultiText: View {
     var subtitle: CustomStringConvertible?
     var subtitle2: CustomStringConvertible?
     var description: CustomStringConvertible?
+    /// The most lines the title takes; nil leaves the limit to the environment
+    var titleLineLimit: Int?
 
     public init(
         eyebrow: CustomStringConvertible? = nil,
@@ -18,7 +20,8 @@ public struct MultiText: View {
         subtitleBadge: CustomStringConvertible? = nil,
         subtitle: CustomStringConvertible? = nil,
         subtitle2: CustomStringConvertible? = nil,
-        description: CustomStringConvertible? = nil
+        description: CustomStringConvertible? = nil,
+        titleLineLimit: Int? = nil
     ) {
         self.eyebrow = eyebrow
         self.eyebrowBadge = eyebrowBadge
@@ -28,6 +31,7 @@ public struct MultiText: View {
         self.subtitle = subtitle
         self.subtitle2 = subtitle2
         self.description = description
+        self.titleLineLimit = titleLineLimit
     }
 
     public var body: some View {
@@ -45,8 +49,14 @@ public struct MultiText: View {
 
             HStack(spacing: .margin8) {
                 if let title {
-                    ThemeText(title, style: .headline2)
-                        .multilineTextAlignment(.leading)
+                    if let titleLineLimit {
+                        ThemeText(title, style: .headline2)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(titleLineLimit)
+                    } else {
+                        ThemeText(title, style: .headline2)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
 
                 if let badge {

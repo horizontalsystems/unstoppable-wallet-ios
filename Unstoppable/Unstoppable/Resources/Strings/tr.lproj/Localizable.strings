@@ -551,6 +551,7 @@
 
 "send.address.enter_address" = "Adresini Giriniz";
 "send.address.invalid_address" = "Geçersiz adres";
+"send.address.recents" = "Son Kullanılanlar";
 "send.address.contacts" = "Kişiler";
 "send.address.wallets" = "Cüzdanlar";
 "send.address.no_saved_addresses" = "Kayıtlı adres yok";
@@ -1783,6 +1784,10 @@
 "appearance.balance_value.description" = "Bakiyeleri crypto veya fiat cinsinden vurgulanmış şekilde gösterin.";
 "appearance.balance_value.coin_fiat" = "Coin/Fiat";
 "appearance.balance_value.fiat_coin" = "Fiat/Coin";
+
+"appearance.send_screen" = "Gönderme Ekranı";
+"appearance.show_recent_addresses" = "Son Adresleri Göster";
+"appearance.show_recent_addresses.description" = "Adres giriş ekranında son gönderilen adresleri gösterin.";
 
 "appearance.app_icon" = "Uygulama İkonları";
 

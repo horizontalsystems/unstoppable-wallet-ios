@@ -10,6 +10,8 @@ public class AddressViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var walletsTask: Task<Void, Never>?
     private var walletsRequested = false
+    /// The addresses last sent to on the token's network, newest first, read once when the page opens
+    private let recentAddresses: [String]
 
     @Published public var address: String = ""
     @Published public var addressResult: AddressInput.Result = .idle {
@@ -21,13 +23,26 @@ public class AddressViewModel: ObservableObject {
     @Published public private(set) var state: State = .empty
 
     @Published private(set) var contacts: [Contact] = []
-    @Published private(set) var wallets: [OtherWalletAddresses.Item] = []
+    @Published private(set) var wallets: [OtherWalletAddresses.Item] = [] {
+        didSet {
+            syncRecents()
+        }
+    }
 
-    public init(token: Token, destination: AddressViewModel.Destination, address: String?) {
+    @Published private(set) var recents: [RecentAddresses.Item] = []
+
+    public convenience init(token: Token, destination: AddressViewModel.Destination, address: String?) {
+        self.init(token: token, destination: destination, address: address, zcashRule: nil)
+    }
+
+    /// `zcashRule` is the Zcash recipient rule of a swap route: only the recent addresses it takes are offered
+    init(token: Token, destination: AddressViewModel.Destination, address: String?, zcashRule: OtherWalletAddresses.ZcashRecipientRule?) {
         self.token = token
         self.destination = destination
         initialAddress = address ?? ""
         securityCheckViewModel = AddressSecurityCheckViewModel(token: token)
+        recentAddresses = Core.shared.recentAddressManager.addresses(blockchainType: token.blockchainType)
+            .filter { token.blockchainType != .zcash || OtherWalletAddresses.accepts($0, rule: zcashRule) }
 
         defer {
             if let address {
@@ -41,6 +56,19 @@ public class AddressViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.syncContacts()
+            }
+            .store(in: &cancellables)
+
+        // sent on a rename, a deletion and a passcode level change (a duress unlock hides wallets): the shown wallets,
+        // and the Recents labels taken from them, follow
+        Core.shared.accountManager.accountsPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] accounts in
+                guard let self else {
+                    return
+                }
+
+                wallets = Self.current(items: wallets, accounts: accounts)
             }
             .store(in: &cancellables)
 
@@ -68,6 +96,33 @@ public class AddressViewModel: ObservableObject {
                 return Contact(uid: contact.uid, name: contact.name, address: address.address)
             }
             .sorted { $0.name ?? "" < $1.name ?? "" }
+
+        syncRecents()
+    }
+
+    /// Resolved wallets as the accounts are now: a deleted or hidden wallet is dropped, and a renamed one takes its
+    /// current name and place. Applied when the resolution ends, for changes made while it ran, and on every later
+    /// change of the accounts. It never adds a wallet: one shown again is offered when the page next opens
+    private static func current(items: [OtherWalletAddresses.Item], accounts: [Account]) -> [OtherWalletAddresses.Item] {
+        let names = Dictionary(accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+
+        let candidates: [(accountId: String, name: String, address: String?)] = items.compactMap { item in
+            guard let name = names[item.accountId] else {
+                return nil
+            }
+
+            return (accountId: item.accountId, name: name, address: item.address)
+        }
+
+        return OtherWalletAddresses.items(candidates: candidates, excluding: nil)
+    }
+
+    private func syncRecents() {
+        recents = RecentAddresses.items(
+            addresses: recentAddresses,
+            contacts: contacts.map { (name: $0.name, address: $0.address) },
+            wallets: wallets.map { (name: $0.name, address: $0.address) }
+        )
     }
 
     /// The sender's own address on a send; a swap output may go to any address
@@ -79,9 +134,15 @@ public class AddressViewModel: ObservableObject {
         return fromAddress
     }
 
-    /// `Wallets` exists only when another wallet has an address for the coin
+    /// `Recents` exists only when there are recent addresses (none while the setting is off), `Wallets` only when another
+    /// wallet has an address for the coin; `Contacts` always
     var tabs: [Tab] {
-        wallets.isEmpty ? [.contacts] : [.wallets, .contacts]
+        (recents.isEmpty ? [] : [.recents]) + [.contacts] + (wallets.isEmpty ? [] : [.wallets])
+    }
+
+    /// The tab shown until the user picks one
+    var defaultTab: Tab {
+        recents.isEmpty ? .contacts : .recents
     }
 
     private func syncAddressState() {
@@ -178,7 +239,7 @@ public class AddressViewModel: ObservableObject {
                 return
             }
 
-            wallets = items
+            wallets = Self.current(items: items, accounts: Core.shared.accountManager.accounts)
         }
     }
 
@@ -226,8 +287,9 @@ public extension AddressViewModel {
     }
 
     internal enum Tab: String, Hashable {
-        case wallets
+        case recents
         case contacts
+        case wallets
     }
 
     internal struct Contact: Identifiable {

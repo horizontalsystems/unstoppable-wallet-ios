@@ -109,6 +109,7 @@ public class Core {
     public let coinManager: CoinManager
     let passcodeLockManager: PasscodeLockManager
     let amountRoundingManager: AmountRoundingManager
+    let recentAddressManager: RecentAddressManager
 
     let btcBlockchainManager: BtcBlockchainManager
     public let evmSyncSourceManager: EvmSyncSourceManager
@@ -253,6 +254,7 @@ public class Core {
         coinManager = CoinManager(marketKit: marketKit, walletManager: walletManager)
         passcodeLockManager = PasscodeLockManager(accountManager: accountManager, walletManager: walletManager)
         amountRoundingManager = AmountRoundingManager(storage: localStorage)
+        recentAddressManager = RecentAddressManager(storage: RecentAddressStorage(dbPool: dbPool), localStorage: localStorage)
 
         let blockchainSettingRecordStorage = try BlockchainSettingRecordStorage(dbPool: dbPool)
         let blockchainSettingsStorage = BlockchainSettingsStorage(storage: blockchainSettingRecordStorage)

@@ -551,6 +551,7 @@
 
 "send.address.enter_address" = "输入地址";
 "send.address.invalid_address" = "地址无效";
+"send.address.recents" = "最近使用";
 "send.address.contacts" = "联系人";
 "send.address.wallets" = "钱包";
 "send.address.no_saved_addresses" = "没有已保存的地址";
@@ -1783,6 +1784,10 @@
 "appearance.balance_value.description" = "以 crypto 或法币方式高亮显示余额。";
 "appearance.balance_value.coin_fiat" = "加密货币 / 法定货币";
 "appearance.balance_value.fiat_coin" = "法定货币 / 加密货币";
+
+"appearance.send_screen" = "发送界面";
+"appearance.show_recent_addresses" = "显示最近地址";
+"appearance.show_recent_addresses.description" = "在“输入地址”页面显示最近发送过的地址。";
 
 "appearance.app_icon" = "应用图标";
 

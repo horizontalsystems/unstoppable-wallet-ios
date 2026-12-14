@@ -165,8 +165,8 @@ final class CrossPayPreSendViewModel: BasePreSendViewModel {
             depositSettings: handler?.depositSettingsSnapshot
         )
 
-        // nil: the handler saves the recipient under the destination chain itself.
-        sendData = ExtendedSendData(sendData: .crossPay(request: request), address: nil)
+        // the recipient, saved to the recent addresses under the destination chain (`addressToken`) after the send
+        sendData = ExtendedSendData(sendData: .crossPay(request: request), address: resolvedAddress.address)
     }
 
     override var buttonState: PreSendButtonState {

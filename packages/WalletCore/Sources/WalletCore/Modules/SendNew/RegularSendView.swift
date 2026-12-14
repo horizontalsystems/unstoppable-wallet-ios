@@ -7,8 +7,15 @@ public struct RegularSendView: View {
     private let title: String?
     private let onSuccess: () -> Void
 
-    public init(sendData: SendData, address: String? = nil, title: String? = nil, feePriority: FeePriority? = nil, onSuccess: @escaping () -> Void) {
-        _sendViewModel = .init(wrappedValue: SendViewModel(sendData: sendData, address: address, feePriority: feePriority))
+    public init(
+        sendData: SendData,
+        address: String? = nil,
+        addressBlockchainType: BlockchainType? = nil,
+        title: String? = nil,
+        feePriority: FeePriority? = nil,
+        onSuccess: @escaping () -> Void
+    ) {
+        _sendViewModel = .init(wrappedValue: SendViewModel(sendData: sendData, address: address, addressBlockchainType: addressBlockchainType, feePriority: feePriority))
         self.title = title
         self.onSuccess = onSuccess
     }
@@ -68,21 +75,23 @@ public struct RegularSendView: View {
 public struct RegularSendViewWrapper: View {
     let sendData: SendData
     let address: String?
+    let addressBlockchainType: BlockchainType?
     @Binding var isPresented: Bool
     let onSuccess: () -> Void
 
     @State private var path = NavigationPath()
 
-    public init(sendData: SendData, address: String?, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) {
+    public init(sendData: SendData, address: String?, addressBlockchainType: BlockchainType? = nil, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) {
         self.sendData = sendData
         self.address = address
+        self.addressBlockchainType = addressBlockchainType
         _isPresented = isPresented
         self.onSuccess = onSuccess
     }
 
     public var body: some View {
         ThemeNavigationStack(path: $path) {
-            RegularSendView(sendData: sendData, address: address) {
+            RegularSendView(sendData: sendData, address: address, addressBlockchainType: addressBlockchainType) {
                 isPresented = false
                 onSuccess()
             }

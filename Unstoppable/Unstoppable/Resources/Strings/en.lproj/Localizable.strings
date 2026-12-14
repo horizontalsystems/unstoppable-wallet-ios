@@ -551,6 +551,7 @@
 
 "send.address.enter_address" = "Enter Address";
 "send.address.invalid_address" = "Invalid Address";
+"send.address.recents" = "Recents";
 "send.address.contacts" = "Contacts";
 "send.address.wallets" = "Wallets";
 "send.address.no_saved_addresses" = "No saved addresses";
@@ -1783,6 +1784,10 @@
 "appearance.balance_value.description" = "Show balances highlighted in either crypto or fiat.";
 "appearance.balance_value.coin_fiat" = "Coin / Fiat";
 "appearance.balance_value.fiat_coin" = "Fiat / Coin";
+
+"appearance.send_screen" = "Send Screen";
+"appearance.show_recent_addresses" = "Show Recent Addresses";
+"appearance.show_recent_addresses.description" = "Show recently sent addresses on the Enter Address screen.";
 
 "appearance.app_icon" = "App Icon";
 

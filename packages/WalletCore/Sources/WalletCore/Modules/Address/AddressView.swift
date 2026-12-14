@@ -11,19 +11,9 @@ struct AddressView: View {
     private let allowRemoval: Bool
     private let walletsPurpose: OtherWalletAddresses.Purpose
     private let zcashRecipientRule: OtherWalletAddresses.ZcashRecipientRule?
-    /// How long the single `Contacts` tab must have been on screen before it counts as seen. Wallets that arrive within
-    /// it become the current tab; later ones are only added to the header. The interval covers the screen's own
-    /// appearance animation (about 0.35 s, during which the rows are not yet in place) plus less than the time a user
-    /// needs to read a row and aim a tap at it, so no tap can have been aimed at a contact when the rows change
-    private static let walletsArrivalGrace: Duration = .milliseconds(500)
 
-    @State private var foregroundColor: Color = .themeLeah
-    /// nil until the user picks a tab (tapping the single Contacts tab while the wallets load counts)
+    /// nil until the user picks a tab
     @State private var selectedTab: AddressViewModel.Tab?
-    /// true once the single `Contacts` tab has been on screen for `walletsArrivalGrace`. From then on `Contacts` is the
-    /// default tab: wallets arriving later must not replace the rows under the user's finger with wallet rows, whose
-    /// tap would fill in another wallet's address
-    @State private var contactsShownAlone = false
     // The state shown while the typed text is being parsed: the last one before parsing began. Each keystroke parses
     // the text again and passes through `.loading`, which the view model reports as `.checking`; showing that would
     // swap the tabs, the caption and the button title on every character
@@ -33,6 +23,14 @@ struct AddressView: View {
     @Environment(\.addressParserFilter) private var parserFilter
 
     @FocusState var isInputActive: Bool
+
+    private var isFlagged: Bool {
+        if case let .valid(resolvedAddress) = viewModel.state {
+            return !resolvedAddress.issueTypes.isEmpty
+        }
+
+        return false
+    }
 
     private var isParsing: Bool {
         viewModel.addressResult.isLoading
@@ -67,17 +65,11 @@ struct AddressView: View {
     }
 
     private var currentTab: AddressViewModel.Tab {
-        let tabs = viewModel.tabs
-
-        if let selectedTab, tabs.contains(selectedTab) {
+        if let selectedTab, viewModel.tabs.contains(selectedTab) {
             return selectedTab
         }
 
-        if contactsShownAlone {
-            return .contacts
-        }
-
-        return tabs.first ?? .contacts
+        return viewModel.defaultTab
     }
 
     init(
@@ -91,7 +83,7 @@ struct AddressView: View {
         zcashRecipientRule: OtherWalletAddresses.ZcashRecipientRule? = nil,
         onFinish: @escaping (ResolvedAddress?) -> Void
     ) {
-        _viewModel = StateObject(wrappedValue: AddressViewModel(token: token, destination: destination, address: address))
+        _viewModel = StateObject(wrappedValue: AddressViewModel(token: token, destination: destination, address: address, zcashRule: zcashRecipientRule))
         _stateBeforeParsing = State(initialValue: (address ?? "").isEmpty ? .empty : .checking)
         self.buttonTitle = buttonTitle
         self.mustChangeAddress = mustChangeAddress
@@ -108,11 +100,10 @@ struct AddressView: View {
                 lowerSection
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     // the lower area moves as one unit with the input's animated bottom edge: content swapped in
-                    // while the input resizes is laid out relative to it instead of at its final place
+                    // while the error caption comes or goes is laid out relative to it instead of at its final place
                     .geometryGroup()
             }
-            // the caption under the input appears and goes with the same motion as the input's height, and what is
-            // below follows it
+            // the error caption under the input appears and goes with an animation, and what is below follows it
             .animation(AddressViewNew.resizeAnimation, value: isInvalid)
             // fills the area above the button in every state, an empty lower area included: the input stays at the top
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -121,13 +112,7 @@ struct AddressView: View {
             .onTapGesture {
                 dismissKeyboard()
             }
-            .onChange(of: viewModel.state) { _, state in
-                if case let .valid(resolvedAddress) = state, !resolvedAddress.issueTypes.isEmpty {
-                    foregroundColor = .themeLucian
-                } else {
-                    foregroundColor = .themeLeah
-                }
-
+            .onChange(of: viewModel.state) {
                 syncStateBeforeParsing()
             }
             .onChange(of: viewModel.addressResult) {
@@ -163,20 +148,20 @@ struct AddressView: View {
             result: $viewModel.addressResult,
             parserFilter: parserFilter,
             isInvalid: isInvalid,
+            isFlagged: isFlagged,
             errorDescription: errorText,
             errorIdentifier: TestTags.enterAddressError,
-            foregroundColor: $foregroundColor,
             identifier: TestTags.enterAddressInput,
             buttonIdentifiers: .init(
                 scan: TestTags.enterAddressScan,
                 paste: TestTags.enterAddressPaste,
                 clear: TestTags.enterAddressClear
             ),
+            isFocused: $isInputActive,
             onShortcut: {
                 dismissKeyboard()
             }
         )
-        .focused($isInputActive)
         .padding(EdgeInsets(top: .margin16, leading: .margin16, bottom: .margin24, trailing: .margin16))
         .background(Color.themeTyler)
     }
@@ -184,12 +169,13 @@ struct AddressView: View {
     @ViewBuilder private var lowerSection: some View {
         switch presentedState {
         case .empty, .invalid:
-            // Contacts need no lookup, so they show at once, as the single tab shown when no other wallet has an
-            // address. `Wallets` joins when the other wallets' addresses arrive
+            // Recents and contacts need no lookup, so they show at once. `Wallets`, always the last tab and never the
+            // default, joins on the right when the other wallets' addresses arrive: the current tab, its content, its
+            // scroll position and a touch in progress stay as they are
             VStack(spacing: 0) {
                 FolderTabHeaderView(items: viewModel.tabs, currentItem: Binding(get: { currentTab }, set: { selectedTab = $0 })) { tab in
                     FolderTabHeaderView.Tab(
-                        title: tab == .wallets ? "send.address.wallets".localized : "send.address.contacts".localized,
+                        title: title(tab: tab),
                         accessibilityIdentifier: TestTags.enterAddressTab(tab.rawValue)
                     )
                 }
@@ -198,29 +184,11 @@ struct AddressView: View {
 
                 FolderTabContentView(items: viewModel.tabs, currentItem: currentTab) { tab in
                     switch tab {
-                    case .wallets: walletsList
+                    case .recents: recentsList
                     case .contacts: contactsList
+                    case .wallets: walletsList
                     }
                 }
-                // Within the grace interval an arrival makes `Wallets` current: the content is re-created with it
-                // rather than played as a tab switch, which would also close the keyboard. Once Contacts has been
-                // seen the identity is fixed and an arrival leaves the current tab, so the content, its scroll
-                // position and a touch in progress stay as they are
-                .id(contactsShownAlone ? [.contacts] : viewModel.tabs)
-            }
-            .task(id: viewModel.tabs) {
-                guard !contactsShownAlone, viewModel.tabs == [.contacts] else {
-                    return
-                }
-
-                try? await Task.sleep(for: Self.walletsArrivalGrace)
-
-                // the task is cancelled when the tab set changes or the tabs leave the screen
-                guard !Task.isCancelled, viewModel.tabs == [.contacts] else {
-                    return
-                }
-
-                contactsShownAlone = true
             }
             .transition(.identity)
         case .checking, .valid:
@@ -231,6 +199,35 @@ struct AddressView: View {
                 .padding(EdgeInsets(top: .margin8, leading: .margin16, bottom: .margin16, trailing: .margin16))
             }
             .transition(.identity)
+        }
+    }
+
+    private func title(tab: AddressViewModel.Tab) -> String {
+        switch tab {
+        case .recents: return "send.address.recents".localized
+        case .contacts: return "send.address.contacts".localized
+        case .wallets: return "send.address.wallets".localized
+        }
+    }
+
+    private var recentsList: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(Array(viewModel.recents.enumerated()), id: \.element.id) { index, item in
+                    let identifier = TestTags.enterAddressRecent(index)
+
+                    switch item.kind {
+                    case .contact:
+                        row(icon: "user_filled", title: item.name, address: item.address, identifier: identifier)
+                    case .wallet:
+                        row(icon: "wallet_filled", title: item.name, address: item.address, identifier: identifier)
+                    case .address:
+                        addressRow(address: item.address, identifier: identifier)
+                    }
+
+                    HorizontalDivider()
+                }
+            }
         }
     }
 
@@ -272,10 +269,31 @@ struct AddressView: View {
             },
             middle: {
                 if let title {
-                    MultiText(title: title, subtitle: address.shortened)
+                    MultiText(title: title, subtitle: address.shortened, titleLineLimit: 2)
                 } else {
                     ThemeText(address.shortened, style: .headline2)
                 }
+            },
+            action: {
+                dismissKeyboard()
+                viewModel.address = address
+            }
+        )
+        .accessibilityIdentifier(identifier)
+    }
+
+    /// A recent address that is neither a contact's nor a wallet's: shown in full, on at most two lines
+    private func addressRow(address: String, identifier: String) -> some View {
+        Cell(
+            left: {
+                // its own colors, a light and a dark circle, not tinted as an icon
+                ThemeImage(ComponentImage(image: "placeholder_circle", contentMode: .fit), size: .iconSize32)
+            },
+            middle: {
+                ThemeText(address, style: .headline2)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .multilineTextAlignment(.leading)
             },
             action: {
                 dismissKeyboard()

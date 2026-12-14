@@ -241,6 +241,7 @@ public enum StatEvent {
     case setAmount
     case share(entity: StatEntity)
     case showMarketsTab(shown: Bool)
+    case showRecentAddresses(shown: Bool)
     case showSignals(shown: Bool)
     case subscribe
     case subscribePremium(from: StatPremiumTrigger)
@@ -323,6 +324,7 @@ public enum StatEvent {
         case .setAmount: return "set_amount"
         case .share: return "share"
         case .showMarketsTab: return "show_markets_tab"
+        case .showRecentAddresses: return "show_recent_addresses"
         case .showSignals: return "show_signals"
         case .subscribe: return "subscribe"
         case .subscribePremium: return "subscribe_premium_from"
@@ -412,6 +414,7 @@ public enum StatEvent {
         case let .select(entity): return [.entity: entity.rawValue]
         case let .share(entity): return [.entity: entity.rawValue]
         case let .showMarketsTab(shown): return [.shown: shown]
+        case let .showRecentAddresses(shown): return [.shown: shown]
         case let .showSignals(shown): return [.shown: shown]
         case let .subscribePremium(trigger): return [.trigger: trigger.rawValue].merging(trialExpired) { $1 }
         case let .switchBaseCurrency(code): return [.currencyCode: code]

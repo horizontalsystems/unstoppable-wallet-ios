@@ -551,6 +551,7 @@
 
 "send.address.enter_address" = "Adresse eingeben";
 "send.address.invalid_address" = "Ungültige Adresse";
+"send.address.recents" = "Neueste";
 "send.address.contacts" = "Kontakte";
 "send.address.wallets" = "Wallets";
 "send.address.no_saved_addresses" = "Keine gespeicherten Adressen";
@@ -1783,6 +1784,10 @@
 "appearance.balance_value.description" = "Salden entweder in Krypto oder Fiat hervorgehoben anzeigen.";
 "appearance.balance_value.coin_fiat" = "Münze / Fiat";
 "appearance.balance_value.fiat_coin" = "Fiat / Münze";
+
+"appearance.send_screen" = "Senden-Bildschirm";
+"appearance.show_recent_addresses" = "Letzte Adressen anzeigen";
+"appearance.show_recent_addresses.description" = "Zuletzt verwendete Empfängeradressen auf dem Bildschirm „Adresse eingeben“ anzeigen.";
 
 "appearance.app_icon" = "App-Symbol";
 

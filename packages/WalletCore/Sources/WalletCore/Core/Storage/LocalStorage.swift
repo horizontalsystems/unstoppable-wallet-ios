@@ -22,6 +22,7 @@ public class LocalStorage {
     private let keyPurchaseCancelled = "emulate-purchase-cancelled"
     private let keyHasBep2Token = "has-bep2-token"
     private let keyAmountRounding = "amount-rounding"
+    private let keyShowRecentAddresses = "show-recent-addresses"
     private let keyUseMevProtection = "use-mev-protection"
     private let keyScamProtection = "scam-protection"
     private let keySpamFilterEnabled = "spam-filter"
@@ -163,6 +164,11 @@ extension LocalStorage {
     var useAmountRounding: Bool {
         get { userDefaultsStorage.value(for: keyAmountRounding) ?? AmountRoundingManager.defaultUseAmountRounding }
         set { userDefaultsStorage.set(value: newValue, for: keyAmountRounding) }
+    }
+
+    var showRecentAddresses: Bool {
+        get { userDefaultsStorage.value(for: keyShowRecentAddresses) ?? RecentAddressManager.defaultShowRecentAddresses }
+        set { userDefaultsStorage.set(value: newValue, for: keyShowRecentAddresses) }
     }
 
     var useMevProtection: Bool {

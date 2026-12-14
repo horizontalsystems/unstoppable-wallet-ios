@@ -1060,6 +1060,10 @@ public enum StorageMigrator {
             }
         }
 
+        migrator.registerMigration("Create RecentAddressRecord") { db in
+            try RecentAddressStorage.createTable(db: db)
+        }
+
         try migrator.migrate(dbPool)
     }
 

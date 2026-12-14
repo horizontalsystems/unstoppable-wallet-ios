@@ -39,6 +39,7 @@ struct ContactBookAddressView: View {
                                     result: $viewModel.addressResult,
                                     parserFilter: nil,
                                     isInvalid: isInvalid,
+                                    truncatesWhenUnfocused: false,
                                     identifier: TestTags.contactAddressInput,
                                     buttonIdentifiers: .init(
                                         scan: TestTags.contactAddressScan,

@@ -1,3 +1,4 @@
+import MarketKit
 import SwiftUI
 
 /// The form shared by the Standard, Private and Cross Pay tabs of PreSendView: balance, amount/fiat input,
@@ -203,13 +204,15 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
             guard let resolvedAddress = viewModel.resolvedAddress, let data = viewModel.sendData?.sendData else { return }
 
             let address = viewModel.sendData?.address
+            // the recipient's chain, which for CrossPay is the destination token's, not the paid token's
+            let addressBlockchainType = viewModel.addressToken?.blockchainType
 
             let proceedToSend = {
                 if #available(iOS 17.0, *) {
                     focusField = nil
-                    path.append(PreSendView.ConfirmationData(sendData: data, address: address))
+                    path.append(PreSendView.ConfirmationData(sendData: data, address: address, addressBlockchainType: addressBlockchainType))
                 } else {
-                    presentRegularSendView(sendData: data, address: address)
+                    presentRegularSendView(sendData: data, address: address, addressBlockchainType: addressBlockchainType)
                 }
             }
             if resolvedAddress.issueTypes.isEmpty {
@@ -258,11 +261,12 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         }
     }
 
-    private func presentRegularSendView(sendData: SendData, address: String?) {
+    private func presentRegularSendView(sendData: SendData, address: String?, addressBlockchainType: BlockchainType?) {
         Coordinator.shared.present { regularSendPresented in
             RegularSendViewWrapper(
                 sendData: sendData,
                 address: address,
+                addressBlockchainType: addressBlockchainType,
                 isPresented: regularSendPresented,
                 onSuccess: {
                     HudHelper.instance.show(banner: .sent)

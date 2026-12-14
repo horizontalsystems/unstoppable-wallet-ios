@@ -551,6 +551,7 @@
 
 "send.address.enter_address" = "Введите адрес";
 "send.address.invalid_address" = "Неверный адрес";
+"send.address.recents" = "Недавние";
 "send.address.contacts" = "Контакты";
 "send.address.wallets" = "Кошельки";
 "send.address.no_saved_addresses" = "Нет сохранённых адресов";
@@ -1783,6 +1784,10 @@
 "appearance.balance_value.description" = "Отображать балансы с выделением в криптовалюте или фиате.";
 "appearance.balance_value.coin_fiat" = "Монета / Фиат";
 "appearance.balance_value.fiat_coin" = "Фиат / Монета";
+
+"appearance.send_screen" = "Экран отправки";
+"appearance.show_recent_addresses" = "Показывать недавние адреса";
+"appearance.show_recent_addresses.description" = "Показывать недавно использованные адреса на экране «Введите адрес».";
 
 "appearance.app_icon" = "Иконка приложения";
 

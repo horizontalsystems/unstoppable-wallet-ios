@@ -1,3 +1,4 @@
+import MarketKit
 import SwiftUI
 
 struct PreSendView: View {
@@ -42,7 +43,7 @@ struct PreSendView: View {
             tabSwitched = true
         }
         .navigationDestination(for: ConfirmationData.self) { data in
-            RegularSendView(sendData: data.sendData, address: data.address) {
+            RegularSendView(sendData: data.sendData, address: data.address, addressBlockchainType: data.addressBlockchainType) {
                 HudHelper.instance.show(banner: .sent)
                 isPresented = false
             }
@@ -73,6 +74,7 @@ extension PreSendView {
         let id = UUID()
         let sendData: SendData
         let address: String?
+        let addressBlockchainType: BlockchainType?
 
         func hash(into hasher: inout Hasher) {
             hasher.combine(id)
