@@ -303,7 +303,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Displays price for certain coin"
+            "value" : "Displays the price of a selected coin"
           }
         },
         "es" : {
@@ -829,7 +829,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Displays price coins in watchlist"
+            "value" : "Displays prices of coins in the watchlist"
           }
         },
         "es" : {

@@ -839,7 +839,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This message is a transaction in disguise, signing it would authorize it"
+            "value" : "This message is a transaction in disguise; signing it would authorize it"
           }
         },
         "es" : {

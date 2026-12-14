@@ -13,7 +13,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The entered URL is invalid. Valid url must have https scheme"
+            "value" : "The entered URL is invalid. A valid URL must use the https scheme"
           }
         },
         "es" : {
