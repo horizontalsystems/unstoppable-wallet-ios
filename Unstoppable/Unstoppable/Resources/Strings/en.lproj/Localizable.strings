@@ -83,7 +83,7 @@
 "alert.revoked" = "Revoked";
 "alert.cant_recognize" = "Can't Recognize";
 "alert.change_wallet" = "Change Wallet";
-"alert.not_founded" = "Not Founded.";
+"alert.not_founded" = "No results found.";
 
 "alert.fee_too_low" = "Fee Too Low";
 "alert.rbf_not_Enabled" = "RBF not enabled";
@@ -140,7 +140,7 @@
 
 // Access Camera
 
-"access_camera.message" = "Access to your camera for this app was denied, you can go to settings and allow access";
+"access_camera.message" = "Access to your camera for this app was denied. You can go to Settings and allow access.";
 "access_camera.not_supported" = "Your device does not support scanning a code from an item. Please use a device with a camera.";
 "access_camera.settings" = "Go To Settings";
 "scan_qr.gallery.no_qr" = "No QR code found in the selected image";
@@ -153,7 +153,7 @@
 "restore.mnemonic.placeholder" = "Enter Recovery Phrase";
 "restore.private_key.placeholder" = "Enter EVM or TRON Private Key, Stellar Secret Key, BIP32 Root Key or Account Extended Private Key";
 "restore.private_key.invalid_key" = "Invalid Key";
-"restore_error.mnemonic_word_count" = "Wrong words count. It must be between 12 and 24 words. You entered: %@";
+"restore_error.mnemonic_word_count" = "Wrong word count. It must be between 12 and 24 words. You entered: %@";
 "restore.checksum_error" = "Invalid checksum";
 "restore.input.passphrase" = "Passphrase (optional)";
 "restore.wallet.passphrase_description" = "Enter the passphrase you used when creating this recovery phrase. Restoring an existing wallet with a new passphrase will generate a brand-new wallet.";
@@ -241,7 +241,7 @@
 "extended_key.purpose" = "Purpose";
 "extended_key.blockchain" = "Blockchain";
 "extended_key.account" = "Account";
-"extended_key.account.description" = "This is a setting for advanced users. If you are trying to import wallet (via extended private key )or transactions list (via extended public key) you need account 0.";
+"extended_key.account.description" = "This is a setting for advanced users. If you are trying to import a wallet (via extended private key) or transactions list (via extended public key) you need account 0.";
 "extended_key.tap_to_show" = "Tap to show extended private key";
 
 // Backup
@@ -261,17 +261,17 @@
 
 // Backup Prompt
 
-"backup_prompt.title" = "Backup your wallet";
+"backup_prompt.title" = "Back up your wallet";
 "backup_prompt.description" = "Without a backup, losing your phone means losing your funds permanently. There is no way to recover them.";
 "backup_prompt.backup_manual" = "Manual Backup";
 "backup_prompt.backup_manual.description" = "Write down your recovery phrase";
-"backup_prompt.backup_cloud" = "Backup to iCloud";
+"backup_prompt.backup_cloud" = "Back Up to iCloud";
 "backup_prompt.backup_cloud.description" = "Encrypted, synced across devices";
 "backup_prompt.remind_later" = "Remind Me Later";
 
 // Backup to iCloud
 
-"backup.cloud.name.error.empty" = "Backup name must be not empty";
+"backup.cloud.name.error.empty" = "Backup name must not be empty";
 "backup.cloud.name.error.already_exist" = "Backup name already exists!";
 "backup.cloud.name.error.invalid_characters" = "Name contains invalid characters";
 "backup.cloud.name.placeholder" = "Name";
@@ -373,8 +373,8 @@
 "deposit.receive_coin" = "Receive %@";
 
 "deposit.address" = "Address";
-"receive_alert.not_backed_up_description" = "You need to backup %@ before you may receive %@.";
-"receive_alert.any_coins.not_backed_up_description" = "You need to backup %@ before you may receive any coins.";
+"receive_alert.not_backed_up_description" = "You need to back up %@ before you can receive %@.";
+"receive_alert.any_coins.not_backed_up_description" = "You need to back up %@ before you can receive any coins.";
 "deposit.no_adapter.error" = "Can't provide address";
 
 "deposit.address_format" = "Format";
@@ -399,7 +399,7 @@
 "deposit.xrp.inactive_asset.description" = "To receive %@, you need to activate the token. The XRP Ledger requires a trust line for each token, which locks 0.2 XRP of your balance while it exists. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
 
 "deposit.used_addresses.title" = "Used Addresses";
-"deposit.used_addresses.description" = "%@ addresses change for privacy and security. Below a list of used addresses in this wallet.";
+"deposit.used_addresses.description" = "%@ addresses change for privacy and security. Below is a list of used addresses in this wallet.";
 
 "receive_used_addresses.external" = "Receive Addresses";
 "receive_used_addresses.change" = "Change Addresses";
@@ -458,7 +458,7 @@
 "send.fee_info.title" = "Fee Rate";
 "send.fee_info.description" = "When sending a transaction, you must pay a network fee. The busier the network, the higher the fee.\n\n%@ suggests an optimal fee to help your transaction confirm in a reasonable time. You can increase or decrease this value.\n\nSetting the fee too low may cause your transaction to stay pending for a long time or even be rejected. For faster confirmation, use a higher fee.";
 "send.transaction_inputs_outputs_info.title" = "Transaction Inputs / Outputs";
-"send.transaction_inputs_outputs_info.description" = "Most Bitcoin transactions, as well as transactions in alike cryptocurrencies including Bitcoin Cash, Dash, and Litecoin, generate two outputs. One output is the amount that goes to the receiver and the other is the change output that is returned to the sender. The way most wallets construct transactions makes it easy for a third party to understand which of the outputs went to the receiving party and which one was the change amount returned to the sender. As the output returned to the sender is later used in future transactions, a connection between these two transactions becomes apparent.\n\nThe %@ wallet implements measures to make it harder for someone to figure out which output goes where.\n\nThere are two options available to %@ users:";
+"send.transaction_inputs_outputs_info.description" = "Most Bitcoin transactions, as well as transactions in similar cryptocurrencies, including Bitcoin Cash, Dash, and Litecoin, generate two outputs. One output is the amount that goes to the receiver and the other is the change output that is returned to the sender. The way most wallets construct transactions makes it easy for a third party to understand which of the outputs went to the receiving party and which one was the change amount returned to the sender. As the output returned to the sender is later used in future transactions, a connection between these two transactions becomes apparent.\n\nThe %@ wallet implements measures to make it harder for someone to figure out which output goes where.\n\nThere are two options available to %@ users:";
 "send.transaction_inputs_outputs_info.shuffle.title" = "1. Shuffle";
 "send.transaction_inputs_outputs_info.shuffle.description" = "The order of transaction outputs is randomized on every transaction. Sometimes change can be the first output, sometimes it can be the second. If a user trusts the developer of the app, then consider this a recommended option.";
 "send.transaction_inputs_outputs_info.deterministic.title" = "2. Deterministic";
@@ -528,13 +528,13 @@
 "send.amount_warning.coin_needed_for_fee" = "Consider leaving some %@ on balance to be able to pay for future transactions.";
 
 "send.fee_settings.amount_error.balance.title" = "Insufficient Balance";
-"send.fee_settings.amount_error.balance" = "The current %@ balance is below the amount required to process theis transaction, including transaction fee.";
+"send.fee_settings.amount_error.balance" = "The current %@ balance is below the amount required to process this transaction, including the transaction fee.";
 
 "send.fee_settings.stuck_warning.title" = "Risk of getting stuck";
 "send.fee_settings.stuck_warning" = "The transaction may get stuck or fail.";
 "send.fee_settings.fee_error.title" = "Fee Error";
 "send.fee_settings.too_low" = "Fee Rate is too low.";
-"send.fee_settings.fee_rate_unavailable" = "Fee Rate unavailable. Please, check fee rates manually";
+"send.fee_settings.fee_rate_unavailable" = "Fee Rate unavailable. Please check fee rates manually.";
 
 "send.unspent_outputs" = "UTxOs";
 "send.unspent_outputs.auto" = "Auto";
@@ -571,7 +571,7 @@
 "send.address.phishing.caution.description" = "The address you entered may be fraudulent. Scammers often alter the first and last characters. Verify the full address carefully before proceeding to avoid loss.";
 "send.address.sanction_check" = "Sanctions Check";
 "send.address.sanction_check.subtitle" = "Verifies whether the address is subject to sanctions restrictions.";
-"send.address.sanction.description" = "Verifies whether the recipient’s address is subject to international sanctions, using data from Chainalysis.com.\n\nClear: No sanctions detected.\n\n Detected: Potential legal risk. Transactions with this address may be restricted or illegal in certain jurisdictions.";
+"send.address.sanction.description" = "Verifies whether the recipient’s address is subject to international sanctions, using data from Chainalysis.com.\n\nClear: No sanctions detected.\n\nDetected: Potential legal risk. Transactions with this address may be restricted or illegal in certain jurisdictions.";
 "send.address.sanction.caution.title" = "Sanctioned Address!";
 "send.address.sanction.caution.description" = "The address you entered is flagged as sanctioned. Transactions to this address could lead to loss or other risks. Please verify the recipient's details before proceeding.";
 "send.address.blacklist_check" = "Blacklist Check";
@@ -744,7 +744,7 @@
 // Swap options
 
 "swap_options.title" = "Swap Options";
-"swap_options.description" = "Apple App Store policies no longer allow us to provide access to swap services inside wallet app. So, to swap you may use following options:";
+"swap_options.description" = "Apple App Store policies no longer allow us to provide access to swap services inside the wallet app. To swap, you may use the following options:";
 
 // Swap Advanced Settings
 
@@ -758,7 +758,7 @@
 "swap.advanced_settings.recipient_address.to" = "To";
 "swap.advanced_settings.add_recipient_address" = "Add Recipient Address";
 "swap.advanced_settings.warning.unusual_slippage" = "Your transaction may be frontrun";
-"swap.advanced_settings.service_fee_description" = "A service fee for the swap action on the platform typicaly either 0.3% or 0.6%";
+"swap.advanced_settings.service_fee_description" = "A service fee for the swap action on the platform, typically either 0.3% or 0.6%";
 "swap.advanced_settings.error.lower_slippage" = "Your transaction is likely to fail.";
 "swap.advanced_settings.error.higher_slippage" = "Slippage Tolerance can’t be more than %@%%";
 "swap.advanced_settings.error.invalid_address" = "Invalid Address";
@@ -802,7 +802,7 @@
 "swap.confirmation.maximum_sent" = "Maximum Sent";
 
 "swap.dex_info.header_allowance" = "Allowance";
-"swap.dex_info.content_allowance" = "The amount an exchange can spend on a user’s behalf when executing token swaps. A proceeding transaction setting sufficient allowance is required before an actual swap transaction can take place.";
+"swap.dex_info.content_allowance" = "The amount an exchange can spend on a user’s behalf when executing token swaps. A preceding transaction setting sufficient allowance is required before an actual swap transaction can take place.";
 "swap.dex_info.header_price_impact" = "Price Impact";
 "swap.dex_info.content_price_impact" = "The expected price deviation from a shown price typically increases with the swap amount.";
 
@@ -934,10 +934,10 @@
 
 "market.pairs.volume" = "Volume";
 "top_pairs.title" = "Top Market Pairs";
-"top_pairs.description" = "Top trading pairs by volume in every exchanges";
+"top_pairs.description" = "Top trading pairs by volume across all exchanges";
 
 "top_platforms.title" = "Platforms Rank";
-"top_platforms.description" = "Leading blockchain platforms by cumulative market of projects built on top.";
+"top_platforms.description" = "Leading blockchain platforms by cumulative market cap of projects built on top.";
 
 "top_platform.title" = "%@ Ecosystem";
 "top_platform.total_cap" = "Total Cap";
@@ -955,7 +955,7 @@
 "market_watchlist.empty.caption" = "Your favorites are empty.";
 "market.watchlist.signals" = "Signals";
 "market.watchlist.empty" = "Your favorites are empty";
-"market.watchlist.signals.description" = "Below signals are based on the Bollinger Bands and RSI technical price indicators over approx. the last 30 days. These signals are algorithmic and can change frequently.";
+"market.watchlist.signals.description" = "The signals below are based on the Bollinger Bands and RSI technical price indicators over approx. the last 30 days. These signals are algorithmic and can change frequently.";
 "market.watchlist.signals.strong_buy.description" = "High confidence in price increase";
 "market.watchlist.signals.buy.description" = "Likely price increase in near future";
 "market.watchlist.signals.neutral.description" = "No clear trend, market is in equilibrium";
@@ -1081,7 +1081,7 @@
 "market.tvl_in_defi.filter.all" = "All";
 
 "market.volume.title" = "Volume";
-"market.volume.description" = "The 24h trading volume of crypto market";
+"market.volume.description" = "The 24h trading volume of the crypto market";
 "market.volume.volume" = "Volume";
 
 "market.signal.risky" = "Risky";
@@ -1150,7 +1150,7 @@
 "coin_overview.roi.day7" = "1 Week";
 "coin_overview.roi.day14" = "2 Weeks";
 "coin_overview.roi.day30" = "1 Month";
-"coin_overview.roi.day200" = "6 Month";
+"coin_overview.roi.day200" = "6 Months";
 "coin_overview.roi.year1" = "1 Year";
 
 "coin_overview.overview" = "Overview";
@@ -1182,7 +1182,7 @@
 "technical_advice.over.main" = "The actions with the asset are risky.";
 "technical_advice.over.indicators.signal_date" = "Starting from the %@";
 "technical_advice.over.indicators" = "The asset is outside the Bollinger Band channel and %@.";
-"technical_advice.over.rsi" = " RSI = %@, This also indicates that the asset is %@.";
+"technical_advice.over.rsi" = " RSI = %@. This also indicates that the asset is %@.";
 "technical_advice.over.advice" = " There might be a strong %@ward movement, so it's better to wait for the asset price to return to the channel.";
 
 "technical_advice.strong.indicators" = "The asset was %@, but now it has returned to the Bollinger Band channel. This indicates a possible trend reversal.";
@@ -1190,10 +1190,10 @@
 "technical_advice.strong.advice" = " This could be a very strong signal to enter the market. Keep in mind that there may be several attempts of %@ward movement after returning to the channel, so do not forget about risk management.";
 
 "technical_advice.stable.rsi" = " Meanwhile, the RSI is %@, which also indicates a trend reversal (RSI crossed the boundary at 70%).";
-"technical_advice.stable.advice" = "The price is returning to neutral levels, however, there is still potential for upward movement. Keep in mind that RSI = 50 and the middle of the Bollinger Bands are strong resistances and possible trend reversal points. Do not forget about risk management.";
+"technical_advice.stable.advice" = "The price is returning to neutral levels; however, there is still potential for upward movement. Keep in mind that RSI = 50 and the middle of the Bollinger Bands are strong resistances and possible trend reversal points. Do not forget about risk management.";
 
 "technical_advice.neutral.rsi" = "RSI = %@ also confirms the absence of a strong trend.";
-"technical_advice.neutral.indicators" = "The asset was in the overbought/oversold zone, but at the moment the price has returned to the Bollinger Band channel in the neutral zone. The RSI is %@ also confirms the absence of a strong trend, so overall the asset price is moving towards averaging and further movement is possible in any direction.";
+"technical_advice.neutral.indicators" = "The asset was in the overbought/oversold zone, but at the moment the price has returned to the Bollinger Band channel in the neutral zone. The RSI of %@ also confirms the absence of a strong trend, so overall the asset price is moving towards averaging and further movement is possible in any direction.";
 "technical_advice.neutral.advice" = " In general, the asset price is moving towards averaging and further movement is possible in any direction.";
 
 "technical_advice.other.title" = "Please note:";
@@ -1233,7 +1233,7 @@
 
 "coin_analytics.technical_indicators" = "Technical Indicators";
 "coin_analytics.technical_indicators.info1" = "Summary: This is a general overview of an asset's technicals, considering a variety of technical indicators and timeframes. It provides a consensus viewpoint (Buy, Sell, or Neutral) based on these indicators.";
-"coin_analytics.technical_indicators.info2" = "Moving Averages (MA): These are commonly used technical indicators that smooth out price data to create a trend-following indicator. They show the average price over a specific time period. There are several types of MAs:\n\nSimple Moving Average (SMA): This calculates the average of a selected range of prices, usually closing prices, by the number of periods in that range.\n\nExponential Moving Average (EMA): This gives more weight to recent prices, thereby responding more quickly to recent price changes.";
+"coin_analytics.technical_indicators.info2" = "Moving Averages (MA): These are commonly used technical indicators that smooth out price data to create a trend-following indicator. They show the average price over a specific time period. There are several types of MAs:\n\nSimple Moving Average (SMA): This calculates the average of a selected range of prices, usually closing prices, by dividing their sum by the number of periods in that range.\n\nExponential Moving Average (EMA): This gives more weight to recent prices, thereby responding more quickly to recent price changes.";
 "coin_analytics.technical_indicators.info3" = "Oscillators: These are technical indicators that fluctuate over time within a band (above and below a center line, or between set levels). They are designed to help identify overbought and oversold conditions in a market. Here are some common oscillators:\n\nRelative Strength Index (RSI): This measures the speed and change of price movements. It is usually used to identify overbought or oversold conditions.\n\nMoving Average Convergence Divergence (MACD): This is used to identify potential buy and sell signals. It triggers technical signals when it crosses above (to buy) or below (to sell) its signal line.";
 
 "coin_analytics.cex_volume" = "CEX Volume";
@@ -1241,7 +1241,7 @@
 "coin_analytics.cex_volume_rank.description" = "Tokens ranked by trading volume for the token on centralized exchanges.";
 "coin_analytics.cex_volume_rank.sorting_field" = "Volume";
 "coin_analytics.cex_volume.info1" = "Total trading volume for the token on leading centralized exchanges over a 30-day period.";
-"coin_analytics.cex_volume.info2" = "Chart showing variation in daily trading volume for the token on leading centralized exchanges over 1 year period.";
+"coin_analytics.cex_volume.info2" = "Chart showing variation in daily trading volume for the token on leading centralized exchanges over a 1-year period.";
 "coin_analytics.cex_volume.info3" = "Token's rank is based on trading volume on leading centralized exchanges over a 30-day period.";
 "coin_analytics.cex_volume.info4" = "List of all tokens ranked based on trading volume on centralized exchanges over 24H / 7D / 1M intervals.";
 
@@ -1250,23 +1250,23 @@
 "coin_analytics.dex_volume_rank.description" = "Tokens ranked by trading volume for the token on decentralized exchanges.";
 "coin_analytics.dex_volume_rank.sorting_field" = "Volume";
 "coin_analytics.dex_volume.info1" = "Total trading volume for the token on leading decentralized exchanges over a 30-day period.";
-"coin_analytics.dex_volume.info2" = "Chart showing variation in daily trading volume for the token on leading decentralized exchanges over 1 year period.";
-"coin_analytics.dex_volume.info3" = "Token's rank based on trading volume on leading decentralized exchanges over 30-day period.";
+"coin_analytics.dex_volume.info2" = "Chart showing variation in daily trading volume for the token on leading decentralized exchanges over a 1-year period.";
+"coin_analytics.dex_volume.info3" = "Token's rank based on trading volume on leading decentralized exchanges over a 30-day period.";
 "coin_analytics.dex_volume.info4" = "List of all tokens ranked based on trading volume on decentralized exchanges over 24H / 7D / 1M intervals.";
 "coin_analytics.dex_volume.tracked_dexes" = "DEXes that are being tracked:";
-"coin_analytics.dex_volume.tracked_dexes.info1" = "Ethereum : Uniswap V2/3, Sushiswap";
-"coin_analytics.dex_volume.tracked_dexes.info2" = "Binance-Smart-Chain : PancakeSwap";
+"coin_analytics.dex_volume.tracked_dexes.info1" = "Ethereum: Uniswap V2/3, Sushiswap";
+"coin_analytics.dex_volume.tracked_dexes.info2" = "Binance-Smart-Chain: PancakeSwap";
 
 "coin_analytics.dex_liquidity" = "DEX Liquidity";
 "coin_analytics.dex_liquidity_rank" = "DEX Liquidity Rank";
 "coin_analytics.dex_liquidity_rank.description" = "Tokens ranked by available liquidity on decentralized exchanges.";
 "coin_analytics.dex_liquidity_rank.sorting_field" = "Liquidity";
 "coin_analytics.dex_liquidity.info1" = "Total currently available liquidity for the token on leading decentralized exchanges.";
-"coin_analytics.dex_liquidity.info2" = "Chart showing variation in available liquidity for the token on leading decentralized exchanges over 1 year period.";
+"coin_analytics.dex_liquidity.info2" = "Chart showing variation in available liquidity for the token on leading decentralized exchanges over a 1-year period.";
 "coin_analytics.dex_liquidity.info3" = "List of all tokens ranked based on available liquidity for the token on leading decentralized exchanges.";
 "coin_analytics.dex_liquidity.tracked_dexes" = "DEXes that are being tracked:";
-"coin_analytics.dex_liquidity.tracked_dexes.info1" = "Ethereum : Uniswap V2/3, Balancer V1/2, Bancor V2, Curve, Sushiswap";
-"coin_analytics.dex_liquidity.tracked_dexes.info2" = "Binance-Smart-Chain : PancakeSwap, DODO V1/2";
+"coin_analytics.dex_liquidity.tracked_dexes.info1" = "Ethereum: Uniswap V2/3, Balancer V1/2, Bancor V2, Curve, Sushiswap";
+"coin_analytics.dex_liquidity.tracked_dexes.info2" = "Binance-Smart-Chain: PancakeSwap, DODO V1/2";
 
 "coin_analytics.active_addresses" = "Daily Active Addresses";
 "coin_analytics.active_addresses.30_day_unique_addresses" = "30-Day Unique Addresses";
@@ -1274,18 +1274,18 @@
 "coin_analytics.active_addresses_rank.description" = "Tokens ranked by number of unique addresses transacting with the token.";
 "coin_analytics.active_addresses_rank.sorting_field" = "Active";
 "coin_analytics.active_addresses.info1" = "Total number of unique daily active addresses over a 24-hour period.";
-"coin_analytics.active_addresses.info2" = "Chart showing variation in daily active address count over 1 year period.";
-"coin_analytics.active_addresses.info3" = "Total number of unique blockchain addresses transacting with token over a 30-day period.";
-"coin_analytics.active_addresses.info4" = "Token's rank is based on the number of active wallets transacting with the token 30-day period.";
+"coin_analytics.active_addresses.info2" = "Chart showing variation in daily active address count over a 1-year period.";
+"coin_analytics.active_addresses.info3" = "Total number of unique blockchain addresses transacting with the token over a 30-day period.";
+"coin_analytics.active_addresses.info4" = "Token's rank is based on the number of active wallets transacting with the token over a 30-day period.";
 "coin_analytics.active_addresses.info5" = "List of all tokens ranked based on the number of daily active addresses transacting with the token over 24h / 7D / 1M intervals.";
 
 "coin_analytics.transaction_count" = "Transaction Count";
 "coin_analytics.transaction_count_rank" = "Tx Count Rank";
-"coin_analytics.transaction_count_rank.description" = "Tokens are ranked by a number of transactions on a blockchain.";
+"coin_analytics.transaction_count_rank.description" = "Tokens are ranked by the number of transactions on a blockchain.";
 "coin_analytics.transaction_count_rank.sorting_field" = "Count";
 "coin_analytics.transaction_count.info1" = "Total number of unique blockchain transactions with tokens over a 30-day period.";
-"coin_analytics.transaction_count.info2" = "Chart showing variation in transaction count over 1 year period.";
-"coin_analytics.transaction_count.info3" = "Token's rank is based on the number of transactions within the token 30-day period.";
+"coin_analytics.transaction_count.info2" = "Chart showing variation in transaction count over a 1-year period.";
+"coin_analytics.transaction_count.info3" = "Token's rank is based on the number of transactions with the token over a 30-day period.";
 "coin_analytics.transaction_count.info4" = "List of all tokens ranked based on the number of transactions with the token over 24h / 7D / 1M intervals.";
 "coin_analytics.transaction_count.info5" = "The total number of tokens transferred over the blockchain over the 30 day period.";
 
@@ -1304,7 +1304,7 @@
 "coin_analytics.tvl_ratio" = "M.Cap / TVL Ratio";
 "coin_analytics.project_tvl.info_title" = "Project TVL (Total Value Locked)";
 "coin_analytics.project_tvl.info1" = "Total-value-locked (or Assets Under Management) in the project's smart contracts.";
-"coin_analytics.project_tvl.info2" = "Chart showing variation Total-Value-Locked in project's smart contracts over 1 year period.";
+"coin_analytics.project_tvl.info2" = "Chart showing variation in Total-Value-Locked in the project's smart contracts over a 1-year period.";
 "coin_analytics.project_tvl.info3" = "Token's rank is based on current Total-Value-Locked.";
 "coin_analytics.project_tvl.info4" = "List of all tokens ranked based on current Total-Value-Locked.";
 "coin_analytics.project_tvl.info5" = "Market Cap / TVL ratio for the project.";
@@ -1316,7 +1316,7 @@
 
 "coin_analytics.project_revenue" = "Project Revenue";
 "coin_analytics.project_revenue_rank" = "Project Revenue Rank";
-"coin_analytics.project_revenue_rank.description" = "Tokens are ranked by revenue generated for holders via mechanisms i.e. staking or token burns.";
+"coin_analytics.project_revenue_rank.description" = "Tokens are ranked by revenue generated for holders via mechanisms such as staking or token burns.";
 "coin_analytics.project_revenue_rank.sorting_field" = "Revenue";
 
 "coin_analytics.other_data" = "Other Data";
@@ -1445,7 +1445,7 @@
 "transactions.yesterday" = "Yesterday";
 
 "transactions.unknown_transaction.title" = "Unknown Transaction";
-"transactions.unknown_transaction.description" = "Transaction can not be parsed";
+"transactions.unknown_transaction.description" = "Transaction cannot be parsed";
 
 "transactions.pending.receiving" = "Receiving...";
 "transactions.pending.sending" = "Sending...";
@@ -1481,7 +1481,7 @@
 "tx_info.transaction.already_in_block" = "Transaction already in block";
 "tx_info.fee" = "Fee";
 "tx_info.fee.estimated" = "Fee (est.)";
-"tx_info.to_self_note" = "This transaction is sent to own address";
+"tx_info.to_self_note" = "This transaction is sent to your own address";
 "tx_info.double_spent_note" = "Double Spend Risk!";
 "tx_info.locked_until" = "Locked until %@";
 "tx_info.unlocked_at" = "Unlocked at %@";
@@ -1495,7 +1495,7 @@
 "tx_info.you_paid" = "You Paid";
 "tx_info.you_got" = "You Got";
 "tx_info.price" = "Price";
-"tx_info.scam_warning" = "This transaction is suspicious and can be scam. Please do not copy any addresses from this transaction.";
+"tx_info.scam_warning" = "This transaction is suspicious and can be a scam. Please do not copy any addresses from this transaction.";
 "tx_info.resend_description" = "This action will attempt to invalidate the previous transaction by resending it with a higher fee.";
 
 // Settings
@@ -1525,11 +1525,11 @@
 // Settings -> Manage Wallet
 
 "manage_wallets.title" = "Coin Manager";
-"manage_wallets.not_found" = "No results found. Try to add token manually.";
+"manage_wallets.not_found" = "No results found. Try adding the token manually.";
 "manage_wallets.empty" = "No Active Wallets";
 "manage_accounts.not_found" = "No results found.";
 "manage_wallets.search_placeholder" = "Name, code or contract address";
-"manage_wallets.derivation_description" = "There are 4 common address formats %@ wallets can use to receive incoming payments:\n\n- BIP44 (oldest)\n- BIP49\n- BIP84 (recommended)\n- BIP86 (newest)\n\nWhile %@ wallet supports all 4, it recommends to use a %@ wallet operating in BIP84 format.";
+"manage_wallets.derivation_description" = "There are 4 common address formats %@ wallets can use to receive incoming payments:\n\n- BIP44 (oldest)\n- BIP49\n- BIP84 (recommended)\n- BIP86 (newest)\n\nWhile %@ wallet supports all 4, it recommends using a %@ wallet operating in BIP84 format.";
 "manage_wallets.bitcoin_cash_coin_type_description" = "There are 2 address formats Bitcoin Cash wallets can use to receive incoming payments:\n\n- TYPE 0 (older)\n- TYPE 145 (newer)\n\nWhile %@ wallet supports both of them it recommends using a Bitcoin Cash wallet operating in TYPE 145 format.";
 
 
@@ -1591,14 +1591,14 @@
 
 "backup_app.backup.disclaimer.cloud.title" = "Backup to iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud is a cloud storage service provided by Apple. It's important to know that your backup data will be stored on Apple's servers.";
-"backup_app.backup.disclaimer.cloud.checkbox_label" = "I understand that losing access to my iCloud, will result in loosing access to the backup of a respective wallet.";
+"backup_app.backup.disclaimer.cloud.checkbox_label" = "I understand that losing access to my iCloud will result in losing access to the backup of a respective wallet.";
 "backup_app.backup.disclaimer.file.title" = "Backup to File";
-"backup_app.backup.disclaimer.file.description" = "Storage devices i.e. hard drives, USB drives , storage on smartphone etc. are all vulnerable to loss due to physical damage, theft or other unforeseen circumstances.";
+"backup_app.backup.disclaimer.file.description" = "Storage devices i.e. hard drives, USB drives, storage on smartphones, etc. are all vulnerable to loss due to physical damage, theft or other unforeseen circumstances.";
 "backup_app.backup.disclaimer.file.checkbox_label" = "I understand that theft or damage of a backup device will result in loss of a backup to a respective wallet.";
 
 "backup.disclaimer.cloud.title" = "Backup to iCloud";
 "backup.disclaimer.cloud.description" = "iCloud is a cloud storage service provided by Apple. It's important to know that your backup data will be stored on Apple's servers.";
-"backup.disclaimer.cloud.checkbox_label" = "I understand that losing access to my iCloud, will result in loosing access to the backup of a respective wallet.";
+"backup.disclaimer.cloud.checkbox_label" = "I understand that losing access to my iCloud will result in losing access to the backup of a respective wallet.";
 "backup.disclaimer.file.title" = "Backup to File";
 "backup.disclaimer.file.description" = "Storage devices i.e. hard drives, USB drives, storage on smartphones, etc. are all vulnerable to loss due to physical damage, theft, or other unforeseen circumstances.";
 "backup.disclaimer.file.checkbox_label" = "I understand that theft or damage of a backup device will result in the loss of a backup to a respective wallet.";
@@ -1623,7 +1623,7 @@
 "backup.password.generate.description.cloud" = "Protect your encrypted backup with a unique password. It will be saved in the Passwords app.";
 "backup.password.generate.action.cloud" = "Save & Fill";
 "backup.password.generator.error.invalid_length" = "Invalid Password Length (must be >8)";
-"backup.password.generator.error.random_failed" = "Can't generate safety random password";
+"backup.password.generator.error.random_failed" = "Can't generate a safe random password";
 "backup.password.keychain.error.encoding" = "Keychain encoding error";
 "backup.password.keychain.error.save_failed" = "Keychain error! %@";
 
@@ -1663,7 +1663,7 @@
 "enable_duress_mode.intro.passcode_disabling" = "Passcode Disabling";
 "enable_duress_mode.intro.passcode_disabling.description" = "Disabling the passcode in the main mode will automatically reset the Duress Mode.";
 "enable_duress_mode.intro.passcode_change" = "Passcode Change";
-"enable_duress_mode.intro.passcode_change.description" = "Changing the passcode in the Duress Mode will also change the current passcode code for that mode.";
+"enable_duress_mode.intro.passcode_change.description" = "Changing the passcode in the Duress Mode will also change the current passcode for that mode.";
 
 "enable_duress_mode.select.title" = "Select Wallets";
 "enable_duress_mode.select.description" = "Select the wallets that will be displayed in Duress Mode.";
@@ -1716,9 +1716,9 @@
 "btc_transaction_sort_mode.bip69.description" = "Lexicographical Indexing";
 
 "blockchain_settings.info.restore_source" = "Restore Source";
-"blockchain_settings.info.restore_source.content" = "This setting is only relevant when restoring an existing wallet. It is a process of getting transaction history for a given cryptocurrency so the wallet app is able to display past transactions and calculate the user's balance. This needs to happen only once when the user restores previously created wallets.\n\nAt this point, there are two potential ways for a mobile wallet like %@ to do this:\n\n1. from the API Server: There is a third-party predefined server that hosts the entire blockchain and has all the data processed and optimized to provide that data in a fast manner. This method is fast but potentially (not necessarily) less private. It's also a centralized method to restore a wallet as it depends on the availability of a 3rd party server. This option is recommended due to its speed of getting data (5-10 minutes).\n\n2. from Blockchain: The app tries to restore directly from a network of blockchain nodes. This is a decentralized way to restore wallet balance and past transactions. The app pings many of the network nodes and requests data from them without addressing some nodes specifically. This option is slow and can easily take 2-3 hours, the app needs to be open while restoring is happening. This restore method doesn't depend on any entity and should work in all conditions.";
+"blockchain_settings.info.restore_source.content" = "This setting is only relevant when restoring an existing wallet. It is a process of getting transaction history for a given cryptocurrency so the wallet app is able to display past transactions and calculate the user's balance. This needs to happen only once when the user restores previously created wallets.\n\nAt this point, there are two potential ways for a mobile wallet like %@ to do this:\n\n1. from the API Server: There is a third-party predefined server that hosts the entire blockchain and has all the data processed and optimized to provide that data in a fast manner. This method is fast but potentially (not necessarily) less private. It's also a centralized method to restore a wallet as it depends on the availability of a 3rd party server. This option is recommended due to its speed of getting data (5-10 minutes).\n\n2. from Blockchain: The app tries to restore directly from a network of blockchain nodes. This is a decentralized way to restore wallet balance and past transactions. The app pings many of the network nodes and requests data from them without addressing some nodes specifically. This option is slow and can easily take 2-3 hours; the app needs to be open while restoring is happening. This restore method doesn't depend on any entity and should work in all conditions.";
 "blockchain_settings.info.rpc_source" = "RPC Source";
-"blockchain_settings.info.rpc_source.content" = "This setting controls how this app interacts with blockchains when sending or receiving transactions.\n\nIn the case of Bitcoin, Bitcoin Cash, Litecoin, and Dash, the communication with blockchain network nodes is fully peer-to-peer. %@ pings many nodes and communicates with one of them. Each time the app connects to a different node.\n\nIn the case of Ethereum, Binance Smart Chain, and other EVM blockchains, there are no alternatives for mobile wallets to interact with respective blockchains other than via third-party RPC service providers (i.e. Infura.io) or personal nodes. That essentially means your communication with that blockchain is not decentralized. This doesn't impact your funds in any way, only the ability to connect to the blockchain network.\n\nRest assured, we are keeping this on the radar and will soon try to provide a decentralized way to sync. Patience.";
+"blockchain_settings.info.rpc_source.content" = "This setting controls how this app interacts with blockchains when sending or receiving transactions.\n\nIn the case of Bitcoin, Bitcoin Cash, Litecoin, and Dash, the communication with blockchain network nodes is fully peer-to-peer. %@ pings many nodes and communicates with one of them. Each time the app connects to a different node.\n\nIn the case of Ethereum, Binance Smart Chain, and other EVM blockchains, there are no alternatives for mobile wallets to interact with respective blockchains other than via third-party RPC service providers (e.g. Infura.io) or personal nodes. That essentially means your communication with that blockchain is not decentralized. This doesn't impact your funds in any way, only the ability to connect to the blockchain network.\n\nRest assured, we are keeping this on the radar and will soon try to provide a decentralized way to sync. Patience.";
 
 // Manage Accounts
 
@@ -1826,7 +1826,7 @@
 "contacts.list.addresses_count" = "Addresses: %d";
 "contacts.contact.new.title" = "New Contact";
 "contacts.contact.name.placeholder" = "Name";
-"contacts.contact.update.error.name_already_exist" = "Name Already Exist";
+"contacts.contact.update.error.name_already_exist" = "Name Already Exists";
 "contacts.contact.add_address" = "Add Address";
 "contacts.contact.delete" = "Delete Contact";
 "contacts.contact.address.blockchains" = "Blockchains";
@@ -1836,7 +1836,7 @@
 "contacts.restore.restored" = "Restored";
 "contacts.restore.parsing_error" = "File has wrong data!";
 "contacts.restore.restore_error" = "Failed to restore contacts";
-"contacts.restore.overwrite_alert.description" = "This action will overwrite your local payment contacts as well as its iCloud copy (if there is one).";
+"contacts.restore.overwrite_alert.description" = "This action will overwrite your local payment contacts as well as their iCloud copy (if there is one).";
 "contacts.restore.overwrite_alert.replace" = "Replace";
 "contacts.restore.storage_error" = "Failed to create backup file";
 
@@ -1920,7 +1920,7 @@
 "create_wallet.input.confirm" = "Confirm";
 "create_wallet.passphrase_description" = "Adds extra protection to your wallet. Required with your recovery phrase to restore access.";
 "create_wallet.error.empty_passphrase" = "Passphrase cannot be empty";
-"create_wallet.error.forbidden_symbols" = "Please use only supported symbols:A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.forbidden_symbols" = "Please use only supported symbols: A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
 "create_wallet.error.invalid_confirmation" = "Passphrase doesn’t match";
 
 // Restore Select
@@ -1984,7 +1984,7 @@
 "wallet_connect.scam_protection.not_available" = "n/a";
 "wallet_connect.networks" = "Networks";
 
-"wallet_connect.main.no_any_supported_chains" = "No any supported chains!";
+"wallet_connect.main.no_any_supported_chains" = "No supported chains!";
 "wallet_connect.main.unsupported_chains" = "Some chains are unsupported!";
 "wallet_connect.connect_description" = "By clicking connect, you allow this app to view your public address.";
 "wallet_connect.no_connection" = "Failed to establish a connection. Try reconnecting again.";
@@ -2020,7 +2020,7 @@
 "wallet_connect.verdict.chain_not_in_session" = "Chain %@ is not part of the approved session";
 "wallet_connect.verdict.origin_scam" = "This dApp is flagged as a scam";
 "wallet_connect.verdict.origin_invalid" = "dApp origin does not match the verified domain";
-"wallet_connect.verdict.typed_data_no_chain" = "Typed data has no chain id, the signature can be replayed on other chains";
+"wallet_connect.verdict.typed_data_no_chain" = "Typed data has no chain id; the signature can be replayed on other chains";
 "wallet_connect.verdict.typed_data_chain_not_approved" = "Typed data chain id %@ is not approved";
 "wallet_connect.verdict.eth_sign_blind_hash" = "eth_sign over a raw 32-byte hash is blind signing";
 "wallet_connect.verdict.eth_sign_unreadable" = "eth_sign message is not readable text";
@@ -2086,11 +2086,11 @@
 "status_info.pending.title" = "Pending";
 "status_info.pending.content" = "The transaction has not been confirmed on the blockchain yet. Transactions sent with a recommended or higher fee setting are generally processed within a few minutes. Transactions sent with a low fee may remain pending for a few hours or even days, and can even be rejected. Note that the status of an individual transaction in %@ wallet interface is typically updated with a short delay.";
 "status_info.processing.title" = "Processing";
-"status_info.processing.content" = "The transaction has been already included in the blockchain but has not reached permanent finality. At this point, it's safe to consider the transaction as completed for smaller payments. For larger payments, it's recommended to wait until the transaction status changes to completed.";
+"status_info.processing.content" = "The transaction has already been included in the blockchain but has not reached permanent finality. At this point, it's safe to consider the transaction as completed for smaller payments. For larger payments, it's recommended to wait until the transaction status changes to completed.";
 "status_info.completed.title" = "Completed";
 "status_info.confirmed.content" = "Transaction is completed and considered permanent and irreversible.";
 "status_info.failed.title" = "Failed";
-"status_info.failed.content" = "The transaction did not get processed and no value transfer took place. Depending on the fail reason, some failed transactions may consume transaction fees. Transactions that were replaced or canceled by another transaction do not consume transaction fees and will also appear as failed. The %@ app is unable to show the reason for failed transactions, but users are able to look it up themselves on a public block explorer i.e. etherscan.io.";
+"status_info.failed.content" = "The transaction did not get processed and no value transfer took place. Depending on the fail reason, some failed transactions may consume transaction fees. Transactions that were replaced or canceled by another transaction do not consume transaction fees and will also appear as failed. The %@ app is unable to show the reason for failed transactions, but users are able to look it up themselves on a public block explorer, e.g. etherscan.io.";
 
 // Manage Accounts
 
@@ -2107,7 +2107,7 @@
 "manage_account.cloud_backup_recovery_phrase" = "Backup to iCloud";
 "manage_account.cloud_delete_backup_recovery_phrase" = "Delete Backup from iCloud";
 "manage_account.manual_backup_required" = "Manual Backup Required";
-"manage_account.manual_backup_required.description" = "In order to securely delete your backup on iCloud, you will need to manually backup your recovery phrase first.";
+"manage_account.manual_backup_required.description" = "In order to securely delete your backup on iCloud, you will need to manually back up your recovery phrase first.";
 "manage_account.manual_backup_required.button" = "Backup Now";
 "manage_account.unlink" = "Unlink Wallet";
 "manage_account.backup.no_backup_yet_description" = "Complete one of the wallet backup options to start using the wallet.";
@@ -2122,7 +2122,7 @@
 "public_keys.tron_address" = "TRON Address";
 "public_keys.tron_address.description" = "Allows read-only monitoring of wallets holding assets on TRON blockchain.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
-"public_keys.account_extended_public_key.description" = "Allows read-only monitoring of wallets holding Bitcoin and other UTXO-based crypto (i.e. Litecoin, Bitcoin Cash, Dash, etc.).";
+"public_keys.account_extended_public_key.description" = "Allows read-only monitoring of wallets holding Bitcoin and other UTXO-based crypto (e.g. Litecoin, Bitcoin Cash, Dash, etc.).";
 
 // Manage Account -> Private Keys
 
@@ -2174,7 +2174,7 @@
 "add_evm_sync_source.rpc_url" = "RPC URL";
 "add_evm_sync_source.basic_auth" = "Basic Auth (optional)";
 "add_evm_sync_source.warning.url_exists" = "RPC Source with this URL already exists";
-"add_evm_sync_source.error.invalid_url" = "The entered URL is invalid. Valid url must have one of the following schemes: https, wss";
+"add_evm_sync_source.error.invalid_url" = "The entered URL is invalid. A valid URL must have one of the following schemes: https, wss";
 
 // Monero Node
 
@@ -2220,7 +2220,7 @@
 "fee_settings.network_fee" = "Network Fee";
 "fee_settings.network_fee.info" = "Fee charged by the network for transaction execution and confirmation. The amount depends on network conditions and current congestion.";
 "fee_settings.l1_fee" = "L1 Fee";
-"fee_settings.l1_fee.info" = "The estimated cost of sending given transaction on layer 1 network.";
+"fee_settings.l1_fee.info" = "The estimated cost of sending the given transaction on the layer 1 network.";
 "fee_settings.gas_limit" = "Gas Limit";
 "fee_settings.gas_limit.info" = "Transaction complexity is measured in units called \"gas\". It varies depending on the smart contract being executed. The Gas Limit is the estimated maximum gas needed to execute it. The actual gas used will normally be lower.";
 
@@ -2288,7 +2288,7 @@
 "activate_subscription.activating" = "Activating...";
 "activate_subscription.failed_to_activate" = "Failed to activate subscription";
 "activate_subscription.activated" = "Activated";
-"activate_subscription.no_subscriptions" = "Your wallet address does not have a subscription to premium features, you need to purchase it to activate the subscription.";
+"activate_subscription.no_subscriptions" = "Your wallet address does not have a subscription to premium features; you need to purchase it to activate the subscription.";
 
 // Launch
 
@@ -2302,19 +2302,19 @@
 "tron.send.bandwidth" = "Bandwidth";
 "tron.send.energy" = "Energy";
 "tron.send.fee.info" = "The estimated cost of sending a given transaction on the network. (Without excluding Energy, Bandwidth, and Activating Fee)";
-"tron.send.resources_consumed.info" = "Bandwidth is the unit that measures the size of the transaction bytes stored in the blockchain database. The larger the transaction, the more bandwidth resources will be consumed.\n\nEnergy is the unit that measures the amount of computation required by the TRON virtual machine to perform specific operations on the TRON network.\n\nSince smart contract transactions require computing resources to execute, each smart contract transaction requires to pay for the energy fee.";
+"tron.send.resources_consumed.info" = "Bandwidth is the unit that measures the size of the transaction bytes stored in the blockchain database. The larger the transaction, the more bandwidth resources will be consumed.\n\nEnergy is the unit that measures the amount of computation required by the TRON virtual machine to perform specific operations on the TRON network.\n\nSince smart contract transactions require computing resources to execute, each smart contract transaction requires paying the energy fee.";
 "tron.send.activation_fee.info" = "Transferring TRX or TRC-10 tokens to an inactive account address will activate the account.";
 
 // No Passcode
 
-"no_passcode.info_text" = "This app requires that phone has the passcode (screen lock) enabled.\n\nYou may enable it in iOS settings.\n\nPlease note that when you disabled the PIN on the OS level the security measures in safe storage of your phonе made the previously stored data invalid. You will need to Restore your wallet keys to get back to your wallet.";
+"no_passcode.info_text" = "This app requires that your phone has the passcode (screen lock) enabled.\n\nYou may enable it in iOS settings.\n\nPlease note that when you disable the PIN on the OS level the security measures in safe storage of your phone made the previously stored data invalid. You will need to Restore your wallet keys to get back to your wallet.";
 "cannot_check_passcode.info_text" = "Unable to check the state of passcode (screen lock). Please restart the application.";
-"jailbreak.info_text" = "The Unstoppable team recommends running app only on non-rooted (not jailbroken) phones.\n\nPlease note when you use a rooted device the app can no longer guarantee the safety of your cryptocurrency from malicious software.";
+"jailbreak.info_text" = "The Unstoppable team recommends running the app only on non-rooted (not jailbroken) phones.\n\nPlease note when you use a rooted device the app can no longer guarantee the safety of your cryptocurrency from malicious software.";
 
 // Transaction Filter
 
 "transaction_filter.title" = "Filter";
-"transaction_filter.description" = "Filtering by contacts works on %@ blockchains. Below shown suitable contacts";
+"transaction_filter.description" = "Filtering by contacts works on %@ blockchains. Suitable contacts are shown below.";
 
 "transaction_filter.blockchain" = "Blockchain";
 "transaction_filter.all_blockchains" = "All Blockchains";
@@ -2335,7 +2335,7 @@
 
 "purchases.description" = "Choose the plan";
 "purchases.type.pro" = "Pro";
-"purchases.type.vip" = "Vip";
+"purchases.type.vip" = "VIP";
 
 // Defense System
 "purchases.defense_system" = "Defense System";
@@ -2371,7 +2371,7 @@
 "purchase.period.year" = "year";
 "purchase.period.month" = "month";
 "purchase.period.description1" = "Enjoy 7 days FREE.";
-"purchase.period.description1.1" = "Enjoy discount for first month.";
+"purchase.period.description1.1" = "Enjoy a discount for the first month.";
 "purchase.period.description2" = "Cancel anytime.";
 "purchase.lifetime.description" = "Pay once and own it forever.";
 "purchase.agree" = "By continuing, you agree to the %@ & %@.";

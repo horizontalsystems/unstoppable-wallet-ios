@@ -131,7 +131,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recipient account does not have established trustline with the asset being sent."
+            "value" : "Recipient account does not have an established trustline with the asset being sent."
           }
         },
         "es" : {
