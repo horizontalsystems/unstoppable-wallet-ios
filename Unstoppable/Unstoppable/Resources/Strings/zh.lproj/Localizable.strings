@@ -227,6 +227,8 @@
 
 // Stellar Secret Key
 
+"stellar_secret_key.title" = "Stellar 私钥";
+"stellar_secret_key.tap_to_show" = "點擊以顯示私密金鑰";
 
 // Monero Key
 
@@ -330,6 +332,7 @@
 
 // Token Balance Page
 "balance.token.locked" = "锁住";
+"balance.token.locked.stellar.description" = "Stellar 網路會鎖定 1 XLM 以啟用錢包，並為您啟用的每個代幣額外保留 0.5 XLM 作為儲備金。";
 "balance.token.locked.stellar.description.wallet_activation" = "錢包啟用";
 "balance.token.locked.xrp.description" = "XRP账本锁定1 XRP以激活钱包，并为您的钱包拥有的每条信任线或其他对象锁定0.2 XRP作为储备。删除对象时，储备将被释放。";
 "balance.token.locked.xrp.other_objects" = "其他对象 (%@)";
@@ -392,6 +395,7 @@
 "deposit.not_active.tron_description" = "TRON 需要至少 1 TRX 才能完成激活。\n\n在钱包激活之前，仍可接收 token，但余额可能不会显示。";
 "deposit.not_active.view_address" = "查看我的地址";
 "deposit.stellar.inactive_asset.title" = "啟用代幣";
+"deposit.stellar.inactive_asset.description" = "若要接收 %@，需先激活该代币。Stellar 网络要求为每个代币建立信任线；若未建立，您的钱包将无法接收 %@，交易会被拒绝且资金无法到账。";
 "deposit.xrp.inactive_asset.description" = "要接收 %@，您需要激活代币。XRP Ledger 要求每个代币都有一条信任线，它会在存在期间锁定您余额中的 0.2 个 XRP。没有信任线，您的钱包无法接收 %@ – 交易将被拒绝，资金将不会被交付。";
 
 "deposit.used_addresses.title" = "已使用地址";
@@ -2127,6 +2131,8 @@
 "private_keys.evm_private_key.description" = "授予对本钱包中基于 EVM 网络（如以太坊、BNB 智能链、Polygon、Avalanche）资产的完全控制权。";
 "private_keys.tron_private_key" = "Tron 私钥";
 "private_keys.tron_private_key.description" = "授予对此钱包中 Tron 网络资产的完全控制权。";
+"private_keys.stellar_secret_key" = "Stellar 私钥";
+"private_keys.stellar_secret_key.description" = "授予对本钱包中 Stellar 网络资产的完全控制权。";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
 "private_keys.bip32_root_key.description" = "钱包的主私钥。可完全控制所有派生账户和资产。";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";

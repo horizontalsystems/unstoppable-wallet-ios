@@ -1,6 +1,5 @@
 import MarketKit
 import stellarsdk
-import SwiftUI
 import WalletCore
 
 extension StellarPlugin: AccountCapability {
@@ -38,35 +37,6 @@ extension StellarPlugin: AccountCapability {
         }
 
         return .stellarSecretKey(secretSeed: privateKey)
-    }
-
-    public func privateKeyItems(account: WalletCore.Account) -> [KeyScreenItem] {
-        switch account.type {
-        case .mnemonic, .stellarSecretKey: ()
-        default: return []
-        }
-
-        let accountType = account.type
-
-        return [
-            KeyScreenItem(
-                title: String(localized: "private_keys.stellar_secret_key", bundle: .module),
-                description: String(localized: "private_keys.stellar_secret_key.description", bundle: .module),
-                statPage: .stellarSecretKey,
-                testTag: TestTags.privateKeysStellarSecretKey
-            ) {
-                AnyView(
-                    SecretKeyView(
-                        title: String(localized: "stellar_secret_key.title", bundle: .module),
-                        hint: String(localized: "stellar_secret_key.tap_to_show", bundle: .module),
-                        statPage: .stellarSecretKey,
-                        copyEvent: .copyStellarSecretKey
-                    ) {
-                        StellarKitManager.secretSeed(accountType: accountType)
-                    }
-                )
-            },
-        ]
     }
 }
 

@@ -157,3 +157,14 @@ extension StellarKit.Asset {
         }
     }
 }
+
+extension TokenType {
+    /// The Stellar asset of a Stellar token type; nil for any other type.
+    var stellarAsset: StellarKit.Asset? {
+        switch self {
+        case .native: return .native
+        case let .stellar(code, issuer): return .asset(code: code, issuer: issuer)
+        default: return nil
+        }
+    }
+}

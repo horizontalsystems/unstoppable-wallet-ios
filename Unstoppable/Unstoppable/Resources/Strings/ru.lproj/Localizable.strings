@@ -227,6 +227,8 @@
 
 // Stellar Secret Key
 
+"stellar_secret_key.title" = "Секретный ключ Stellar";
+"stellar_secret_key.tap_to_show" = "Нажмите, чтобы показать секретный ключ";
 
 // Monero Key
 
@@ -330,6 +332,7 @@
 
 // Token Balance Page
 "balance.token.locked" = "Заблокировано";
+"balance.token.locked.stellar.description" = "Сеть Stellar блокирует 1 XLM для активации кошелька и 0,5 XLM в качестве резерва для каждого активированного в кошельке токена.";
 "balance.token.locked.stellar.description.wallet_activation" = "Активация кошелька:";
 "balance.token.locked.xrp.description" = "XRP Ledger блокирует 1 XRP для активации кошелька и 0,2 XRP в качестве резерва для каждой доверительной линии или другого объекта, принадлежащего вашему кошельку. Резерв освобождается при удалении объекта.";
 "balance.token.locked.xrp.other_objects" = "Другие объекты (%@)";
@@ -392,6 +395,7 @@
 "deposit.not_active.tron_description" = "Для активации TRON требуется не менее 1 TRX.\n\nПока wallet не активирован, токены могут поступать, но их балансы могут не отображаться.";
 "deposit.not_active.view_address" = "Посмотреть мой адрес";
 "deposit.stellar.inactive_asset.title" = "Активировать токен";
+"deposit.stellar.inactive_asset.description" = "Чтобы получить %@, необходимо активировать токен. Сеть Stellar требует установить доверительную линию (trustline) для каждого токена. Без этого ваш кошелёк не сможет принять %@ — транзакция будет отклонена, и средства не будут доставлены.";
 "deposit.xrp.inactive_asset.description" = "Чтобы получить %@, необходимо активировать токен. XRP Ledger требует доверительную линию для каждого токена, которая блокирует 0,2 XRP вашего баланса, пока она существует. Без неё ваш кошелёк не сможет получить %@ – транзакция будет отклонена и средства не будут доставлены.";
 
 "deposit.used_addresses.title" = "Использованные адреса";
@@ -2127,6 +2131,8 @@
 "private_keys.evm_private_key.description" = "Предоставляет полный контроль над активами в сетях, совместимых с EVM (например, Ethereum, BNB Smart Chain, Polygon, Avalanche) в данном кошельке.";
 "private_keys.tron_private_key" = "Приватный ключ Tron";
 "private_keys.tron_private_key.description" = "Предоставляет полный контроль над активами в сети Tron в этом кошельке.";
+"private_keys.stellar_secret_key" = "Секретный ключ Stellar";
+"private_keys.stellar_secret_key.description" = "Предоставляет полный контроль над активами в сети Stellar в данном кошельке.";
 "private_keys.bip32_root_key" = "BIP32 Root ключ";
 "private_keys.bip32_root_key.description" = "Мастер-ключ кошелька. Предоставляет полный контроль над всеми производными аккаунтами и активами.";
 "private_keys.account_extended_private_key" = "Расширенный приватный ключ аккаунта";

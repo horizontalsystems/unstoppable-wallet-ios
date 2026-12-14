@@ -130,9 +130,9 @@ extension StellarSendHandler {
 
         /// An amount below the create-account minimum needs new input, not a refresh: a disabled
         /// Send, as on Android. Every other error keeps Refresh
-        var customSendButtonTitle: String? {
+        var sendButtonTitle: ActionTitle? {
             if case .belowMinimumFirstDeposit = transactionError as? StellarSendHelper.TransactionError {
-                return "button.send".localized
+                return .send
             }
             return nil
         }
@@ -190,7 +190,7 @@ extension StellarSendHandler {
             var fields = [SendField]()
 
             if let memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             let feeFields = feeFields(baseToken: baseToken, currency: currency, rates: rates)

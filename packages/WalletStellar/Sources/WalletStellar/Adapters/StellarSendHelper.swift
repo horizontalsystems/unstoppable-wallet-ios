@@ -131,8 +131,7 @@ class StellarSendHelper {
 
 extension StellarSendHelper {
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-        let title: String
-        let text: String
+        let kind: CautionKind
 
         if let stellarError = transactionError as? TransactionError {
             switch stellarError {
@@ -140,23 +139,23 @@ extension StellarSendHelper {
                 let appValue = AppValue(token: feeToken, value: balance)
                 let balanceString = appValue.formattedShort()
 
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                kind = .insufficientFeeBalance(balanceString ?? "")
             case .noTrustline:
-                title = String(localized: "send.stellar.no_trustline.title", bundle: .module)
-                text = String(localized: "send.stellar.no_trustline.description", bundle: .module)
+                kind = .custom(
+                    title: String(localized: "send.stellar.no_trustline.title", bundle: .module),
+                    text: String(localized: "send.stellar.no_trustline.description", bundle: .module),
+                    type: .error
+                )
             case let .belowMinimumFirstDeposit(minimum):
                 let minimumString = AppValue(token: feeToken, value: minimum).formattedFull()
 
-                title = "send.amount_error.minimum_amount.title".localized
-                text = "send.amount_error.minimum_amount.description".localized(minimumString ?? "")
+                kind = .minimumAmount(minimumString ?? "")
             }
         } else {
-            title = "ethereum_transaction.error.title".localized
-            text = transactionError.convertedError.smartDescription
+            kind = .error(transactionError.convertedError.smartDescription)
         }
 
-        return CautionNew(title: title, text: text, type: .error)
+        return CautionNew(kind)
     }
 
     static func feeFields(
@@ -174,7 +173,7 @@ extension StellarSendHelper {
 
             viewItems.append(
                 .fee(
-                    title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                    title: .networkFee,
                     amountData: .init(appValue: appValue, currencyValue: currencyValue),
                     identifier: identifier
                 )

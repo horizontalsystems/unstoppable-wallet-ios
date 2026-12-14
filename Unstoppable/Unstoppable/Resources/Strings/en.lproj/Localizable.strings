@@ -227,6 +227,8 @@
 
 // Stellar Secret Key
 
+"stellar_secret_key.title" = "Stellar Secret Key";
+"stellar_secret_key.tap_to_show" = "Tap to show secret key";
 
 // Monero Key
 
@@ -330,6 +332,7 @@
 
 // Token Balance Page
 "balance.token.locked" = "Locked Balance";
+"balance.token.locked.stellar.description" = "The Stellar network locks 1 XLM to activate the wallet and 0.5 XLM as a reserve for each token activated in your wallet.";
 "balance.token.locked.stellar.description.wallet_activation" = "Wallet activation";
 "balance.token.locked.xrp.description" = "The XRP Ledger locks 1 XRP to activate the wallet and 0.2 XRP as a reserve for each trust line or other object owned by your wallet. The reserve is released when the object is removed.";
 "balance.token.locked.xrp.other_objects" = "Other objects (%@)";
@@ -392,6 +395,7 @@
 "deposit.not_active.tron_description" = "TRON requires at least 1 TRX for activation. Until the wallet is activated, tokens can be received, but balances may not be shown.";
 "deposit.not_active.view_address" = "View my address";
 "deposit.stellar.inactive_asset.title" = "Activate Token";
+"deposit.stellar.inactive_asset.description" = "To receive %@, you need to activate the token. The Stellar network requires a trustline to be established for each token. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
 "deposit.xrp.inactive_asset.description" = "To receive %@, you need to activate the token. The XRP Ledger requires a trust line for each token, which locks 0.2 XRP of your balance while it exists. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
 
 "deposit.used_addresses.title" = "Used Addresses";
@@ -2127,6 +2131,8 @@
 "private_keys.evm_private_key.description" = "Grants full control over assets on EVM-based networks (e.g., Ethereum, BNB Smart Chain, Polygon, Avalanche) within this wallet.";
 "private_keys.tron_private_key" = "Tron Private Key";
 "private_keys.tron_private_key.description" = "Grants full control over assets on the Tron network within this wallet.";
+"private_keys.stellar_secret_key" = "Stellar Secret Key";
+"private_keys.stellar_secret_key.description" = "Grants full control over assets on the Stellar network within this wallet.";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
 "private_keys.bip32_root_key.description" = "The master private key of the wallet. Grants full control over all derived accounts and assets.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";

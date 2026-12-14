@@ -5,11 +5,11 @@ import Testing
 @testable import WalletCore
 @testable import WalletStellar
 
-/// Android send v2 parity on the confirmation: a refusal that needs new input shows a disabled
-/// Send (a custom button title); every other error leaves the title empty, so Refresh stays.
+/// Android send v2 parity on the confirmation: a refusal that needs new input titles the button
+/// Send, which stays disabled; every other error leaves the title nil, so Refresh stays.
 struct StellarSendButtonTests {
     @Test func stellarBelowMinimumFirstDepositDisablesSend() {
-        #expect(stellarTitle(StellarSendHelper.TransactionError.belowMinimumFirstDeposit(minimum: 1)) == "button.send".localized)
+        #expect(stellarTitle(StellarSendHelper.TransactionError.belowMinimumFirstDeposit(minimum: 1)) == .send)
     }
 
     @Test func stellarRefreshableErrorsKeepRefresh() {
@@ -21,7 +21,7 @@ struct StellarSendButtonTests {
 }
 
 extension StellarSendButtonTests {
-    private func stellarTitle(_ error: Error?) -> String? {
+    private func stellarTitle(_ error: Error?) -> ActionTitle? {
         StellarSendHandler.SendData(
             token: Self.xlmToken,
             data: .payment(asset: .native, amount: 1, accountId: "GDESTINATION"),
@@ -29,7 +29,7 @@ extension StellarSendButtonTests {
             fee: 0.0001,
             transactionError: error,
             operations: nil
-        ).customSendButtonTitle
+        ).sendButtonTitle
     }
 
     private static let xlmToken = Token(

@@ -1,5 +1,6 @@
 import SwiftUI
 import WalletCore
+import WalletStellar
 
 struct StellarReceiveAddressView: View {
     @StateObject var viewModel: StellarReceiveAddressViewModel
@@ -33,9 +34,9 @@ struct StellarReceiveAddressView: View {
     func notActive() -> some View {
         Cell(
             middle: {
-                MiddleTextIcon(text: String(localized: "deposit.trustline", bundle: .module), icon: "info_filled")
+                MiddleTextIcon(text: "deposit.trustline".localized, icon: "info_filled")
             }, right: {
-                ThemeText("deposit.trustline.not_activated", bundle: .module, style: .subheadSB, colorStyle: .warning)
+                ThemeText("deposit.trustline.not_activated".localized, style: .subheadSB, colorStyle: .warning)
             },
             action: watchAccount ? nil : { viewModel.showPopup() }
         )

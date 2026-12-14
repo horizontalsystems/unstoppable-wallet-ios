@@ -227,6 +227,8 @@
 
 // Stellar Secret Key
 
+"stellar_secret_key.title" = "Chave Secreta Stellar";
+"stellar_secret_key.tap_to_show" = "Toque para exibir a chave secreta";
 
 // Monero Key
 
@@ -330,6 +332,7 @@
 
 // Token Balance Page
 "balance.token.locked" = "Bloqueado";
+"balance.token.locked.stellar.description" = "A rede Stellar bloqueia 1 XLM para ativar a carteira e 0,5 XLM como reserva para cada token ativado em sua carteira.";
 "balance.token.locked.stellar.description.wallet_activation" = "Ativação da carteira";
 "balance.token.locked.xrp.description" = "O XRP Ledger bloqueia 1 XRP para ativar a carteira e 0,2 XRP como reserva para cada linha de confiança ou outro objeto de propriedade de sua carteira. A reserva é liberada quando o objeto é removido.";
 "balance.token.locked.xrp.other_objects" = "Outros objetos (%@)";
@@ -392,6 +395,7 @@
 "deposit.not_active.tron_description" = "A TRON requer pelo menos 1 TRX para ativação.\n\nAté que a wallet seja ativada, os tokens podem ser recebidos, mas os saldos podem não ser exibidos.";
 "deposit.not_active.view_address" = "Ver meu endereço";
 "deposit.stellar.inactive_asset.title" = "Ativar Token";
+"deposit.stellar.inactive_asset.description" = "Para receber %@, você precisa ativar o token. A rede Stellar exige o estabelecimento de uma trustline para cada token. Sem ela, sua carteira não poderá receber %@ — a transação será rejeitada e os fundos não serão entregues.";
 "deposit.xrp.inactive_asset.description" = "Para receber %@, você precisa ativar o token. O XRP Ledger requer uma linha de confiança para cada token, que bloqueia 0,2 XRP do seu saldo enquanto existir. Sem ela, sua carteira não pode receber %@ – a transação será rejeitada e os fundos não serão entregues.";
 
 "deposit.used_addresses.title" = "Endereços Usados";
@@ -2127,6 +2131,8 @@
 "private_keys.evm_private_key.description" = "Concede controle total sobre os ativos em redes baseadas em EVM (ex.: Ethereum, BNB Smart Chain, Polygon, Avalanche) dentro desta carteira.";
 "private_keys.tron_private_key" = "Chave privada Tron";
 "private_keys.tron_private_key.description" = "Concede controle total sobre os ativos na rede Tron dentro desta carteira.";
+"private_keys.stellar_secret_key" = "Chave Secreta Stellar";
+"private_keys.stellar_secret_key.description" = "Concede controle total sobre os ativos na rede Stellar dentro desta carteira.";
 "private_keys.bip32_root_key" = "Chave Raiz BIP32";
 "private_keys.bip32_root_key.description" = "A chave privada mestre da carteira. Concede controle total sobre todas as contas derivadas e seus ativos.";
 "private_keys.account_extended_private_key" = "Chave Privada Estendida da Conta";

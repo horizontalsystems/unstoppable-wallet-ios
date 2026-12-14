@@ -227,6 +227,8 @@
 
 // Stellar Secret Key
 
+"stellar_secret_key.title" = "Clave secreta de Stellar";
+"stellar_secret_key.tap_to_show" = "Toca para mostrar la clave secreta";
 
 // Monero Key
 
@@ -330,6 +332,7 @@
 
 // Token Balance Page
 "balance.token.locked" = "Bloqueado";
+"balance.token.locked.stellar.description" = "La red Stellar bloquea 1 XLM para activar la billetera y 0.5 XLM como reserva por cada token activado en tu billetera.";
 "balance.token.locked.stellar.description.wallet_activation" = "Activación de la billetera";
 "balance.token.locked.xrp.description" = "XRP Ledger bloquea 1 XRP para activar la billetera y 0,2 XRP como reserva para cada línea de confianza u otro objeto que sea propiedad de tu billetera. La reserva se libera cuando se elimina el objeto.";
 "balance.token.locked.xrp.other_objects" = "Otros objetos (%@)";
@@ -392,6 +395,7 @@
 "deposit.not_active.tron_description" = "TRON requiere al menos 1 TRX para la activación.\n\nHasta que el wallet esté activado, se pueden recibir tokens, pero es posible que los saldos no se muestren.";
 "deposit.not_active.view_address" = "Ver mi dirección";
 "deposit.stellar.inactive_asset.title" = "Activar token";
+"deposit.stellar.inactive_asset.description" = "Para recibir %@, debes activar el token. La red Stellar requiere que se establezca una línea de confianza para cada token. Sin ella, tu billetera no podrá recibir %@ — la transacción será rechazada y los fondos no se entregarán.";
 "deposit.xrp.inactive_asset.description" = "Para recibir %@, necesita activar el token. XRP Ledger requiere una línea de confianza para cada token, que bloquea 0,2 XRP de su saldo mientras exista. Sin ella, su billetera no puede recibir %@ – la transacción será rechazada y los fondos no se entregarán.";
 
 "deposit.used_addresses.title" = "Direcciones Utilizadas";
@@ -2127,6 +2131,8 @@
 "private_keys.evm_private_key.description" = "Concede control total sobre los activos en redes basadas en EVM (por ejemplo, Ethereum, BNB Smart Chain, Polygon, Avalanche) dentro de esta wallet.";
 "private_keys.tron_private_key" = "Clave privada de Tron";
 "private_keys.tron_private_key.description" = "Otorga control total sobre los activos en la red Tron dentro de esta wallet.";
+"private_keys.stellar_secret_key" = "Clave secreta de Stellar";
+"private_keys.stellar_secret_key.description" = "Concede control total sobre los activos en la red Stellar dentro de esta wallet.";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
 "private_keys.bip32_root_key.description" = "La clave privada maestra de la wallet. Confiere control total sobre todas las cuentas derivadas y sus activos.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";

@@ -15,7 +15,7 @@ struct WCStellarTransactionSummaryTests {
         let summary = try summary(operations: [payment], memo: .id(0))
         let fields = try #require(summary.operations.first).fields
 
-        #expect(value("send.confirmation.to", in: fields) == destination.accountId)
+        #expect(value(.to, in: fields) == destination.accountId)
         #expect(value("wallet_connect.stellar.amount", in: fields) == "1.0000001 USD")
         #expect(value("wallet_connect.stellar.issuer", in: fields) == issuer.accountId)
         #expect(value("wallet_connect.stellar.source", in: fields) == source.accountId)
@@ -88,7 +88,7 @@ struct WCStellarTransactionSummaryTests {
         let summary = try summary(operations: [create, merge])
 
         #expect(value("wallet_connect.stellar.amount", in: summary.operations[0].fields) == "3 XLM")
-        #expect(value("send.confirmation.to", in: summary.operations[1].fields) == destination.accountId)
+        #expect(value(.to, in: summary.operations[1].fields) == destination.accountId)
         #expect(value("wallet_connect.stellar.amount", in: summary.operations[1].fields) == nil)
     }
 
@@ -133,7 +133,12 @@ struct WCStellarTransactionSummaryTests {
         return WCStellarTransactionSummary(transaction: decoded)
     }
 
-    private func value(_ titleKey: String, in fields: [WCStellarTransactionSummary.Field]) -> String? {
-        fields.first { $0.titleKey == titleKey }?.value
+    /// The value of the field titled by the package's `key`.
+    private func value(_ key: String, in fields: [WCStellarTransactionSummary.Field]) -> String? {
+        value(.package(key), in: fields)
+    }
+
+    private func value(_ title: WCStellarTransactionSummary.Field.Title, in fields: [WCStellarTransactionSummary.Field]) -> String? {
+        fields.first { $0.title == title }?.value
     }
 }

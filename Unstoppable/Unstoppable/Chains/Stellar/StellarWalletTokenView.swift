@@ -1,14 +1,14 @@
-import StellarKit
 import SwiftUI
 import WalletCore
+import WalletStellar
 
 struct StellarWalletTokenView: View {
     @StateObject var viewModel: StellarWalletTokenViewModel
 
     private let wallet: Wallet
 
-    init(wallet: Wallet, stellarKit: StellarKit.Kit, asset: Asset, balanceHiddenManager: BalanceHiddenManager) {
-        _viewModel = StateObject(wrappedValue: StellarWalletTokenViewModel(stellarKit: stellarKit, asset: asset, balanceHiddenManager: balanceHiddenManager))
+    init(wallet: Wallet, service: StellarTokenPageService) {
+        _viewModel = StateObject(wrappedValue: StellarWalletTokenViewModel(service: service))
         self.wallet = wallet
     }
 
@@ -29,7 +29,7 @@ struct StellarWalletTokenView: View {
         }
     }
 
-    @ViewBuilder private func view(lockInfo: StellarWalletTokenViewModel.LockInfo?) -> some View {
+    @ViewBuilder private func view(lockInfo: StellarLockInfo?) -> some View {
         if let lockInfo {
             VStack(spacing: 0) {
                 WalletInfoView.infoView(
@@ -40,7 +40,7 @@ struct StellarWalletTokenView: View {
                         BottomSheetView(items: [
                             .title(title: "balance.token.locked".localized),
                             .list(items: lockedItems(lockInfo: lockInfo)),
-                            .footer(text: String(localized: "balance.token.locked.stellar.description", bundle: .module)),
+                            .footer(text: "balance.token.locked.stellar.description".localized),
                             .buttonGroup(.init(buttons: [
                                 .init(style: .secondary, title: "button.close".localized) {
                                     isPresented.wrappedValue = false
@@ -58,10 +58,10 @@ struct StellarWalletTokenView: View {
         }
     }
 
-    private func lockedItems(lockInfo: StellarWalletTokenViewModel.LockInfo) -> [BSModule.ListItem] {
+    private func lockedItems(lockInfo: StellarLockInfo) -> [BSModule.ListItem] {
         var items: [BSModule.ListItem] = [
             .init(
-                title: String(localized: "balance.token.locked.stellar.description.wallet_activation", bundle: .module),
+                title: "balance.token.locked.stellar.description.wallet_activation".localized,
                 value: ComponentText(text: "1 XLM", colorStyle: .primary)
             ),
         ]
@@ -78,7 +78,7 @@ struct StellarWalletTokenView: View {
         return items
     }
 
-    private func lockedValue(lockInfo: StellarWalletTokenViewModel.LockInfo) -> WalletInfoView.ValueFormatStyle {
+    private func lockedValue(lockInfo: StellarLockInfo) -> WalletInfoView.ValueFormatStyle {
         viewModel.balanceHidden
             ? .hiddenAmount
             : .fullAmount(AppValue(token: wallet.token, value: lockInfo.amount))

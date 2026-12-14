@@ -60,10 +60,6 @@ public final class StellarPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.coinManager
     }
 
-    var balanceHiddenManager: BalanceHiddenManager {
-        bootstrapped.context.balanceHiddenManager
-    }
-
     public func bootstrap(context: PluginContext) throws {
         let kitManager = StellarKitManager(
             restoreStateManager: context.restoreStateManager, walletManager: context.walletManager,
@@ -88,23 +84,12 @@ extension StellarPlugin {
 
 extension StellarPlugin: AdapterCapability {
     public func adapter(wallet: Wallet) -> IAdapter? {
-        let kitManager = kitManager
-
-        switch wallet.token.type {
-        case .native:
-            if let stellarKit = try? kitManager.stellarKit(account: wallet.account) {
-                return StellarAdapter(stellarKit: stellarKit, asset: .native)
-            }
-
-        case let .stellar(code, issuer):
-            if let stellarKit = try? kitManager.stellarKit(account: wallet.account) {
-                return StellarAdapter(stellarKit: stellarKit, asset: .asset(code: code, issuer: issuer))
-            }
-
-        default: ()
+        // the token type is checked first: no kit is created for a token that is not Stellar's
+        guard let asset = wallet.token.type.stellarAsset, let stellarKit = try? kitManager.stellarKit(account: wallet.account) else {
+            return nil
         }
 
-        return nil
+        return StellarAdapter(stellarKit: stellarKit, asset: asset)
     }
 
     public func transactionsAdapter(source: TransactionSource, walletAdapter _: IAdapter) -> ITransactionsAdapter? {

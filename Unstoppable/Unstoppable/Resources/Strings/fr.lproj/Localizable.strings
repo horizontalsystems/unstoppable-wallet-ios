@@ -227,6 +227,8 @@
 
 // Stellar Secret Key
 
+"stellar_secret_key.title" = "Clé secrète Stellar";
+"stellar_secret_key.tap_to_show" = "Appuyez pour afficher la clé secrète";
 
 // Monero Key
 
@@ -330,6 +332,7 @@
 
 // Token Balance Page
 "balance.token.locked" = "Verrouillé";
+"balance.token.locked.stellar.description" = "Le réseau Stellar bloque 1 XLM pour activer le portefeuille et 0,5 XLM en réserve pour chaque jeton activé dans votre portefeuille.";
 "balance.token.locked.stellar.description.wallet_activation" = "Activation du portefeuille";
 "balance.token.locked.xrp.description" = "XRP Ledger bloque 1 XRP pour activer le portefeuille et 0,2 XRP en tant que réserve pour chaque ligne de confiance ou autre objet appartenant à votre portefeuille. La réserve est libérée lorsque l'objet est supprimé.";
 "balance.token.locked.xrp.other_objects" = "Autres objets (%@)";
@@ -392,6 +395,7 @@
 "deposit.not_active.tron_description" = "TRON nécessite au moins 1 TRX pour l’activation.\n\nTant que le wallet n’est pas activé, les tokens peuvent être reçus, mais les soldes peuvent ne pas s’afficher.";
 "deposit.not_active.view_address" = "Voir mon adresse";
 "deposit.stellar.inactive_asset.title" = "Activer le jeton";
+"deposit.stellar.inactive_asset.description" = "Pour recevoir %@, vous devez activer le jeton. Le réseau Stellar exige qu’une trustline soit établie pour chaque jeton. Sans cela, votre portefeuille ne pourra pas recevoir %@ — la transaction sera rejetée et les fonds ne seront pas crédités.";
 "deposit.xrp.inactive_asset.description" = "Pour recevoir %@, vous devez activer le token. Le ledger XRP nécessite une ligne de confiance pour chaque token, qui bloque 0,2 XRP de votre solde tant qu'elle existe. Sans elle, votre portefeuille ne peut pas recevoir %@ – la transaction sera rejetée et les fonds ne seront pas livrés.";
 
 "deposit.used_addresses.title" = "Adresses utilisées";
@@ -2127,6 +2131,8 @@
 "private_keys.evm_private_key.description" = "Accorde un contrôle total sur les actifs des réseaux basés sur l’EVM (par ex. Ethereum, BNB Smart Chain, Polygon, Avalanche) dans ce portefeuille.";
 "private_keys.tron_private_key" = "Clé privée Tron";
 "private_keys.tron_private_key.description" = "Donne un contrôle total sur les actifs du réseau Tron au sein de ce portefeuille.";
+"private_keys.stellar_secret_key" = "Clé secrète Stellar";
+"private_keys.stellar_secret_key.description" = "Accorde un contrôle total sur les actifs du réseau Stellar dans ce portefeuille.";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
 "private_keys.bip32_root_key.description" = "La clé privée maîtresse du portefeuille. Donne un contrôle total sur tous les comptes dérivés et les actifs.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";

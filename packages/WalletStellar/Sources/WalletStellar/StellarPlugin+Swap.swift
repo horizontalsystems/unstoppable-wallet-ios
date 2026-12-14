@@ -1,5 +1,4 @@
 import MarketKit
-import SwiftUI
 import WalletCore
 
 extension StellarPlugin: SwapCapability {
@@ -18,8 +17,24 @@ extension StellarPlugin: SwapCapability {
     public func swapActivation(tokenOut: Token) -> SwapActivation? {
         StellarActivationHelper(kitManager: kitManager).activation(tokenOut: tokenOut)
     }
+}
 
-    public func preSwapView(step: MultiSwapPreSwapStep, tokenOut: Token, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) -> AnyView? {
-        StellarActivationHelper(kitManager: kitManager).preSwapView(step: step, tokenOut: tokenOut, isPresented: isPresented, onSuccess: onSuccess)
+public extension StellarPlugin {
+    /// Waits until the kit's account shows the trustline `step` activates, for 5 seconds at most; returns early when
+    /// its task is cancelled.
+    /// Horizon's submit is synchronous (returns after ledger inclusion), so the trustline exists on-chain once the
+    /// activation is sent, but StellarKit's cached account doesn't refresh on send: this sync-polls the kit.
+    func awaitTrustline(step: StellarActivationStep) async {
+        let kit = kitManager.stellarKit
+        for _ in 0 ..< 10 {
+            kit?.sync()
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            if Task.isCancelled {
+                return
+            }
+            if kit?.account?.assetBalanceMap[step.asset] != nil {
+                break
+            }
+        }
     }
 }
