@@ -83,7 +83,7 @@
 "alert.revoked" = "Revoked";
 "alert.cant_recognize" = "Can't Recognize";
 "alert.change_wallet" = "Change Wallet";
-"alert.not_founded" = "Not Founded.";
+"alert.not_founded" = "No results found.";
 
 "alert.fee_too_low" = "Fee Too Low";
 "alert.rbf_not_Enabled" = "RBF not enabled";
