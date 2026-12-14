@@ -19,13 +19,16 @@ class BaseReceiveAddressService {
     private let stateUpdatedSubject = PassthroughSubject<DataStatus<ReceiveAddress>, Never>()
 
     var adapter: IDepositAdapter?
+    var adapterUpdateQueue: DispatchQueue { .global(qos: .userInitiated) }
+
+    func adapterRemoved() {}
 
     init(wallet: Wallet) {
         self.wallet = wallet
 
         // permanent, unlike `cancellables` which prepare() clears per adapter
         adapterDataCancellable = adapterManager.adapterDataReadyPublisher
-            .receive(on: DispatchQueue.global(qos: .userInitiated))
+            .receive(on: adapterUpdateQueue)
             .sink { [weak self] adapterData in
                 self?.sync(adapterData: adapterData)
             }
@@ -36,6 +39,7 @@ class BaseReceiveAddressService {
     private func sync(adapterData: AdapterManager.AdapterData) {
         guard let adapter = adapterData.adapterMap[wallet] as? IDepositAdapter else {
             if adapter != nil {
+                adapterRemoved()
                 state = .failed(ReceiveAddressModule.ErrorItem(icon: "not_available_48", text: AdapterError.noAdapter.localizedDescription))
             } else {
                 state = .loading

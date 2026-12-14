@@ -38,6 +38,7 @@ class ZcashAdapter {
     private let zCashAdapterStorage: ZcashAdapterStorage
     private let migrator: ZcashMigrator
 
+    let menuAddress = ZcashShieldedAddress()
     private let syncService: ZcashSyncService
     private let balanceService: ZcashBalanceService
     private let historyService: ZcashHistoryService
@@ -141,6 +142,7 @@ class ZcashAdapter {
         sendService.historyService = historyService
         syncService.endpointService = endpointService
         recordFactory.syncService = syncService
+        prepareShieldedAddress(menuAddress)
     }
 
     var lastBlockHeight: Int {
@@ -204,12 +206,24 @@ class ZcashAdapter {
             throw AppError.ZcashError.noReceiveAddress
         }
 
-        // ZIP 219: from NU8 a new address carries no Sapling receiver, so no sender is steered
-        // into a Sapling deposit the network refuses
-        let receivers: Set<ReceiverType> = Self.saplingDepositsClosed(latestHeight: syncService.lastBlockHeight, networkType: network.networkType)
-            ? [.orchard]
-            : [.orchard, .sapling]
-        return try await synchronizer.getCustomUnifiedAddress(accountUUID: account.id, receivers: receivers)
+        let address = try await synchronizer.getCustomUnifiedAddress(accountUUID: account.id, receivers: [.orchard])
+        return try Self.orchardOnly(address)
+    }
+
+    static func orchardOnly(_ address: UnifiedAddress) throws -> UnifiedAddress {
+        guard try address.availableReceiverTypecodes() == [.orchard] else {
+            throw AppError.ZcashError.noReceiveAddress
+        }
+        return address
+    }
+
+    func prepareShieldedAddress(_ address: ZcashShieldedAddress) {
+        address.bind(to: syncService.addressReadiness) { [weak self] in
+            guard let result = try await self?.getCustomUnifiedAddress() else {
+                throw AppError.ZcashError.noReceiveAddress
+            }
+            return result.stringEncoded
+        }
     }
 
     // Used by AdapterManager to revert the stored selection on switch failure.

@@ -36,6 +36,7 @@ class ZcashSyncService {
     // (AppManager's parallel-pair idiom).
     private let balanceStateSubject = PublishSubject<AdapterState>()
     private let balanceStateUpdatedSubject = PassthroughSubject<AdapterState, Never>()
+    let addressReadiness = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.waiting)
     private let depositAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
 
     private var started = false
@@ -215,6 +216,7 @@ class ZcashSyncService {
             }
             state = .preparing
 
+            addressReadiness.send(.waiting)
             depositAddressSubject.send(.loading)
             let networkType = network.networkType
             let queue = queue
@@ -260,6 +262,7 @@ class ZcashSyncService {
                         self?.migrator.engine = ZcashMigrationEngine(synchronizer: synchronizer, accountUUID: account.id, spendingKey: unifiedSpendingKey, endpointService: self?.endpointService)
 
                         self?.depositAddressSubject.send(.completed(DepositAddress(uAddress.stringEncoded)))
+                        self?.addressReadiness.send(.prepared)
                     }
 
                     self?.logger?.log(level: .debug, message: "Successful get address for 0 account! \(uAddress.stringEncoded)")
@@ -287,6 +290,7 @@ class ZcashSyncService {
     }
 
     private func setPreparing(error: Error) {
+        addressReadiness.send(.failed)
         state = .notSynced(error: error)
         logger?.log(level: .error, message: "Has preparing error! \(error)")
     }
@@ -413,6 +417,13 @@ class ZcashSyncService {
         case .upToDate, .syncing:
             started = true
             lastBlockHeight = max(state.latestBlockHeight, lastBlockHeight)
+            if accountId != nil, lastBlockHeight > 0 {
+                if case .upToDate = state.syncStatus {
+                    addressReadiness.send(.synced)
+                } else {
+                    addressReadiness.send(.syncing)
+                }
+            }
             logger?.log(level: .debug, message: "State: \(state.syncStatus) | masked: \(state.isSpendableMasked) | height: \(lastBlockHeight)")
             lastBlockUpdatedSubject.onNext(())
             if case .upToDate = state.syncStatus {

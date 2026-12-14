@@ -1,10 +1,9 @@
+import Combine
 import Foundation
 import Testing
 @testable import WalletCore
 import ZODLSwiftWalletSDK
 
-// Serialized: the last test moves the process-global NU8 height the others read.
-@Suite(.serialized)
 struct ZcashSaplingDepositTests {
     // NU8 activates on Testnet at 4,726,000. A transaction sent at tip 4,725,999 is mined in the
     // activation block at the earliest, so the refusal starts one block before the activation.
@@ -14,32 +13,26 @@ struct ZcashSaplingDepositTests {
         #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_800_000, networkType: .testnet) == true)
     }
 
-    @Test func unknownHeightRefusesNothing() {
-        #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 0, networkType: .testnet) == false)
+    @Test func mainnetAndTestnetUseCompiledHeights() {
+        for (network, height) in [(NetworkType.mainnet, 3_685_000), (.testnet, 4_726_000)] {
+            #expect(SDKSynchronizer.consensusBranchID(at: height - 1, networkType: network) == 0x7719_0AD9)
+            #expect(!ZcashAdapter.saplingDepositsClosed(latestHeight: 0, networkType: network))
+            #expect(!ZcashAdapter.saplingDepositsClosed(latestHeight: height - 2, networkType: network))
+            #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: height - 1, networkType: network))
+            for block in [height, height + 1, 10_000_000] {
+                #expect(SDKSynchronizer.consensusBranchID(at: block, networkType: network) == 0x42E1_3092)
+                #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: block, networkType: network))
+            }
+        }
     }
 
-    // Mainnet has no NU8 height yet (ZIP 280). Replace with the activation boundary once it is set.
-    @Test func mainnetStaysOpenUntilItsHeightIsSet() {
-        #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 9_000_000, networkType: .mainnet) == false)
-    }
-
-    // NU8 bridge: a runtime height moves the refusal boundary; clearing it restores ZIP 280's.
-    @Test func runtimeHeightMovesTheBoundary() {
-        defer { SDKSynchronizer.clearNU8ActivationHeight(for: .testnet) }
-
-        #expect(SDKSynchronizer.setNU8ActivationHeight(4_720_144, for: .testnet))
-        #expect(SDKSynchronizer.nu8ActivationHeight(for: .testnet) == 4_720_144)
-        #expect(SDKSynchronizer.defaultNU8ActivationHeight(for: .testnet) == 4_726_000)
-        #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_720_142, networkType: .testnet) == false)
-        #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_720_143, networkType: .testnet) == true)
-
-        #expect(SDKSynchronizer.setNU8ActivationHeight(-1, for: .testnet) == false)
-        #expect(SDKSynchronizer.setNU8ActivationHeight(4_465_026, for: .testnet) == false)
-        #expect(SDKSynchronizer.nu8ActivationHeight(for: .testnet) == 4_720_144)
-
-        #expect(SDKSynchronizer.clearNU8ActivationHeight(for: .testnet))
-        #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_725_998, networkType: .testnet) == false)
-        #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_725_999, networkType: .testnet) == true)
+    @Test func onlyOrchardCanBeDisplayedAsShielded() throws {
+        let orchard = try UnifiedAddress(encoding: Self.orchardUA, network: .testnet)
+        #expect(try ZcashAdapter.orchardOnly(orchard) == orchard)
+        for encoded in [Self.saplingUA, Self.saplingOrchardUA] {
+            let address = try UnifiedAddress(encoding: encoded, network: .testnet)
+            #expect(throws: (any Error).self) { try ZcashAdapter.orchardOnly(address) }
+        }
     }
 
     // Testnet receivers: Sapling from a ztestsapling address, Orchard from a Vizor wallet's address;
@@ -85,5 +78,74 @@ struct ZcashSaplingDepositTests {
         }
         #expect(throws: Never.self) { try swap.validate(address: Self.saplingOrchardUA) }
         #expect(throws: Never.self) { try swap.validate(address: Self.orchardUA) }
+    }
+}
+
+@MainActor
+struct ZcashShieldedAddressTests {
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        for _ in 0 ..< 200 {
+            if condition() { return }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        try #require(condition())
+    }
+
+    @Test func menuKeepsOneResultAndScreenRequestsItsOwnAddress() async throws {
+        let events = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.waiting)
+        let menu = ZcashShieldedAddress()
+        var requests = 0
+        menu.bind(to: events) {
+            requests += 1
+            return "menu-\(requests)"
+        }
+        #expect(menu.state.isLoading)
+        events.send(.prepared)
+        try await waitUntil { menu.state.data != nil }
+        events.send(.syncing)
+        events.send(.synced)
+        let screen = ZcashShieldedAddress()
+        screen.bind(to: events) {
+            requests += 1
+            return "screen-\(requests)"
+        }
+        try await waitUntil { screen.state.data != nil }
+        #expect(menu.state.data == "menu-1")
+        #expect(screen.state.data == "screen-2")
+        #expect(requests == 2)
+    }
+
+    @Test func failedGenerationDoesNotPublishAFallbackAndRetriesOnReadiness() async throws {
+        let events = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.prepared)
+        let address = ZcashShieldedAddress()
+        var attempts = 0
+        address.bind(to: events) {
+            attempts += 1
+            if attempts == 1 { throw CancellationError() }
+            return "ready"
+        }
+
+        try await waitUntil { !address.state.isLoading }
+        #expect(address.state.data == nil)
+        events.send(.prepared)
+        events.send(.syncing)
+        try await waitUntil { address.state.data != nil }
+        #expect(address.state.data == "ready")
+        #expect(attempts == 2)
+    }
+
+    @Test func removedAdapterCannotPublishLateResults() async throws {
+        let events = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.prepared)
+        let address = ZcashShieldedAddress()
+        var late: CheckedContinuation<String, Never>?
+        address.bind(to: events) {
+            await withCheckedContinuation { late = $0 }
+        }
+        try await waitUntil { late != nil }
+        events.send(.failed)
+        try await waitUntil { !address.state.isLoading }
+        late?.resume(returning: "stale")
+        await Task.yield()
+        #expect(address.state.data == nil)
     }
 }

@@ -201,12 +201,25 @@ struct WalletView: View {
                 if let addressAdapter = Core.shared.adapterManager.adapter(for: item.wallet),
                    let depositAdapter = addressAdapter as? IDepositAdapter
                 {
-                    Button {
-                        copyAddressIfBackedUp(address: depositAdapter.receiveAddress.address)
-                    } label: {
-                        Text("balance.copy_address".localized)
-                        Text(depositAdapter.receiveAddress.address.shortened)
-                        Image("copy")
+                    if item.wallet.token.blockchainType == .zcash {
+                        if let zcash = addressAdapter as? ZcashAdapter {
+                            ZcashCopyAddressButton(source: zcash.menuAddress) { [weak zcash] address in
+                                guard let zcash, Core.shared.adapterManager.adapter(for: item.wallet) === zcash,
+                                      Core.shared.accountManager.activeAccount?.id == item.wallet.account.id,
+                                      ZcashAdapter.networkType == zcash.network.networkType
+                                else { return }
+
+                                copyAddressIfBackedUp(address: address)
+                            }
+                        }
+                    } else {
+                        Button {
+                            copyAddressIfBackedUp(address: depositAdapter.receiveAddress.address)
+                        } label: {
+                            Text("balance.copy_address".localized)
+                            Text(depositAdapter.receiveAddress.address.shortened)
+                            Image("copy")
+                        }
                     }
                 }
                 if !item.wallet.account.watchAccount, viewModel.swapEnabled {
@@ -349,5 +362,26 @@ struct WalletView: View {
             text: viewModel.totalItem.convertedValue.flatMap { $0.formattedWith(rounding: viewModel.amountRounding) }.map { "≈ \($0)" } ?? String.placeholder,
             dimmed: false
         )
+    }
+}
+
+private struct ZcashCopyAddressButton: View {
+    @ObservedObject var source: ZcashShieldedAddress
+    let copy: (String) -> Void
+
+    var body: some View {
+        let address = source.state.data
+        Button {
+            if let address, address == source.state.data {
+                copy(address)
+            }
+        } label: {
+            Text("balance.copy_address".localized)
+            if let address {
+                Text(address.shortened)
+            }
+            Image("copy")
+        }
+        .disabled(address == nil)
     }
 }

@@ -47,9 +47,7 @@ private struct ZcashNodeTestEnvironment {
         let zcashNodeStorage = ZcashNodeStorage(dbPool: pool)
         let settingRecordStorage = try BlockchainSettingRecordStorage(dbPool: pool)
         let settingsStorage = BlockchainSettingsStorage(storage: settingRecordStorage)
-        // discovery off: these tests must not move the process-global NU8 height
-        let nu8ActivationManager = ZcashNu8ActivationManager(store: UserDefaults(suiteName: "ZcashNodeManagerTests-\(UUID().uuidString)")!, discoveryEnabled: false)
-        manager = ZcashNodeManager(testNetManager: TestNetManager(userDefaultsStorage: EphemeralUserDefaultsStorage()), blockchainSettingsStorage: settingsStorage, zcashNodeStorage: zcashNodeStorage, nu8ActivationManager: nu8ActivationManager)
+        manager = ZcashNodeManager(testNetManager: TestNetManager(userDefaultsStorage: EphemeralUserDefaultsStorage()), blockchainSettingsStorage: settingsStorage, zcashNodeStorage: zcashNodeStorage)
     }
 }
 

@@ -1,86 +1,57 @@
+import Combine
+import Foundation
 import ZODLSwiftWalletSDK
 
 class ZCashReceiveAddressService: BaseReceiveAddressService {
-    var zcashAdapter: ZcashAdapter? { super.adapter as? ZcashAdapter }
-
     let addressType: ZcashAdapter.AddressType
-    private var resolvedAddress: String?
+    private weak var preparedAdapter: ZcashAdapter?
+    private var shieldedAddress: ZcashShieldedAddress?
+    private var subscription: AnyCancellable?
+
+    override var adapterUpdateQueue: DispatchQueue { .main }
 
     init(wallet: Wallet, addressType: ZcashAdapter.AddressType) {
         self.addressType = addressType
         super.init(wallet: wallet)
     }
 
+    override func adapterRemoved() {
+        preparedAdapter = nil
+        subscription = nil
+        shieldedAddress = nil
+        adapter = nil
+    }
+
     override func prepare(adapter: IDepositAdapter) {
-        guard let zcashAdapter = adapter as? ZcashAdapter else {
-            super.prepare(adapter: adapter)
+        guard let zcash = adapter as? ZcashAdapter else {
+            adapterRemoved()
+            handleStatus(status: .failed(AppError.ZcashError.noReceiveAddress), isMainNet: adapter.isMainNet)
             return
         }
 
-        clearCancellables()
-
+        guard preparedAdapter !== zcash else { return }
+        preparedAdapter = zcash
         switch addressType {
         case .shielded:
-            updateUnified(adapter: zcashAdapter)
-
+            let address = ZcashShieldedAddress()
+            shieldedAddress = address
+            subscription = address.$state.sink { [weak self, weak zcash] status in
+                guard let self, let zcash, self.adapter === zcash else { return }
+                handleStatus(status: status.map(DepositAddress.init), isMainNet: zcash.isMainNet)
+            }
+            zcash.prepareShieldedAddress(address)
         case .transparent:
-            updateTransparent(adapter: zcashAdapter)
-        }
-    }
-
-    private func updateUnified(adapter: ZcashAdapter) {
-        // Load custom unified address for shielded; never fall back to transparent (privacy downgrade)
-        Task { [weak self, weak adapter] in
-            guard let self, let adapter else { return }
-
-            if let unifiedAddress = await (try? adapter.getCustomUnifiedAddress())?.stringEncoded {
-                await MainActor.run {
-                    self.resolvedAddress = unifiedAddress
-                    self.updateState(isMainNet: adapter.isMainNet)
+            subscription = zcash.receiveAddressPublisher
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self, weak zcash] _ in
+                    guard let self, let zcash, self.adapter === zcash else { return }
+                    updateTransparent(zcash)
                 }
-            }
+            updateTransparent(zcash)
         }
-        resolvedAddress = adapter.uAddress?.stringEncoded
-        updateState(isMainNet: adapter.isMainNet)
     }
 
-    private func updateTransparent(adapter: ZcashAdapter) {
-        Task { [weak self, weak adapter] in
-            guard let self, let adapter else { return }
-
-            if let transparent = adapter.tAddress?.stringEncoded {
-                await MainActor.run {
-                    self.resolvedAddress = transparent
-                    self.updateState(isMainNet: adapter.isMainNet)
-                }
-            } else {
-                resolvedAddress = "n/a".localized
-            }
-        }
-
-        // Load single-use transparent address asynchronously or fallback on first address
-//        Task { [weak self, weak adapter] in
-//            guard let self, let adapter else { return }
-//
-//            if let transparent = await (try? adapter.getSingleUseTransparentAddress())?.addressString ?? adapter.tAddress?.stringEncoded {
-//                await MainActor.run {
-//                    self.resolvedAddress = transparent
-//                    self.updateState(isMainNet: adapter.isMainNet)
-//                }
-//            }
-//        }
-    }
-
-    private func updateState(isMainNet: Bool) {
-        let status = resolvedAddress.map { DataStatus.completed(DepositAddress($0)) }
-        handleStatus(status: status ?? .loading, isMainNet: isMainNet)
-    }
-}
-
-// TODO: use public property when sdk will change accessibility
-extension SingleUseTransparentAddress {
-    var addressString: String? {
-        let mirror = Mirror(reflecting: self)
-        return mirror.children.first(where: { $0.label == "address" })?.value as? String
+    private func updateTransparent(_ adapter: ZcashAdapter) {
+        handleStatus(status: DataStatus(data: adapter.tAddress.map { DepositAddress($0.stringEncoded) }), isMainNet: adapter.isMainNet)
     }
 }
