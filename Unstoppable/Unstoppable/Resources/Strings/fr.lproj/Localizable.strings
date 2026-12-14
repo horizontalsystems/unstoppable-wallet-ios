@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "Fiat / Pièce";
 
 "appearance.send_screen" = "Écran d'envoi";
-"appearance.show_recent_addresses" = "Afficher les adresses récentes";
-"appearance.show_recent_addresses.description" = "Afficher les adresses récemment utilisées sur l’écran Entrer l'adresse.";
+"appearance.recently_sent" = "Envoyés récemment";
+"appearance.recently_sent.description" = "Afficher l’adresse récemment utilisée pour l’envoi de ce jeton.";
 
 "appearance.app_icon" = "Icône de l’app";
 

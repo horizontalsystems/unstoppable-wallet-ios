@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "Fiat / Münze";
 
 "appearance.send_screen" = "Senden-Bildschirm";
-"appearance.show_recent_addresses" = "Letzte Adressen anzeigen";
-"appearance.show_recent_addresses.description" = "Zuletzt verwendete Empfängeradressen auf dem Bildschirm „Adresse eingeben“ anzeigen.";
+"appearance.recently_sent" = "Kürzlich gesendet";
+"appearance.recently_sent.description" = "Zuletzt verwendete Empfängeradresse für den Token anzeigen.";
 
 "appearance.app_icon" = "App-Symbol";
 

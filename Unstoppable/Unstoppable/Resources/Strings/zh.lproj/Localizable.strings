@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "法定货币 / 加密货币";
 
 "appearance.send_screen" = "发送界面";
-"appearance.show_recent_addresses" = "显示最近地址";
-"appearance.show_recent_addresses.description" = "在“输入地址”页面显示最近发送过的地址。";
+"appearance.recently_sent" = "最近发送";
+"appearance.recently_sent.description" = "显示该代币最近发送的地址。";
 
 "appearance.app_icon" = "应用图标";
 

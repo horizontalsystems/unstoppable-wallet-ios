@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "Fiat / Coin";
 
 "appearance.send_screen" = "Send Screen";
-"appearance.show_recent_addresses" = "Show Recent Addresses";
-"appearance.show_recent_addresses.description" = "Show recently sent addresses on the Enter Address screen.";
+"appearance.recently_sent" = "Recently Sent";
+"appearance.recently_sent.description" = "Display recently sent address for token.";
 
 "appearance.app_icon" = "App Icon";
 

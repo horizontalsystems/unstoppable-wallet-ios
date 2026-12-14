@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "Фиат / Монета";
 
 "appearance.send_screen" = "Экран отправки";
-"appearance.show_recent_addresses" = "Показывать недавние адреса";
-"appearance.show_recent_addresses.description" = "Показывать недавно использованные адреса на экране «Введите адрес».";
+"appearance.recently_sent" = "Недавно отправленные";
+"appearance.recently_sent.description" = "Показывать недавно отправленный адрес для токена.";
 
 "appearance.app_icon" = "Иконка приложения";
 

@@ -181,7 +181,7 @@ struct AppearanceView: View {
                     ListSection {
                         Cell(
                             middle: {
-                                MultiText(title: "appearance.show_recent_addresses".localized, subtitle: "appearance.show_recent_addresses.description".localized)
+                                MultiText(title: "appearance.recently_sent".localized, subtitle: "appearance.recently_sent.description".localized)
                             },
                             right: {
                                 ThemeToggle(isOn: $viewModel.showRecentAddresses.animation())

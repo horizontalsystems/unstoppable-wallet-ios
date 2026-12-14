@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "Moeda Fiat / Criptomoeda";
 
 "appearance.send_screen" = "Tela de Envio";
-"appearance.show_recent_addresses" = "Mostrar Endereços Recentes";
-"appearance.show_recent_addresses.description" = "Exibir os endereços usados recentemente na tela Insira o Endereço.";
+"appearance.recently_sent" = "Enviados Recentemente";
+"appearance.recently_sent.description" = "Exibir o endereço recentemente usado para envio do token.";
 
 "appearance.app_icon" = "Ícone do Aplicativo";
 

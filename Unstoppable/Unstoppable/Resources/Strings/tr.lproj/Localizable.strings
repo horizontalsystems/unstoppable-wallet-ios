@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "Fiat/Coin";
 
 "appearance.send_screen" = "Gönderme Ekranı";
-"appearance.show_recent_addresses" = "Son Adresleri Göster";
-"appearance.show_recent_addresses.description" = "Adres giriş ekranında son gönderilen adresleri gösterin.";
+"appearance.recently_sent" = "Son Gönderilenler";
+"appearance.recently_sent.description" = "Token için son gönderilen adresi görüntüle.";
 
 "appearance.app_icon" = "Uygulama İkonları";
 

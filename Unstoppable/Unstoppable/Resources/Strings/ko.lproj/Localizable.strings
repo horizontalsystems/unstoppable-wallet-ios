@@ -1786,8 +1786,8 @@
 "appearance.balance_value.fiat_coin" = "피아트/코인";
 
 "appearance.send_screen" = "보내기 화면";
-"appearance.show_recent_addresses" = "최근 주소 표시";
-"appearance.show_recent_addresses.description" = "주소 입력 화면에 최근 전송한 주소를 표시합니다.";
+"appearance.recently_sent" = "최근 전송";
+"appearance.recently_sent.description" = "토큰의 최근 전송 주소를 표시합니다.";
 
 "appearance.app_icon" = "앱 아이콘";
 
