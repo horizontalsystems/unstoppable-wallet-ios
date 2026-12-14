@@ -11,7 +11,7 @@ final class ZcashShieldedAddress: ObservableObject {
     @Published private(set) var state: DataStatus<String> = .loading
     private var subscription: AnyCancellable?
     private var task: Task<Void, Never>?
-    private var readiness: Readiness = .waiting
+    private var readinessRevision = 0
 
     deinit {
         task?.cancel()
@@ -22,7 +22,7 @@ final class ZcashShieldedAddress: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] readiness in
                 guard let self, state.data == nil else { return }
-                self.readiness = readiness
+                readinessRevision += 1
                 switch readiness {
                 case .waiting, .failed:
                     task?.cancel()
@@ -37,7 +37,7 @@ final class ZcashShieldedAddress: ObservableObject {
     private func request(_ generate: @escaping () async throws -> String) {
         guard task == nil else { return }
         state = .loading
-        let startedAt = readiness
+        let startedAt = readinessRevision
         task = Task { @MainActor [weak self] in
             do {
                 let address = try await generate()
@@ -49,7 +49,7 @@ final class ZcashShieldedAddress: ObservableObject {
                 task = nil
                 // The first request can precede the wallet DB's chain tip. Retry only
                 // on a new readiness event, including one received during the await.
-                if startedAt != readiness {
+                if startedAt != readinessRevision {
                     request(generate)
                 } else {
                     state = .failed(error)

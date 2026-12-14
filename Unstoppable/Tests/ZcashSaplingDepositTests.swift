@@ -134,6 +134,29 @@ struct ZcashShieldedAddressTests {
         #expect(attempts == 2)
     }
 
+    @Test func failedGenerationRetriesWhenReadinessReturnsToItsStartingValue() async throws {
+        let events = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.syncing)
+        let address = ZcashShieldedAddress()
+        var attempts = 0
+        address.bind(to: events) {
+            attempts += 1
+            if attempts == 1 {
+                events.send(.synced)
+                events.send(.syncing)
+                // Let both readiness events reach the main queue before the request fails.
+                await withCheckedContinuation { continuation in
+                    DispatchQueue.main.async { continuation.resume() }
+                }
+                throw AppError.ZcashError.noReceiveAddress
+            }
+            return "ready"
+        }
+
+        try await waitUntil { !address.state.isLoading }
+        #expect(address.state.data == "ready")
+        #expect(attempts == 2)
+    }
+
     @Test func removedAdapterCannotPublishLateResults() async throws {
         let events = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.prepared)
         let address = ZcashShieldedAddress()
