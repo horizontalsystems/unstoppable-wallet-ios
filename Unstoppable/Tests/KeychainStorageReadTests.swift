@@ -65,16 +65,16 @@ struct KeychainStorageReadTests {
     }
 }
 
-/// In-memory keychain whose reads can be made to fail, for all keys or per key, or until a given uptime;
-/// writes can be made to fail too. All state is guarded by `lock`: the code under test may call it from any thread
+/// In-memory keychain whose reads can be made to fail, for all keys, per key, or for the next few reads of a key;
+/// writes can be made to fail too, per key. All state is guarded by `lock`: the code under test may call it from any thread
 final class FakeKeychainBackend: IKeychainBackend {
     private let lock = NSLock()
     private var items = [String: Data]()
 
     private var _readError: Error?
     private var _keyReadErrors = [String: Error]()
-    private var _unavailableUntilUptime: TimeInterval?
-    private var _writeError: Error?
+    private var _unavailableReads = [String: Int]()
+    private var _keyWriteErrors = [String: Error]()
     private var _removeAllError: Error?
     private var _writtenKeys = [String]()
     private var _removeAllCount = 0
@@ -90,15 +90,15 @@ final class FakeKeychainBackend: IKeychainBackend {
         set { lock.withLock { _keyReadErrors = newValue } }
     }
 
-    /// Reads fail with `interactionNotAllowed` until `ProcessInfo.systemUptime` reaches this value
-    var unavailableUntilUptime: TimeInterval? {
-        get { lock.withLock { _unavailableUntilUptime } }
-        set { lock.withLock { _unavailableUntilUptime = newValue } }
+    /// The next `count` reads of the key fail with `interactionNotAllowed`; later ones go on as configured
+    var unavailableReads: [String: Int] {
+        get { lock.withLock { _unavailableReads } }
+        set { lock.withLock { _unavailableReads = newValue } }
     }
 
-    var writeError: Error? {
-        get { lock.withLock { _writeError } }
-        set { lock.withLock { _writeError = newValue } }
+    var keyWriteErrors: [String: Error] {
+        get { lock.withLock { _keyWriteErrors } }
+        set { lock.withLock { _keyWriteErrors = newValue } }
     }
 
     var removeAllError: Error? {
@@ -118,7 +118,8 @@ final class FakeKeychainBackend: IKeychainBackend {
         let error: Error? = lock.withLock {
             readCounts[key, default: 0] += 1
 
-            if let _unavailableUntilUptime, ProcessInfo.processInfo.systemUptime < _unavailableUntilUptime {
+            if let remaining = _unavailableReads[key], remaining > 0 {
+                _unavailableReads[key] = remaining - 1
                 return KeychainAccess.Status.interactionNotAllowed
             }
 
@@ -154,8 +155,8 @@ final class FakeKeychainBackend: IKeychainBackend {
 
     func set(_ value: Data, key: String) throws {
         try lock.withLock {
-            if let _writeError {
-                throw _writeError
+            if let error = _keyWriteErrors[key] {
+                throw error
             }
             items[key] = value
             _writtenKeys.append(key)

@@ -218,6 +218,16 @@ extension AccountManager {
         return true
     }
 
+    /// Removes the lost records the user has been shown; the list becomes `nil` when none remain
+    func acknowledgeLost(recordIds: Set<String>) {
+        guard let lostAccountRecords else {
+            return
+        }
+
+        let remaining = lostAccountRecords.filter { !recordIds.contains($0.id) }
+        self.lostAccountRecords = remaining.isEmpty ? nil : remaining
+    }
+
     /// Runs `body` and sends accounts and the active account at most once, after it, however many changes it made
     func batchUpdates(_ body: () -> Void) {
         batchDepth += 1

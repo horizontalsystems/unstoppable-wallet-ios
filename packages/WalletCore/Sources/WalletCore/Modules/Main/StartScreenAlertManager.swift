@@ -4,6 +4,9 @@ import Foundation
 class StartScreenAlertManager {
     private var cancellables = Set<AnyCancellable>()
 
+    /// Ids of the records in the lost-accounts notice on screen; `nil` while none is presented. Main thread only
+    private var presentedLostRecordIds: Set<String>?
+
     let accountManager: AccountManager
     let jailbreakService: JailbreakService
     let lockManager: LockManager
@@ -55,10 +58,20 @@ class StartScreenAlertManager {
                 self?.handleNextAlert()
             }
         } else if let records = accountManager.lostAccountRecords {
+            // records found lost while a notice is open are shown by the next notice, after this one is dismissed
+            guard presentedLostRecordIds == nil else {
+                return
+            }
+
+            let recordIds = Set(records.map(\.id))
+            presentedLostRecordIds = recordIds
+
             Coordinator.shared.present(type: .bottomSheet) { isPresented in
                 AccountsLostView(records: records, isPresented: isPresented)
             } onDismiss: { [weak self] in
-                self?.accountManager.lostAccountRecords = nil
+                self?.presentedLostRecordIds = nil
+                // publishes the remaining records, or `nil`: that emission calls `handleNextAlert()` again
+                self?.accountManager.acknowledgeLost(recordIds: recordIds)
             }
         } else if jailbreakService.needToShowAlert {
             Coordinator.shared.present { isPresented in

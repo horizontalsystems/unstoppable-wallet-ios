@@ -79,6 +79,21 @@ struct SecureStorageUnavailableTests {
         }
     }
 
+    @Test func acknowledgingShownLostRecordsKeepsTheRest() throws {
+        try Self.withPreservedDefaults {
+            let env = try Env()
+            let accountManager = env.accountManager(passcodeManager: env.passcodeManager())
+            let records = ["a", "b", "c"].map { Self.lostRecord(id: $0) }
+            accountManager.lostAccountRecords = records
+
+            accountManager.acknowledgeLost(recordIds: ["a", "c"])
+            #expect(accountManager.lostAccountRecords?.map(\.id) == ["b"])
+
+            accountManager.acknowledgeLost(recordIds: ["b"])
+            #expect(accountManager.lostAccountRecords == nil)
+        }
+    }
+
     // MARK: PIN
 
     @Test(arguments: [true, false])
@@ -258,12 +273,16 @@ struct SecureStorageUnavailableTests {
             let passcodeManager = env.passcodeManager()
             let lockoutManager = LockoutManager(keychainStorage: env.keychain)
             passcodeManager.willSetFirstPasscode = { try lockoutManager.resetIfUnreadable() }
-            env.backend.writeError = KeychainAccess.Status.authFailed
+            // only the counters cannot be written: the PIN itself could be, so it is the hook's error that stops it
+            for key in Self.lockoutKeys {
+                env.backend.keyWriteErrors[key] = KeychainAccess.Status.authFailed
+            }
 
             #expect(throws: (any Error).self) { try passcodeManager.set(passcode: "1234") }
             #expect(!passcodeManager.isPasscodeSet)
             #expect(lockoutManager.isLockoutUnreadable)
             #expect(env.backend.storedString(Self.pinKey) == nil)
+            #expect(!env.backend.writtenKeys.contains(Self.pinKey))
         }
     }
 
@@ -413,10 +432,10 @@ struct SecureStorageUnavailableTests {
             #expect(managers.lock.isSecureStateUnreadable)
 
             env.backend.readError = nil
-            env.backend.unavailableUntilUptime = ProcessInfo.processInfo.systemUptime + 0.3
+            env.backend.unavailableReads[Self.pinKey] = 2 // still locked for the next two PIN reads
             let pinReads = env.backend.readCount(Self.pinKey)
 
-            managers.recovery.recoverIfNeeded(waitUpTo: 1) // returns as soon as a read succeeds
+            managers.recovery.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait) // returns as soon as a read succeeds
 
             #expect(!managers.recovery.isRecoveryNeeded)
             #expect(env.backend.readCount(Self.pinKey) - pinReads > 1) // it kept trying within the one call
@@ -431,24 +450,43 @@ struct SecureStorageUnavailableTests {
         try Self.withPreservedDefaults {
             let env = try Env()
             try env.backend.set("1234", key: Self.pinKey)
-            env.backend.readError = KeychainAccess.Status.interactionNotAllowed
+            env.backend.keyReadErrors[Self.pinKey] = KeychainAccess.Status.interactionNotAllowed
+            for key in Self.lockoutKeys {
+                env.backend.keyReadErrors[key] = KeychainAccess.Status.authFailed // pending, but not waited for
+            }
 
             let managers = env.managers()
+            let wait = SecureStorageRecoveryManager.foregroundWait
 
-            var pinReads = env.backend.readCount(Self.pinKey)
-            managers.recovery.recoverIfNeeded(waitUpTo: 0.3)
-            #expect(env.backend.readCount(Self.pinKey) - pinReads > 1) // waited up to the bound
+            // the PIN comes back after a few reads: the call sleeps and retries, and returns once only the
+            // failed counters are left, which are not waited for
+            env.backend.keyReadErrors[Self.pinKey] = nil
+            env.backend.unavailableReads[Self.pinKey] = 2
+            let pinReads = env.backend.readCount(Self.pinKey)
+            managers.recovery.recoverIfNeeded(waitUpTo: wait)
+            #expect(env.backend.readCount(Self.pinKey) - pinReads > 1)
+            #expect(managers.passcode.isPasscodeSet)
+            #expect(managers.recovery.isRecoveryNeeded)
 
-            pinReads = env.backend.readCount(Self.pinKey)
-            managers.recovery.recoverIfNeeded(waitUpTo: 0.3)
-            #expect(env.backend.readCount(Self.pinKey) - pinReads == 1) // budget spent: a single attempt
+            // the counters are now worth waiting for, but the budget is spent: a single attempt
+            for key in Self.lockoutKeys {
+                env.backend.keyReadErrors[key] = KeychainAccess.Status.interactionNotAllowed
+            }
+            var attemptsReads = env.backend.readCount(Self.attemptsKey)
+            managers.recovery.recoverIfNeeded(waitUpTo: wait)
+            #expect(env.backend.readCount(Self.attemptsKey) - attemptsReads == 1)
+            #expect(managers.lock.isSecureStateUnreadable)
 
             managers.recovery.resetWaitBudget()
 
-            pinReads = env.backend.readCount(Self.pinKey)
-            managers.recovery.recoverIfNeeded(waitUpTo: 0.3)
-            #expect(env.backend.readCount(Self.pinKey) - pinReads > 1)
-            #expect(managers.lock.isSecureStateUnreadable)
+            // a new foreground period waits again
+            env.backend.keyReadErrors = [:]
+            env.backend.unavailableReads[Self.attemptsKey] = 2
+            attemptsReads = env.backend.readCount(Self.attemptsKey)
+            managers.recovery.recoverIfNeeded(waitUpTo: wait)
+            #expect(env.backend.readCount(Self.attemptsKey) - attemptsReads > 1)
+            #expect(!managers.recovery.isRecoveryNeeded)
+            #expect(!managers.lock.isSecureStateUnreadable)
         }
     }
 
@@ -612,6 +650,11 @@ extension SecureStorageUnavailableTests {
 
     private static func account(id: String, type: AccountType) -> Account {
         Account(id: id, level: 0, name: id, type: type, origin: .restored, backedUp: true, fileBackedUp: false)
+    }
+
+    private static func lostRecord(id: String) -> AccountRecord {
+        AccountRecord(id: id, level: 0, name: id, type: "mnemonic", origin: "restored", backedUp: true, fileBackedUp: false,
+                      wordsKey: "mnemonic_\(id)_words", saltKey: nil, dataKey: nil, bip39Compliant: true)
     }
 
     /// The tables as StorageMigrator leaves them; the migrator itself touches the app keychain, so it is not run here
