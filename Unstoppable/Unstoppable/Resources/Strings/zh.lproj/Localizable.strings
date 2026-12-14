@@ -2309,6 +2309,7 @@
 
 "no_passcode.info_text" = "此应用要求电话已启用密码（屏幕锁定）。\n\n您可以在iOS设置中启用密码。\n\n请注意，禁用操作系统级别的PIN码后，电话的安全存储保障措施将使以前保存的数据无效。您必须恢复您的钱包密钥才能回到您的钱包。";
 "cannot_check_passcode.info_text" = "无法检查密码（屏幕锁）的状态。请重启应用程序。";
+"cannot_read_passcode.info_text" = "Unstoppable 目前无法从 iOS 钥匙串读取其 PIN 码。您的钱包是安全的，没有任何内容被删除。请解锁您的设备，然后关闭并重新打开应用程序。";
 "jailbreak.info_text" = "Unstoppable团队建议仅在未获取根权限（未越狱）的手机上使用应用。\n\n请注意，使用已获取根权限的设备，应用将难以保证您的加密货币免受来自恶意软件的安全威胁。";
 
 // Transaction Filter

@@ -7,20 +7,25 @@ public struct AppView: View {
 
     public var body: some View {
         Group {
-            switch viewModel.passcodeLockState {
-            case .passcodeSet:
-                ZStack {
-                    MainView()
-                        .modifier(CoordinatorViewModifier())
+            if viewModel.passcodeUnreadable {
+                // fail closed: the app PIN (or its lockout counters) cannot be read, so nothing behind it is reachable
+                NoPasscodeView(mode: .cannotReadPasscode)
+            } else {
+                switch viewModel.passcodeLockState {
+                case .passcodeSet:
+                    ZStack {
+                        MainView()
+                            .modifier(CoordinatorViewModifier())
 
-                    if viewModel.introVisible {
-                        WelcomeScreenView(onFinish: { viewModel.handleIntroFinish() })
+                        if viewModel.introVisible {
+                            WelcomeScreenView(onFinish: { viewModel.handleIntroFinish() })
+                        }
                     }
+                case .passcodeNotSet:
+                    NoPasscodeView(mode: .noPasscode)
+                case .unknown:
+                    NoPasscodeView(mode: .cannotCheckPasscode)
                 }
-            case .passcodeNotSet:
-                NoPasscodeView(mode: .noPasscode)
-            case .unknown:
-                NoPasscodeView(mode: .cannotCheckPasscode)
             }
         }
         .id(viewModel.brandColor)

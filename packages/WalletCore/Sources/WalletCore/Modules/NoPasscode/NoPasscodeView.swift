@@ -21,11 +21,13 @@ extension NoPasscodeView {
     enum Mode {
         case noPasscode
         case cannotCheckPasscode
+        case cannotReadPasscode
 
         var description: String {
             switch self {
             case .noPasscode: return "no_passcode.info_text".localized
             case .cannotCheckPasscode: return "cannot_check_passcode.info_text".localized
+            case .cannotReadPasscode: return "cannot_read_passcode.info_text".localized
             }
         }
     }

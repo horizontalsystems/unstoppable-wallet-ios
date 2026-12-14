@@ -15,6 +15,12 @@ extension AccountRecordStorage {
         }
     }
 
+    var hasRecords: Bool {
+        try! dbPool.read { db in
+            try AccountRecord.fetchCount(db) > 0
+        }
+    }
+
     func save(record: AccountRecord) {
         _ = try! dbPool.write { db in
             try record.insert(db)

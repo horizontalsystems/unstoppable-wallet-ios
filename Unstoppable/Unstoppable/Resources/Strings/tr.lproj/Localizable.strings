@@ -2309,6 +2309,7 @@
 
 "no_passcode.info_text" = "Bu uygulama, telefonunuzda şifre (ekran kilidi) etkinleştirilmesini gerektirir.\n\nBunu iOS ayarlarında etkinleştirebilirsiniz.\n\nLütfen, işletim sistemi seviyesinde PIN'i devre dışı bıraktığınızda, telefonunuzun güvenli depolamasındaki güvenlik önlemlerinin daha önce depolanan verileri geçersiz kıldığını unutmayın. Cüzdanınıza geri dönebilmek için cüzdan anahtarlarınızı Geri Yüklemeniz gerekecek.";
 "cannot_check_passcode.info_text" = "Şifre (ekran kilidi) durumu kontrol edilemiyor. Lütfen uygulamayı yeniden başlatın.";
+"cannot_read_passcode.info_text" = "Unstoppable şu anda PIN kodunu iOS Anahtar Zinciri'nden okuyamıyor. Cüzdanlarınız güvende ve hiçbir şey silinmedi. Cihazınızın kilidini açın, ardından uygulamayı kapatıp yeniden açın.";
 "jailbreak.info_text" = "Unstoppable ekibi, uygulamanın yalnızca rootlanmamış (jailbreak yapılmamış) telefonlarda çalıştırılmasını önerir.\n\nLütfen, rootlanmış bir cihaz kullandığınızda, uygulamanın artık kripto paranızın kötü amaçlı yazılımlardan güvenliğini garanti edemeyeceğini unutmayın.";
 
 // Transaction Filter

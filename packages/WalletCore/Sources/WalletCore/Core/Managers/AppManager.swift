@@ -22,6 +22,7 @@ public class AppManager {
     private let statManager: StatManager
     private let registry: BlockchainRegistry
     private let swapHistoryManager: SwapHistoryManager
+    private let secureStorageRecoveryManager: SecureStorageRecoveryManager
 
     private let didBecomeActiveSubjectOld = PublishSubject<Void>()
     private let willEnterForegroundSubjectOld = PublishSubject<Void>()
@@ -39,7 +40,8 @@ public class AppManager {
          logRecordManager: LogRecordManager, deeplinkStorage: DeeplinkStorage,
          evmLabelManager: EvmLabelManager, balanceHiddenManager: BalanceHiddenManager, statManager: StatManager,
          registry: BlockchainRegistry,
-         swapHistoryManager: SwapHistoryManager)
+         swapHistoryManager: SwapHistoryManager,
+         secureStorageRecoveryManager: SecureStorageRecoveryManager)
     {
         self.widgetRefresher = widgetRefresher
         self.accountManager = accountManager
@@ -59,6 +61,7 @@ public class AppManager {
         self.statManager = statManager
         self.registry = registry
         self.swapHistoryManager = swapHistoryManager
+        self.secureStorageRecoveryManager = secureStorageRecoveryManager
     }
 
     private func warmUp() {
@@ -96,6 +99,8 @@ public extension AppManager {
     }
 
     func didBecomeActive() {
+        secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: 0)
+
         didBecomeActiveSubject.send()
         isActiveSubject.send(true)
         didBecomeActiveSubjectOld.onNext(())
@@ -106,6 +111,7 @@ public extension AppManager {
     }
 
     func didEnterBackground() {
+        secureStorageRecoveryManager.resetWaitBudget()
         didEnterBackgroundSubject.send()
 
         lockManager.didEnterBackground()
@@ -115,6 +121,9 @@ public extension AppManager {
     }
 
     func willEnterForeground() {
+        // first: re-read keychain state missed while the device was locked, before any lock decision
+        secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait)
+
         willEnterForegroundSubject.send()
         willEnterForegroundSubjectOld.onNext(())
 

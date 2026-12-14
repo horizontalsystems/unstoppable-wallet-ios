@@ -134,9 +134,9 @@ class BackupPromptManager {
     }
 
     private func markShown(account: Account) {
-        // allAccounts, not accounts: the latter is passcode-level filtered and would drop
-        // entries of accounts hidden by a duress passcode
-        let accountIds = Set(accountManager.allAccounts.map(\.id))
+        // every stored record, not accounts: the latter is passcode-level filtered and would drop entries of accounts
+        // hidden by a duress passcode, and allAccounts lacks accounts whose secrets cannot be read yet
+        let accountIds = Set(accountManager.allRecordIds)
         var dates = localStorage.backupPromptShownDates.filter { accountIds.contains($0.key) }
         dates[account.id] = Date()
         localStorage.backupPromptShownDates = dates

@@ -12,7 +12,8 @@ public class KitCleaner {
 
 public extension KitCleaner {
     func clear() {
-        let accountIds = accountManager.allAccounts.map(\.id)
+        // every account with a DB record, including those whose secrets cannot be read yet (device locked)
+        let accountIds = accountManager.allRecordIds
         let lifecycleCapabilities = registry.lifecycleCapabilities
 
         DispatchQueue.global(qos: .background).async {

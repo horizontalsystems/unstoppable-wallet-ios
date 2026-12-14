@@ -21,7 +21,9 @@ class OpenCryptoPayPaymentManager {
             .sink { [weak self] account in self?.clear(accountId: account.id) }
             .store(in: &cancellables)
 
-        let liveAccountIds = accountManager.accounts.map(\.id)
+        // rows go only with the account's DB record: not for accounts unreadable yet (device locked), nor for
+        // accounts hidden at the current passcode level
+        let liveAccountIds = accountManager.allRecordIds
         do {
             try storage.clear(exceptAccountIds: liveAccountIds)
         } catch {

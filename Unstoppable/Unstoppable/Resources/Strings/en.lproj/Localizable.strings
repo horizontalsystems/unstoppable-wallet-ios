@@ -2309,6 +2309,7 @@
 
 "no_passcode.info_text" = "This app requires that your phone has the passcode (screen lock) enabled.\n\nYou may enable it in iOS settings.\n\nPlease note that when you disable the PIN on the OS level the security measures in safe storage of your phone made the previously stored data invalid. You will need to Restore your wallet keys to get back to your wallet.";
 "cannot_check_passcode.info_text" = "Unable to check the state of passcode (screen lock). Please restart the application.";
+"cannot_read_passcode.info_text" = "Unstoppable can't read its PIN from iOS Keychain right now. Your wallets are safe and nothing was removed. Unlock your device, then close and reopen the app.";
 "jailbreak.info_text" = "The Unstoppable team recommends running the app only on non-rooted (not jailbroken) phones.\n\nPlease note when you use a rooted device the app can no longer guarantee the safety of your cryptocurrency from malicious software.";
 
 // Transaction Filter

@@ -2309,6 +2309,7 @@
 
 "no_passcode.info_text" = "Este aplicativo requer que o telefone tenha o código de acesso (bloqueio de tela) ativado.\n\nVocê pode ativá-lo nas configurações do iOS.\n\nObserve que, ao desativar o PIN no nível do sistema operacional, as medidas de segurança no armazenamento seguro do seu telefone tornaram os dados anteriormente armazenados inválidos. Será necessário Restaurar as chaves da sua carteira para voltar a acessar sua carteira.";
 "cannot_check_passcode.info_text" = "Não é possível verificar o estado do código de acesso (bloqueio de tela). Por favor, reinicie o aplicativo.";
+"cannot_read_passcode.info_text" = "O Unstoppable não consegue ler o PIN do Keychain do iOS no momento. Suas carteiras estão seguras e nada foi removido. Desbloqueie seu dispositivo, depois feche e abra o aplicativo novamente.";
 "jailbreak.info_text" = "A equipe do Unstoppable recomenda usar o aplicativo apenas em telefones não-rooted (não desbloqueados).\n\nObserve que, ao usar um dispositivo com root, o aplicativo não pode mais garantir a segurança da sua criptomoeda contra softwares maliciosos.";
 
 // Transaction Filter

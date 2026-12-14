@@ -2,6 +2,7 @@ import Foundation
 import GRDB
 import HsToolKit
 import MarketKit
+import UIKit
 
 public class Core {
     public static var instance: Core?
@@ -74,6 +75,7 @@ public class Core {
     public let lockManager: LockManager
     let lockoutManager: LockoutManager
     let keychainManager: KeychainManager
+    let secureStorageRecoveryManager: SecureStorageRecoveryManager
     let themeManager: ThemeManager
     let brandColorManager: BrandColorManager
     let systemInfoManager: SystemInfoManager
@@ -204,10 +206,22 @@ public class Core {
         appIconManager = AppIconManager()
         biometryManager = BiometryManager(userDefaultsStorage: userDefaultsStorage)
         passcodeManager = PasscodeManager(biometryManager: biometryManager, keychainStorage: keychainStorage)
-        lockManager = LockManager(passcodeManager: passcodeManager, userDefaultsStorage: userDefaultsStorage)
         lockoutManager = LockoutManager(keychainStorage: keychainStorage)
+        // a first PIN cannot be guarded by counters that cannot be read: they are reset to their defaults first
+        passcodeManager.willSetFirstPasscode = { [weak lockoutManager] in
+            try lockoutManager?.resetIfUnreadable()
+        }
+        let accountRecordStorage = AccountRecordStorage(dbPool: dbPool)
+        keychainManager = KeychainManager(storage: keychainStorage, userDefaultsStorage: userDefaultsStorage, hasAccountRecords: { accountRecordStorage.hasRecords })
+        lockManager = LockManager(passcodeManager: passcodeManager, lockoutManager: lockoutManager, keychainManager: keychainManager, userDefaultsStorage: userDefaultsStorage)
+        // the wipe runs in `didFinishLaunching`, after this init has read the PIN and counters: read them again.
+        // Accounts need no reload: the wipe runs only when the database has no account records
+        keychainManager.onCleared = { [weak passcodeManager, weak lockoutManager, weak lockManager] in
+            passcodeManager?.reloadAfterKeychainClear()
+            lockoutManager?.reloadAfterKeychainClear()
+            lockManager?.handleKeychainCleared()
+        }
         coverManager = CoverManager(lockManager: lockManager)
-        keychainManager = KeychainManager(storage: keychainStorage, userDefaultsStorage: userDefaultsStorage)
         themeManager = ThemeManager.shared
         brandColorManager = BrandColorManager.shared
         systemInfoManager = SystemInfoManager()
@@ -234,10 +248,24 @@ public class Core {
 
         contactManager = ContactBookManager(localStorage: localStorage, ubiquityContainerIdentifier: AppConfig.privateCloudContainer, helper: ContactBookHelper(), logger: logger)
 
-        let accountRecordStorage = AccountRecordStorage(dbPool: dbPool)
         let accountStorage = AccountStorage(keychainStorage: keychainStorage, storage: accountRecordStorage)
         let activeAccountStorage = ActiveAccountStorage(dbPool: dbPool)
         accountManager = AccountManager(passcodeManager: passcodeManager, accountStorage: accountStorage, activeAccountStorage: activeAccountStorage)
+        let recoveryManager = SecureStorageRecoveryManager(
+            keychainManager: keychainManager,
+            passcodeManager: passcodeManager,
+            lockoutManager: lockoutManager,
+            accountManager: accountManager,
+            lockManager: lockManager,
+            logger: logger
+        )
+        secureStorageRecoveryManager = recoveryManager
+        // before the first lock decision for a scene; never here in init, where a locked device would only wait and fail.
+        // No wait while the app is in the background: nothing is on screen, and the foreground transition retries
+        lockManager.onPrepareScene = { [weak recoveryManager] in
+            let isBackground = UIApplication.shared.applicationState == .background
+            recoveryManager?.recoverIfNeeded(waitUpTo: isBackground ? 0 : SecureStorageRecoveryManager.foregroundWait)
+        }
         accountRestoreWarningManager = AccountRestoreWarningManager(accountManager: accountManager, userDefaultsStorage: userDefaultsStorage)
         accountFactory = AccountFactory(accountManager: accountManager)
         backupManager = BackupManager(accountManager: accountManager)
@@ -444,7 +472,8 @@ public class Core {
             balanceHiddenManager: balanceHiddenManager,
             statManager: statManager,
             registry: registry,
-            swapHistoryManager: swapHistoryManager
+            swapHistoryManager: swapHistoryManager,
+            secureStorageRecoveryManager: secureStorageRecoveryManager
         )
         pluginContext.attach(appManager: appManager, backgroundTaskManager: backgroundTaskManager)
 

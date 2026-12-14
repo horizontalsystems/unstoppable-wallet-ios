@@ -13,7 +13,9 @@ public class AccountStorage {
         self.storage = storage
     }
 
-    private func createAccount(record: AccountRecord) -> Account? {
+    /// `nil` when a secret is absent or malformed, or its read failed for good (`KeychainReadError.failed`).
+    /// Throws `KeychainReadError.unavailable` when the keychain cannot be read yet (device locked)
+    private func createAccount(record: AccountRecord) throws -> Account? {
         guard let typeName = TypeName(rawValue: record.type), let origin = AccountOrigin(rawValue: record.origin) else {
             return nil
         }
@@ -23,7 +25,7 @@ public class AccountStorage {
 
         switch typeName {
         case .mnemonic:
-            guard let words = recoverStringArray(id: id, typeName: typeName, keyName: .words), let salt: String = recover(id: id, typeName: typeName, keyName: .salt) else {
+            guard let words = try recoverStringArray(id: id, typeName: typeName, keyName: .words), let salt: String = try recover(id: id, typeName: typeName, keyName: .salt) else {
                 return nil
             }
 
@@ -33,37 +35,37 @@ public class AccountStorage {
 
             type = .mnemonic(words: words, salt: salt, bip39Compliant: compliant)
         case .passkeyOwned:
-            guard let credentialID = recoverData(id: id, typeName: typeName, keyName: .credentialID) else {
+            guard let credentialID = try recoverData(id: id, typeName: typeName, keyName: .credentialID) else {
                 return nil
             }
 
             type = .passkeyOwned(credentialID: credentialID)
         case .evmPrivateKey:
-            guard let data = recoverData(id: id, typeName: typeName, keyName: .data) else {
+            guard let data = try recoverData(id: id, typeName: typeName, keyName: .data) else {
                 return nil
             }
 
             type = .evmPrivateKey(data: data)
         case .trcPrivateKey:
-            guard let data = recoverData(id: id, typeName: typeName, keyName: .data) else {
+            guard let data = try recoverData(id: id, typeName: typeName, keyName: .data) else {
                 return nil
             }
 
             type = .trcPrivateKey(data: data)
         case .stellarSecretKey:
-            guard let secretSeed: String = recover(id: id, typeName: typeName, keyName: .data) else {
+            guard let secretSeed: String = try recover(id: id, typeName: typeName, keyName: .data) else {
                 return nil
             }
 
             type = .stellarSecretKey(secretSeed: secretSeed)
         case .evmAddress:
-            guard let data = recoverData(id: id, typeName: typeName, keyName: .data) else {
+            guard let data = try recoverData(id: id, typeName: typeName, keyName: .data) else {
                 return nil
             }
 
             type = .evmAddress(address: EvmKit.Address(raw: data))
         case .tronAddress:
-            guard let data = recoverData(id: id, typeName: typeName, keyName: .data) else {
+            guard let data = try recoverData(id: id, typeName: typeName, keyName: .data) else {
                 return nil
             }
 
@@ -111,7 +113,7 @@ public class AccountStorage {
 
             type = .mayaChainAddress(address: address)
         case .hdExtendedKey:
-            guard let data = recoverData(id: id, typeName: typeName, keyName: .data), let key = try? HDExtendedKey.deserialize(data: data) else {
+            guard let data = try recoverData(id: id, typeName: typeName, keyName: .data), let key = try? HDExtendedKey.deserialize(data: data) else {
                 return nil
             }
 
@@ -127,20 +129,20 @@ public class AccountStorage {
 
             type = .btcAddress(address: address, blockchainType: BlockchainType(uid: blockchainTypeUid), tokenType: tokenType)
         case .moneroWatchAccount:
-            let viewKey: String? = recover(id: id, typeName: typeName, keyName: .data)
+            let viewKey: String? = try recover(id: id, typeName: typeName, keyName: .data)
             guard let address = record.wordsKey, let viewKey else {
                 return nil
             }
 
             type = .moneroWatchAccount(address: address, viewKey: viewKey)
         case .zcashViewingKey:
-            guard let ufvk: String = recover(id: id, typeName: typeName, keyName: .data) else {
+            guard let ufvk: String = try recover(id: id, typeName: typeName, keyName: .data) else {
                 return nil
             }
 
             type = .zcashViewingKey(ufvk: ufvk)
         case .moneroMnemonic:
-            guard let words = recoverStringArray(id: id, typeName: typeName, keyName: .words), let passphrase: String = recover(id: id, typeName: typeName, keyName: .salt) else {
+            guard let words = try recoverStringArray(id: id, typeName: typeName, keyName: .words), let passphrase: String = try recover(id: id, typeName: typeName, keyName: .salt) else {
                 return nil
             }
 
@@ -303,36 +305,66 @@ public class AccountStorage {
         return key
     }
 
-    private func recoverStringArray(id: String, typeName: TypeName, keyName: KeyName) -> [String]? {
-        let string: String? = recover(id: id, typeName: typeName, keyName: keyName)
+    private func recoverStringArray(id: String, typeName: TypeName, keyName: KeyName) throws -> [String]? {
+        let string: String? = try recover(id: id, typeName: typeName, keyName: keyName)
         return string?.split(separator: ",").map { String($0) }
     }
 
-    private func recover<T: LosslessStringConvertible>(id: String, typeName: TypeName, keyName: KeyName) -> T? {
+    private func recover<T: LosslessStringConvertible>(id: String, typeName: TypeName, keyName: KeyName) throws -> T? {
         let key = secureKey(id: id, typeName: typeName, keyName: keyName)
-        return keychainStorage.value(for: key)
+
+        do {
+            return try keychainStorage.read(for: key)
+        } catch let error as KeychainReadError where !error.isUnavailable {
+            return nil // a permanent failure is a lost secret, as before; only "unavailable" is worth retrying
+        }
     }
 
-    private func recoverData(id: String, typeName: TypeName, keyName: KeyName) -> Data? {
+    private func recoverData(id: String, typeName: TypeName, keyName: KeyName) throws -> Data? {
         let key = secureKey(id: id, typeName: typeName, keyName: keyName)
-        return keychainStorage.value(for: key)
+
+        do {
+            return try keychainStorage.readData(for: key)
+        } catch let error as KeychainReadError where !error.isUnavailable {
+            return nil // see `recover`
+        }
     }
 }
 
 extension AccountStorage {
-    var allAccounts: ([Account], [AccountRecord]) {
-        var accounts = [Account]()
-        var lostAccountRecords = [AccountRecord]()
+    struct LoadResult {
+        let accounts: [Account]
+        let lostRecords: [AccountRecord] // absent, malformed, or KeychainReadError.failed
+        let unavailableRecords: [AccountRecord] // KeychainReadError.unavailable: cannot tell yet
+    }
 
-        for record in storage.all {
-            if let account = createAccount(record: record) {
-                accounts.append(account)
-            } else {
-                lostAccountRecords.append(record)
+    /// Builds accounts from `records`, or from every stored record when `nil`
+    func loadAccounts(records: [AccountRecord]? = nil) -> LoadResult {
+        var accounts = [Account]()
+        var lostRecords = [AccountRecord]()
+        var unavailableRecords = [AccountRecord]()
+
+        for record in records ?? storage.all {
+            do {
+                if let account = try createAccount(record: record) {
+                    accounts.append(account)
+                } else {
+                    lostRecords.append(record)
+                }
+            } catch let error as KeychainReadError where error.isUnavailable {
+                unavailableRecords.append(record)
+            } catch {
+                lostRecords.append(record)
             }
         }
 
-        return (accounts, lostAccountRecords)
+        return LoadResult(accounts: accounts, lostRecords: lostRecords, unavailableRecords: unavailableRecords)
+    }
+
+    /// Kept for existing callers (including the Stable app's tests): records not loaded for any reason count as lost
+    var allAccounts: ([Account], [AccountRecord]) {
+        let result = loadAccounts()
+        return (result.accounts, result.lostRecords + result.unavailableRecords)
     }
 
     func save(account: Account) {
