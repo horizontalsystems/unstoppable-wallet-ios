@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 
 /// The newest addresses sent to on each network, at most `limit` per network. Sendable: it holds only the database
-/// pool, so a background task can write through it
+/// pool, so it can be used off the main thread
 final class RecentAddressStorage: Sendable {
     static let limit = 3
 
@@ -36,7 +36,7 @@ final class RecentAddressStorage: Sendable {
 extension RecentAddressStorage {
     /// Saves the address as the newest of its network (a repeated address moves to the front), then drops the
     /// network's rows beyond `limit`
-    func save(address: String, blockchainUid: String, date: Date = Date()) throws {
+    func save(address: String, blockchainUid: String, date: Date) throws {
         try dbPool.write { db in
             try RecentAddressRecord(blockchainUid: blockchainUid, address: address, timestamp: date.timeIntervalSince1970).insert(db)
 

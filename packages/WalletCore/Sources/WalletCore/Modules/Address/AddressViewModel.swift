@@ -239,8 +239,14 @@ public class AddressViewModel: ObservableObject {
                 return
             }
 
-            wallets = Self.current(items: items, accounts: Core.shared.accountManager.accounts)
+            applyWallets(items)
         }
+    }
+
+    /// Publishes the resolved wallets, re-matched against the current accounts (removed, hidden or renamed while they
+    /// were resolved)
+    @MainActor private func applyWallets(_ items: [OtherWalletAddresses.Item]) {
+        wallets = Self.current(items: items, accounts: Core.shared.accountManager.accounts)
     }
 
     func addContact() {

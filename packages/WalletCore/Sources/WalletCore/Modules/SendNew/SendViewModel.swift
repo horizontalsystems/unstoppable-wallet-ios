@@ -293,7 +293,8 @@ public extension SendViewModel {
 
             _ = try await handler.send(data: sendData)
 
-            // written off the main thread, and not cancelled when the screen closes on success
+            // dated here, at send success; written off the main thread, and not cancelled when the screen closes on
+            // success
             if let recentAddress {
                 recentAddressManager.saveInBackground(address: recentAddress.address, blockchainType: recentAddress.blockchainType)
             }

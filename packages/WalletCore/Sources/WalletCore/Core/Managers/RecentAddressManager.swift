@@ -8,6 +8,8 @@ final class RecentAddressManager {
 
     private let storage: RecentAddressStorage
     private let localStorage: LocalStorage
+    /// Runs the saves one after another; reads go through it too
+    private let queue = DispatchQueue(label: "\(AppConfig.label).recent_address_manager", qos: .utility)
 
     @PostPublished var showRecentAddresses: Bool {
         didSet {
@@ -23,9 +25,9 @@ final class RecentAddressManager {
 }
 
 extension RecentAddressManager {
-    /// Saved whether or not the addresses are shown: the setting only hides the tab. Fire and forget, off the main
-    /// thread: the detached task captures only the Sendable storage and plain values, and is not cancelled when the
-    /// screen that started it closes
+    /// Saved whether or not the addresses are shown: the setting only hides the tab. Called when the send succeeds.
+    /// Fire and forget on the manager's serial queue: saves land in the order of the sends, dated at the send, and
+    /// outlive the screen that started them
     func saveInBackground(address: String, blockchainType: BlockchainType) {
         guard !address.isEmpty else {
             return
@@ -33,18 +35,25 @@ extension RecentAddressManager {
 
         let storage = storage
         let blockchainUid = blockchainType.uid
+        let date = Date()
 
-        Task.detached(priority: .utility) {
-            try? storage.save(address: address, blockchainUid: blockchainUid)
+        queue.async {
+            try? storage.save(address: address, blockchainUid: blockchainUid, date: date)
         }
     }
 
-    /// Newest first; none while the setting is off
+    /// Newest first; none while the setting is off. Synchronous, through the manager's serial queue: it waits for
+    /// the saves already queued, each a small write, so the wait is short, and a page opened right after a send lists
+    /// that send. Never called from the queue itself
     func addresses(blockchainType: BlockchainType) -> [String] {
         guard showRecentAddresses else {
             return []
         }
 
-        return (try? storage.addresses(blockchainUid: blockchainType.uid)) ?? []
+        dispatchPrecondition(condition: .notOnQueue(queue))
+
+        return queue.sync {
+            (try? storage.addresses(blockchainUid: blockchainType.uid)) ?? []
+        }
     }
 }
