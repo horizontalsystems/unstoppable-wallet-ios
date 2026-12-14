@@ -38,6 +38,7 @@ class ZcashAdapter {
     private let zCashAdapterStorage: ZcashAdapterStorage
     private let migrator: ZcashMigrator
 
+    let menuAddress = ZcashShieldedAddress()
     private let syncService: ZcashSyncService
     private let balanceService: ZcashBalanceService
     private let historyService: ZcashHistoryService
@@ -141,6 +142,11 @@ class ZcashAdapter {
         sendService.historyService = historyService
         syncService.endpointService = endpointService
         recordFactory.syncService = syncService
+        prepareShieldedAddress(menuAddress)
+    }
+
+    var lastBlockHeight: Int {
+        syncService.lastBlockHeight
     }
 
     var uAddress: UnifiedAddress? {
@@ -200,7 +206,24 @@ class ZcashAdapter {
             throw AppError.ZcashError.noReceiveAddress
         }
 
-        return try await synchronizer.getCustomUnifiedAddress(accountUUID: account.id, receivers: [.orchard, .sapling])
+        let address = try await synchronizer.getCustomUnifiedAddress(accountUUID: account.id, receivers: [.orchard])
+        return try Self.orchardOnly(address)
+    }
+
+    static func orchardOnly(_ address: UnifiedAddress) throws -> UnifiedAddress {
+        guard try address.availableReceiverTypecodes() == [.orchard] else {
+            throw AppError.ZcashError.noReceiveAddress
+        }
+        return address
+    }
+
+    func prepareShieldedAddress(_ address: ZcashShieldedAddress) {
+        address.bind(to: syncService.addressReadiness) { [weak self] in
+            guard let result = try await self?.getCustomUnifiedAddress() else {
+                throw AppError.ZcashError.noReceiveAddress
+            }
+            return result.stringEncoded
+        }
     }
 
     // Used by AdapterManager to revert the stored selection on switch failure.
@@ -508,19 +531,60 @@ extension ZcashAdapter {
             throw AppError.zcash(reason: .sendToSelf)
         }
 
+        let recipient: Recipient
         do {
-            // A TEX address (ZIP 320) re-encodes a transparent P2PKH receiver, so its output is
-            // transparent and carries no memo, as `Recipient.isTransparent` and Android already say.
-            switch try Recipient(address, network: network.networkType) {
-            case .transparent, .tex:
-                return .transparent
-            case .sapling, .unified: // I'm keeping changes to the minimum. Unified Address should be treated as a different address type which will include some shielded pool and possibly others as well.
-                return .shielded
-            }
+            recipient = try Recipient(address, network: network.networkType)
         } catch {
             // FIXME: Should this be handled another way? logged? how?
             throw AppError.addressInvalid
         }
+
+        // A TEX address (ZIP 320) re-encodes a transparent P2PKH receiver, so its output is
+        // transparent and carries no memo, as `Recipient.isTransparent` and Android already say.
+        switch recipient {
+        case .transparent, .tex:
+            return .transparent
+        case .sapling, .unified: // I'm keeping changes to the minimum. Unified Address should be treated as a different address type which will include some shielded pool and possibly others as well.
+            try Self.checkSaplingDeposit(to: recipient, latestHeight: syncService.lastBlockHeight, networkType: network.networkType)
+            return .shielded
+        }
+    }
+
+    // ZIP 219: a recipient this wallet can pay only through a Sapling receiver. A Unified Address
+    // with an Orchard receiver is paid through it; one without is paid through Sapling even when
+    // it also has a transparent receiver.
+    static func isSaplingOnly(_ recipient: Recipient) -> Bool {
+        switch recipient {
+        case .sapling:
+            return true
+        case let .unified(address):
+            guard let typecodes = try? address.availableReceiverTypecodes() else { return false }
+            return typecodes.contains(.sapling) && !typecodes.contains(.orchard)
+        case .transparent, .tex:
+            return false
+        }
+    }
+
+    static func checkSaplingDeposit(to recipient: Recipient, latestHeight: Int, networkType: NetworkType) throws {
+        if isSaplingOnly(recipient), saplingDepositsClosed(latestHeight: latestHeight, networkType: networkType) {
+            throw AppError.zcash(reason: .saplingDepositsClosed)
+        }
+    }
+
+    // Consensus branches under which ZIP 219 forbids moving new value into the Sapling pool.
+    // A later upgrade keeps the rule: add its branch id here with the SDK that introduces it.
+    static let saplingDepositsClosedBranchIDs: Set<ConsensusBranchID> = [0x42E1_3092] // NU8
+
+    // The wallet funds payments from Orchard, Ironwood or transparent value, so from NU8 a payment
+    // to a Sapling-only recipient (`isSaplingOnly`) is a deposit no block accepts. Judged for the next block, the
+    // earliest one a new transaction can be mined in; an unknown height (0) refuses nothing.
+    static func saplingDepositsClosed(latestHeight: Int, networkType: NetworkType) -> Bool {
+        guard latestHeight > 0,
+              let branchID = SDKSynchronizer.consensusBranchID(at: latestHeight + 1, networkType: networkType)
+        else {
+            return false
+        }
+        return saplingDepositsClosedBranchIDs.contains(branchID)
     }
 
     func sendSingle(
@@ -591,19 +655,47 @@ extension ZcashAdapter {
 }
 
 class ZcashAddressValidator {
-    private let network: ZcashNetwork
-
-    init(network: ZcashNetwork) {
-        self.network = network
+    // ZIP 219 for an address typed or scanned without a live adapter's own validation.
+    enum SaplingOnlyRule {
+        // a payment the wallet makes now: refused from NU8, judged at the latest known height
+        case fromNu8(latestHeight: () -> Int)
+        // a payout someone else makes later (swap recipient): refused already
+        case always
     }
 
-    public func validate(address: String) throws -> Recipient {
+    private let network: ZcashNetwork
+    private let saplingOnlyRule: SaplingOnlyRule
+
+    init(network: ZcashNetwork, saplingOnlyRule: SaplingOnlyRule) {
+        self.network = network
+        self.saplingOnlyRule = saplingOnlyRule
+    }
+
+    // `applySaplingRule`: a reason to refuse a well-formed address, so the parser chain applies it
+    // in `handle` (where the form shows it) and not in `isValid`
+    public func validate(address: String, applySaplingRule: Bool = true) throws -> Recipient {
+        let recipient: Recipient
         do {
-            return try Recipient(address, network: network.networkType)
+            recipient = try Recipient(address, network: network.networkType)
         } catch {
             // FIXME: Should this be handled another way? logged? how?
             throw AppError.addressInvalid
         }
+
+        guard applySaplingRule else {
+            return recipient
+        }
+
+        switch saplingOnlyRule {
+        case let .fromNu8(latestHeight):
+            try ZcashAdapter.checkSaplingDeposit(to: recipient, latestHeight: latestHeight(), networkType: network.networkType)
+        case .always:
+            if ZcashAdapter.isSaplingOnly(recipient) {
+                throw AppError.zcash(reason: .saplingDepositsClosed)
+            }
+        }
+
+        return recipient
     }
 }
 

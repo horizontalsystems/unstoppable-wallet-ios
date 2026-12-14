@@ -7,6 +7,10 @@ public class AddressViewModel: ObservableObject {
 
     let token: Token
     let destination: Destination
+
+    var isSwapRecipient: Bool {
+        destination.isSwap
+    }
     let initialAddress: String
     let contacts: [Contact]
     let recentContact: Contact?
@@ -120,6 +124,11 @@ public extension AddressViewModel {
     enum Destination {
         case swap
         case send(fromAddress: String?)
+
+        var isSwap: Bool {
+            if case .swap = self { return true }
+            return false
+        }
 
         var sourceStatPage: StatPage {
             switch self {

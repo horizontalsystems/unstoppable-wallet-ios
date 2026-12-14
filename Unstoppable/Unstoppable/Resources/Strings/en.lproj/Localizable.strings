@@ -384,6 +384,10 @@
 "error.zcash.migration_failed" = "Migration could not be completed. No funds were lost — you can try again later.";
 "error.zcash.sync_stalled" = "Sync has stalled. Pull down to retry.";
 "error.zcash.sync_required" = "Wait for the wallet to finish syncing and try again.";
+"error.zcash.transaction_too_large" = "This transaction is too large to fit in a block. Send a smaller amount and try again.";
+"error.zcash.transparent_memo" = "A memo can't be sent to a transparent address. Remove the memo and try again.";
+"error.zcash.unsupported_address" = "Sending to this type of address isn't supported.";
+"error.zcash.sapling_deposits_closed" = "Sapling addresses no longer accept new funds. Ask the recipient for a Unified Address.";
 "zcash.migration.warning.title" = "Publicly Visible Amount";
 "zcash.migration.warning" = "Moving funds between pools requires the migrated amount to be publicly visible on the blockchain. The sender, recipient and your addresses remain private.";
 "zcash.shielding" = "Shielding ZEC";

@@ -29,6 +29,10 @@ enum AppError: Error {
         case migrationFailed
         case syncStalled
         case syncRequired
+        case transactionTooLarge
+        case transparentMemo
+        case unsupportedAddress
+        case saplingDepositsClosed
     }
 
     enum EthereumError: Error {
@@ -63,6 +67,10 @@ extension AppError: LocalizedError {
             case .migrationFailed: return "error.zcash.migration_failed".localized
             case .syncStalled: return "error.zcash.sync_stalled".localized
             case .syncRequired: return "error.zcash.sync_required".localized
+            case .transactionTooLarge: return "error.zcash.transaction_too_large".localized
+            case .transparentMemo: return "error.zcash.transparent_memo".localized
+            case .unsupportedAddress: return "error.zcash.unsupported_address".localized
+            case .saplingDepositsClosed: return "error.zcash.sapling_deposits_closed".localized
             }
         case let .ethereum(reason):
             switch reason {

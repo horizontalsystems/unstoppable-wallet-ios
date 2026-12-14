@@ -384,6 +384,10 @@
 "error.zcash.migration_failed" = "Geçiş tamamlanamadı. Hiçbir fon kaybedilmedi — daha sonra tekrar deneyebilirsiniz.";
 "error.zcash.sync_stalled" = "Senkronizasyon durdu. Yeniden denemek için aşağı çekin.";
 "error.zcash.sync_required" = "Cüzdanın senkronizasyonu tamamlamasını bekleyin ve tekrar deneyin.";
+"error.zcash.transaction_too_large" = "Bu işlem bir bloğa sığmayacak kadar büyük. Daha küçük bir miktar gönderip tekrar deneyin.";
+"error.zcash.transparent_memo" = "Şeffaf bir adrese not gönderilemez. Notu kaldırıp tekrar deneyin.";
+"error.zcash.unsupported_address" = "Bu tür bir adrese gönderim desteklenmiyor.";
+"error.zcash.sapling_deposits_closed" = "Sapling adresleri artık yeni fon kabul etmiyor. Alıcıdan birleşik adres (Unified Address) isteyin.";
 "zcash.migration.warning.title" = "Herkese Açık Görünür Tutar";
 "zcash.migration.warning" = "Havuzlar arasında fon taşımak, taşınan tutarın blok zincirinde herkese açık olarak görünür olmasını gerektirir. Gönderen, alıcı ve adresleriniz gizli kalır.";
 "zcash.shielding" = "Shielding ZEC";

@@ -36,6 +36,7 @@ class ZcashSyncService {
     // (AppManager's parallel-pair idiom).
     private let balanceStateSubject = PublishSubject<AdapterState>()
     private let balanceStateUpdatedSubject = PassthroughSubject<AdapterState, Never>()
+    let addressReadiness = CurrentValueSubject<ZcashShieldedAddress.Readiness, Never>(.waiting)
     private let depositAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
 
     private var started = false
@@ -215,6 +216,7 @@ class ZcashSyncService {
             }
             state = .preparing
 
+            addressReadiness.send(.waiting)
             depositAddressSubject.send(.loading)
             let networkType = network.networkType
             let queue = queue
@@ -246,9 +248,9 @@ class ZcashSyncService {
                     }
 
                     self?.logger?.log(level: .debug, message: "Successful prepared!")
+                    // no Sapling receiver required: ZIP 219 moves new addresses off Sapling
                     guard let uAddress = try? await synchronizer.getUnifiedAddress(accountUUID: account.id),
-                          let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id),
-                          let saplingAddress = try? uAddress.saplingReceiver()
+                          let tAddress = try? await synchronizer.getTransparentAddress(accountUUID: account.id)
                     else {
                         throw AppError.ZcashError.noReceiveAddress
                     }
@@ -260,11 +262,12 @@ class ZcashSyncService {
                         self?.migrator.engine = ZcashMigrationEngine(synchronizer: synchronizer, accountUUID: account.id, spendingKey: unifiedSpendingKey, endpointService: self?.endpointService)
 
                         self?.depositAddressSubject.send(.completed(DepositAddress(uAddress.stringEncoded)))
+                        self?.addressReadiness.send(.prepared)
                     }
 
-                    self?.logger?.log(level: .debug, message: "Successful get address for 0 account! \(saplingAddress.stringEncoded)")
+                    self?.logger?.log(level: .debug, message: "Successful get address for 0 account! \(uAddress.stringEncoded)")
 
-                    let transactionPool = ZcashTransactionPool(accountId: account.id, receiveAddress: saplingAddress, synchronizer: synchronizer)
+                    let transactionPool = ZcashTransactionPool(accountId: account.id, synchronizer: synchronizer)
                     await self?.historyService.initialize(transactionPool: transactionPool)
 
                     let height = try await synchronizer.latestHeight()
@@ -287,6 +290,7 @@ class ZcashSyncService {
     }
 
     private func setPreparing(error: Error) {
+        addressReadiness.send(.failed)
         state = .notSynced(error: error)
         logger?.log(level: .error, message: "Has preparing error! \(error)")
     }
@@ -413,6 +417,13 @@ class ZcashSyncService {
         case .upToDate, .syncing:
             started = true
             lastBlockHeight = max(state.latestBlockHeight, lastBlockHeight)
+            if accountId != nil, lastBlockHeight > 0 {
+                if case .upToDate = state.syncStatus {
+                    addressReadiness.send(.synced)
+                } else {
+                    addressReadiness.send(.syncing)
+                }
+            }
             logger?.log(level: .debug, message: "State: \(state.syncStatus) | masked: \(state.isSpendableMasked) | height: \(lastBlockHeight)")
             lastBlockUpdatedSubject.onNext(())
             if case .upToDate = state.syncStatus {
@@ -441,7 +452,7 @@ class ZcashSyncService {
             lastSyncProgress = progress
         }
 
-        let mapped = Self.mapState(Snapshot(state: state), started: started, birthday: birthday, lastBlockHeight: lastBlockHeight, stallTerminal: stallState == .terminal)
+        let mapped = Self.mapState(Snapshot(state: state), started: started, lastBlockHeight: lastBlockHeight, stallTerminal: stallState == .terminal)
         let spendableChanged = mapped.effectiveSpendable != areFundsSpendable
         // assigned before the state publish so the send gate reads the new value with the new state
         areFundsSpendable = mapped.effectiveSpendable
@@ -645,16 +656,19 @@ extension ZcashSyncService {
         let isSpendableMasked: Bool
         let isRecovering: Bool
         let latestHeight: Int
+        // height below which every block has been scanned; 0 until the SDK reports one
+        let scannedHeight: Int
 
-        init(syncStatus: SyncStatus, isSpendableMasked: Bool, isRecovering: Bool, latestHeight: Int) {
+        init(syncStatus: SyncStatus, isSpendableMasked: Bool, isRecovering: Bool, latestHeight: Int, scannedHeight: Int = 0) {
             self.syncStatus = syncStatus
             self.isSpendableMasked = isSpendableMasked
             self.isRecovering = isRecovering
             self.latestHeight = latestHeight
+            self.scannedHeight = scannedHeight
         }
 
         init(state: SynchronizerState) {
-            self.init(syncStatus: state.syncStatus, isSpendableMasked: state.isSpendableMasked, isRecovering: state.isRecovering, latestHeight: state.latestBlockHeight)
+            self.init(syncStatus: state.syncStatus, isSpendableMasked: state.isSpendableMasked, isRecovering: state.isRecovering, latestHeight: state.latestBlockHeight, scannedHeight: state.fullyScannedHeight)
         }
     }
 
@@ -664,7 +678,7 @@ extension ZcashSyncService {
     }
 
     // Pure mapping of one SDK snapshot; the caller applies side effects (heights, started flag).
-    static func mapState(_ snapshot: Snapshot, started: Bool, birthday: Int, lastBlockHeight: Int, stallTerminal: Bool) -> Mapped {
+    static func mapState(_ snapshot: Snapshot, started: Bool, lastBlockHeight: Int, stallTerminal: Bool) -> Mapped {
         var state: ZCashAdapterState
         var spendable = false
 
@@ -678,15 +692,19 @@ extension ZcashSyncService {
             spendable = true
         case let .syncing(progress, areFundsSpendable):
             spendable = areFundsSpendable
-            // Progress 0 (nothing scanned yet — the real scan range is unknown, and for a
-            // new wallet the SDK starts near the tip, not at the nominal birthday) and
-            // progress 1 (pre-scan housekeeping) carry no usable numbers: show an
-            // indeterminate spinner instead of a count extrapolated from the birthday.
+            // Progress 0 (nothing scanned yet) and progress 1 (pre-scan housekeeping) carry no
+            // usable numbers: show an indeterminate spinner. The remaining count scales the
+            // still-unscanned range by the progress, not the range from the birthday: progress
+            // covers the current catch-up only, and during a recent-first recovery the fully
+            // scanned height stays near the birthday until the old blocks are done.
             if progress == 0 || progress == 1 {
                 state = .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
             } else {
                 let newProgress = min(99, Int(progress * 100))
-                let newRemaining = max(1, Int(Float(lastBlockHeight - birthday) * (1 - progress)))
+                let scanned = snapshot.scannedHeight
+                let newRemaining = scanned > 0 && lastBlockHeight > scanned
+                    ? max(1, Int(Float(lastBlockHeight - scanned) * (1 - progress)))
+                    : nil
                 state = .syncing(progress: newProgress, remaining: newRemaining, lastBlockDate: nil)
             }
         case let .error(error):

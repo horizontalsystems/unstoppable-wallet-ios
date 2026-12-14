@@ -14,10 +14,6 @@ class ZcashSendService {
 
     static let defaultTxExpiryHeightDelta: UInt32 = 10
 
-    // zcashd RPC_VERIFY_ERROR: the node has terminally rejected the tx (e.g. duplicate
-    // nullifier / spent inputs); resubmitting the same bytes can never succeed.
-    static let terminalNodeRejectionCode = -25
-
     // Local SDK refusals, reported as .rejected: the tx is built for a stale consensus branch or has
     // expired at the server's height — the wallet is behind, and the same bytes can never be mined.
     static let localRefusalCodes: Set<Int> = [
@@ -51,6 +47,7 @@ class ZcashSendService {
             throw AppError.ZcashError.noAccountId
         }
 
+        try checkSaplingDeposit(to: [address])
         let amountInZatoshi = Zatoshi.from(decimal: amount)
 
         do {
@@ -73,6 +70,7 @@ class ZcashSendService {
             throw AppError.ZcashError.noAccountId
         }
 
+        try checkSaplingDeposit(to: outputs.map(\.address))
         let paymentURI = createPaymentURI(outputs: outputs)
 
         do {
@@ -82,6 +80,15 @@ class ZcashSendService {
             )
         } catch {
             throw ZcashSendHelper.converted(error)
+        }
+    }
+
+    // Every payment the wallet proposes, swaps included, passes here: the address checks in the UI
+    // are for the user, this one is for the network (ZIP 219 from NU8).
+    private func checkSaplingDeposit(to recipients: [Recipient]) throws {
+        let latestHeight = syncService?.lastBlockHeight ?? 0
+        for recipient in recipients {
+            try ZcashAdapter.checkSaplingDeposit(to: recipient, latestHeight: latestHeight, networkType: ZcashAdapter.networkType)
         }
     }
 
@@ -165,6 +172,7 @@ class ZcashSendService {
         return Single.create { [weak self] observer in
             Task { [weak self] in
                 do {
+                    try self?.checkSaplingDeposit(to: [address])
                     guard let proposal = try await self?.synchronizer.proposeTransfer(
                         accountUUID: accountId,
                         recipient: address,
@@ -272,6 +280,13 @@ class ZcashSendService {
             case .accepted:
                 successCount += 1
             case let .rejected(code, description):
+                // A refusal that may be transient (duplicate nullifier, lagging node, unknown
+                // message) leaves the tx pending: the SDK keeps resubmitting it until it expires.
+                // Reporting it as failed would invite a second payment that could also be mined.
+                guard isTerminalRejection(outcome) else {
+                    resubmitable = true
+                    continue
+                }
                 let error = localRefusalCodes.contains(code)
                     ? AppError.zcash(reason: .syncRequired)
                     : AppError.invalidResponse(reason: "Zcash node rejected transaction (code \(code)): \(description)")
@@ -387,9 +402,11 @@ class ZcashSendService {
         return latestHeight > 0 && expiryHeight > latestHeight
     }
 
+    // Terminal = the SDK's own verdict (`rejection`, from its zcashd/Zebra message lists) or a local
+    // refusal; any other node refusal may succeed on a later attempt.
     static func isTerminalRejection(_ outcome: TransactionSubmissionOutcome) -> Bool {
         if case let .rejected(code, _) = outcome {
-            return code == terminalNodeRejectionCode || localRefusalCodes.contains(code)
+            return localRefusalCodes.contains(code) || outcome.rejection != nil
         }
         return false
     }

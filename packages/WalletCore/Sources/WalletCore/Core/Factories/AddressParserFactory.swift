@@ -12,7 +12,7 @@ enum AddressParserFactory {
         AddressUriParser(blockchainType: blockchainType, tokenType: tokenType)
     }
 
-    static func parserChainHandlers(blockchainType: BlockchainType, filter: ParserFilter? = nil, withEns: Bool = true) -> [IAddressParserItem] {
+    static func parserChainHandlers(blockchainType: BlockchainType, filter: ParserFilter? = nil, withEns: Bool = true, isSwapRecipient: Bool = false) -> [IAddressParserItem] {
         switch blockchainType {
         case .bitcoin, .dash, .litecoin, .bitcoinCash, .ecash:
             let scriptConverter = ScriptConverter()
@@ -79,7 +79,11 @@ enum AddressParserFactory {
             return [ThorChainAddressParserItem(blockchainType: .mayaChain, network: .mayaMainnet)]
         case .zcash:
             let network = ZcashNetworkBuilder.network(for: ZcashAdapter.networkType)
-            let validator = ZcashAddressValidator(network: network)
+            // a swap recipient is paid later by someone else, so a Sapling-only one is refused already
+            let saplingOnlyRule: ZcashAddressValidator.SaplingOnlyRule = isSwapRecipient
+                ? .always
+                : .fromNu8(latestHeight: { Core.shared.adapterManager.zcashLastBlockHeight })
+            let validator = ZcashAddressValidator(network: network, saplingOnlyRule: saplingOnlyRule)
 
             let addressType = filter.flatMap {
                 switch $0 {
@@ -122,9 +126,9 @@ enum AddressParserFactory {
         }
     }
 
-    static func parserChain(blockchainType: BlockchainType?, filter: ParserFilter? = nil, withEns: Bool = true) -> AddressParserChain {
+    static func parserChain(blockchainType: BlockchainType?, filter: ParserFilter? = nil, withEns: Bool = true, isSwapRecipient: Bool = false) -> AddressParserChain {
         if let blockchainType {
-            return AddressParserChain().append(handlers: parserChainHandlers(blockchainType: blockchainType, filter: filter, withEns: withEns))
+            return AddressParserChain().append(handlers: parserChainHandlers(blockchainType: blockchainType, filter: filter, withEns: withEns, isSwapRecipient: isSwapRecipient))
         }
 
         var handlers = [IAddressParserItem]()

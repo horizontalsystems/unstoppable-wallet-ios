@@ -14,8 +14,8 @@ struct AddressViewNew: View {
 
     @State private var fieldText = ""
 
-    init(initial: AddressInput.Initial, text: Binding<String>, result: Binding<AddressInput.Result>, parserFilter: AddressParserFactory.ParserFilter?, borderColor: Binding<Color>, foregroundColor: Binding<Color> = .constant(.themeLeah)) {
-        _viewModel = StateObject(wrappedValue: AddressViewModelNew(initial: initial, parserFilter: parserFilter))
+    init(initial: AddressInput.Initial, text: Binding<String>, result: Binding<AddressInput.Result>, parserFilter: AddressParserFactory.ParserFilter?, isSwapRecipient: Bool = false, borderColor: Binding<Color>, foregroundColor: Binding<Color> = .constant(.themeLeah)) {
+        _viewModel = StateObject(wrappedValue: AddressViewModelNew(initial: initial, parserFilter: parserFilter, isSwapRecipient: isSwapRecipient))
 
         _text = text
         _result = result

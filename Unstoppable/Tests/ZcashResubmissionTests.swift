@@ -49,9 +49,12 @@ struct ZcashResubmissionTests {
 
     // MARK: - Terminal error classifier
 
-    @Test func classifierMarksCode25Terminal() {
-        let terminal = ZcashSendService.isTerminalRejection(.rejected(code: -25, message: "tx unpaid action limit exceeded"))
-        #expect(terminal == true)
+    @Test func classifierFollowsSdkVerdictForNodeRefusals() {
+        #expect(ZcashSendService.isTerminalRejection(.rejected(code: -25, message: "bad-orchard-bundle-authorization")) == true)
+        #expect(ZcashSendService.isTerminalRejection(.rejected(code: -26, message: "tx-overwinter-expired")) == true)
+        #expect(ZcashSendService.isTerminalRejection(.rejected(code: -25, message: "duplicate-nullifier")) == false)
+        #expect(ZcashSendService.isTerminalRejection(.rejected(code: -25, message: "inputs-spent")) == false)
+        #expect(ZcashSendService.isTerminalRejection(.rejected(code: -26, message: "bad-tx-consensus-branch-id")) == false)
     }
 
     @Test func classifierMarksLocalRefusalsTerminal() {

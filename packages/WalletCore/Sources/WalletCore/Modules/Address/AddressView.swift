@@ -44,6 +44,7 @@ struct AddressView: View {
                         text: $viewModel.address,
                         result: $viewModel.addressResult,
                         parserFilter: parserFilter,
+                        isSwapRecipient: viewModel.isSwapRecipient,
                         borderColor: Binding(get: { borderColor }, set: { _ in }),
                         foregroundColor: $foregroundColor
                     )

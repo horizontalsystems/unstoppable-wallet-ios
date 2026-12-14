@@ -26,7 +26,7 @@ class ZcashTransactionWrapper {
             .address
     }
 
-    init?(accountId: AccountUUID, tx: ZcashTransaction.Overview, memo: String?, recipients: [TransactionRecipient], lastBlockHeight: Int) {
+    init?(accountId: AccountUUID, tx: ZcashTransaction.Overview, memo: String?, recipients: [TransactionRecipient], lastBlockHeight: Int, scannedHeight: Int) {
 //        ZcashTransactionWrapper.printTransaction(tx: tx, recipients: recipients)
 
         raw = tx.raw
@@ -36,7 +36,9 @@ class ZcashTransactionWrapper {
         isSentTransaction = tx.isSentTransaction
         minedHeight = tx.minedHeight
         expiryHeight = tx.expiryHeight
-        let sdkState = tx.getState(for: lastBlockHeight)
+        // Expiry is judged against the fully scanned height: a tx mined in a block the wallet has not
+        // scanned yet must not read as failed just because the chain tip passed its expiry height.
+        let sdkState = tx.getState(for: lastBlockHeight, scannedHeight: scannedHeight)
         failed = sdkState == .expired
         // RESEARCH SHIM: upstream Overview has no createdAt (HS delta, replayed in step 3).
         timestamp = tx.blockTime ?? Date().timeIntervalSince1970

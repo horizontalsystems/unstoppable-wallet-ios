@@ -54,6 +54,21 @@ struct ZcashTransparentFilterTests {
         }
     }
 
+    // ZIP 219: a Sapling-only address is a Zcash address, refused with its own reason the form shows
+    @Test func chainPassesTheSaplingReasonOn() async throws {
+        let validator = ZcashAddressValidator(network: ZcashNetworkBuilder.network(for: .mainnet), saplingOnlyRule: .always)
+        let item = ZcashAddressParserItem(parserType: .validator(validator), addressType: nil)
+        #expect(try await isValid(item, AddressUriFixtures.zecShielded))
+
+        let chain = AddressParserChain().append(handler: item)
+        do {
+            _ = try await handle(chain, AddressUriFixtures.zecShielded)
+            Issue.record("expected the Sapling reason")
+        } catch let AddressParserChain.ParserError.fetchError(error) {
+            #expect(error.localizedDescription == "error.zcash.sapling_deposits_closed".localized)
+        }
+    }
+
     // the shielded fixtures are valid on their own, so a refusal above comes from the filter, not the validator
     @Test(arguments: [unified, AddressUriFixtures.zecShielded])
     func unfilteredAcceptsShielded(address: String) async throws {
@@ -63,7 +78,7 @@ struct ZcashTransparentFilterTests {
     }
 
     private func parserItem(addressType: ZcashAdapter.AddressType?) -> ZcashAddressParserItem {
-        let validator = ZcashAddressValidator(network: ZcashNetworkBuilder.network(for: .mainnet))
+        let validator = ZcashAddressValidator(network: ZcashNetworkBuilder.network(for: .mainnet), saplingOnlyRule: .fromNu8(latestHeight: { 0 }))
         return ZcashAddressParserItem(parserType: .validator(validator), addressType: addressType)
     }
 

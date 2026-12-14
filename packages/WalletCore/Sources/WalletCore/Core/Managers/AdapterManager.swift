@@ -261,6 +261,12 @@ extension AdapterManager {
         }
     }
 
+    // 0 when no Zcash adapter is live: the Sapling rule then refuses nothing (ZIP 219 is judged
+    // again by the send path once there is a tip)
+    var zcashLastBlockHeight: Int {
+        zcashAdapter?.lastBlockHeight ?? 0
+    }
+
     private var zcashAdapter: ZcashAdapter? {
         queue.sync {
             _adapterData.adapterMap.first { wallet, _ in wallet.token.blockchainType == .zcash }?.value as? ZcashAdapter

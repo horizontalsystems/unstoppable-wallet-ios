@@ -384,6 +384,10 @@
 "error.zcash.migration_failed" = "La migración no pudo completarse. No se perdieron fondos — puede intentarlo de nuevo más tarde.";
 "error.zcash.sync_stalled" = "La sincronización se ha detenido. Desliza hacia abajo para reintentar.";
 "error.zcash.sync_required" = "Espera a que la billetera termine de sincronizarse e inténtalo de nuevo.";
+"error.zcash.transaction_too_large" = "Esta transacción es demasiado grande para caber en un bloque. Envía una cantidad menor e inténtalo de nuevo.";
+"error.zcash.transparent_memo" = "No se puede enviar un memo a una dirección transparente. Elimina el memo e inténtalo de nuevo.";
+"error.zcash.unsupported_address" = "No se admite el envío a este tipo de dirección.";
+"error.zcash.sapling_deposits_closed" = "Las direcciones Sapling ya no aceptan fondos nuevos. Pide al destinatario una dirección unificada (Unified Address).";
 "zcash.migration.warning.title" = "Monto públicamente visible";
 "zcash.migration.warning" = "Mover fondos entre pools requiere que el monto migrado sea públicamente visible en la blockchain. El remitente, el destinatario y sus direcciones permanecen privados.";
 "zcash.shielding" = "Shielding ZEC";
