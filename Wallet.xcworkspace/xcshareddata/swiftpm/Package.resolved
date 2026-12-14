@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinCore.Swift",
       "state" : {
-        "revision" : "5b49f424f495904cf06519b1a7b861ef37b45b50",
-        "version" : "3.2.0"
+        "revision" : "64cb79a7ccc644d795c2f648626a841ba235c215",
+        "version" : "3.2.1"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/DashKit.Swift",
       "state" : {
-        "revision" : "25bef76b18986e7831073986c935f5e1e00a7629",
-        "version" : "3.1.0"
+        "revision" : "0220abe7445bb639f1f64770e7ff4b2b0c6585e8",
+        "version" : "3.1.1"
       }
     },
     {
