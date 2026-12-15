@@ -77,17 +77,21 @@ extension NearAccountNameViewModel {
             case .checkFailed: result = .checkFailed
             }
 
-            await MainActor.run { [weak self] in
-                // the name may have been edited while the result hopped here: its result must not land
-                if Task.isCancelled {
-                    return
-                }
+            await self?.apply(result: result, accountId: accountId)
+        }
+    }
 
-                self?.state = result
-                if result == .idle {
-                    self?.onEnterAccountId(accountId)
-                }
-            }
+    /// Awaited from `checkTask`, so `Task.isCancelled` reads that task's cancellation.
+    @MainActor
+    private func apply(result: State, accountId: String) {
+        // the name may have been edited while the result hopped here: its result must not land
+        if Task.isCancelled {
+            return
+        }
+
+        state = result
+        if result == .idle {
+            onEnterAccountId(accountId)
         }
     }
 }
