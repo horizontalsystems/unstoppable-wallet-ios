@@ -325,7 +325,7 @@ extension ZcashNamesTests {
     }
 
     private func zcashParserItem() -> ZcashAddressParserItem {
-        let validator = ZcashAddressValidator(network: ZcashNetworkBuilder.network(for: .mainnet))
+        let validator = ZcashAddressValidator(network: ZcashNetworkBuilder.network(for: .mainnet), saplingOnlyRule: .fromNu8(latestHeight: { 0 }))
         return ZcashAddressParserItem(parserType: .validator(validator), addressType: nil)
     }
 

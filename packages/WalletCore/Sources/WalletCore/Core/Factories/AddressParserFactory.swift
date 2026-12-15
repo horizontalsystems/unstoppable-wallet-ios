@@ -11,9 +11,9 @@ public enum AddressParserFactory {
         AddressUriParser(blockchainType: blockchainType, tokenType: tokenType)
     }
 
-    static func parserChainHandlers(blockchainType: BlockchainType, filter: ParserFilter? = nil, withEns: Bool = true) -> [IAddressParserItem] {
+    static func parserChainHandlers(blockchainType: BlockchainType, filter: ParserFilter? = nil, withEns: Bool = true, isSwapRecipient: Bool = false) -> [IAddressParserItem] {
         if let capability = Core.instance?.registry.addressCapability(for: blockchainType) {
-            return capability.addressParserItems(blockchainType: blockchainType, withEns: withEns, filter: filter)
+            return capability.addressParserItems(blockchainType: blockchainType, withEns: withEns, filter: filter, isSwapRecipient: isSwapRecipient)
         }
 
         switch blockchainType {
@@ -78,9 +78,9 @@ public enum AddressParserFactory {
         }
     }
 
-    static func parserChain(blockchainType: BlockchainType?, filter: ParserFilter? = nil, withEns: Bool = true) -> AddressParserChain {
+    static func parserChain(blockchainType: BlockchainType?, filter: ParserFilter? = nil, withEns: Bool = true, isSwapRecipient: Bool = false) -> AddressParserChain {
         if let blockchainType {
-            return AddressParserChain().append(handlers: parserChainHandlers(blockchainType: blockchainType, filter: filter, withEns: withEns))
+            return AddressParserChain().append(handlers: parserChainHandlers(blockchainType: blockchainType, filter: filter, withEns: withEns, isSwapRecipient: isSwapRecipient))
         }
 
         var handlers = [IAddressParserItem]()

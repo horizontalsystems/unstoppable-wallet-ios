@@ -34,4 +34,40 @@ extension ZcashPlugin: ReceiveCapability {
 
         return AnyView(ZcashReceiveAddressSelectView.addressView(wallet: wallet, addressType: .shielded, onDismiss: onDismiss))
     }
+
+    /// The shielded address generated for the menu, once it is ready; a disabled item until then.
+    public func copyAddressMenuItem(wallet _: Wallet, adapter: IAdapter, copy: @escaping (String) -> Void) -> AnyView? {
+        guard let adapter = adapter as? ZcashAdapter else {
+            return nil
+        }
+
+        return AnyView(
+            ZcashCopyAddressButton(source: adapter.menuAddress) { [weak adapter] address in
+                guard let adapter, ZcashAdapter.networkType == adapter.network.networkType else { return }
+
+                copy(address)
+            }
+        )
+    }
+}
+
+private struct ZcashCopyAddressButton: View {
+    @ObservedObject var source: ZcashShieldedAddress
+    let copy: (String) -> Void
+
+    var body: some View {
+        let address = source.state.data
+        Button {
+            if let address, address == source.state.data {
+                copy(address)
+            }
+        } label: {
+            Text("balance.copy_address".localized)
+            if let address {
+                Text(address.shortened)
+            }
+            Image("copy")
+        }
+        .disabled(address == nil)
+    }
 }

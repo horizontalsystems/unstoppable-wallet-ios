@@ -131,6 +131,12 @@ public final class ZcashPlugin: BlockchainPlugin, SendCapability {
             .compactMap { adapterManager.adapter(for: $0) as? ZcashAdapter }
     }
 
+    /// The latest block height a live ZEC wallet knows. 0 when no Zcash adapter is live: the Sapling rule then
+    /// refuses nothing (ZIP 219 is judged again by the send path once there is a tip).
+    var lastBlockHeight: Int {
+        liveAdapters.first?.lastBlockHeight ?? 0
+    }
+
     private var nodeAutoSelection: NodeAutoSelection {
         nodeAutoSelectionLock.withLock {
             if let nodeAutoSelection = _nodeAutoSelection {

@@ -212,12 +212,26 @@ struct WalletView: View {
                 if let addressAdapter = Core.shared.adapterManager.adapter(for: item.wallet),
                    let depositAdapter = addressAdapter as? IDepositAdapter
                 {
-                    Button {
-                        copyAddressIfBackedUp(address: depositAdapter.receiveAddress.address)
-                    } label: {
-                        Text("balance.copy_address".localized)
-                        Text(depositAdapter.receiveAddress.address.shortened)
-                        Image("copy")
+                    let copyAddressView = Core.shared.registry.receiveCapability(for: item.wallet.token.blockchainType)?
+                        .copyAddressMenuItem(wallet: item.wallet, adapter: addressAdapter) { [weak addressAdapter] address in
+                            // the menu can outlive what it was built for: the address is copied only for the same live adapter
+                            guard let addressAdapter, Core.shared.adapterManager.adapter(for: item.wallet) === addressAdapter,
+                                  Core.shared.accountManager.activeAccount?.id == item.wallet.account.id
+                            else { return }
+
+                            copyAddressIfBackedUp(address: address)
+                        }
+
+                    if let copyAddressView {
+                        copyAddressView
+                    } else {
+                        Button {
+                            copyAddressIfBackedUp(address: depositAdapter.receiveAddress.address)
+                        } label: {
+                            Text("balance.copy_address".localized)
+                            Text(depositAdapter.receiveAddress.address.shortened)
+                            Image("copy")
+                        }
                     }
                 }
                 if !item.wallet.account.watchAccount, viewModel.swapEnabled {

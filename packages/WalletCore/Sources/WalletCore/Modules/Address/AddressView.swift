@@ -147,6 +147,7 @@ struct AddressView: View {
             text: $viewModel.address,
             result: $viewModel.addressResult,
             parserFilter: parserFilter,
+            isSwapRecipient: viewModel.isSwapRecipient,
             isInvalid: isInvalid,
             isFlagged: isFlagged,
             errorDescription: errorText,

@@ -1299,6 +1299,65 @@
         }
       }
     },
+    "error.zcash.sapling_deposits_closed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapling-Adressen nehmen keine neuen Guthaben mehr an. Bitten Sie den Empfänger um eine Unified Address."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapling addresses no longer accept new funds. Ask the recipient for a Unified Address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las direcciones Sapling ya no aceptan fondos nuevos. Pide al destinatario una dirección unificada (Unified Address)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les adresses Sapling n'acceptent plus de nouveaux fonds. Demandez au destinataire une adresse unifiée (Unified Address)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapling 주소는 더 이상 새 자금을 받을 수 없습니다. 수신자에게 통합 주소(Unified Address)를 요청하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereços Sapling não aceitam mais novos fundos. Peça ao destinatário um endereço unificado (Unified Address)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреса Sapling больше не принимают новые средства. Попросите у получателя единый адрес (Unified Address)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapling adresleri artık yeni fon kabul etmiyor. Alıcıdan birleşik adres (Unified Address) isteyin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapling 地址不再接收新资金。请向收款方索取统一地址（Unified Address）。"
+          }
+        }
+      }
+    },
     "error.zcash.sync_required" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1413,6 +1472,183 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步已停滞。下拉以重试。"
+          }
+        }
+      }
+    },
+    "error.zcash.transaction_too_large" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Transaktion ist zu groß für einen Block. Senden Sie einen kleineren Betrag und versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This transaction is too large to fit in a block. Send a smaller amount and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta transacción es demasiado grande para caber en un bloque. Envía una cantidad menor e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette transaction est trop volumineuse pour tenir dans un bloc. Envoyez un montant plus petit et réessayez."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 트랜잭션은 너무 커서 블록에 담을 수 없습니다. 더 적은 금액을 보내고 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta transação é grande demais para caber em um bloco. Envie um valor menor e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транзакция слишком большая и не помещается в блок. Отправьте меньшую сумму и попробуйте снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlem bir bloğa sığmayacak kadar büyük. Daha küçük bir miktar gönderip tekrar deneyin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此交易过大，无法放入一个区块。请发送较小的金额后重试。"
+          }
+        }
+      }
+    },
+    "error.zcash.transparent_memo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An eine transparente Adresse kann kein Memo gesendet werden. Entfernen Sie das Memo und versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memo can't be sent to a transparent address. Remove the memo and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede enviar un memo a una dirección transparente. Elimina el memo e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'envoyer un mémo à une adresse transparente. Supprimez le mémo et réessayez."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투명 주소로는 메모를 보낼 수 없습니다. 메모를 삭제하고 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível enviar um memo para um endereço transparente. Remova o memo e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мемо нельзя отправить на прозрачный адрес. Удалите мемо и попробуйте снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şeffaf bir adrese not gönderilemez. Notu kaldırıp tekrar deneyin."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法向透明地址发送备注。请删除备注后重试。"
+          }
+        }
+      }
+    },
+    "error.zcash.unsupported_address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Senden an diesen Adresstyp wird nicht unterstützt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending to this type of address isn't supported."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se admite el envío a este tipo de dirección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'envoi vers ce type d'adresse n'est pas pris en charge."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 유형의 주소로는 전송할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O envio para este tipo de endereço não é suportado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправка на адрес такого типа не поддерживается."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tür bir adrese gönderim desteklenmiyor."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持向此类型的地址发送。"
           }
         }
       }

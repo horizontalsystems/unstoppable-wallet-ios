@@ -15,6 +15,10 @@ enum ZcashWalletError: Error {
     case migrationFailed
     case syncStalled
     case syncRequired
+    case transactionTooLarge
+    case transparentMemo
+    case unsupportedAddress
+    case saplingDepositsClosed
     /// The SDK found too little to fund a proposal: shown as the insufficient-balance caution (`ZcashSendHelper.caution`).
     case insufficientFunds
 }
@@ -34,6 +38,10 @@ struct ZcashAppError: LocalizedError {
         case .migrationFailed: return String(localized: "error.zcash.migration_failed", bundle: .module)
         case .syncStalled: return String(localized: "error.zcash.sync_stalled", bundle: .module)
         case .syncRequired: return String(localized: "error.zcash.sync_required", bundle: .module)
+        case .transactionTooLarge: return String(localized: "error.zcash.transaction_too_large", bundle: .module)
+        case .transparentMemo: return String(localized: "error.zcash.transparent_memo", bundle: .module)
+        case .unsupportedAddress: return String(localized: "error.zcash.unsupported_address", bundle: .module)
+        case .saplingDepositsClosed: return String(localized: "error.zcash.sapling_deposits_closed", bundle: .module)
         }
     }
 }

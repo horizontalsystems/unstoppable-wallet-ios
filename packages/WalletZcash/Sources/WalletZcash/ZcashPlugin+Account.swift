@@ -66,12 +66,20 @@ extension ZcashPlugin: AddressCapability {
     }
 
     public func addressParserItems(blockchainType: BlockchainType, withEns: Bool, filter: AddressParserFactory.ParserFilter?) -> [IAddressParserItem] {
+        addressParserItems(blockchainType: blockchainType, withEns: withEns, filter: filter, isSwapRecipient: false)
+    }
+
+    public func addressParserItems(blockchainType: BlockchainType, withEns: Bool, filter: AddressParserFactory.ParserFilter?, isSwapRecipient: Bool) -> [IAddressParserItem] {
         guard blockchainType == .zcash else {
             return []
         }
 
         let network = ZcashNetworkBuilder.network(for: networkType)
-        let validator = ZcashAddressValidator(network: network)
+        // a swap recipient is paid later by someone else, so a Sapling-only one is refused already
+        let saplingOnlyRule: ZcashAddressValidator.SaplingOnlyRule = isSwapRecipient
+            ? .always
+            : .fromNu8(latestHeight: { [weak self] in self?.lastBlockHeight ?? 0 })
+        let validator = ZcashAddressValidator(network: network, saplingOnlyRule: saplingOnlyRule)
 
         let addressType: ZcashAdapter.AddressType? = filter.map {
             switch $0 {

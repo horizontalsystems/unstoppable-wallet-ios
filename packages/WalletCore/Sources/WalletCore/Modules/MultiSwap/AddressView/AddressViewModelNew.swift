@@ -36,9 +36,9 @@ public class AddressViewModelNew: ObservableObject {
         self.init(initial: initial, parserFilter: nil)
     }
 
-    init(initial: AddressInput.Initial, parserFilter: AddressParserFactory.ParserFilter?) {
+    init(initial: AddressInput.Initial, parserFilter: AddressParserFactory.ParserFilter?, isSwapRecipient: Bool = false) {
         addressUriParser = AddressParserFactory.parser(blockchainType: initial.blockchainType, tokenType: nil)
-        parserChain = AddressParserFactory.parserChain(blockchainType: initial.blockchainType, filter: parserFilter)
+        parserChain = AddressParserFactory.parserChain(blockchainType: initial.blockchainType, filter: parserFilter, isSwapRecipient: isSwapRecipient)
 
         sync()
     }
