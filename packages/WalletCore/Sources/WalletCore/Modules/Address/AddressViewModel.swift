@@ -13,6 +13,10 @@ public class AddressViewModel: ObservableObject {
     /// The addresses last sent to on the token's network, newest first, read once when the page opens
     private let recentAddresses: [String]
 
+    var isSwapRecipient: Bool {
+        destination.isSwap
+    }
+
     @Published public var address: String = ""
     @Published public var addressResult: AddressInput.Result = .idle {
         didSet {
@@ -290,6 +294,11 @@ public extension AddressViewModel {
     enum Destination {
         case swap
         case send(fromAddress: String?)
+
+        var isSwap: Bool {
+            if case .swap = self { return true }
+            return false
+        }
     }
 
     internal enum Tab: String, Hashable {

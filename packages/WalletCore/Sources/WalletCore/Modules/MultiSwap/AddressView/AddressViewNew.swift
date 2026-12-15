@@ -33,8 +33,8 @@ struct AddressViewNew: View {
     /// true: the multi-line field has no anchor for it
     @State private var endScroller = TextFieldEndScroller()
 
-    init(initial: AddressInput.Initial, text: Binding<String>, result: Binding<AddressInput.Result>, parserFilter: AddressParserFactory.ParserFilter?, isInvalid: Bool, isFlagged: Bool = false, truncatesWhenUnfocused: Bool = true, errorDescription: String? = nil, errorIdentifier: String? = nil, identifier: String? = nil, buttonIdentifiers: ButtonIdentifiers? = nil, isFocused: FocusState<Bool>.Binding? = nil, onShortcut: (() -> Void)? = nil) {
-        _viewModel = StateObject(wrappedValue: AddressViewModelNew(initial: initial, parserFilter: parserFilter))
+    init(initial: AddressInput.Initial, text: Binding<String>, result: Binding<AddressInput.Result>, parserFilter: AddressParserFactory.ParserFilter?, isSwapRecipient: Bool = false, isInvalid: Bool, isFlagged: Bool = false, truncatesWhenUnfocused: Bool = true, errorDescription: String? = nil, errorIdentifier: String? = nil, identifier: String? = nil, buttonIdentifiers: ButtonIdentifiers? = nil, isFocused: FocusState<Bool>.Binding? = nil, onShortcut: (() -> Void)? = nil) {
+        _viewModel = StateObject(wrappedValue: AddressViewModelNew(initial: initial, parserFilter: parserFilter, isSwapRecipient: isSwapRecipient))
 
         _text = text
         _result = result

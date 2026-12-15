@@ -10,6 +10,12 @@ class ZcashSendHelper {
             return ZcashWalletError.insufficientFunds
         case .rustProposalScanRequired:
             return ZcashAppError(reason: .syncRequired)
+        case .rustProposalTransactionTooLarge:
+            return ZcashAppError(reason: .transactionTooLarge)
+        case .rustProposalTransparentMemo:
+            return ZcashAppError(reason: .transparentMemo)
+        case .rustProposalUnsupportedAddress:
+            return ZcashAppError(reason: .unsupportedAddress)
         default:
             return error
         }

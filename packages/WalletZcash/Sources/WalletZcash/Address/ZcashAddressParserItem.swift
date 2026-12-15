@@ -27,7 +27,7 @@ class ZcashAddressParserItem {
                 }
                 return Single.just(Address(raw: address, domain: nil, blockchainType: blockchainType))
             case let .validator(validator):
-                let recipient = try validator.validate(address: address)
+                let recipient = try validator.validate(address: address, applySaplingRule: applyAddressType)
                 if let addressType {
                     switch addressType {
                     case .shielded:

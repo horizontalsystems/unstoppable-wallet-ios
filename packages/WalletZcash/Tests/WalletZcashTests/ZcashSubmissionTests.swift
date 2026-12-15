@@ -16,10 +16,19 @@ struct ZcashSubmissionTests {
     }
 
     @Test func rejectionIsSubmitFailureButLaterTxStillReported() {
-        let result = ZcashSendService.submitOutcomes([(txA, .rejected(code: -25, message: "dup")), (txB, .accepted(by: endpoint))])
+        let result = ZcashSendService.submitOutcomes([(txA, .rejected(code: -26, message: "bad-orchard-bundle-authorization")), (txB, .accepted(by: endpoint))])
         #expect(result.successCount == 1)
         #expect(result.submitFailure != nil)
         #expect(result.txIds.count == 2)
+    }
+
+    @Test func transientRejectionStaysPending() {
+        for message in ["duplicate-nullifier", "inputs-spent", "txn-already-in-mempool", "something unknown"] {
+            let result = ZcashSendService.submitOutcomes([(txA, .rejected(code: -25, message: message))])
+            #expect(result.submitFailure == nil, "\(message)")
+            #expect(result.resubmitable == true, "\(message)")
+            #expect(result.txIds.count == 1)
+        }
     }
 
     @Test func localRefusalIsSyncRequired() {
@@ -31,7 +40,7 @@ struct ZcashSubmissionTests {
     }
 
     @Test func nodeRejectionKeepsNodeError() {
-        let result = ZcashSendService.submitOutcomes([(txA, .rejected(code: -25, message: "dup"))])
+        let result = ZcashSendService.submitOutcomes([(txA, .rejected(code: -25, message: "bad-txns-sapling-bundle-invalid"))])
         guard case .invalidResponse = result.submitFailure as? AppError else {
             Issue.record("expected invalidResponse, got \(String(describing: result.submitFailure))")
             return
