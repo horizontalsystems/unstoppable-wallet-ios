@@ -60,8 +60,6 @@ extension NearNodeNetworkHandler: INodeProvider {
     func setCurrent(id: String) {
         guard let node = node(id: id) else { return }
 
-        stat(page: .blockchainSettingsNear, event: .switchNearNode(chainUid: blockchain.uid, name: node.name))
-
         nodeManager.setCurrent(node: node, network: network)
     }
 

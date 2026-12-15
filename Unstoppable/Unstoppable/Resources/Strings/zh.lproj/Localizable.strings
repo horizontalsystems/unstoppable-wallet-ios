@@ -188,6 +188,21 @@
 "restore.cloud.password.placeholder" = "备份密码";
 "restore.cloud.password.description" = "输入此备份文件的密码以恢复您的数据。";
 
+"restore.near_account.title" = "NEAR 账户";
+"restore.near_account.description" = "此助记词控制多个 NEAR 账户。请选择要在此钱包中使用的账户。";
+"restore.near_account.search_failed" = "无法搜索与此助记词关联的账户。请重试、输入账户名称或使用默认账户。";
+"restore.near_account.default_account" = "默认账户";
+"restore.near_account.use_default" = "使用默认账户";
+"restore.near_account.enter_name" = "输入账户名称";
+"restore.near_account.other_keys_warning" = "其他密钥也拥有此账户的完全访问权限。持有这些密钥的人可以转移资金或移除你的助记词的访问权限。";
+"restore.near_account.contract_warning" = "此账户部署了智能合约。根据其代码，它可能会转移账户资金。仅在你了解其作用时继续。";
+"restore.near_account.access_lost" = "此助记词已无法访问该账户。可能已在其他钱包中被移除。";
+"restore.near_account_name.title" = "账户名称";
+"restore.near_account_name.description" = "输入此助记词控制的 NEAR 账户，例如 alice.near。";
+"restore.near_account_name.invalid" = "无效的 NEAR 账户名称";
+"restore.near_account_name.not_found" = "此账户不存在";
+"restore.near_account_name.no_access" = "此助记词对该账户没有完全访问权限";
+"restore.near_account_name.check_failed" = "无法检查该账户，请重试。";
 
 // Coin Settings
 

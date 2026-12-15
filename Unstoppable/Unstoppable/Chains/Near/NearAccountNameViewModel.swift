@@ -1,15 +1,12 @@
 import Combine
 import Foundation
-import NearKit
 import WalletCore
+import WalletNear
 
 /// A NEAR account the phrase controls, typed by hand when the search missed it (Android
 /// `NearAccountNameViewModel`): it must exist and the phrase's key must have full access to it.
-class NearAccountNameViewModel: ObservableObject {
-    private let publicKey: NearKit.PublicKey
-    private let network = NearPlugin.shared.kitManager.network
-    private let fastNearApiKey = NearPlugin.shared.fastNearApiKey
-    private let rpcUrls: [URL]
+final class NearAccountNameViewModel: ObservableObject {
+    private let service: NearAccountSearchService
     private let onEnterAccountId: (String) -> Void
 
     private var checkTask: Task<Void, Never>?
@@ -18,10 +15,9 @@ class NearAccountNameViewModel: ObservableObject {
     @Published private(set) var state: State = .idle
     @Published var name: String = ""
 
-    init(publicKey: NearKit.PublicKey, onEnterAccountId: @escaping (String) -> Void) {
-        self.publicKey = publicKey
+    init(service: NearAccountSearchService, onEnterAccountId: @escaping (String) -> Void) {
+        self.service = service
         self.onEnterAccountId = onEnterAccountId
-        rpcUrls = NearPlugin.shared.nodeManager.rpcUrls(network: network)
 
         $name
             .removeDuplicates()
@@ -51,7 +47,7 @@ extension NearAccountNameViewModel {
     var cautionState: CautionState {
         switch state {
         case let .failed(text): return .caution(Caution(text: text, type: .error))
-        case .checkFailed: return .caution(Caution(text: String(localized: "restore.near_account_name.check_failed", bundle: .module), type: .error))
+        case .checkFailed: return .caution(Caution(text: "restore.near_account_name.check_failed".localized, type: .error))
         default: return .none
         }
     }
@@ -59,34 +55,34 @@ extension NearAccountNameViewModel {
     func add() {
         let accountId = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
-        guard NearKit.Kit.isValid(accountId: accountId) else {
-            state = .failed(text: String(localized: "restore.near_account_name.invalid", bundle: .module))
+        guard NearAccountSearchService.isValid(accountId: accountId) else {
+            state = .failed(text: "restore.near_account_name.invalid".localized)
             return
         }
 
         state = .loading
 
-        checkTask = Task { [weak self, publicKey, network, rpcUrls, fastNearApiKey] in
-            let result: State
-
-            do {
-                let accountState = try await NearKit.Kit.accountState(accountId: accountId, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey)
-                if !accountState.exists {
-                    result = .failed(text: String(localized: "restore.near_account_name.not_found", bundle: .module))
-                } else if try await !NearKit.Kit.hasFullAccess(accountId: accountId, publicKey: publicKey, network: network, rpcUrls: rpcUrls, fastNearApiKey: fastNearApiKey) {
-                    result = .failed(text: String(localized: "restore.near_account_name.no_access", bundle: .module))
-                } else {
-                    result = .idle
-                }
-            } catch {
-                result = .checkFailed
-            }
+        checkTask = Task { [weak self, service] in
+            let check = await service.check(accountId: accountId)
 
             if Task.isCancelled {
                 return
             }
 
+            let result: State
+            switch check {
+            case .valid: result = .idle
+            case .notFound: result = .failed(text: "restore.near_account_name.not_found".localized)
+            case .noAccess: result = .failed(text: "restore.near_account_name.no_access".localized)
+            case .checkFailed: result = .checkFailed
+            }
+
             await MainActor.run { [weak self] in
+                // the name may have been edited while the result hopped here: its result must not land
+                if Task.isCancelled {
+                    return
+                }
+
                 self?.state = result
                 if result == .idle {
                     self?.onEnterAccountId(accountId)

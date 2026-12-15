@@ -17,7 +17,7 @@ struct NearSendDataTests {
         let caution = try #require(data.cautions(baseToken: Self.nearToken, currency: Self.currency, rates: [:]).first)
         let requiredString = AppValue(token: Self.nearToken, value: required).formattedFull() ?? ""
 
-        #expect(caution.title == "fee_settings.errors.insufficient_balance".localized)
+        #expect(caution.title == CautionNew(.insufficientBalanceDescribed("")).title)
         #expect(caution.text == String(localized: "transaction.error.insufficient_balance \(requiredString)", bundle: walletNearBundle))
         #expect(caution.text.contains(requiredString))
         #expect(caution.type == .error)

@@ -43,36 +43,26 @@ enum NearSendHelper {
     }
 
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-        let title: String
-        let text: String
-
-        if let nearError = transactionError as? TransactionError {
-            switch nearError {
-            case let .insufficientNearBalance(required):
-                // the required balance is well above the fee shown, so the amount to top up is named
-                let requiredString = AppValue(token: feeToken, value: required).formattedFull()
-
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = String(localized: "transaction.error.insufficient_balance \(requiredString ?? "")", bundle: .module)
-            case .insufficientTokenBalance:
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "swap.insufficient_balance".localized
-            case .storageDepositTooHigh:
-                title = "alert.warning".localized
-                text = String(localized: "send.near.storage_deposit_too_high", bundle: .module)
-            }
-        } else {
-            title = "ethereum_transaction.error.title".localized
-            text = transactionError.convertedError.smartDescription
+        guard let nearError = transactionError as? TransactionError else {
+            return CautionNew(.error(transactionError.convertedError.smartDescription))
         }
 
-        return CautionNew(title: title, text: text, type: .error)
+        switch nearError {
+        case let .insufficientNearBalance(required):
+            // the required balance is well above the fee shown, so the amount to top up is named
+            let requiredString = AppValue(token: feeToken, value: required).formattedFull()
+            return CautionNew(.insufficientBalanceDescribed(String(localized: "transaction.error.insufficient_balance \(requiredString ?? "")", bundle: .module)))
+        case .insufficientTokenBalance:
+            return CautionNew(.insufficientBalance)
+        case .storageDepositTooHigh:
+            return CautionNew(.error(String(localized: "send.near.storage_deposit_too_high", bundle: .module)))
+        }
     }
 
     /// The kit keeps a send whose outcome it could not learn as pending; another send now could
     /// pay twice. A warning only, as on Android.
     static func pendingCaution() -> CautionNew {
-        CautionNew(title: "alert.warning".localized, text: String(localized: "send.near.previous_transaction_pending", bundle: .module), type: .warning)
+        CautionNew(.warning(String(localized: "send.near.previous_transaction_pending", bundle: .module)))
     }
 
     static func feeFields(fee: Decimal?, storageDeposit: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?, identifier: String? = nil) -> [SendField] {
@@ -84,7 +74,7 @@ enum NearSendHelper {
 
             fields.append(
                 .fee(
-                    title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                    title: .networkFee,
                     amountData: .init(appValue: appValue, currencyValue: currencyValue),
                     identifier: identifier
                 )
@@ -167,7 +157,7 @@ extension NearSendHelper {
         case storageDepositTooHigh
     }
 
-    enum SendError: LocalizedError {
+    enum SendError: PluginDescribedError {
         case storageDepositChanged
         case storageDepositTooHigh
         case rejected
@@ -175,14 +165,14 @@ extension NearSendHelper {
         case accessLost
         case notFullAccessKey
 
-        var errorDescription: String? {
+        var pluginErrorDescription: PluginErrorDescription {
             switch self {
-            case .storageDepositChanged: return String(localized: "send.near.storage_deposit_changed", bundle: .module)
-            case .storageDepositTooHigh: return String(localized: "send.near.storage_deposit_too_high", bundle: .module)
-            case .rejected: return String(localized: "send.near.rejected", bundle: .module)
-            case .insufficientBalance: return "fee_settings.errors.insufficient_balance".localized
-            case .accessLost: return String(localized: "restore.near_account.access_lost", bundle: .module)
-            case .notFullAccessKey: return String(localized: "send.near.not_full_access_key", bundle: .module)
+            case .storageDepositChanged: return .custom(String(localized: "send.near.storage_deposit_changed", bundle: .module))
+            case .storageDepositTooHigh: return .custom(String(localized: "send.near.storage_deposit_too_high", bundle: .module))
+            case .rejected: return .custom(String(localized: "send.near.rejected", bundle: .module))
+            case .insufficientBalance: return .insufficientBalance
+            case .accessLost: return .custom(String(localized: "restore.near_account.access_lost", bundle: .module))
+            case .notFullAccessKey: return .custom(String(localized: "send.near.not_full_access_key", bundle: .module))
             }
         }
     }

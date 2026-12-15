@@ -1,6 +1,6 @@
-import NearKit
 import SwiftUI
 import WalletCore
+import WalletNear
 
 struct NearAccountPickerView: View {
     @StateObject private var viewModel: NearAccountPickerViewModel
@@ -8,8 +8,8 @@ struct NearAccountPickerView: View {
 
     @State private var nameEntryPresented = false
 
-    init(publicKey: NearKit.PublicKey, isPresented: Binding<Bool>, onSelect: @escaping (String) -> Void, onUseDefault: @escaping () -> Void) {
-        _viewModel = StateObject(wrappedValue: NearAccountPickerViewModel(publicKey: publicKey, onSelect: onSelect, onUseDefault: onUseDefault))
+    init(service: NearAccountSearchService, isPresented: Binding<Bool>, onSelect: @escaping (String) -> Void, onUseDefault: @escaping () -> Void) {
+        _viewModel = StateObject(wrappedValue: NearAccountPickerViewModel(service: service, onSelect: onSelect, onUseDefault: onUseDefault))
         _isPresented = isPresented
     }
 
@@ -22,17 +22,17 @@ struct NearAccountPickerView: View {
                 case let .loaded(rows):
                     list(rows: rows)
                 case .failed:
-                    PlaceholderViewNew(icon: "warning_filled", subtitle: String(localized: "restore.near_account.search_failed", bundle: .module)) {
+                    PlaceholderViewNew(icon: "warning_filled", subtitle: "restore.near_account.search_failed".localized) {
                         VStack(spacing: .margin12) {
                             ThemeButton(text: "button.retry".localized, style: .secondary, mode: .transparent, size: .small) {
                                 Task { await viewModel.load() }
                             }
                             .accessibilityIdentifier(TestTags.nearAccountPickerRetry)
-                            ThemeButton(text: "restore.near_account.enter_name", bundle: .module, style: .secondary, mode: .transparent, size: .small) {
+                            ThemeButton(text: "restore.near_account.enter_name".localized, style: .secondary, mode: .transparent, size: .small) {
                                 nameEntryPresented = true
                             }
                             .accessibilityIdentifier(TestTags.nearAccountPickerEnterName)
-                            ThemeButton(text: "restore.near_account.use_default", bundle: .module, style: .secondary, mode: .transparent, size: .small) {
+                            ThemeButton(text: "restore.near_account.use_default".localized, style: .secondary, mode: .transparent, size: .small) {
                                 Task { await viewModel.useDefault() }
                             }
                             .accessibilityIdentifier(TestTags.nearAccountPickerUseDefault)
@@ -40,7 +40,7 @@ struct NearAccountPickerView: View {
                     }
                 }
             }
-            .navigationTitle(String(localized: "restore.near_account.title", bundle: .module))
+            .navigationTitle("restore.near_account.title".localized)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: {
@@ -51,7 +51,7 @@ struct NearAccountPickerView: View {
                 }
             }
             .navigationDestination(isPresented: $nameEntryPresented) {
-                NearAccountNameView(publicKey: viewModel.publicKey) { accountId in
+                NearAccountNameView(service: viewModel.service) { accountId in
                     nameEntryPresented = false
                     Task { await viewModel.add(accountId: accountId) }
                 }
@@ -70,7 +70,7 @@ struct NearAccountPickerView: View {
         BottomGradientWrapper {
             ScrollView {
                 VStack(spacing: .margin24) {
-                    ThemeText("restore.near_account.description", bundle: .module, style: .subhead)
+                    ThemeText("restore.near_account.description".localized, style: .subhead)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, .margin16)
 
@@ -103,7 +103,7 @@ struct NearAccountPickerView: View {
                     ListSection {
                         Cell(
                             middle: {
-                                MultiText(title: String(localized: "restore.near_account.enter_name", bundle: .module))
+                                MultiText(title: "restore.near_account.enter_name".localized)
                             },
                             right: {
                                 Image.disclosureIcon
@@ -126,12 +126,12 @@ struct NearAccountPickerView: View {
     }
 }
 
-private extension NearAccountPickerViewModel.Warning {
+private extension NearAccountOrdering.Warning {
     var alertCardItem: AlertCardViewItem {
         switch self {
-        case .accessLost: return AlertCardViewItem(text: String(localized: "restore.near_account.access_lost", bundle: .module), type: .critical)
-        case .otherFullAccessKeys: return AlertCardViewItem(text: String(localized: "restore.near_account.other_keys_warning", bundle: .module), type: .critical)
-        case .contract: return AlertCardViewItem(text: String(localized: "restore.near_account.contract_warning", bundle: .module), type: .caution)
+        case .accessLost: return AlertCardViewItem(text: "restore.near_account.access_lost".localized, type: .critical)
+        case .otherFullAccessKeys: return AlertCardViewItem(text: "restore.near_account.other_keys_warning".localized, type: .critical)
+        case .contract: return AlertCardViewItem(text: "restore.near_account.contract_warning".localized, type: .caution)
         }
     }
 }

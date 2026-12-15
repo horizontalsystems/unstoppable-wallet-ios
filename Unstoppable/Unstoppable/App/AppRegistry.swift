@@ -20,6 +20,8 @@ enum AppRegistry {
     private static let xrp = XrpPlugin()
     /// The one Stellar plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
     private static let stellar = StellarPlugin()
+    /// The one NEAR plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
+    private static let near = NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey"))
 
     /// In the order of `BlockchainType.supported`; each extracted family replaces its built-in entry in place.
     static func plugins() -> [BlockchainPlugin] {
@@ -30,7 +32,7 @@ enum AppRegistry {
             TonPlugin(),
             stellar,
             xrp,
-            NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey")),
+            near,
             SolanaPlugin(alchemyApiKeys: infoPlistList(key: "SolanaAlchemyApiKeys"), jupiterApiKey: infoPlistString(key: "JupiterApiKey")),
         ]
         let plugins = ordered.compactMap { $0 }
@@ -124,6 +126,7 @@ enum AppRegistry {
             ThorChainUI(plugin: thorChain),
             XrpUI(plugin: xrp),
             StellarUI(plugin: stellar),
+            NearUI(plugin: near),
         ]
     }
 

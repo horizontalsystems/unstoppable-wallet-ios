@@ -10,7 +10,7 @@ extension StatEvent {
     }
 
     /// Sent without params, as the core case it replaces was.
-    static func switchNearNode(chainUid _: String, name _: String) -> StatEvent {
+    static var switchNearNode: StatEvent {
         .custom(name: "switch_near_node", params: nil)
     }
 }

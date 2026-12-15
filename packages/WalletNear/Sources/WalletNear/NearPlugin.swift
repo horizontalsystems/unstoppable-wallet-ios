@@ -31,13 +31,14 @@ public final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettings
     // Handler lists are constants, independent of `bootstrap` (tests read them unbootstrapped); `Core.init` reads them after it.
     public let sendHandlers: [SendHandler.Type] = [NearSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [NearPreSendHandler.self]
-    public let restoreSettingsHandlers: [RestoreSettingsHandler.Type] = [NearAccountRestoreSettingsHandler.self]
+    /// None: the account picker handler is the host's (`RestoreSettingsUI`); the capability stays for `restoreSettingTypes`.
+    public let restoreSettingsHandlers: [RestoreSettingsHandler.Type] = []
     public let nodeNetworkHandlers: [NodeNetworkHandlerProvider.Type] = [NearNodeNetworkHandler.self]
     public let swapBroadcasters: [ISwapBroadcasterType.Type] = [NearSwapBroadcaster.self]
 
     private var state: State?
 
-    /// The FastNEAR API key the kit and the account screens send; nil when the app has none.
+    /// The FastNEAR API key the kit and the account search service send; nil when the app has none.
     let fastNearApiKey: String?
 
     public init(fastNearApiKey: String?) {
@@ -84,7 +85,7 @@ public final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettings
 }
 
 extension NearPlugin {
-    /// For the static handler factories and screens of this package, which run after launch.
+    /// For the static handler factories of this package, which run after launch.
     /// The one place of the NEAR code that reads the shared `Core`: the static factories (`SendHandler.instance(sendData:)`
     /// and its siblings) are class methods with no injection point.
     static var shared: NearPlugin {

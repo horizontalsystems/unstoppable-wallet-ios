@@ -44,17 +44,17 @@ class NearPreSendHandler: PreSendHandler {
             .disposed(by: disposeBag)
     }
 
-    private func invalid(_ text: String, title: String? = nil) -> SendDataResult {
-        .invalid(cautions: [CautionNew(title: title, text: text, type: .error)])
+    private func invalid(_ issue: AddressValidationIssue) -> SendDataResult {
+        .invalid(cautions: [CautionNew(issue)])
     }
 
     private func recipientError(address: String) -> SendDataResult? {
         guard NearKit.Kit.isValid(accountId: address) else {
-            return invalid("send.address.invalid_address".localized)
+            return invalid(.invalidAddress)
         }
 
         guard address != adapter.address else {
-            return invalid("send.address_error.own_address".localized(token.coin.code), title: "send.address.invalid_address".localized)
+            return invalid(.ownAddress(coinCode: token.coin.code))
         }
 
         return nil

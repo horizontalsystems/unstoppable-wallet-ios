@@ -166,7 +166,7 @@ extension NearSendHandler {
             var fields = [SendField]()
 
             if let memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             return fields

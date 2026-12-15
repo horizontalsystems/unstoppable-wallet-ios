@@ -1,14 +1,14 @@
-import NearKit
 import SwiftUI
 import WalletCore
+import WalletNear
 
 struct NearAccountNameView: View {
     @StateObject private var viewModel: NearAccountNameViewModel
 
     @FocusState private var inputFocused: Bool
 
-    init(publicKey: NearKit.PublicKey, onEnterAccountId: @escaping (String) -> Void) {
-        _viewModel = StateObject(wrappedValue: NearAccountNameViewModel(publicKey: publicKey, onEnterAccountId: onEnterAccountId))
+    init(service: NearAccountSearchService, onEnterAccountId: @escaping (String) -> Void) {
+        _viewModel = StateObject(wrappedValue: NearAccountNameViewModel(service: service, onEnterAccountId: onEnterAccountId))
     }
 
     var body: some View {
@@ -16,7 +16,7 @@ struct NearAccountNameView: View {
             BottomGradientWrapper {
                 ScrollView {
                     VStack(spacing: .margin24) {
-                        ThemeText("restore.near_account_name.description", bundle: .module, style: .subhead)
+                        ThemeText("restore.near_account_name.description".localized, style: .subhead)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, .margin16)
 
@@ -53,7 +53,7 @@ struct NearAccountNameView: View {
                 .disabled(!viewModel.buttonEnabled)
             }
         }
-        .navigationTitle(String(localized: "restore.near_account_name.title", bundle: .module))
+        .navigationTitle("restore.near_account_name.title".localized)
         .onAppear {
             inputFocused = true
         }

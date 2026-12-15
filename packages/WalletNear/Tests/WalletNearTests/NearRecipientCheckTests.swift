@@ -14,8 +14,7 @@ struct NearRecipientCheckTests {
 
         let cautions = Self.cautions(handler.sendData(amount: 1, address: Self.ownAddress, memo: nil))
 
-        #expect(cautions.first?.text == "send.address_error.own_address".localized("NEAR"))
-        #expect(cautions.first?.title == "send.address.invalid_address".localized)
+        #expect(cautions.first == CautionNew(AddressValidationIssue.ownAddress(coinCode: "NEAR")))
     }
 
     @Test func namedAndImplicitAccountsPass() {
@@ -28,7 +27,7 @@ struct NearRecipientCheckTests {
 
         let cautions = Self.cautions(handler.sendData(amount: 1, address: "Alice..near", memo: nil))
 
-        #expect(cautions.first?.text == "send.address.invalid_address".localized)
+        #expect(cautions.first == CautionNew(AddressValidationIssue.invalidAddress))
     }
 
     /// only a NEP-141 ft_transfer carries a memo (Android `sendMemoSupport`)

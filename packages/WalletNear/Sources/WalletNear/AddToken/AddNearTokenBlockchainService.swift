@@ -34,10 +34,6 @@ class AddNearTokenBlockchainService {
 }
 
 extension AddNearTokenBlockchainService: IAddTokenBlockchainService {
-    var placeholder: String {
-        "add_token.input_placeholder.contract_address".localized
-    }
-
     func validate(reference: String) throws {
         guard Self.contractId(reference: reference) != nil else {
             throw TokenError.invalidReference
@@ -75,14 +71,14 @@ extension AddNearTokenBlockchainService: IAddTokenBlockchainService {
 }
 
 extension AddNearTokenBlockchainService {
-    enum TokenError: LocalizedError {
+    enum TokenError: PluginDescribedError {
         case invalidReference
         case notFound(blockchainName: String)
 
-        var errorDescription: String? {
+        var pluginErrorDescription: PluginErrorDescription {
             switch self {
-            case .invalidReference: return "add_token.invalid_contract_address".localized
-            case let .notFound(blockchainName): return "add_token.contract_address_not_found".localized(blockchainName)
+            case .invalidReference: return .invalidContractAddress
+            case let .notFound(blockchainName): return .contractAddressNotFound(blockchain: blockchainName)
             }
         }
     }
