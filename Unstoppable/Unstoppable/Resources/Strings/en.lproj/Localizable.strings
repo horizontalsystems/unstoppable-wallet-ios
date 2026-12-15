@@ -142,7 +142,7 @@
 
 "access_camera.message" = "Access to your camera for this app was denied. You can go to Settings and allow access.";
 "access_camera.not_supported" = "Your device does not support scanning a code from an item. Please use a device with a camera.";
-"access_camera.settings" = "Go To Settings";
+"access_camera.settings" = "Go to Settings";
 "scan_qr.gallery.no_qr" = "No QR code found in the selected image";
 
 // Restore
@@ -154,7 +154,7 @@
 "restore.private_key.placeholder" = "Enter EVM or TRON Private Key, Stellar Secret Key, BIP32 Root Key or Account Extended Private Key";
 "restore.private_key.invalid_key" = "Invalid Key";
 "restore_error.mnemonic_word_count" = "Wrong word count. It must be between 12 and 24 words. You entered: %@";
-"restore.checksum_error" = "Invalid checksum";
+"restore.checksum_error" = "Invalid Checksum";
 "restore.input.passphrase" = "Passphrase (optional)";
 "restore.wallet.passphrase_description" = "Enter the passphrase you used when creating this recovery phrase. Restoring an existing wallet with a new passphrase will generate a brand-new wallet.";
 "restore.warning.non_recommended.description" = "This wallet seems to use a non-standard character in its recovery phrase and/or a passphrase. If you do not see a balance or transactions please read below for details.\n\n";
@@ -166,7 +166,7 @@
 "restore.select_key_type.evm" = "EVM Networks";
 "restore.select_key_type.evm.description" = "Ethereum, Arbitrum, Optimism ...";
 "restore.select_key_type.trc" = "TRON";
-"restore.select_key_type.trc.description" = "TRON Network only.";
+"restore.select_key_type.trc.description" = "TRON network only.";
 
 
 // Restore Type
@@ -222,7 +222,7 @@
 "evm_private_key.title" = "EVM Private Key";
 "evm_private_key.tap_to_show" = "Tap to show private key";
 
-"tron_private_key.title" = "Tron Private Key";
+"tron_private_key.title" = "TRON Private Key";
 "tron_private_key.tap_to_show" = "Tap to show private key";
 
 // Stellar Secret Key
@@ -256,7 +256,7 @@
 // Backup Verify Words
 
 "backup_verify_words.title" = "Verify";
-"backup_verify_words.description" = "Select two requested words from your wallet recovery phrase";
+"backup_verify_words.description" = "Select requested words from your wallet recovery phrase";
 "backup_verify_words.incorrect_word" = "Incorrect Word";
 
 // Backup Prompt
@@ -380,7 +380,7 @@
 "deposit.address_format" = "Format";
 "deposit.address_network" = "Network";
 "deposit.trustline" = "Trustline";
-"deposit.trustline.not_activated" = "Not activated";
+"deposit.trustline.not_activated" = "Not Activated";
 "deposit.activate" = "Activate";
 
 "deposit.amount" = "Amount";
@@ -390,10 +390,10 @@
 "deposit.copy_address" = "Copy";
 "deposit.share_address" = "Share";
 
-"deposit.not_active" = "Not active";
+"deposit.not_active" = "Not Activated";
 "deposit.not_active.title" = "TRON Not Activated";
 "deposit.not_active.tron_description" = "TRON requires at least 1 TRX for activation. Until the wallet is activated, tokens can be received, but balances may not be shown.";
-"deposit.not_active.view_address" = "View my address";
+"deposit.not_active.view_address" = "View My Address";
 "deposit.stellar.inactive_asset.title" = "Activate Token";
 "deposit.stellar.inactive_asset.description" = "To receive %@, you need to activate the token. The Stellar network requires a trustline to be established for each token. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
 "deposit.xrp.inactive_asset.description" = "To receive %@, you need to activate the token. The XRP Ledger requires a trust line for each token, which locks 0.2 XRP of your balance while it exists. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
@@ -487,7 +487,7 @@
 "send.confirmation.fee_sponsored" = "Sponsored";
 "send.confirmation.fee_paid_in" = "Paid in %@";
 "send.confirmation.aa_first_deploy" = "First transaction will deploy the smart account contract.";
-"send.fee.estimated" = "Network fee";
+"send.fee.estimated" = "Network Fee";
 "send.fee.max_required" = "Max required";
 "send.fee.includes_activation_approval" = "Includes one-time wallet activation and paymaster approval";
 "send.fee.includes_approval" = "Includes paymaster approval";
@@ -669,7 +669,7 @@
 "swap.select_token_in" = "Select Token In";
 "swap.select_token_out" = "Select Token Out";
 "swap.no_providers" = "No Routes";
-"swap.suggested_path.no_quotes_available" = "No quote available";
+"swap.suggested_path.no_quotes_available" = "No quotes available";
 "swap.suggested_path.text" = "You can %@ first, then %@ to %@.";
 "swap.suggested_path.text.part" = "swap %@ to %@";
 "swap.enter_amount" = "Enter Amount";
@@ -698,7 +698,7 @@
 "swap.quotes.providers.risk_levels.good.description" = "Transactions are checked automatically before completion. If an issue is found, the swap is rejected and funds are refunded.";
 "swap.quotes.providers.risk_levels.fair.description" = "Some transactions may need extra verification. If an issue is found, funds are usually refunded automatically.";
 
-"swap.provider.swap_time" = "Swap time";
+"swap.provider.swap_time" = "Swap Time";
 
 
 "swap.allowance" = "Allowance";
@@ -732,8 +732,8 @@
 
 "swap.aml" = "AML";
 "swap.aml.risk.title" = "Alert!";
-"swap.aml.risk.description" = "Potential risks were identified for this transaction. During processing, your funds may be rejected or restricted. Please choose another provider.";
-"swap.aml.risk.button" = "Choose Another Provider";
+"swap.aml.risk.description" = "Potential risks were identified for this transaction. During processing, your funds may be rejected or restricted. Please choose another route.";
+"swap.aml.risk.button" = "Choose Another Route";
 "swap.aml.undefined.description" = "We couldn’t complete the risk check for this transaction. If you continue, this swap may encounter delays, rejection, or restrictions during processing.";
 "swap.aml.inconclusive" = "The risk check for this route could not be completed. Pick another route and try again.";
 "swap.aml.undefined.button" = "Continue with Risk";
@@ -949,7 +949,7 @@
 "market_discovery.title" = "Discovery";
 "market_discovery.filters" = "Filters";
 "market_discovery.browse_categories" = "Browse Categories";
-"market_discovery.top_coins" = "TOP Coins";
+"market_discovery.top_coins" = "Top Coins";
 "market_discovery.not_found" = "No results found";
 
 "market_watchlist.empty.caption" = "Your favorites are empty.";
@@ -989,7 +989,7 @@
 
 "market.advanced_search.liquidity" = "DEX Liquidity";
 "market.advanced_search.blockchains" = "Blockchains";
-"market.advanced_search.signal" = "Trading Signal";
+"market.advanced_search.signal" = "Trading Signals";
 "market.advanced_search.price_period" = "Price Period";
 "market.advanced_search.price_change" = "Price Change";
 
@@ -997,7 +997,7 @@
 "market.advanced_search.outperformed_eth" = "Outperformed ETH";
 "market.advanced_search.outperformed_bnb" = "Outperformed BNB";
 "market.advanced_search.outperformed_sp500" = "Outperformed S&P500";
-"market.advanced_search.outperformed_gold" = "Outperformed GOLD";
+"market.advanced_search.outperformed_gold" = "Outperformed Gold";
 "market.advanced_search.price_close_to" = "Price Close To";
 "market.advanced_search.price_close_to_ath" = "ATH(All Time High)";
 "market.advanced_search.price_close_to_atl" = "ATL(All Time Low)";
@@ -1055,7 +1055,7 @@
 "market.global.total_market_cap.description" = "Total market value of all cryptocurrencies";
 
 "market.global.volume_24h.title" = "24h Volume";
-"market.global.volume_24h.description" = "The 24-hour trading volume of the crypto market";
+"market.global.volume_24h.description" = "The 24h trading volume of the crypto market";
 
 "market.global.defi_cap.title" = "DeFi Cap";
 "market.global.defi_cap.description" = "Total market value of DeFi projects";
@@ -1076,7 +1076,7 @@
 "market.tvl_in_defi.title" = "TVL in DeFi";
 "market.tvl_in_defi.description" = "Total Value Locked (TVL) in DeFi";
 "market.tvl_in_defi.tvl" = "TVL";
-"market.tvl_in_defi.multi_chain" = "Multi-chain";
+"market.tvl_in_defi.multi_chain" = "Multi-Chain";
 "market.tvl_in_defi.filter_by_chain" = "Filter by chain";
 "market.tvl_in_defi.filter.all" = "All";
 
@@ -1251,7 +1251,7 @@
 "coin_analytics.dex_volume_rank.sorting_field" = "Volume";
 "coin_analytics.dex_volume.info1" = "Total trading volume for the token on leading decentralized exchanges over a 30-day period.";
 "coin_analytics.dex_volume.info2" = "Chart showing variation in daily trading volume for the token on leading decentralized exchanges over a 1-year period.";
-"coin_analytics.dex_volume.info3" = "Token's rank based on trading volume on leading decentralized exchanges over a 30-day period.";
+"coin_analytics.dex_volume.info3" = "Token's rank is based on trading volume on leading decentralized exchanges over a 30-day period.";
 "coin_analytics.dex_volume.info4" = "List of all tokens ranked based on trading volume on decentralized exchanges over 24H / 7D / 1M intervals.";
 "coin_analytics.dex_volume.tracked_dexes" = "DEXes that are being tracked:";
 "coin_analytics.dex_volume.tracked_dexes.info1" = "Ethereum: Uniswap V2/3, Sushiswap";
@@ -1271,7 +1271,7 @@
 "coin_analytics.active_addresses" = "Daily Active Addresses";
 "coin_analytics.active_addresses.30_day_unique_addresses" = "30-Day Unique Addresses";
 "coin_analytics.active_addresses_rank" = "Active Addresses Rank";
-"coin_analytics.active_addresses_rank.description" = "Tokens ranked by number of unique addresses transacting with the token.";
+"coin_analytics.active_addresses_rank.description" = "Tokens ranked by the number of unique addresses transacting with the token.";
 "coin_analytics.active_addresses_rank.sorting_field" = "Active";
 "coin_analytics.active_addresses.info1" = "Total number of unique daily active addresses over a 24-hour period.";
 "coin_analytics.active_addresses.info2" = "Chart showing variation in daily active address count over a 1-year period.";
@@ -1283,7 +1283,7 @@
 "coin_analytics.transaction_count_rank" = "Tx Count Rank";
 "coin_analytics.transaction_count_rank.description" = "Tokens are ranked by the number of transactions on a blockchain.";
 "coin_analytics.transaction_count_rank.sorting_field" = "Count";
-"coin_analytics.transaction_count.info1" = "Total number of unique blockchain transactions with tokens over a 30-day period.";
+"coin_analytics.transaction_count.info1" = "Total number of unique blockchain transactions with the token over a 30-day period.";
 "coin_analytics.transaction_count.info2" = "Chart showing variation in transaction count over a 1-year period.";
 "coin_analytics.transaction_count.info3" = "Token's rank is based on the number of transactions with the token over a 30-day period.";
 "coin_analytics.transaction_count.info4" = "List of all tokens ranked based on the number of transactions with the token over 24h / 7D / 1M intervals.";
@@ -2084,7 +2084,7 @@
 
 "status_info.title" = "Status";
 "status_info.pending.title" = "Pending";
-"status_info.pending.content" = "The transaction has not been confirmed on the blockchain yet. Transactions sent with a recommended or higher fee setting are generally processed within a few minutes. Transactions sent with a low fee may remain pending for a few hours or even days, and can even be rejected. Note that the status of an individual transaction in %@ wallet interface is typically updated with a short delay.";
+"status_info.pending.content" = "The transaction has not been confirmed on the blockchain yet. Transactions sent with a recommended or higher fee setting are generally processed within a few minutes. Transactions sent with a low fee may remain pending for a few hours or even days, and can even be rejected. Note that the status of an individual transaction in the %@ Wallet interface is typically updated with a short delay.";
 "status_info.processing.title" = "Processing";
 "status_info.processing.content" = "The transaction has already been included in the blockchain but has not reached permanent finality. At this point, it's safe to consider the transaction as completed for smaller payments. For larger payments, it's recommended to wait until the transaction status changes to completed.";
 "status_info.completed.title" = "Completed";
@@ -2129,8 +2129,8 @@
 "private_keys.title" = "Private Keys";
 "private_keys.evm_private_key" = "EVM Private Key";
 "private_keys.evm_private_key.description" = "Grants full control over assets on EVM-based networks (e.g., Ethereum, BNB Smart Chain, Polygon, Avalanche) within this wallet.";
-"private_keys.tron_private_key" = "Tron Private Key";
-"private_keys.tron_private_key.description" = "Grants full control over assets on the Tron network within this wallet.";
+"private_keys.tron_private_key" = "TRON Private Key";
+"private_keys.tron_private_key.description" = "Grants full control over assets on the TRON network within this wallet.";
 "private_keys.stellar_secret_key" = "Stellar Secret Key";
 "private_keys.stellar_secret_key.description" = "Grants full control over assets on the Stellar network within this wallet.";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
@@ -2185,7 +2185,7 @@
 "zcash_network.node" = "Server";
 "zcash_network.added" = "Added";
 "zcash_network.add_new" = "Add New";
-"zcash_network.description" = "Choose the lightwallet server Unstoppable app should use for synchronizing wallet(s).";
+"zcash_network.description" = "Choose the lightwallet server Unstoppable app should use for synchronizing Zcash wallet(s).";
 "zcash_network.auto_select" = "Auto-Select Server";
 "zcash_network.auto_select.description" = "Connect to the fastest up-to-date server";
 "zcash_network.unreachable" = "Unreachable";
