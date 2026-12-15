@@ -463,7 +463,7 @@
 "send.error.invalid_blockchain" = "Invalid Blockchain";
 "send.error.invalid_token" = "Invalid Token";
 "send.error.address" = "Address";
-"send.hodler_locktime" = "TimeLock";
+"send.hodler_locktime" = "Time Lock";
 "send.hodler_locktime_hour" = "1 hour";
 "send.hodler_locktime_month" = "1 month";
 "send.hodler_locktime_half_year" = "6 months";
@@ -565,7 +565,7 @@
 "send.token_not_enabled" = "Token Not Enabled";
 "send.token_syncing" = "Token Syncing";
 "send.token_not_synced" = "Token Not Synced";
-"send.insufficient_balance" = "Insufficient balance";
+"send.insufficient_balance" = "Insufficient Balance";
 "send.continue_anyway" = "Continue Anyway";
 
 "send.address.enter_address" = "Enter Address";
@@ -670,7 +670,7 @@
 "swap.approving_button" = "Approving…";
 "swap.revoking_button" = "Revoking…";
 "swap.not_available_button" = "Balance n/a";
-"swap.button_error.insufficient_balance" = "Insufficient balance";
+"swap.button_error.insufficient_balance" = "Insufficient Balance";
 "swap.switch_provider.title" = "Swap Service";
 "swap.amount_type.coin" = "Coin";
 
@@ -1226,7 +1226,7 @@
 "coin_analytics.indicators.title" = "Trading Assistant";
 "coin_analytics.indicators.disclaimer" = "Always remember to apply risk management, and note that this is not financial advice.";
 "coin_analytics.indicators.info.title" = "Technical Indicators";
-"coin_analytics.indicators.info.description" = "We use the Bollinger Bands + RSI strategy to determine trading signals. All calculations are based on daily candlesticks and provide advice for a moderately long term. The essence of the strategy is that the asset price should reach an extreme, breaking out of the Bollinger Bands channel, and the RSI should be in the overbought/oversold zone. After the price returns to the channel, there is a high probability of the price returning to the mean values or attempting to break the channel from the other side. Note that the strategy may give several false signals during strong market movements before a correct signal appears.\n\nPlease remember that it is very important to apply risk management to trading and remember to cut losses if the market situation changes! ";
+"coin_analytics.indicators.info.description" = "We use the Bollinger Bands + RSI strategy to determine trading signals. All calculations are based on daily candlesticks and provide advice for a moderately long term. The essence of the strategy is that the asset price should reach an extreme, breaking out of the Bollinger Bands channel, and the RSI should be in the overbought/oversold zone. After the price returns to the channel, there is a high probability of the price returning to the mean values or attempting to break the channel from the other side. Note that the strategy may give several false signals during strong market movements before a correct signal appears.\n\nPlease remember that it is very important to apply risk management to trading and remember to cut losses if the market situation changes!";
 "coin_analytics.indicators.details" = "Details";
 "coin_analytics.indicators.hide_details" = "Hide Details";
 "coin_analytics.indicators.show_details" = "Show Details";
@@ -1542,7 +1542,7 @@
 "manage_wallets.title" = "Coin Manager";
 "manage_wallets.not_found" = "No results found. Try adding the token manually.";
 "manage_wallets.empty" = "No Active Wallets";
-"manage_accounts.not_found" = "No results found.";
+"manage_accounts.not_found" = "No results found";
 "manage_wallets.search_placeholder" = "Name, code or contract address";
 "manage_wallets.derivation_description" = "There are 4 common address formats %@ wallets can use to receive incoming payments:\n\n- BIP44 (oldest)\n- BIP49\n- BIP84 (recommended)\n- BIP86 (newest)\n\nWhile %@ wallet supports all 4, it recommends using a %@ wallet operating in BIP84 format.";
 "manage_wallets.bitcoin_cash_coin_type_description" = "There are 2 address formats Bitcoin Cash wallets can use to receive incoming payments:\n\n- TYPE 0 (older)\n- TYPE 145 (newer)\n\nWhile %@ wallet supports both of them it recommends using a Bitcoin Cash wallet operating in TYPE 145 format.";
@@ -1560,7 +1560,7 @@
 "terms.item.commission" = "As part of its monetization model, the app earns small commissions from DEX swaps executed within the wallet. This helps us stay independent, open source, and free of VC money.";
 "terms.item.irreversibility" = "Blockchain transactions are irreversible. Always review transaction details before confirming.";
 "terms.item.software" = "The app is verifiably open source, with all source code published online. Everything stated above can be publicly verified by anyone.";
-"terms.item.compliance" = "You are solely responsible for the security of your funds, your conduct, and compliance with applicable laws in your jurisdiction as well as globally. ";
+"terms.item.compliance" = "You are solely responsible for the security of your funds, your conduct, and compliance with applicable laws in your jurisdiction as well as globally.";
 "terms.item.user_responsibility" = "By proceeding, you acknowledge that security of your funds and legal compliance are ultimately your responsibility.";
 
 // Settings -> Tell Friends
@@ -1945,7 +1945,7 @@
 
 // Lock Info
 
-"lock_info.title" = "TimeLock";
+"lock_info.title" = "Time Lock";
 "lock_info.text" = "The sender sent these funds with a spending lock that will expire on the shown date. \n\nNo worries, the received Bitcoins are already yours, but until the lock period expires you cannot spend them on the Bitcoin network.";
 
 // Double Spend Info
@@ -2249,7 +2249,7 @@
 "fee_settings.tips" = "Max Priority Fee";
 "fee_settings.tips.info" = "Users pay priority fees to incentivize a transaction to be confirmed more quickly. They are sometimes called tips. The max priority fee rate is the maximum additional price per gas the user is willing to pay on top of the base fee rate. The value shown here is suggested based on predicted network conditions. The actual priority fee will normally be lower. Setting this to zero may result in a long waiting time for the transaction to be confirmed, as it is placed at the end of the pending transactions queue from all users.";
 
-"fee_settings.errors.insufficient_balance" = "Insufficient balance";
+"fee_settings.errors.insufficient_balance" = "Insufficient Balance";
 "fee_settings.errors.unexpected_error" = "Unexpected Error";
 "fee_settings.errors.insufficient_balance.info" = "The current %@ balance is below the amount required to process this transaction, including the transaction fee.";
 "fee_settings.errors.low_max_fee" = "Low Fee";
