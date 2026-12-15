@@ -83,7 +83,7 @@
 "alert.revoked" = "Revoked";
 "alert.cant_recognize" = "Can't Recognize";
 "alert.change_wallet" = "Change Wallet";
-"alert.not_founded" = "No results found.";
+"alert.not_founded" = "No results found";
 
 "alert.fee_too_low" = "Fee Too Low";
 "alert.rbf_not_Enabled" = "RBF not enabled";
@@ -92,13 +92,13 @@
 
 "alert.fetched_from_keychain" = "Get Password from Keychain";
 
-"alert_card.title.critical" = "Warning!";
-"alert_card.title.caution" = "Attention!";
+"alert_card.title.critical" = "Warning";
+"alert_card.title.caution" = "Attention";
 
 "placeholder.search" = "Search";
 
 "status" = "Status";
-"connecting" = "Connecting...";
+"connecting" = "Connecting…";
 "online" = "Online";
 "offline" = "Offline";
 "confirm" = "Confirm";
@@ -287,7 +287,7 @@
 // Backup to iCloud
 
 "backup.cloud.name.error.empty" = "Backup name must not be empty";
-"backup.cloud.name.error.already_exist" = "Backup name already exists!";
+"backup.cloud.name.error.already_exist" = "Backup name already exists";
 "backup.cloud.name.error.invalid_characters" = "Name contains invalid characters";
 "backup.cloud.name.placeholder" = "Name";
 
@@ -298,7 +298,7 @@
 "backup.cloud.password.error.minimum_requirement" = "At least 8 characters, including one uppercase letter, one lowercase letter, one number, and one symbol.";
 "backup.cloud.password.error.invalid_password" = "Incorrect Password";
 "backup.cloud.password.error.invalid_backup" = "Backup is corrupted";
-"backup.cloud.password.confirm.error.doesnt_match" = "Password doesn’t match";
+"backup.cloud.password.confirm.error.doesnt_match" = "Password doesn't match";
 "backup.cloud.cant_delete_file" = "Can't delete from iCloud";
 "backup.cloud.no_access.title" = "Access iCloud";
 "backup.cloud.no_access.description" = "To create a backup, you need to provide access to iCloud storage.";
@@ -322,11 +322,11 @@
 "balance.coin_info" = "Coin Info";
 "balance.hide_coin" = "Hide Coin";
 "balance.rate_per_coin" = "%@ per %@";
-"balance.syncing" = "Syncing...";
+"balance.syncing" = "Syncing…";
 "balance.searching" = "Searching transactions…";
-"balance.connecting" = "Connecting...";
+"balance.connecting" = "Connecting…";
 "balance.stopped" = "Stopped";
-"balance.downloading_sapling" = "Downloading...";
+"balance.downloading_sapling" = "Downloading…";
 "balance.watch_wallet" = "Watch Wallet";
 "balance.watch_wallet.typed" = "%@ Watch Wallet";
 
@@ -352,7 +352,7 @@
 "balance.token.locked.xrp.description" = "The XRP Ledger locks 1 XRP to activate the wallet and 0.2 XRP as a reserve for each trust line or other object owned by your wallet. The reserve is released when the object is removed.";
 "balance.token.locked.xrp.other_objects" = "Other objects (%@)";
 "balance.token.xrp.account_not_activated" = "This account is not activated yet. The first deposit must be at least 1 XRP; smaller payments are rejected by the network.";
-"balance.token.locked.info.title" = "TimeLock";
+"balance.token.locked.info.title" = "Time Lock";
 "balance.token.locked.info.description" = "The sender sent these funds with a spending lock that will expire on the shown date. \n\nNo worries, the received Bitcoins are already yours, but until the lock period expires you cannot spend them on the Bitcoin network.";
 "balance.token.not_relayed" = "Broadcasting";
 "balance.token.not_relayed.info.title" = "Broadcast";
@@ -444,7 +444,7 @@
 "send.send" = "Send";
 "send.tab.standard" = "Standard";
 "send.tab.private" = "Private";
-"send.tab.cross_pay" = "Cross Pay";
+"send.tab.cross_pay" = "CrossPay";
 "send.no_assets" = "You have no assets to send.";
 "send.amount_placeholder" = "Amount";
 "send.address_placeholder" = "To Address";
@@ -495,7 +495,7 @@
 "send.memo.private_warning" = "This note will be published on the blockchain in encrypted form.";
 "send.memo.local_warning" = "This memo will be saved only on your phone.";
 "send.memo.too_long" = "Memo is too long";
-"send.xrp.destination_tag.title" = "Destination tag";
+"send.xrp.destination_tag.title" = "Destination Tag";
 "send.xrp.destination_tag.info" = "Exchanges and some services require a destination tag to credit your deposit. The tag is public on the ledger.";
 "send.xrp.destination_tag.invalid" = "Destination tag must be a whole number from 0 to 4294967295.";
 "send.confirmation.fee" = "Fee";
@@ -551,7 +551,7 @@
 "send.fee_settings.too_low" = "Fee Rate is too low.";
 "send.fee_settings.fee_rate_unavailable" = "Fee Rate unavailable. Please check fee rates manually.";
 
-"send.unspent_outputs" = "UTxOs";
+"send.unspent_outputs" = "UTXOs";
 "send.unspent_outputs.auto" = "Auto";
 "send.unspent_outputs.description" = "Manually choose which coins to spend in the transaction.";
 "send.unspent_outputs.send_to" = "Send To";
@@ -577,16 +577,16 @@
 "send.address.check.clear" = "Clear";
 "send.address.check.detected" = "Detected";
 "send.address.check.disabled" = "Disabled";
-"send.address.risky.title" = "Risky Address!";
+"send.address.risky.title" = "Risky Address";
 "send.address.risky.description" = "You are about to send funds to a high-risk address. Proceeding may result in loss of funds or other security risks. By continuing, you accept the potential dangers. Are you sure you want to proceed?";
 "send.address.phishing_check" = "Phishing Check";
 "send.address.phishing_check.subtitle" = "Detects suspicious addresses before confirming the transfer.";
 "send.address.phishing.description" = "Analyzes the provided destination address for potential phishing risks.\n\nClear: No suspicious activity detected.\n\nDetected: It appears that someone may be trying to trick you into sending funds to an incorrect address. Do not proceed unless absolutely certain that the address is correct. Consider sending a small test transaction first.";
-"send.address.phishing.caution.title" = "Phishing Address Detected!";
+"send.address.phishing.caution.title" = "Phishing Address Detected";
 "send.address.phishing.caution.description" = "The address you entered may be fraudulent. Scammers often alter the first and last characters. Verify the full address carefully before proceeding to avoid loss.";
 "send.address.sanction_check" = "Sanctions Check";
 "send.address.sanction_check.subtitle" = "Verifies whether the address is subject to sanctions restrictions.";
-"send.address.sanction.description" = "Verifies whether the recipient’s address is subject to international sanctions, using data from Chainalysis.com.\n\nClear: No sanctions detected.\n\nDetected: Potential legal risk. Transactions with this address may be restricted or illegal in certain jurisdictions.";
+"send.address.sanction.description" = "Verifies whether the recipient's address is subject to international sanctions, using data from Chainalysis.com.\n\nClear: No sanctions detected.\n\nDetected: Potential legal risk. Transactions with this address may be restricted or illegal in certain jurisdictions.";
 "send.address.sanction.caution.title" = "Sanctioned Address";
 "send.address.sanction.caution.description" = "The address you entered is flagged as sanctioned. Transactions to this address could lead to loss or other risks. Please verify the recipient's details before proceeding.";
 "send.address.blacklist_check" = "Blacklist Check";
@@ -601,7 +601,7 @@
 "private_send.tab.caution.text" = "Private Send hides the direct on-chain link between your address and the recipient through a confidential intermediary.";
 "private_send.amount_caption" = "Amount the recipient receives";
 "private_send.unavailable" = "Private send unavailable";
-"private_send.memo_unavailable" = "Memo is not available when Private Send is on";
+"private_send.memo_unavailable" = "Memo is not available when Private Send is on.";
 
 "private_send.fee" = "Private send fee";
 "private_send.fee.info" = "This fee covers the cost of processing your transaction privately. It is charged in addition to the network fee and depends on the amount you send.";
@@ -611,7 +611,7 @@
 
 "private_send.commit_failed" = "Couldn't set up the private send. Try again.";
 
-"private_send.caution.title" = "Private send";
+"private_send.caution.title" = "Private Send";
 "private_send.caution.below_minimum %@" = "Private send requires the recipient to receive at least %@.";
 "private_send.caution.above_maximum %@" = "Private send supports at most %@.";
 "private_send.caution.insufficient_balance %@" = "This private send needs %@ in your wallet, including fees.";
@@ -650,7 +650,7 @@
 "swap.private.duplicate_addresses.title" = "Duplicate Addresses";
 "swap.private.duplicate_addresses.text" = "Using the same address reduces the privacy benefit of splitting.";
 "swap.private.invalid_split.title" = "Invalid Split";
-"swap.private.invalid_split.text" = "The provider doesn’t support this split ratio. Adjust the split to continue.";
+"swap.private.invalid_split.text" = "The provider doesn't support this split ratio. Adjust the split to continue.";
 "swap.private.address" = "Address %d";
 "swap.private.enter_addresses" = "Enter Addresses";
 "swap.token_select.popular_tokens" = "Popular Tokens";
@@ -667,8 +667,8 @@
 "swap.approve.title" = "Swap Approve";
 "swap.approve.description" = "You should grant permission to a smart contract to swap a given token on your behalf. This permission sets the amount that can be used by a smart contract. It doesn't affect your balance but requires a small fee to execute an approval transaction. \n\nWhile it may be done on-demand before each trade, it's cheaper to approve a higher amount in advance for future trades.";
 "swap.approve.amount_error.already_approved" = "You already have an allowance for this amount";
-"swap.approving_button" = "Approving...";
-"swap.revoking_button" = "Revoking...";
+"swap.approving_button" = "Approving…";
+"swap.revoking_button" = "Revoking…";
 "swap.not_available_button" = "Balance n/a";
 "swap.button_error.insufficient_balance" = "Insufficient balance";
 "swap.switch_provider.title" = "Swap Service";
@@ -746,7 +746,7 @@
 "swap.total_fee" = "Total Fee";
 
 "swap.aml" = "AML";
-"swap.aml.risk.title" = "Alert!";
+"swap.aml.risk.title" = "Alert";
 "swap.aml.risk.description" = "Potential risks were identified for this transaction. During processing, your funds may be rejected or restricted. Please choose another route.";
 "swap.aml.risk.button" = "Choose Another Route";
 "swap.aml.undefined.description" = "We couldn't complete the risk check for this transaction. If you continue, this swap may encounter delays, rejection, or restrictions during processing.";
@@ -775,7 +775,7 @@
 "swap.advanced_settings.warning.unusual_slippage" = "Your transaction may be frontrun";
 "swap.advanced_settings.service_fee_description" = "A service fee for the swap action on the platform, typically either 0.3% or 0.6%";
 "swap.advanced_settings.error.lower_slippage" = "Your transaction is likely to fail.";
-"swap.advanced_settings.error.higher_slippage" = "Slippage Tolerance can’t be more than %@%%";
+"swap.advanced_settings.error.higher_slippage" = "Slippage Tolerance can't be more than %@%%";
 "swap.advanced_settings.error.invalid_address" = "Invalid Address";
 "swap.advanced_settings.error.invalid_slippage" = "Invalid Slippage";
 "swap.advanced_settings.error.invalid_deadline" = "Invalid Deadline";
@@ -790,7 +790,7 @@
 // Swap Confirmation
 
 "swap.confirmation.title" = "Confirm Swap";
-"swap.confirmation.quoting" = "Quoting...";
+"swap.confirmation.quoting" = "Quoting…";
 "swap.confirmation.invalid_quote" = "Invalid Quote";
 "swap.confirmation.please_wait" = "Please Wait";
 "swap.confirmation.quote_expires_in" = "Quote expires in %@";
@@ -808,7 +808,7 @@
 "swap.confirmation.unsupported_instruction" = "This route uses a transaction type the app cannot build. Pick another route.";
 "swap.confirmation.recipient_not_accepted" = "This route does not accept the recipient address type. Change the recipient and try again.";
 "swap.confirmation.destination_not_deliverable" = "This route cannot deliver to a shielded Zcash address from this chain. Pick another route or enter a transparent recipient.";
-"swap.confirmation.impact_high" = "You’ll lose a big part (%@) of your funds on this swap.";
+"swap.confirmation.impact_high" = "You'll lose a big part (%@) of your funds on this swap.";
 "swap.confirmation.impact_too_high" = "This swap would result in a major loss (%@) due to very low liquidity.";
 "swap.confirmation.impact_warning" = "Important! You're getting an extremely unfavorable price. This is due to extremely low liquidity.";
 
@@ -817,7 +817,7 @@
 "swap.confirmation.maximum_sent" = "Maximum Sent";
 
 "swap.dex_info.header_allowance" = "Allowance";
-"swap.dex_info.content_allowance" = "The amount an exchange can spend on a user’s behalf when executing token swaps. A preceding transaction setting sufficient allowance is required before an actual swap transaction can take place.";
+"swap.dex_info.content_allowance" = "The amount an exchange can spend on a user's behalf when executing token swaps. A preceding transaction setting sufficient allowance is required before an actual swap transaction can take place.";
 "swap.dex_info.header_price_impact" = "Price Impact";
 "swap.dex_info.content_price_impact" = "The expected price deviation from the shown price. It typically increases with the swap amount.";
 
@@ -834,7 +834,7 @@
 "swap_info.receive" = "Receive %@";
 "swap_info.refund" = "Refund %@";
 "swap_info.unknown" = "Unknown";
-"swap_info.pending_step" = "%@...";
+"swap_info.pending_step" = "%@…";
 "swap_info.request_refund" = "Request Refund";
 "swap_info.request_refund.description" = "Copy the refund request details and contact the swap route to request a refund.";
 "swap_info.swap_id" = "Swap ID";
@@ -912,7 +912,7 @@
 "market.time_period.4y.short" = "4Y";
 "market.time_period.5y.short" = "5Y";
 
-"market.project_has_no_coin" = "This project doesn’t have a coin";
+"market.project_has_no_coin" = "This project doesn't have a coin";
 
 "market.top.section.header.see_all" = "See All";
 "market.top.section.header.top_gainers" = "Top Gainers";
@@ -969,14 +969,14 @@
 
 "market_watchlist.empty.caption" = "Your favorites are empty.";
 "market.watchlist.signals" = "Signals";
-"market.watchlist.empty" = "Your favorites are empty";
+"market.watchlist.empty" = "Your favorites are empty.";
 "market.watchlist.signals.description" = "The signals below are based on the Bollinger Bands and RSI technical price indicators over approx. the last 30 days. These signals are algorithmic and can change frequently.";
-"market.watchlist.signals.strong_buy.description" = "High confidence in price increase";
+"market.watchlist.signals.strong_buy.description" = "High confidence in price increase.";
 "market.watchlist.signals.buy.description" = "Likely price increase in near future";
-"market.watchlist.signals.neutral.description" = "No clear trend, market is in equilibrium";
+"market.watchlist.signals.neutral.description" = "No clear trend, market is in equilibrium.";
 "market.watchlist.signals.sell.description" = "Likely price decrease in near future";
-"market.watchlist.signals.strong_sell.description" = "High probability of price decrease";
-"market.watchlist.signals.risky.description" = "Elevated risk level, requires caution";
+"market.watchlist.signals.strong_sell.description" = "High probability of price decrease.";
+"market.watchlist.signals.risky.description" = "Elevated risk level, requires caution.";
 "market.watchlist.signals.warning" = "Always remember to apply risk management, and note that this is not financial advice.";
 "market.watchlist.signals.turn_on" = "Turn On";
 
@@ -1404,7 +1404,7 @@
 "chart_indicators.moving_averages" = "Moving Averages";
 "chart_indicators.oscillators" = "Oscillators";
 
-"chart_indicators.settings.period.error" = "Period can’t be more than %d";
+"chart_indicators.settings.period.error" = "Period can't be more than %d";
 
 "chart_indicators.settings.ma.description" = "The EMA, SMA, and WMA are moving averages used in technical analysis:\n\nEMA emphasizes recent prices for quicker reactions.\nSMA averages price data for a general trend view.\nWMA balances sensitivity and noise reduction by linearly weighting recent data";
 "chart_indicators.settings.ma.type_title" = "Type";
@@ -1462,13 +1462,13 @@
 "transactions.unknown_transaction.title" = "Unknown Transaction";
 "transactions.unknown_transaction.description" = "Transaction cannot be parsed";
 
-"transactions.pending.receiving" = "Receiving...";
-"transactions.pending.sending" = "Sending...";
-"transactions.pending.approving" = "Approving...";
-"transactions.pending.shielding" = "Shielding...";
-"transactions.pending.unshielding" = "Unshielding...";
-"transactions.pending.swapping" = "Swapping...";
-"transactions.pending.generic" = "Pending...";
+"transactions.pending.receiving" = "Receiving…";
+"transactions.pending.sending" = "Sending…";
+"transactions.pending.approving" = "Approving…";
+"transactions.pending.shielding" = "Shielding…";
+"transactions.pending.unshielding" = "Unshielding…";
+"transactions.pending.swapping" = "Swapping…";
+"transactions.pending.generic" = "Pending…";
 "transactions.failed.transfer" = "Transfer failed";
 "transactions.failed.approval" = "Approval failed";
 "transactions.failed.swap" = "Swap failed";
@@ -1497,7 +1497,7 @@
 "tx_info.fee" = "Fee";
 "tx_info.fee.estimated" = "Fee (est.)";
 "tx_info.to_self_note" = "This transaction is sent to your own address";
-"tx_info.double_spent_note" = "Double Spend Risk!";
+"tx_info.double_spent_note" = "Double Spend Risk";
 "tx_info.locked_until" = "Locked until %@";
 "tx_info.unlocked_at" = "Unlocked at %@";
 "tx_info.recipient_hash" = "Recipient";
@@ -1534,7 +1534,7 @@
 "settings.base_currency.title" = "Base Currency";
 "settings.base_currency.other" = "Other";
 "settings.base_currency.disclaimer" = "Disclaimer";
-"settings.base_currency.disclaimer.description" = "The exchange rate data is provided by a third-party service - Coingecko.com. \n\nThe %@ wallet app doesn't guarantee these values are always correct and match market data. The chance for inconsistency is higher if you select any base currency other than %@.";
+"settings.base_currency.disclaimer.description" = "The exchange rate data is provided by a third-party service - CoinGecko.com. \n\nThe %@ wallet app doesn't guarantee these values are always correct and match market data. The chance for inconsistency is higher if you select any base currency other than %@.";
 "settings.base_currency.disclaimer.set" = "Set";
 
 // Settings -> Manage Wallet
@@ -1608,7 +1608,7 @@
 "backup_app.backup.disclaimer.cloud.description" = "iCloud is a cloud storage service provided by Apple. It's important to know that your backup data will be stored on Apple's servers.";
 "backup_app.backup.disclaimer.cloud.checkbox_label" = "I understand that losing access to my iCloud will result in losing access to the backup of a respective wallet.";
 "backup_app.backup.disclaimer.file.title" = "Backup to File";
-"backup_app.backup.disclaimer.file.description" = "Storage devices i.e. hard drives, USB drives, storage on smartphones, etc. are all vulnerable to loss due to physical damage, theft or other unforeseen circumstances.";
+"backup_app.backup.disclaimer.file.description" = "Storage devices, e.g. hard drives, USB drives, storage on a smartphone, etc., are all vulnerable to loss due to physical damage, theft, or other unforeseen circumstances.";
 "backup_app.backup.disclaimer.file.checkbox_label" = "I understand that theft or damage of a backup device will result in loss of a backup to a respective wallet.";
 
 "backup.disclaimer.cloud.title" = "Backup to iCloud";
@@ -1704,7 +1704,7 @@
 // Set Passcode
 
 "set_passcode.invalid_confirmation" = "Invalid Confirmation";
-"set_passcode.already_used" = "This passcode is already being used";
+"set_passcode.already_used" = "This passcode is already being used.";
 
 // Unlock
 
@@ -1739,7 +1739,7 @@
 
 "manage_accounts.migration_required" = "Migration Required";
 "manage_accounts.migration_recommended" = "Migration recommended";
-"manage_accounts.backup_required" = "Backup required";
+"manage_accounts.backup_required" = "Backup Required";
 
 // Manage Keys
 
@@ -1766,7 +1766,7 @@
 // Settings -> Privacy
 
 "settings.privacy" = "Privacy";
-"settings.privacy.description" = "%@ doesn’t collect personal data like your balances or wallet addresses. We only use anonymous data to improve the app.";
+"settings.privacy.description" = "%@ doesn't collect personal data like your balances or wallet addresses. We only use anonymous data to improve the app.";
 "settings.privacy.allow" = "Share UI Data";
 "settings.privacy.allow.description" = "This setting lets you turn off analytics and keep your activity fully private.";
 "settings.privacy.nym" = "Get Nym VPN";
@@ -1849,7 +1849,7 @@
 "contacts.contact.address.delete_address" = "Delete Address";
 
 "contacts.restore.restored" = "Restored";
-"contacts.restore.parsing_error" = "File has wrong data!";
+"contacts.restore.parsing_error" = "File has wrong data";
 "contacts.restore.restore_error" = "Failed to restore contacts";
 "contacts.restore.overwrite_alert.description" = "This action will overwrite your local payment contacts as well as their iCloud copy (if there is one).";
 "contacts.restore.overwrite_alert.replace" = "Replace";
@@ -1936,7 +1936,7 @@
 "create_wallet.passphrase_description" = "Adds extra protection to your wallet. Required with your recovery phrase to restore access.";
 "create_wallet.error.empty_passphrase" = "Passphrase cannot be empty";
 "create_wallet.error.forbidden_symbols" = "Please use only supported symbols: A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
-"create_wallet.error.invalid_confirmation" = "Passphrase doesn’t match";
+"create_wallet.error.invalid_confirmation" = "Passphrase doesn't match";
 
 // Restore Select
 
@@ -1999,8 +1999,8 @@
 "wallet_connect.scam_protection.not_available" = "n/a";
 "wallet_connect.networks" = "Networks";
 
-"wallet_connect.main.no_any_supported_chains" = "No supported chains!";
-"wallet_connect.main.unsupported_chains" = "Some chains are unsupported!";
+"wallet_connect.main.no_any_supported_chains" = "No supported chains";
+"wallet_connect.main.unsupported_chains" = "Some chains are unsupported";
 "wallet_connect.connect_description" = "By clicking connect, you allow this app to view your public address.";
 "wallet_connect.no_connection" = "Failed to establish a connection. Try reconnecting again.";
 "wallet_connect.button_reconnect" = "Reconnect";
@@ -2008,7 +2008,7 @@
 "ethereum_transaction.error.title" = "Error";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "The current %@ balance is below the amount required to process this transaction, including the transaction fee.";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "The selected fee value is too low and will be rejected!";
-"ethereum_transaction.error.nonce_already_in_block" = "The transaction is already in block!";
+"ethereum_transaction.error.nonce_already_in_block" = "The transaction is already in block";
 "ethereum_transaction.error.replacement_transaction_underpriced" = "Fee is not enough to replace the transaction";
 "ethereum_transaction.error.transaction_underpriced" = "Fee not enough to send the transaction";
 "ethereum_transaction.error.tips_higher_than_max_fee" = "Max fee cannot be lower than the tips, because Max fee includes the tips.";
@@ -2046,9 +2046,9 @@
 "wallet_connect.connect.wallet" = "Wallet";
 "wallet_connect.connect.description" = "By connecting, you allow this app to view your public address.";
 "wallet_connect.connect.unsupported" = "This dApp requires networks or methods this wallet does not support";
-"wallet_connect.defense.danger.title" = "Danger!";
+"wallet_connect.defense.danger.title" = "Danger";
 "wallet_connect.defense.danger.text" = "This dApp is not verified. Connecting may put your funds at risk.";
-"wallet_connect.defense.scam.title" = "Known Scam!";
+"wallet_connect.defense.scam.title" = "Known Scam";
 "wallet_connect.defense.scam.text" = "This site is on a list of known malicious domains. Connecting is very likely to cost you funds.";
 "wallet_connect.sign.request_type" = "Request Type";
 "wallet_connect.sign.contract" = "Contract";
@@ -2063,7 +2063,7 @@
 "wallet_connect.error.invalid_url.description" = "Unable to connect using this link. Please double-check it and try again.";
 "wallet_connect.error.request_failed.title" = "Request Failed";
 "wallet_connect.error.request_failed.description" = "Something went wrong and the request couldn't be completed";
-"wallet_connect.verify.mismatch.title" = "Impersonation Detected!";
+"wallet_connect.verify.mismatch.title" = "Impersonation Detected";
 "wallet_connect.verify.mismatch.text" = "This request comes from %@, which does not match the site it claims to be. This is a common phishing technique.";
 "wallet_connect.verify.mismatch.no_origin" = "This request comes from a different site than the one it claims to be. This is a common phishing technique.";
 "wallet_connect.verify.unknown.title" = "Unverified Site";
@@ -2274,7 +2274,7 @@
 "watch_address.error.address_required" = "Please enter an address to continue";
 "watch_address.error.non_public_key" = "Watching by private key is not allowed";
 "watch_address.error.not_supported_derived_type" = "Derived type is not supported";
-"watch_address.watch_data.placeholder" = "Paste your address (EVM, Tron, TON, Stellar, XRP, NEAR, Monero, BTC, LTC, BCH, Dash) or XPUB / Zcash UFVK";
+"watch_address.watch_data.placeholder" = "Paste your address (EVM, TRON, TON, Stellar, XRP, NEAR, Monero, BTC, LTC, BCH, Dash) or XPUB / Zcash UFVK";
 "watch_address.choose_blockchains" = "Choose Blockchains";
 "watch_address.choose_coins" = "Choose Coins";
 "watch_address.view_key.placeholder" = "Private View Key";
@@ -2300,7 +2300,7 @@
 "activate_subscription.address" = "Address";
 "activate_subscription.message" = "Message to Sign";
 "activate_subscription.sign" = "Sign";
-"activate_subscription.activating" = "Activating...";
+"activate_subscription.activating" = "Activating…";
 "activate_subscription.failed_to_activate" = "Failed to activate subscription";
 "activate_subscription.activated" = "Activated";
 "activate_subscription.no_subscriptions" = "Your wallet address does not have a subscription to premium features; you need to purchase it to activate the subscription.";
@@ -2362,7 +2362,7 @@
 "purchases.swap_protection" = "Swap Protection";
 "purchases.swap_protection.description" = "Prevents bots and MEV attacks during swaps.";
 "purchases.robbery_protection" = "Robbery Protection";
-"purchases.robbery_protection.description" = "Safeguards your funds if you’re forced to unlock the app.";
+"purchases.robbery_protection.description" = "Safeguards your funds if you're forced to unlock the app.";
 
 // Features listed on the Premium page
 "purchases.priority_support" = "Priority Support";
@@ -2504,7 +2504,7 @@
 "cross_pay.error.commit_failed" = "The payment could not be set up. Please try again later.";
 "cross_pay.unavailable" = "Payment unavailable";
 "cross_pay.you_will_pay" = "You will pay";
-"cross_pay.quoting" = "Quoting...";
+"cross_pay.quoting" = "Quoting…";
 "cross_pay.info.title" = "CrossPay";
 "cross_pay.info.text %@" = "CrossPay lets you send one asset while paying with another. Your %@ is automatically converted into the asset the recipient receives.";
 

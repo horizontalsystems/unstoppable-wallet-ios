@@ -367,7 +367,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain a high level of privacy, you may consider using a VPN or Tor when making migration transactions."
+            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren't fully anonymous and expose the amounts involved.\n\n\nTo maintain a high level of privacy, you may consider using a VPN or Tor when making migration transactions."
           }
         },
         "es" : {
@@ -957,7 +957,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use for receiving from exchanges or services that don’t support unified addresses."
+            "value" : "Use for receiving from exchanges or services that don't support unified addresses."
           }
         },
         "es" : {
