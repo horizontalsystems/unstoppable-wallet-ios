@@ -14,7 +14,7 @@ Update `MarketKit.Swift` package in order to sync the latest state of backend.
 
 ### 2. Transfer Code to Production Branch
 
-Merge `develop` branch into `master` branch. After this `Github Actions` will build release version and upload it to `TestFlight`.
+Merge `develop` branch into `master` branch. After this `Github Actions` will build release version and upload it to `TestFlight`. The dSYMs of each TestFlight build are kept in the draft release `dSYMs <version>` (tag name `dsyms-<version>`, which is not pushed as a git tag while the release stays a draft; one asset per build number) and, for 90 days, as an artifact of the workflow run; do not publish that draft.
 
 ### 3. Prepare New Development Branch
 

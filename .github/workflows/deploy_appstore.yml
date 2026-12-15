@@ -12,6 +12,8 @@ jobs:
   build_and_deploy:
     name: Build and Deploy to TestFlight
     runs-on: macos-26
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Setup Xcode to 26.4
@@ -21,6 +23,10 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read app version
+        id: version
+        run: echo "version=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' Unstoppable/Unstoppable.xcodeproj/project.pbxproj | head -1)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@984c0c890880bbf811283d6f09c4607c62d210a4 # v1.323.0
@@ -82,3 +88,62 @@ jobs:
           XCCONFIG_UNSTOPPABLE_DOMAINS_API_KEY: ${{ secrets.XCCONFIG_PROD_UNSTOPPABLE_DOMAINS_API_KEY }}
           XCCONFIG_USWAP_API_KEY: ${{ secrets.XCCONFIG_PROD_USWAP_API_KEY }}
           XCCONFIG_WALLET_CONNECT_V2_PROJECT_KEY: ${{ secrets.XCCONFIG_PROD_WALLET_CONNECT_V2_PROJECT_KEY }}
+
+      - name: Upload dSYM files
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: success()
+        with:
+          name: dsym-files-build-${{ github.run_number }}
+          path: "**/*.dSYM.zip"
+          retention-days: 90
+
+  store_dsyms:
+    name: Store dSYMs in a draft release
+    needs: build_and_deploy
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: store-dsyms
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build_and_deploy.outputs.version }}
+      BUILD: ${{ github.run_number }}
+
+    steps:
+      - name: Download dSYM artifact
+        run: gh run download "$GITHUB_RUN_ID" --name "dsym-files-build-$BUILD" --dir dsyms
+
+      - name: Attach dSYMs to the draft release
+        run: |
+          version_pattern='^[0-9]+(\.[0-9]+){0,2}$'
+          if [[ ! "$VERSION" =~ $version_pattern ]]; then
+            echo "::error::Unexpected app version '$VERSION'"
+            exit 1
+          fi
+          tag="dsyms-$VERSION"
+          asset="dSYMs-$VERSION-$BUILD.zip"
+          zips=()
+          while IFS= read -r -d '' zip; do
+            zips+=("$zip")
+          done < <(find dsyms -name '*.dSYM.zip' -print0)
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "::error::Expected one dSYM zip, found ${#zips[@]}"
+            exit 1
+          fi
+          mv "${zips[0]}" "$asset"
+          if ! out=$(gh release view "$tag" 2>&1 >/dev/null); then
+            case "$out" in
+              *"release not found"*)
+                gh release create "$tag" --draft --target "$GITHUB_SHA" --title "dSYMs $VERSION" --notes "Debug symbols of TestFlight builds, one zip per build number. Keep as a draft; do not publish."
+                ;;
+              *)
+                echo "$out" >&2
+                exit 1
+                ;;
+            esac
+          fi
+          gh release upload "$tag" "$asset" --clobber
