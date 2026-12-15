@@ -1311,7 +1311,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sapling addresses no longer accept new funds. Ask the recipient for a Unified Address."
+            "value" : "Sapling addresses no longer accept new funds. Ask the recipient for a unified address."
           }
         },
         "es" : {

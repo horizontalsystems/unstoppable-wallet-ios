@@ -164,7 +164,7 @@
 
 "restore.select_key_type" = "Select Network";
 "restore.select_key_type.evm" = "EVM Networks";
-"restore.select_key_type.evm.description" = "Ethereum, Arbitrum, Optimism ...";
+"restore.select_key_type.evm.description" = "Ethereum, Arbitrum, Optimism…";
 "restore.select_key_type.trc" = "TRON";
 "restore.select_key_type.trc.description" = "TRON network only.";
 
@@ -295,7 +295,7 @@
 "backup.cloud.password.confirm.placeholder" = "Confirm Password";
 
 "backup.cloud.password.error.empty_passphrase" = "Password cannot be empty";
-"backup.cloud.password.error.minimum_requirement" = "At least 8 characters, including one uppercase letter, one lowercase letter, one number, and one symbol";
+"backup.cloud.password.error.minimum_requirement" = "At least 8 characters, including one uppercase letter, one lowercase letter, one number, and one symbol.";
 "backup.cloud.password.error.invalid_password" = "Incorrect Password";
 "backup.cloud.password.error.invalid_backup" = "Backup is corrupted";
 "backup.cloud.password.confirm.error.doesnt_match" = "Password doesn’t match";
@@ -323,7 +323,7 @@
 "balance.hide_coin" = "Hide Coin";
 "balance.rate_per_coin" = "%@ per %@";
 "balance.syncing" = "Syncing...";
-"balance.searching" = "Searching transactions...";
+"balance.searching" = "Searching transactions…";
 "balance.connecting" = "Connecting...";
 "balance.stopped" = "Stopped";
 "balance.downloading_sapling" = "Downloading...";
@@ -362,10 +362,10 @@
 "activity.tab.swap" = "Swaps";
 "activity.tab.private_send" = "Privates";
 "activity.tab.cross_pay" = "CrossPay";
-"activity.empty.transfer" = "You don’t have any pending or past transfers yet.";
-"activity.empty.swap" = "You don’t have any pending or past swaps yet.";
-"activity.empty.private_send" = "You don’t have any pending or past private sends yet.";
-"activity.empty.cross_pay" = "You don’t have any pending or past CrossPay payments yet.";
+"activity.empty.transfer" = "You don't have any pending or past transfers yet.";
+"activity.empty.swap" = "You don't have any pending or past swaps yet.";
+"activity.empty.private_send" = "You don't have any pending or past private sends yet.";
+"activity.empty.cross_pay" = "You don't have any pending or past CrossPay payments yet.";
 "transactions.migrate" = "Migrate";
 "transactions.migrate.to_ironwood" = "to Ironwood";
 
@@ -407,7 +407,7 @@
 
 "deposit.not_active" = "Not Activated";
 "deposit.not_active.title" = "TRON Not Activated";
-"deposit.not_active.tron_description" = "TRON requires at least 1 TRX for activation. Until the wallet is activated, tokens can be received, but balances may not be shown.";
+"deposit.not_active.tron_description" = "TRON requires at least 1 TRX for activation. Until the wallet is activated, tokens can be received, but balances may not be shown.";
 "deposit.not_active.view_address" = "View My Address";
 "deposit.stellar.inactive_asset.title" = "Activate Token";
 "deposit.stellar.inactive_asset.description" = "To receive %@, you need to activate the token. The Stellar network requires a trustline to be established for each token. Without it, your wallet cannot receive %@ — the transaction will be rejected and the funds will not be delivered.";
@@ -587,12 +587,12 @@
 "send.address.sanction_check" = "Sanctions Check";
 "send.address.sanction_check.subtitle" = "Verifies whether the address is subject to sanctions restrictions.";
 "send.address.sanction.description" = "Verifies whether the recipient’s address is subject to international sanctions, using data from Chainalysis.com.\n\nClear: No sanctions detected.\n\nDetected: Potential legal risk. Transactions with this address may be restricted or illegal in certain jurisdictions.";
-"send.address.sanction.caution.title" = "Sanctioned Address!";
+"send.address.sanction.caution.title" = "Sanctioned Address";
 "send.address.sanction.caution.description" = "The address you entered is flagged as sanctioned. Transactions to this address could lead to loss or other risks. Please verify the recipient's details before proceeding.";
 "send.address.blacklist_check" = "Blacklist Check";
 "send.address.blacklist_check.subtitle" = "Checks the address against fraud and high-risk databases.";
 "send.address.blacklist.description" = "Checks if the destination address is listed on official or unofficial blacklists.\n\nClear: No blacklist flags.\n\nDetected: The address is blacklisted and may be associated with legal or security risks. Proceed with caution. Many crypto exchanges restrict users who deposit or withdraw funds from wallets that have interacted with blacklisted addresses. Keep that in mind.";
-"send.address.blacklist.caution.title" = "Blacklisted Address!";
+"send.address.blacklist.caution.title" = "Blacklisted Address";
 "send.address.blacklist.caution.description" = "The address you entered is flagged as blacklisted. Transactions to this address could lead to loss or other risks. Please verify the recipient's details before proceeding.";
 
 // Private Send
@@ -649,7 +649,7 @@
 "swap.private.recipients.description" = "Add recipient addresses and choose how the received amount is split between them.";
 "swap.private.duplicate_addresses.title" = "Duplicate Addresses";
 "swap.private.duplicate_addresses.text" = "Using the same address reduces the privacy benefit of splitting.";
-"swap.private.invalid_split.title" = "Invalid split";
+"swap.private.invalid_split.title" = "Invalid Split";
 "swap.private.invalid_split.text" = "The provider doesn’t support this split ratio. Adjust the split to continue.";
 "swap.private.address" = "Address %d";
 "swap.private.enter_addresses" = "Enter Addresses";
@@ -749,7 +749,7 @@
 "swap.aml.risk.title" = "Alert!";
 "swap.aml.risk.description" = "Potential risks were identified for this transaction. During processing, your funds may be rejected or restricted. Please choose another route.";
 "swap.aml.risk.button" = "Choose Another Route";
-"swap.aml.undefined.description" = "We couldn’t complete the risk check for this transaction. If you continue, this swap may encounter delays, rejection, or restrictions during processing.";
+"swap.aml.undefined.description" = "We couldn't complete the risk check for this transaction. If you continue, this swap may encounter delays, rejection, or restrictions during processing.";
 "swap.aml.inconclusive" = "The risk check for this route could not be completed. Pick another route and try again.";
 "swap.aml.undefined.button" = "Continue with Risk";
 "swap.aml.connection.title" = "Connection Issue";
@@ -764,7 +764,7 @@
 // Swap Advanced Settings
 
 "swap.advanced_settings.slippage" = "Slippage Tolerance";
-"swap.advanced_settings.slippage.info" = "The maximum acceptable price deviation for your swap. Beyond this limit the transaction is reverted.";
+"swap.advanced_settings.slippage.info" = "The maximum price change you accept for this swap. If the price moves beyond this limit, the swap does not complete and the funds are returned, minus network fees.";
 "swap.advanced_settings.deadline" = "Transaction Deadline";
 "swap.advanced_settings.deadline.footer" = "Your transaction will revert if it is pending for more than this long.";
 "swap.advanced_settings.recipient.footer" = "The swapped amount will be sent to the specified address.";
@@ -819,7 +819,7 @@
 "swap.dex_info.header_allowance" = "Allowance";
 "swap.dex_info.content_allowance" = "The amount an exchange can spend on a user’s behalf when executing token swaps. A preceding transaction setting sufficient allowance is required before an actual swap transaction can take place.";
 "swap.dex_info.header_price_impact" = "Price Impact";
-"swap.dex_info.content_price_impact" = "The expected price deviation from a shown price typically increases with the swap amount.";
+"swap.dex_info.content_price_impact" = "The expected price deviation from the shown price. It typically increases with the swap amount.";
 
 // Swap Info
 
@@ -1011,7 +1011,7 @@
 "market.advanced_search.outperformed_btc" = "Outperformed BTC";
 "market.advanced_search.outperformed_eth" = "Outperformed ETH";
 "market.advanced_search.outperformed_bnb" = "Outperformed BNB";
-"market.advanced_search.outperformed_sp500" = "Outperformed S&P500";
+"market.advanced_search.outperformed_sp500" = "Outperformed S&P 500";
 "market.advanced_search.outperformed_gold" = "Outperformed Gold";
 "market.advanced_search.price_close_to" = "Price Close To";
 "market.advanced_search.price_close_to_ath" = "ATH(All Time High)";
@@ -1169,7 +1169,7 @@
 "coin_overview.roi.year1" = "1 Year";
 
 "coin_overview.overview" = "Overview";
-"coin_overview.description_warning" = "This is an AI generated description based on the provided reference material for the given cryptocurrency. It may contain errors.";
+"coin_overview.description_warning" = "This is an AI-generated description based on the provided reference material for the given cryptocurrency. It may contain errors.";
 "coin_overview.blockchains" = "Blockchains";
 "coin_overview.bips" = "BIPs";
 "coin_overview.coin_types" = "Coin Types";
@@ -1602,7 +1602,7 @@
 "backup_content.data.custom_rpc.subtitle" = "%d networks";
 
 "backup_content.data.preferences.title" = "Preferences";
-"backup_content.data.preferences.subtitle" = "Language, Currency, Appearance...";
+"backup_content.data.preferences.subtitle" = "Language, Currency, Appearance…";
 
 "backup_app.backup.disclaimer.cloud.title" = "Backup to iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud is a cloud storage service provided by Apple. It's important to know that your backup data will be stored on Apple's servers.";
@@ -1615,7 +1615,7 @@
 "backup.disclaimer.cloud.description" = "iCloud is a cloud storage service provided by Apple. It's important to know that your backup data will be stored on Apple's servers.";
 "backup.disclaimer.cloud.checkbox_label" = "I understand that losing access to my iCloud will result in losing access to the backup of a respective wallet.";
 "backup.disclaimer.file.title" = "Backup to File";
-"backup.disclaimer.file.description" = "Storage devices i.e. hard drives, USB drives, storage on smartphones, etc. are all vulnerable to loss due to physical damage, theft, or other unforeseen circumstances.";
+"backup.disclaimer.file.description" = "Storage devices, e.g. hard drives, USB drives, storage on a smartphone, etc., are all vulnerable to loss due to physical damage, theft, or other unforeseen circumstances.";
 "backup.disclaimer.file.checkbox_label" = "I understand that theft or damage of a backup device will result in the loss of a backup to a respective wallet.";
 "backup_app.backup.name.title" = "Backup Name";
 "backup_app.backup.name.description" = "Enter name for the backup file.";
@@ -1639,7 +1639,7 @@
 "backup.password.generate.action.cloud" = "Save & Fill";
 "backup.password.generator.error.invalid_length" = "Invalid Password Length (must be >8)";
 "backup.password.generator.error.random_failed" = "Can't generate a safe random password";
-"backup.password.keychain.error.encoding" = "Keychain encoding error";
+"backup.password.keychain.error.encoding" = "Keychain Encoding Error";
 "backup.password.keychain.error.save_failed" = "Keychain error! %@";
 
 // Settings -> Security
@@ -1672,7 +1672,7 @@
 // Enable Duress Mode
 
 "enable_duress_mode.intro.title" = "Duress Mode";
-"enable_duress_mode.intro.description" = "This mode allows users to set up multiple unlock app passcodes where a desired passcode shows only specified wallets. Designed to keep selected wallets safe under coercion or threats.";
+"enable_duress_mode.intro.description" = "This mode allows you to set up multiple app unlock passcodes where a desired passcode shows only specified wallets. Designed to keep selected wallets safe under coercion or threats.";
 "enable_duress_mode.intro.notes" = "Notes";
 "enable_duress_mode.intro.biometrics.description" = "The %@ feature will work to unlock the Duress Mode. You can disable %@ for convenience.";
 "enable_duress_mode.intro.passcode_disabling" = "Passcode Disabling";
@@ -1703,7 +1703,7 @@
 
 // Set Passcode
 
-"set_passcode.invalid_confirmation" = "Invalid confirmation";
+"set_passcode.invalid_confirmation" = "Invalid Confirmation";
 "set_passcode.already_used" = "This passcode is already being used";
 
 // Unlock
@@ -1975,7 +1975,7 @@
 "add_token.title" = "Add Token";
 "add_token.blockchain" = "Blockchain";
 "add_token.already_added" = "This token is already in the Coin Manager list";
-"add_token.invalid_contract_address" = "Invalid contract address";
+"add_token.invalid_contract_address" = "Invalid Contract Address";
 "add_token.contract_address_not_found" = "Contract address not found in %@ blockchain";
 "add_token.input_placeholder.contract_address" = "Contract Address";
 "add_token.coin_name" = "Coin Name";
@@ -2135,7 +2135,7 @@
 "public_keys.evm_address" = "EVM Address";
 "public_keys.evm_address.description" = "Allows read-only monitoring of wallets holding assets on Ethereum, Binance Smart Chain and other EVM-based blockchains.";
 "public_keys.tron_address" = "TRON Address";
-"public_keys.tron_address.description" = "Allows read-only monitoring of wallets holding assets on TRON blockchain.";
+"public_keys.tron_address.description" = "Allows read-only monitoring of wallets holding assets on the TRON blockchain.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
 "public_keys.account_extended_public_key.description" = "Allows read-only monitoring of wallets holding Bitcoin and other UTXO-based crypto (e.g. Litecoin, Bitcoin Cash, Dash, etc.).";
 
