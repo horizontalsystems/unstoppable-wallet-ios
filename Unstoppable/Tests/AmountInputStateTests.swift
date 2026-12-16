@@ -116,6 +116,40 @@ struct AmountInputStateTests {
         #expect(state.fiatAmountString == "10")
     }
 
+    @Test func currencyChangedInFiatModeKeepsAmountAndRecomputesFiat() {
+        var state = AmountInputState()
+        state.setFiatAmountString("10", context: Self.context(rate: 2, decimals: 2))
+
+        #expect(state.amount == 5)
+
+        // the new currency's rate is not known yet: no fiat, the amount stays
+        state.currencyChanged(context: Self.context(rate: nil, decimals: 2))
+
+        #expect(!state.enteringFiat)
+        #expect(state.amount == 5)
+        #expect(state.amountString == Self.text("5"))
+        #expect(state.fiatAmount == nil)
+        #expect(state.fiatAmountString.isEmpty)
+
+        // its rate arrives: the fiat is the amount's value in it
+        state.rateChanged(context: Self.context(rate: 3, decimals: 2))
+
+        #expect(state.amount == 5)
+        #expect(state.fiatAmount == 15)
+        #expect(state.fiatAmountString == "15")
+    }
+
+    @Test func currencyChangedWithKnownRateRecomputesFiatAtOnce() {
+        var state = AmountInputState()
+        state.setFiatAmountString("10", context: Self.context(rate: 2, decimals: 2))
+        state.currencyChanged(context: Self.context(rate: 4, decimals: 2))
+
+        #expect(!state.enteringFiat)
+        #expect(state.amount == 5)
+        #expect(state.fiatAmount == 20)
+        #expect(state.fiatAmountString == "20")
+    }
+
     @Test func noRateGivesNoFiatAndNoAmountFromFiat() {
         var state = AmountInputState()
         state.setAmountString(Self.text("1.5"), context: Self.context(rate: nil))

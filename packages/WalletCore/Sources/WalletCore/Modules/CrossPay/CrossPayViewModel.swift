@@ -99,14 +99,13 @@ final class CrossPayViewModel: ObservableObject {
         currencyManager.$baseCurrency
             .receive(on: DispatchQueue.main)
             .sink { [weak self] currency in
-                self?.currency = currency
-                self?.subscribeCoinPrice(token: self?.tokenOut)
+                self?.handle(currency: currency)
             }
             .store(in: &cancellables)
 
         Core.shared.reachabilityManager.$isReachable
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.isReachable = $0 }
+            .sink { [weak self] in self?.handle(isReachable: $0) }
             .store(in: &cancellables)
 
         walletManager.activeWalletDataUpdatedPublisher
@@ -266,6 +265,12 @@ private extension CrossPayViewModel {
     }
 
     var payWalletState: CrossPayFormState.PayWalletState {
+        // a held wallet whose adapter is not ready has no handler and no balance yet: not synced, not a zero balance.
+        // Not syncing either, as a wallet that never gets a handler would spin for ever
+        if payWallet != nil, payHandler == nil {
+            return .notSynced
+        }
+
         guard payHandler != nil, let payAdapterState else {
             return .ready
         }
@@ -365,6 +370,40 @@ private extension CrossPayViewModel {
         }
 
         contactName = resolvedAddress.flatMap { contactManager.name(blockchainType: tokenOut.blockchainType, address: $0.address) }
+    }
+
+    /// Another currency is another rate: the token amount stays and a fiat amount typed in the old currency gives way
+    /// to the token amount's value in the new one. A new rate in the same currency goes through `coinPrice` alone.
+    func handle(currency: Currency) {
+        let codeChanged = currency.code != self.currency.code
+
+        self.currency = currency
+        subscribeCoinPrice(token: tokenOut)
+
+        if codeChanged {
+            mutateInput { $0.currencyChanged(context: inputContext) }
+        }
+    }
+
+    /// Back online: what waited for the network is asked again, once per reconnection. The catalog only when the tab
+    /// already asked for it (it is fetched once the tab is shown), the quote only when it is pending or failed on the
+    /// network
+    func handle(isReachable: Bool) {
+        let regained = isReachable && !self.isReachable
+        self.isReachable = isReachable
+
+        guard regained else {
+            return
+        }
+
+        if assetsSyncRequested, let service, !service.isCatalogLoaded {
+            service.syncAssets()
+        }
+
+        switch quoteState {
+        case .loading, .error(.networkError): scheduleQuote()
+        default: ()
+        }
     }
 
     func syncAvailable() {
@@ -521,7 +560,8 @@ private extension CrossPayViewModel {
                 .sink { [weak self] in self?.payAdapterState = $0 }
                 .store(in: &payCancellables)
         } else {
-            payBalance = 0
+            // a token the user does not hold has a zero balance; a held one without a handler has none known yet
+            payBalance = wallet == nil ? 0 : nil
             payAdapterState = nil
         }
 
@@ -537,8 +577,9 @@ private extension CrossPayViewModel {
     }
 
     func syncSendData() {
+        // a held pay wallet without a handler has no balance known yet: nothing is sent from it until it has one
         guard isAvailable, let tokenIn, let tokenOut, let amount, amount > 0, let resolvedAddress,
-              case let .success(payAmount) = quoteState
+              case let .success(payAmount) = quoteState, payWallet == nil || payHandler != nil
         else {
             sendData = nil
             return

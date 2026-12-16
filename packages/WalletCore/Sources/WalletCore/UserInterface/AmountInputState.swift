@@ -70,6 +70,14 @@ struct AmountInputState: Equatable {
         }
     }
 
+    /// Call after the base currency changed, with the new currency's rate (nil until it is known): the token amount
+    /// stays and leads, and the fiat amount is its value in the new currency. A fiat amount typed in the old currency is
+    /// not carried over as a number in the new one
+    mutating func currencyChanged(context: Context) {
+        enteringFiat = false
+        rateChanged(context: context)
+    }
+
     /// Clears the field being typed in: the fiat amount in fiat mode (which clears the amount through the sync),
     /// the amount otherwise
     mutating func clear(context: Context) {

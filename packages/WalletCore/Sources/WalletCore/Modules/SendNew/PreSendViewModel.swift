@@ -19,6 +19,9 @@ public class PreSendViewModel: BasePreSendViewModel {
         }
     }
 
+    /// The recipient address the destination tag belongs to
+    private var destinationTagAddress: String?
+
     public convenience init(wallet: Wallet, predefinedAddress: ResolvedAddress?, amount: Decimal?, memo: String?, customDecimals: Int? = nil) {
         self.init(
             wallet: wallet,
@@ -33,6 +36,8 @@ public class PreSendViewModel: BasePreSendViewModel {
 
     public init(wallet: Wallet, handler: IPreSendHandler?, spendStepHandler: ISpendStepHandler? = nil, predefinedAddress: ResolvedAddress?, amount: Decimal?, memo: String?, destinationTag: String? = nil, customDecimals: Int? = nil) {
         super.init(wallet: wallet, handler: handler, spendStepHandler: spendStepHandler, predefinedAddress: predefinedAddress, amount: amount, initialInputToken: wallet.token, customDecimals: customDecimals)
+
+        destinationTagAddress = predefinedAddress?.address
 
         if let handler {
             destinationTagState = handler.destinationTagState
@@ -73,10 +78,17 @@ public class PreSendViewModel: BasePreSendViewModel {
 
     /// Only the Standard tab tells the shared handler about the recipient: the handler's
     /// address-dependent state (e.g. the XRP destination tag) follows the Standard address.
+    /// The tag belongs to the address it was entered for: kept when only the address's check result changed
     override func didChangeAddress() {
         handler?.set(address: resolvedAddress?.address)
         syncMemoType()
-        destinationTag = ""
+
+        let address = resolvedAddress?.address
+
+        if address != destinationTagAddress {
+            destinationTagAddress = address
+            destinationTag = ""
+        }
     }
 
     override func syncSendData() {
