@@ -361,11 +361,9 @@
 "activity.tab.transfer" = "Transferencias";
 "activity.tab.swap" = "Swaps";
 "activity.tab.private_send" = "Privados";
-"activity.tab.cross_pay" = "CrossPay";
 "activity.empty.transfer" = "Aún no tienes transferencias pendientes o anteriores.";
 "activity.empty.swap" = "Aún no tienes swaps pendientes o anteriores.";
 "activity.empty.private_send" = "Aún no tienes envíos privados pendientes o anteriores.";
-"activity.empty.cross_pay" = "Aún no tienes pagos CrossPay pendientes o anteriores.";
 "transactions.migrate" = "Migrar";
 "transactions.migrate.to_ironwood" = "a Ironwood";
 
@@ -444,7 +442,6 @@
 "send.send" = "Enviar";
 "send.tab.standard" = "Estándar";
 "send.tab.private" = "Privado";
-"send.tab.cross_pay" = "Cross Pay";
 "send.no_assets" = "No tiene activos para enviar.";
 "send.amount_placeholder" = "Importe";
 "send.address_placeholder" = "A dirección";
@@ -642,6 +639,7 @@
 "swap.title" = "Permutar";
 "swap.tab.standard" = "Estándar";
 "swap.tab.private" = "Dividido";
+"swap.tab.cross_pay" = "CrossPay";
 "swap.private.caution.title" = "Intercambio Dividido";
 "swap.private.caution.text" = "El Intercambio Dividido divide el monto recibido entre varias direcciones, lo que dificulta el rastreo del flujo de transacciones y mejora la privacidad.";
 "swap.rate_unavailable" = "tasa no disponible";
@@ -2230,7 +2228,7 @@
 "fee_settings.replace_by_fee.description" = "Esta opción le permite volver a enviar una transacción bloqueada aumentando la cantidad de la tarifa.";
 "fee_settings.time_lock" = "TimeLock";
 "fee_settings.time_lock.description" = "TimeLock solo funciona para envíos a direcciones BIP44 (que comienzan con 1).";
-"fee_settings.time_lock.not_applied" = "No se aplica al Envío Privado ni a Cross Pay.";
+"fee_settings.time_lock.not_applied" = "No se aplica al Envío Privado ni a CrossPay.";
 
 "fee_settings.network_fee" = "Tarifa de Red";
 "fee_settings.network_fee.info" = "El coste estimado del envío de una transacción en la red.";
@@ -2490,7 +2488,6 @@
 "open_crypto_pay.tx_info.proof_status.pending" = "Pendiente";
 "open_crypto_pay.tx_info.proof_status.reconciliation" = "Reconciliación necesaria";
 
-"cross_pay.send_to" = "Enviar a";
 "cross_pay.select_token" = "Seleccionar token";
 "cross_pay.you_pay" = "Tú pagas";
 "cross_pay.you_pay.info" = "El monto depositado para financiar este pago, incluido el costo de cambio del proveedor y una reserva de deslizamiento reembolsable. Cualquier parte no utilizada de la reserva se devuelve a tu wallet.";
@@ -2506,7 +2503,10 @@
 "cross_pay.you_will_pay" = "Pagarás";
 "cross_pay.quoting" = "Cotizando...";
 "cross_pay.info.title" = "CrossPay";
-"cross_pay.info.text %@" = "CrossPay te permite enviar un activo mientras pagas con otro. Tu %@ se convierte automáticamente en el activo que recibe el destinatario.";
+"cross_pay.info.text" = "Envía un token y paga con otro. CrossPay convierte automáticamente tu token de pago en el que recibe el destinatario.";
+"cross_pay.buy_to_send" = "Comprar para enviar";
+"cross_pay.choose_coin" = "Elegir moneda";
+"cross_pay.pay_with" = "Pagar con";
 
 "swap.amount_min" = "(mín.)";
 "swap.amount_max" = "(máx.)";

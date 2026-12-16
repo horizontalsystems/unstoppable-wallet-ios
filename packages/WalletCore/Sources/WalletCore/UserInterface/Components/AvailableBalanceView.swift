@@ -2,8 +2,8 @@ import Foundation
 import MarketKit
 import SwiftUI
 
-/// The balance row above an amount box: the wallet icon with the balance, and the percent / MAX chips,
-/// replaced by Clear once an amount is entered.
+/// The balance row above an amount box: the wallet icon with the balance (or, with `title`, a plain title), and the
+/// percent / MAX chips, replaced by Clear once an amount is entered.
 struct AvailableBalanceView: View {
     /// nil when the balance is unavailable
     let balance: Decimal?
@@ -15,27 +15,40 @@ struct AvailableBalanceView: View {
     let onClear: () -> Void
     var percents: [Int] = [25, 50, 75]
     var showsMax = true
+    /// replaces the wallet icon and the balance, for a form whose amount is not spent from a balance
+    var title: String?
     var identifiers = Identifiers()
 
     var body: some View {
         HStack(spacing: .margin8) {
-            HStack(spacing: .margin6) {
-                ThemeImage("wallet", size: .iconSize20, colorStyle: .secondary)
-
-                ThemeText(formattedValue ?? "------", style: .caption, colorStyle: .secondary)
-                    .lineLimit(1)
-                    // shrinks first; digits are hidden in the middle only when that is not enough
-                    .minimumScaleFactor(AmountInputStyle.minimumScaleFactor)
-                    .truncationMode(.middle)
-            }
-            .accessibilityElement(children: .combine)
-            .applyIdentifier(identifiers.balance)
+            leading()
+                .accessibilityElement(children: .combine)
+                .applyIdentifier(identifiers.balance)
 
             Spacer(minLength: 0)
 
             controls()
                 .fixedSize()
                 .layoutPriority(1)
+        }
+    }
+
+    @ViewBuilder private func leading() -> some View {
+        if let title {
+            ThemeText(title, style: .subhead, colorStyle: .secondary)
+                .lineLimit(1)
+                // the height of the wallet icon, so the row does not change height between the two forms
+                .frame(minHeight: .iconSize20)
+        } else {
+            HStack(spacing: .margin6) {
+                ThemeImage("wallet", size: .iconSize20, colorStyle: .secondary)
+
+                ThemeText(formattedValue ?? "------", style: .captionSB, colorStyle: .secondary)
+                    .lineLimit(1)
+                    // shrinks first; digits are hidden in the middle only when that is not enough
+                    .minimumScaleFactor(AmountInputStyle.minimumScaleFactor)
+                    .truncationMode(.middle)
+            }
         }
     }
 

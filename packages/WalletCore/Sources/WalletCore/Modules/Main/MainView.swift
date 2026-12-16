@@ -6,11 +6,13 @@ struct MainView: View {
     @StateObject var walletViewModel = WalletViewModel()
     @StateObject var multiSwapViewModel = MultiSwapViewModel()
     @StateObject var splitSwapViewModel = SplitSwapViewModel()
+    @StateObject var crossPayViewModel = CrossPayViewModel()
 
     @State private var selectedWallet: Wallet?
     @State private var swapSendPresented = false
     @State private var splitRecipientsPresented = false
     @State private var splitSendPresented = false
+    @State private var crossPayConfirmation: CrossPayConfirmation?
     @State private var walletConnectPresented = false
 
     @State private var backupAccount: Account?
@@ -35,8 +37,10 @@ struct MainView: View {
                         MultiSwapView(
                             viewModel: multiSwapViewModel,
                             splitViewModel: splitSwapViewModel,
+                            crossPayViewModel: crossPayViewModel,
                             sendPresented: $swapSendPresented,
-                            splitRecipientsPresented: $splitRecipientsPresented
+                            splitRecipientsPresented: $splitRecipientsPresented,
+                            crossPayConfirmation: $crossPayConfirmation
                         )
                         .tabItem { Label("", image: "swap_filled").accessibilityIdentifier(TestTags.tab("Swap")) }
                         .tag(MainViewModel.Tab.swap)
@@ -59,6 +63,17 @@ struct MainView: View {
                     multiSwapViewModel.reset()
                     swapSendPresented = false
                 }
+            }
+            .navigationDestination(item: $crossPayConfirmation) { confirmation in
+                CrossPaySendDestinationView(confirmation: confirmation) {
+                    // popped first: the destination holds its own snapshot, so the reset never shows under it
+                    crossPayConfirmation = nil
+                    crossPayViewModel.reset()
+                }
+            }
+            .onReceive(crossPayViewModel.accountChangedSubject) {
+                // a confirmation made for the previous account is not sent from the new one
+                crossPayConfirmation = nil
             }
             .navigationDestination(isPresented: $splitRecipientsPresented) {
                 SplitSwapRecipientsView(viewModel: splitSwapViewModel) {

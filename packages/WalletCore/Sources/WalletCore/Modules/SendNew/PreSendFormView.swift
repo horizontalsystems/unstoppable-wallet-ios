@@ -1,7 +1,7 @@
 import MarketKit
 import SwiftUI
 
-/// The form shared by the Standard, Private and Cross Pay tabs of PreSendView: balance, amount/fiat input,
+/// The form shared by the Standard and Private tabs of PreSendView: balance, amount/fiat input,
 /// address, tab-specific fields and the Next button. The cautions and then the `footer` (the tab's info cards)
 /// form the block at the bottom of the form area, above the button, hidden while the keyboard is up (see
 /// BottomAnchoredScrollContent); a footer view supplies only its cards, without outer padding.
@@ -12,9 +12,6 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
 
     @Binding var path: NavigationPath
     @Binding var isPresented: Bool
-
-    /// When set, the input's token selector is tappable (the amount is in a user-selected token).
-    let onSelectToken: (() -> Void)?
 
     let fields: (FocusState<PreSendFocusField?>.Binding) -> Fields
     let footer: () -> Footer
@@ -32,7 +29,6 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         autoFocus: Bool,
         path: Binding<NavigationPath>,
         isPresented: Binding<Bool>,
-        onSelectToken: (() -> Void)? = nil,
         @ViewBuilder fields: @escaping (FocusState<PreSendFocusField?>.Binding) -> Fields,
         @ViewBuilder footer: @escaping () -> Footer
     ) {
@@ -41,7 +37,6 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         self.autoFocus = autoFocus
         _path = path
         _isPresented = isPresented
-        self.onSelectToken = onSelectToken
         self.fields = fields
         self.footer = footer
     }
@@ -64,27 +59,26 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                                 viewModel.clearAmountIn()
                             },
                             percents: viewModel.balancePercents,
-                            // Cross Pay has neither percents nor MAX: only the balance and, after input, Clear
                             showsMax: viewModel.maxAmountEnabled || !viewModel.balancePercents.isEmpty,
                             identifiers: .init(balance: TestTags.sendBalance, percent: TestTags.sendPercent, max: TestTags.sendMax, clear: TestTags.sendClear)
                         )
-                        .padding(.top, 16)
-                        .padding(.horizontal, 16)
+                        .padding(.top, .margin16)
+                        .padding(.horizontal, .margin16)
 
                         inputView()
-                            .padding(.horizontal, 16)
-                            .padding(.top, 16)
-                            .padding(.bottom, 24)
+                            .padding(.horizontal, .margin16)
+                            .padding(.top, .margin16)
+                            .padding(.bottom, .margin24)
 
                         if addressVisible {
-                            inputSeparatorView()
+                            SendInputSeparatorView()
 
                             Button(action: {
                                 presentAddressPicker()
                             }) {
-                                addressView()
-                                    .padding(.horizontal, 16)
-                                    .frame(height: 89)
+                                SendRecipientView(recipient: viewModel.recipient)
+                                    .padding(.horizontal, .margin16)
+                                    .frame(height: .iconSize40 + 2 * .margin24 + .heightOnePixel)
                             }
                             .accessibilityIdentifier(TestTags.sendRecipientRow)
                         }
@@ -134,51 +128,8 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
             amountField: .amount,
             fiatField: .fiatAmount,
             amountIdentifier: TestTags.sendAmountInput,
-            fiatIdentifier: TestTags.sendFiatInput,
-            onSelectToken: onSelectToken
+            fiatIdentifier: TestTags.sendFiatInput
         )
-    }
-
-    private func inputSeparatorView() -> some View {
-        Color.themeBlade.frame(height: .heightOnePixel)
-            .overlay {
-                ThemeImage("arrow_m_down", size: 20)
-                    .padding(6)
-                    .background(Color.themeLawrence)
-            }
-    }
-
-    private func addressView() -> some View {
-        HStack(spacing: 16) {
-            // a 32 glyph centred in the 40 column of the token icon above, as on Android
-            ThemeImage(viewModel.contactName != nil ? "user_filled" : "wallet_filled", size: 32)
-                .frame(width: 40, height: 40)
-
-            HStack(spacing: 8) {
-                if let address = viewModel.resolvedAddress {
-                    if let contactName = viewModel.contactName {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ThemeText(contactName, style: .headline1)
-                                .lineLimit(1)
-                            ThemeText(address.address.shortened, style: .body, colorStyle: address.issueTypes.isEmpty ? .secondary : .red)
-                                .lineLimit(1)
-                        }
-                    } else {
-                        ThemeText(address.address, style: .headline1, colorStyle: address.issueTypes.isEmpty ? .primary : .red)
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(2)
-                    }
-                } else {
-                    ThemeText("send.address_placeholder".localized, style: .headline1, colorStyle: .primary)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                }
-
-                ThemeImage("arrow_s_down", size: 20, colorStyle: .primary)
-            }
-
-            Spacer()
-        }
     }
 
     @ViewBuilder private func buttonView() -> some View {
@@ -204,7 +155,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
             guard let resolvedAddress = viewModel.resolvedAddress, let data = viewModel.sendData?.sendData else { return }
 
             let address = viewModel.sendData?.address
-            // the recipient's chain, which for CrossPay is the destination token's, not the paid token's
+            // the recipient's chain, under which the address is saved to the recent addresses after the send
             let addressBlockchainType = viewModel.addressToken?.blockchainType
 
             let proceedToSend = {
@@ -242,9 +193,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
     private func presentAddressPicker() {
         focusField = nil
 
-        // No recipient chain until a token is chosen: pick the token first.
         guard let addressToken = viewModel.addressToken else {
-            onSelectToken?()
             return
         }
 
@@ -284,10 +233,9 @@ extension PreSendFormView where Footer == EmptyView {
         autoFocus: Bool,
         path: Binding<NavigationPath>,
         isPresented: Binding<Bool>,
-        onSelectToken: (() -> Void)? = nil,
         @ViewBuilder fields: @escaping (FocusState<PreSendFocusField?>.Binding) -> Fields
     ) {
-        self.init(viewModel: viewModel, addressVisible: addressVisible, autoFocus: autoFocus, path: path, isPresented: isPresented, onSelectToken: onSelectToken, fields: fields) {
+        self.init(viewModel: viewModel, addressVisible: addressVisible, autoFocus: autoFocus, path: path, isPresented: isPresented, fields: fields) {
             EmptyView()
         }
     }

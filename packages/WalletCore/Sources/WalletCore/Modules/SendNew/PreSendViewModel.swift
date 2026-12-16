@@ -61,6 +61,16 @@ public class PreSendViewModel: BasePreSendViewModel {
         syncSendData()
     }
 
+    /// While a memo or a destination tag is set, no address moves between this tab and the Private tab, which sends
+    /// neither: the Private recipient is entered deliberately, and the one entered there does not replace this tab's
+    override func carriesAddress(to target: BasePreSendViewModel) -> Bool {
+        guard target is PrivatePreSendViewModel else {
+            return true
+        }
+
+        return memo.isEmpty && destinationTag.isEmpty
+    }
+
     /// Only the Standard tab tells the shared handler about the recipient: the handler's
     /// address-dependent state (e.g. the XRP destination tag) follows the Standard address.
     override func didChangeAddress() {

@@ -361,11 +361,9 @@
 "activity.tab.transfer" = "转账";
 "activity.tab.swap" = "兑换";
 "activity.tab.private_send" = "隐私";
-"activity.tab.cross_pay" = "CrossPay";
 "activity.empty.transfer" = "您还没有任何待处理或已完成的转账记录。";
 "activity.empty.swap" = "您还没有任何待处理或已完成的兑换记录。";
 "activity.empty.private_send" = "您还没有任何待处理或已完成的隐私发送记录。";
-"activity.empty.cross_pay" = "您还没有任何待处理或已完成的 CrossPay 付款记录。";
 "transactions.migrate" = "迁移";
 "transactions.migrate.to_ironwood" = "至 Ironwood";
 
@@ -444,7 +442,6 @@
 "send.send" = "发送​​";
 "send.tab.standard" = "标准";
 "send.tab.private" = "隐私";
-"send.tab.cross_pay" = "Cross Pay";
 "send.no_assets" = "您没有要发送的资产。";
 "send.amount_placeholder" = "金额";
 "send.address_placeholder" = "至地址";
@@ -642,6 +639,7 @@
 "swap.title" = "掉期交易";
 "swap.tab.standard" = "标准";
 "swap.tab.private" = "拆分";
+"swap.tab.cross_pay" = "CrossPay";
 "swap.private.caution.title" = "拆分兑换";
 "swap.private.caution.text" = "拆分兑换会将收到的金额分配到多个地址，使交易流向更难被追踪，并提升隐私性。";
 "swap.rate_unavailable" = "汇率不可用";
@@ -2230,7 +2228,7 @@
 "fee_settings.replace_by_fee.description" = "此选项允许您通过增加手续费金额来重新发送卡住的交易。";
 "fee_settings.time_lock" = "TimeLock";
 "fee_settings.time_lock.description" = "TimeLock 仅适用于发送到 BIP44 地址（以 1 开头）。";
-"fee_settings.time_lock.not_applied" = "不适用于隐私发送和 Cross Pay。";
+"fee_settings.time_lock.not_applied" = "不适用于隐私发送和 CrossPay。";
 
 "fee_settings.network_fee" = "网络费用";
 "fee_settings.network_fee.info" = "在网络上发送给定交易的估计费用。";
@@ -2490,7 +2488,6 @@
 "open_crypto_pay.tx_info.proof_status.pending" = "待处理";
 "open_crypto_pay.tx_info.proof_status.reconciliation" = "需要对账";
 
-"cross_pay.send_to" = "发送至";
 "cross_pay.select_token" = "选择代币";
 "cross_pay.you_pay" = "您支付";
 "cross_pay.you_pay.info" = "为此支付存入的金额，包括提供商的兑换费用和可退还的滑点准备金。准备金中未使用的部分将退回到您的钱包。";
@@ -2506,7 +2503,10 @@
 "cross_pay.you_will_pay" = "您将支付";
 "cross_pay.quoting" = "报价中...";
 "cross_pay.info.title" = "CrossPay";
-"cross_pay.info.text %@" = "CrossPay 让您在使用一种资产支付的同时发送另一种资产。您的 %@ 会自动兑换为收款人收到的资产。";
+"cross_pay.info.text" = "发送一种代币，并使用另一种代币支付。CrossPay 会自动将您的支付代币兑换为收款人收到的代币。";
+"cross_pay.buy_to_send" = "购买并发送";
+"cross_pay.choose_coin" = "选择币种";
+"cross_pay.pay_with" = "支付方式";
 
 "swap.amount_min" = "(最小)";
 "swap.amount_max" = "(最大)";

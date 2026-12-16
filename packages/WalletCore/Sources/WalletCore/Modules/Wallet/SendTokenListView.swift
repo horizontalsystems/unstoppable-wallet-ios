@@ -82,12 +82,9 @@ struct SendTokenListView: View {
         }
     }
 
+    /// Enter Address comes first, prefilled with the link's address when there is one
     private func route(wallet: Wallet, options: SendTokenListViewModel.SendOptions) -> Route {
-        if options.address != nil {
-            return .address(wallet, options)
-        } else {
-            return .preSend(wallet, options, nil)
-        }
+        .address(wallet, options)
     }
 }
 

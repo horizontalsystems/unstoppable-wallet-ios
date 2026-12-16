@@ -361,11 +361,9 @@
 "activity.tab.transfer" = "전송";
 "activity.tab.swap" = "스왑";
 "activity.tab.private_send" = "프라이빗";
-"activity.tab.cross_pay" = "CrossPay";
 "activity.empty.transfer" = "대기 중이거나 완료된 전송이 없습니다.";
 "activity.empty.swap" = "대기 중이거나 완료된 스왑이 없습니다.";
 "activity.empty.private_send" = "대기 중이거나 완료된 프라이빗 전송이 없습니다.";
-"activity.empty.cross_pay" = "대기 중이거나 완료된 CrossPay 결제가 없습니다.";
 "transactions.migrate" = "마이그레이션";
 "transactions.migrate.to_ironwood" = "Ironwood로";
 
@@ -444,7 +442,6 @@
 "send.send" = "전송";
 "send.tab.standard" = "일반";
 "send.tab.private" = "프라이빗";
-"send.tab.cross_pay" = "Cross Pay";
 "send.no_assets" = "자산을 보낼 수 없습니다.";
 "send.amount_placeholder" = "양";
 "send.address_placeholder" = "주소로";
@@ -642,6 +639,7 @@
 "swap.title" = "스왑";
 "swap.tab.standard" = "일반";
 "swap.tab.private" = "분할";
+"swap.tab.cross_pay" = "CrossPay";
 "swap.private.caution.title" = "분할 스왑";
 "swap.private.caution.text" = "분할 스왑은 받는 금액을 여러 주소로 나누어 거래 흐름을 추적하기 어렵게 만들고 프라이버시를 강화합니다.";
 "swap.rate_unavailable" = "시세 정보 없음";
@@ -2230,7 +2228,7 @@
 "fee_settings.replace_by_fee.description" = "이 옵션을 통해 거래가 멈춘 상태에서 수수료를 증가시켜 거래를 다시 보낼 수 있습니다.";
 "fee_settings.time_lock" = "TimeLock";
 "fee_settings.time_lock.description" = "TimeLock은 BIP44 주소(1로 시작)로 전송할 때만 작동합니다.";
-"fee_settings.time_lock.not_applied" = "프라이빗 전송 및 Cross Pay에는 적용되지 않습니다.";
+"fee_settings.time_lock.not_applied" = "프라이빗 전송 및 CrossPay에는 적용되지 않습니다.";
 
 "fee_settings.network_fee" = "네트워크 수수료";
 "fee_settings.network_fee.info" = "네트워크에서 주어진 거래를 보내는 데 예상되는 비용.";
@@ -2490,7 +2488,6 @@
 "open_crypto_pay.tx_info.proof_status.pending" = "대기 중";
 "open_crypto_pay.tx_info.proof_status.reconciliation" = "조정 필요";
 
-"cross_pay.send_to" = "받는 곳";
 "cross_pay.select_token" = "토큰 선택";
 "cross_pay.you_pay" = "결제 금액";
 "cross_pay.you_pay.info" = "이 결제를 위해 입금되는 금액으로, 제공업체의 환전 비용과 환불 가능한 슬리피지 준비금이 포함됩니다. 사용되지 않은 준비금은 지갑으로 반환됩니다.";
@@ -2506,7 +2503,10 @@
 "cross_pay.you_will_pay" = "결제 예정 금액";
 "cross_pay.quoting" = "견적 조회 중...";
 "cross_pay.info.title" = "CrossPay";
-"cross_pay.info.text %@" = "CrossPay를 사용하면 다른 자산으로 결제하면서 하나의 자산을 보낼 수 있습니다. 귀하의 %@은(는) 수신자가 받는 자산으로 자동 변환됩니다.";
+"cross_pay.info.text" = "하나의 토큰을 보내고 다른 토큰으로 결제하세요. CrossPay가 결제 토큰을 수신자가 받는 토큰으로 자동 변환합니다.";
+"cross_pay.buy_to_send" = "구매하여 보내기";
+"cross_pay.choose_coin" = "코인 선택";
+"cross_pay.pay_with" = "결제 수단";
 
 "swap.amount_min" = "(최소)";
 "swap.amount_max" = "(최대)";

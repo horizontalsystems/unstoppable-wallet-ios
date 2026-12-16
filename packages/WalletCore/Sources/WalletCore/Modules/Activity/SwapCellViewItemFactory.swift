@@ -1,14 +1,14 @@
 import Foundation
 import MarketKit
 
-/// Maps a swap of the Swaps, Privates and CrossPay lists to its activity row
+/// Maps a swap of the Swaps and Privates lists to its activity row
 enum SwapCellViewItemFactory {
     static func glyph(operation: Swap.Operation) -> String {
         switch operation {
         case .swap: return "swap_e"
-        case .splitSwap: return "private_swap"
+        case .splitSwap: return "split_filled"
         case .privateSend: return "private_send"
-        case .crossPay: return "double_arrow"
+        case .crossPay: return "cross_filled"
         }
     }
 
@@ -96,8 +96,9 @@ enum SwapCellViewItemFactory {
             secondaryValue = .init(text: amountIn.map { "-\($0)" } ?? unknownText, type: .outgoing)
         case .crossPay:
             tokens = [token(swap.tokenIn), token(swap.tokenOut)]
-            primaryValue = .init(text: amountIn.map { "-\($0)" } ?? unknownText, type: .outgoing)
-            secondaryValue = .init(text: amountOut ?? unknownText, type: .secondary)
+            // the amount delivered to the recipient on top, what it cost the wallet below
+            primaryValue = .init(text: amountOut.map { "-\($0)" } ?? unknownText, type: .outgoing)
+            secondaryValue = .init(text: amountIn ?? unknownText, type: .secondary)
         case .privateSend:
             tokens = [token(swap.tokenIn)]
             primaryValue = .init(text: amountIn.map { "-\($0)" } ?? unknownText, type: .outgoing)

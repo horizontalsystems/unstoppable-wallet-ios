@@ -41,9 +41,15 @@ struct SwapCellViewItemFactoryTests {
 
     @Test func operationMapsToGlyph() {
         #expect(SwapCellViewItemFactory.glyph(operation: .swap) == "swap_e")
-        #expect(SwapCellViewItemFactory.glyph(operation: .splitSwap) == "private_swap")
+        #expect(SwapCellViewItemFactory.glyph(operation: .splitSwap) == "split_filled")
         #expect(SwapCellViewItemFactory.glyph(operation: .privateSend) == "private_send")
-        #expect(SwapCellViewItemFactory.glyph(operation: .crossPay) == "double_arrow")
+        #expect(SwapCellViewItemFactory.glyph(operation: .crossPay) == "cross_filled")
+    }
+
+    @Test func everyOperationHasItsOwnGlyph() {
+        let glyphs = [Swap.Operation.swap, .splitSwap, .privateSend, .crossPay].map { SwapCellViewItemFactory.glyph(operation: $0) }
+
+        #expect(Set(glyphs).count == glyphs.count)
     }
 
     // MARK: view item
@@ -85,12 +91,30 @@ struct SwapCellViewItemFactoryTests {
         #expect(cell.subtitle == "transactions.to".localized("0xrecipient".shortened))
     }
 
-    @Test func crossPayShowsBothTokensAndGrayOutput() {
+    @Test func crossPayShowsDeliveredAmountOverPaidAmount() {
         let cell = Self.viewItem(swap: Self.swap(status: .completed, operation: .crossPay))
 
         #expect(cell.tokens.map(\.text) == ["XMR", "USDT"])
-        #expect(cell.primaryValue == .init(text: "-6.84", type: .outgoing))
-        #expect(cell.secondaryValue == .init(text: "8,345", type: .secondary))
+        #expect(cell.primaryValue == .init(text: "-8,345", type: .outgoing))
+        #expect(cell.primaryValueColorStyle == .primary)
+        #expect(cell.secondaryValue == .init(text: "6.84", type: .secondary))
+        #expect(cell.secondaryValueColorStyle == .secondary)
+        #expect(cell.subtitle == "transactions.to".localized("0xrecipient".shortened))
+    }
+
+    @Test func failedCrossPayMutesAmounts() {
+        let cell = Self.viewItem(swap: Self.swap(status: .failed, operation: .crossPay))
+
+        #expect(cell.primaryValue?.text == "-8,345")
+        #expect(cell.primaryValueColorStyle == .secondary)
+        #expect(cell.secondaryValueColorStyle == .andy)
+        #expect(cell.subtitle == "transactions.failed.transfer".localized)
+    }
+
+    @Test func pendingCrossPayKeepsAmountColours() {
+        let cell = Self.viewItem(swap: Self.swap(status: .pending, operation: .crossPay))
+
+        #expect(cell.primaryValueColorStyle == .primary)
         #expect(cell.secondaryValueColorStyle == .secondary)
     }
 

@@ -11,7 +11,7 @@ struct PreSendView: View {
     @State private var tabSwitched = false
 
     init(wallet: Wallet, predefinedAddress: ResolvedAddress? = nil, amount: Decimal? = nil, memo: String? = nil, destinationTag: String? = nil, addressVisible: Bool = true, path: Binding<NavigationPath>, isPresented: Binding<Bool>) {
-        _viewModel = StateObject(wrappedValue: PreSendTabsViewModel(wallet: wallet, predefinedAddress: predefinedAddress, amount: amount, memo: memo, destinationTag: destinationTag, crossPayVisible: addressVisible))
+        _viewModel = StateObject(wrappedValue: PreSendTabsViewModel(wallet: wallet, predefinedAddress: predefinedAddress, amount: amount, memo: memo, destinationTag: destinationTag))
         self.addressVisible = addressVisible
         _path = path
         _isPresented = isPresented
@@ -32,8 +32,6 @@ struct PreSendView: View {
                         StandardPreSendTabView(viewModel: viewModel.standard, addressVisible: addressVisible, autoFocus: !tabSwitched, path: $path, isPresented: $isPresented)
                     case .privateSend:
                         PrivatePreSendTabView(viewModel: viewModel.privateSend, addressVisible: addressVisible, autoFocus: !tabSwitched, path: $path, isPresented: $isPresented)
-                    case .crossPay:
-                        CrossPayPreSendTabView(viewModel: viewModel.crossPay, addressVisible: addressVisible, autoFocus: !tabSwitched, path: $path, isPresented: $isPresented)
                     }
                 }
             }

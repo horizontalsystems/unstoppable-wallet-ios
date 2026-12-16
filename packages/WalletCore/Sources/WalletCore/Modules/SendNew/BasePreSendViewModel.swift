@@ -2,9 +2,8 @@ import Combine
 import Foundation
 import MarketKit
 
-/// The chain-agnostic form state shared by the Standard, Private and Cross Pay tabs of PreSendView:
-/// amount/fiat input, recipient address, balance and adapter state. Subclasses decide how `sendData` is
-/// built, and may denominate the amount and the recipient in a token other than the wallet's.
+/// The chain-agnostic form state shared by the Standard and Private tabs of PreSendView:
+/// amount/fiat input, recipient address, balance and adapter state. Subclasses decide how `sendData` is built.
 public class BasePreSendViewModel: ObservableObject {
     let wallet: Wallet
     let handler: IPreSendHandler?
@@ -27,83 +26,39 @@ public class BasePreSendViewModel: ObservableObject {
 
     public var amount: Decimal? {
         didSet {
-            syncFiatAmount()
-            syncSendData()
-            syncSpendStep()
-
-            var amount = AmountDecimalParser.parseAnyDecimal(from: amountString)
-
-            if amount == 0 {
-                amount = nil
+            guard !applyingInput else {
+                return
             }
 
-            if amount != self.amount {
-                amountString = AmountDecimalParser.string(from: self.amount)
-            }
+            mutateInput(amountAssigned: true) { $0.setAmount(amount, tokenMode: false, context: inputContext) }
         }
     }
 
     @Published public var amountString: String = "" {
         didSet {
-            var amount = AmountDecimalParser.parseAnyDecimal(from: amountString)
-
-            if amount == 0 {
-                amount = nil
-            }
-
-            amount = roundedInput(amount)
-
-            guard amount != self.amount else {
+            guard !applyingInput else {
                 return
             }
 
-            enteringFiat = false
-
-            self.amount = amount
+            mutateInput { $0.setAmountString(amountString, context: inputContext) }
         }
     }
 
-    @Published var fiatAmount: Decimal? {
-        didSet {
-            syncAmount()
-
-            let amount = AmountDecimalParser.parseAnyDecimal(from: fiatAmountString)?.rounded(decimal: 2)
-
-            if amount != fiatAmount {
-                fiatAmountString = AmountDecimalParser.string(from: fiatAmount)
-            }
-        }
-    }
+    @Published private(set) var fiatAmount: Decimal?
 
     @Published var fiatAmountString: String = "" {
         didSet {
-            let amount = AmountDecimalParser.parseAnyDecimal(from: fiatAmountString)?.rounded(decimal: 2)
-
-            guard amount != fiatAmount else {
+            guard !applyingInput else {
                 return
             }
 
-            enteringFiat = true
-
-            fiatAmount = amount
+            mutateInput { $0.setFiatAmountString(fiatAmountString, context: inputContext) }
         }
     }
 
     @Published var coinPrice: CoinPrice? {
         didSet {
-            // the rate is gone while the fiat amount is typed: switch to the token amount and keep its last value;
-            // the sync below then empties the fiat amount without touching the amount
-            if coinPrice == nil, enteringFiat {
-                enteringFiat = false
-            }
-
-            syncFiatAmount()
-
-            // a lone decimal separator parses to nil, so the sync leaves it behind: no rate, no fiat text.
-            // `fiatAmount` is nil here, so the string's `didSet` stops at its guard. The token field is left alone.
-            if coinPrice == nil, !fiatAmountString.isEmpty {
-                fiatAmountString = ""
-            }
+            mutateInput { $0.rateChanged(context: inputContext) }
         }
     }
 
@@ -111,7 +66,10 @@ public class BasePreSendViewModel: ObservableObject {
     @Published public private(set) var availableBalance: Decimal?
     @Published var spendStep: SpendStep?
 
-    private var enteringFiat = false
+    /// The amount / fiat input rules; its values are mirrored into the published properties above
+    private var input = AmountInputState()
+    /// set while `mutateInput` writes the mirrored properties, so their observers do not feed them back
+    private var applyingInput = false
 
     @Published private(set) var resolvedAddress: ResolvedAddress?
     @Published private(set) var contactName: String?
@@ -176,7 +134,7 @@ public class BasePreSendViewModel: ObservableObject {
             .store(in: &cancellables)
 
         syncContactName()
-        syncFiatAmount()
+        mutateInput { $0.rateChanged(context: inputContext) }
     }
 
     /// The amount the step is asked for is the one leaving the wallet; a tab denominated in another token overrides it.
@@ -215,6 +173,21 @@ public class BasePreSendViewModel: ObservableObject {
     /// The token whose chain the recipient address belongs to. Nil means no token is chosen yet.
     var addressToken: Token? {
         token
+    }
+
+    /// The recipient row's content
+    var recipient: SendRecipientView.Recipient {
+        guard let resolvedAddress else {
+            return .placeholder("send.address_placeholder".localized)
+        }
+
+        let risky = !resolvedAddress.issueTypes.isEmpty
+
+        if let contactName {
+            return .contact(name: contactName, address: resolvedAddress.address, risky: risky)
+        }
+
+        return .address(resolvedAddress.address, risky: risky)
     }
 
     /// Why the address picker is opened: decides which Zcash address the other wallets offer.
@@ -319,79 +292,80 @@ public class BasePreSendViewModel: ObservableObject {
             return
         }
 
-        enteringFiat = false
-
         let amount = availableBalance * Decimal(percent) / 100
+        let rounded = (customDecimals ?? inputToken?.decimals).map { amount.roundedDown(decimal: $0) } ?? amount
 
-        if let decimals = customDecimals ?? inputToken?.decimals {
-            self.amount = amount.roundedDown(decimal: decimals)
-        } else {
-            self.amount = amount
-        }
+        mutateInput(amountAssigned: true) { $0.setAmount(rounded, tokenMode: true, context: inputContext) }
     }
 
     /// Clears the field being typed in: the fiat amount in fiat mode (which clears the amount through the sync), the amount otherwise.
     public func clearAmountIn() {
-        if enteringFiat {
-            fiatAmountString = ""
-        } else {
-            amountString = ""
-        }
-
-        clearUnparsedStrings()
+        mutateInput { $0.clear(context: inputContext) }
     }
 
     /// Back to token mode with both amounts empty, for a change of the input token: unlike `clearAmountIn()`,
     /// fiat mode is never carried over to the new token.
     func resetAmountInput() {
-        enteringFiat = false
-        amountString = ""
-        fiatAmount = nil
-        fiatAmountString = ""
+        mutateInput { $0.reset(context: inputContext) }
     }
 
-    /// Empties a field whose text holds no value, such as a lone decimal separator, which the syncs never rewrite.
-    /// With the value already nil the string's own `didSet` stops at its guard: no mode switch, no other amount touched.
-    private func clearUnparsedStrings() {
-        if amount == nil, !amountString.isEmpty {
-            amountString = ""
+    /// Takes over the other tab's recipient and amount, for a tab switch: the address is set only when it differs,
+    /// so a plain switch back keeps the tab's own address-dependent fields
+    /// The address moves only when both tabs agree. When the other tab refuses to give its address, this tab shows no
+    /// recipient; when only this tab refuses to take it (it would drop its own memo or tag), this tab keeps its own.
+    func adoptInput(from other: BasePreSendViewModel) {
+        let given = other.carriesAddress(to: self)
+
+        if given, carriesAddress(to: other) {
+            set(address: other.resolvedAddress)
+        } else if !given {
+            set(address: nil)
         }
 
-        if fiatAmount == nil, !fiatAmountString.isEmpty {
-            fiatAmountString = ""
-        }
+        mutateInput { $0.adopt(other.input, context: inputContext) }
     }
 
-    private func syncAmount() {
-        guard enteringFiat else {
-            return
-        }
-
-        guard let coinPrice, let fiatAmount else {
-            amount = nil
-            return
-        }
-
-        let amount = fiatAmount / coinPrice.value
-
-        if let decimals = customDecimals ?? inputToken?.decimals {
-            self.amount = amount.roundedDown(decimal: decimals)
-        } else {
-            self.amount = amount
-        }
+    /// Whether a tab switch may move an address between this tab and `target`, in either direction
+    func carriesAddress(to _: BasePreSendViewModel) -> Bool {
+        true
     }
 
-    private func syncFiatAmount() {
-        guard !enteringFiat else {
-            return
+    private var inputContext: AmountInputState.Context {
+        .init(rate: coinPrice?.value, decimals: customDecimals ?? inputToken?.decimals, roundInput: { [unowned self] in roundedInput($0) })
+    }
+
+    /// Runs `body` on the input and mirrors what changed into the published properties. A changed amount, or one
+    /// assigned by code, re-syncs the send data and the spend step.
+    private func mutateInput(amountAssigned: Bool = false, _ body: (inout AmountInputState) -> Void) {
+        let oldAmount = input.amount
+        var input = input
+        body(&input)
+        self.input = input
+
+        applyingInput = true
+
+        if amount != input.amount {
+            amount = input.amount
         }
 
-        guard let coinPrice, let amount else {
-            fiatAmount = nil
-            return
+        if amountString != input.amountString {
+            amountString = input.amountString
         }
 
-        fiatAmount = (amount * coinPrice.value).rounded(decimal: 2)
+        if fiatAmount != input.fiatAmount {
+            fiatAmount = input.fiatAmount
+        }
+
+        if fiatAmountString != input.fiatAmountString {
+            fiatAmountString = input.fiatAmountString
+        }
+
+        applyingInput = false
+
+        if oldAmount != input.amount || amountAssigned {
+            syncSendData()
+            syncSpendStep()
+        }
     }
 
     private func syncContactName() {

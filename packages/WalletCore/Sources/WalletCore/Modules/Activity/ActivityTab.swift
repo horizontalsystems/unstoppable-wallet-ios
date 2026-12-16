@@ -4,7 +4,6 @@ enum ActivityTab: String, CaseIterable {
     case transfer
     case swap
     case privateSend = "private_send"
-    case crossPay = "cross_pay"
 
     var title: String {
         "activity.tab.\(rawValue)".localized
@@ -14,9 +13,9 @@ enum ActivityTab: String, CaseIterable {
     var operations: [Swap.Operation]? {
         switch self {
         case .transfer: nil
-        case .swap: [.swap, .splitSwap]
+        // CrossPay payments are listed with the swaps
+        case .swap: [.swap, .splitSwap, .crossPay]
         case .privateSend: [.privateSend]
-        case .crossPay: [.crossPay]
         }
     }
 

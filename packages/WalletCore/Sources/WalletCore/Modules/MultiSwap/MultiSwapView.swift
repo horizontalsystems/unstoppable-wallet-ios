@@ -6,8 +6,10 @@ import SwiftUI
 struct MultiSwapView: View {
     @ObservedObject var viewModel: MultiSwapViewModel
     @ObservedObject var splitViewModel: SplitSwapViewModel
+    @ObservedObject var crossPayViewModel: CrossPayViewModel
     @Binding var sendPresented: Bool
     @Binding var splitRecipientsPresented: Bool
+    @Binding var crossPayConfirmation: CrossPayConfirmation?
     var autoFocus = false
 
     @FocusState var focusedField: FocusField?
@@ -20,23 +22,37 @@ struct MultiSwapView: View {
         focusedField != nil
     }
 
-    private var activeViewModel: MultiSwapViewModel {
-        currentTab == .standard ? viewModel : splitViewModel
+    /// nil on the CrossPay tab, which has its own view model
+    private var activeViewModel: MultiSwapViewModel? {
+        switch currentTab {
+        case .standard: return viewModel
+        case .privateSwap: return splitViewModel
+        case .crossPay: return nil
+        }
+    }
+
+    private var tabs: [MultiSwapTab] {
+        [.standard] + (splitViewModel.splitAvailable ? [.privateSwap] : []) + (crossPayViewModel.isAvailable ? [.crossPay] : [])
     }
 
     var body: some View {
         ThemeView(style: .list) {
             VStack(spacing: 0) {
-                if splitViewModel.splitAvailable {
-                    FolderTabHeaderView(items: MultiSwapTab.allCases, currentItem: $currentTab) {
+                if tabs.count > 1 {
+                    FolderTabHeaderView(items: tabs, currentItem: $currentTab) {
                         FolderTabHeaderView.Tab(title: $0.title, icon: $0.icon, accessibilityIdentifier: $0.identifier)
                     }
+                    .id(tabs)
                 }
 
-                FolderTabContentView(items: MultiSwapTab.allCases, currentItem: currentTab) { tab in
+                FolderTabContentView(items: tabs, currentItem: currentTab) { tab in
                     switch tab {
                     case .standard: tabView(tab: tab, vm: viewModel, privateSwap: false)
                     case .privateSwap: tabView(tab: tab, vm: splitViewModel, privateSwap: true)
+                    case .crossPay:
+                        CrossPayTabView(viewModel: crossPayViewModel, focusedField: $focusedField) { confirmation in
+                            crossPayConfirmation = confirmation
+                        }
                     }
                 }
             }
@@ -44,9 +60,10 @@ struct MultiSwapView: View {
         .onChange(of: currentTab) { _, tab in
             onChange(tab: tab)
         }
-        .onChange(of: splitViewModel.splitAvailable) { _, available in
-            // the provider list lost its split provider mid-session: fall back to Standard, which stops split quoting
-            if !available, currentTab == .privateSwap {
+        .onChange(of: tabs) { _, tabs in
+            // the provider list lost its split provider, or CrossPay became unavailable, mid-session: fall back to
+            // Standard, which stops split quoting
+            if !tabs.contains(currentTab) {
                 currentTab = .standard
             }
         }
@@ -60,6 +77,9 @@ struct MultiSwapView: View {
             case .privateSwap:
                 viewModel.stopAutoQuoting()
                 resumeSplitQuoting()
+            case .crossPay:
+                viewModel.stopAutoQuoting()
+                splitViewModel.stopAutoQuoting()
             }
         }
         .onFirstAppear {
@@ -79,9 +99,9 @@ struct MultiSwapView: View {
         }
     }
 
-    /// Both tabs share the layout; the Split tab only adds the "Split Swap" alert card. The quote's cautions and that
-    /// card form the block at the bottom of the form area, above the button, hidden while the keyboard is up (see
-    /// BottomAnchoredScrollContent); the suggested-path banner stays under the form
+    /// The Standard and Split tabs share the layout; the Split tab only adds the "Split Swap" alert card. The quote's
+    /// cautions and that card form the block at the bottom of the form area, above the button, hidden while the
+    /// keyboard is up (see BottomAnchoredScrollContent); the suggested-path banner stays under the form
     private func tabView(tab: MultiSwapTab, vm: MultiSwapViewModel, privateSwap: Bool) -> some View {
         let cautions = vm.currentQuote?.quote.cautions() ?? []
 
@@ -140,6 +160,12 @@ struct MultiSwapView: View {
             viewModel.cancelValidation()
             viewModel.stopAutoQuoting()
             resumeSplitQuoting()
+        case .crossPay:
+            // CrossPay has no auto-refresh loop of its own: both swap tabs stop
+            viewModel.cancelValidation()
+            viewModel.stopAutoQuoting()
+            splitViewModel.cancelValidation()
+            splitViewModel.stopAutoQuoting()
         }
     }
 
@@ -470,21 +496,24 @@ extension MultiSwapView {
     }
 }
 
-enum MultiSwapTab: CaseIterable {
+enum MultiSwapTab {
     case standard
     case privateSwap
+    case crossPay
 
     var title: String {
         switch self {
         case .standard: return "swap.tab.standard".localized
         case .privateSwap: return "swap.tab.private".localized
+        case .crossPay: return "swap.tab.cross_pay".localized
         }
     }
 
     var icon: String? {
         switch self {
-        case .privateSwap: return "double_send"
-        default: return nil
+        case .standard: return nil
+        case .privateSwap: return "split_filled"
+        case .crossPay: return "cross_filled"
         }
     }
 
@@ -492,6 +521,7 @@ enum MultiSwapTab: CaseIterable {
         switch self {
         case .standard: return TestTags.swapTabStandard
         case .privateSwap: return TestTags.swapTabSplit
+        case .crossPay: return TestTags.swapTabCrossPay
         }
     }
 }

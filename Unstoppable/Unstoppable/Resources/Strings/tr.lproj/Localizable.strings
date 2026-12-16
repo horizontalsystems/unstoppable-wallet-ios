@@ -361,11 +361,9 @@
 "activity.tab.transfer" = "Transferler";
 "activity.tab.swap" = "Swaplar";
 "activity.tab.private_send" = "Gizliler";
-"activity.tab.cross_pay" = "CrossPay";
 "activity.empty.transfer" = "Henüz bekleyen veya geçmiş bir transferiniz yok.";
 "activity.empty.swap" = "Henüz bekleyen veya geçmiş bir swap işleminiz yok.";
 "activity.empty.private_send" = "Henüz bekleyen veya geçmiş bir gizli gönderiminiz yok.";
-"activity.empty.cross_pay" = "Henüz bekleyen veya geçmiş bir CrossPay ödemeniz yok.";
 "transactions.migrate" = "Geçiş Yap";
 "transactions.migrate.to_ironwood" = "Ironwood'a";
 
@@ -444,7 +442,6 @@
 "send.send" = "Gönder";
 "send.tab.standard" = "Standart";
 "send.tab.private" = "Gizli";
-"send.tab.cross_pay" = "Cross Pay";
 "send.no_assets" = "Gönderilecek öğeniz yok.";
 "send.amount_placeholder" = "Tutar";
 "send.address_placeholder" = "Adrese";
@@ -642,6 +639,7 @@
 "swap.title" = "Takas";
 "swap.tab.standard" = "Standart";
 "swap.tab.private" = "Bölünmüş";
+"swap.tab.cross_pay" = "CrossPay";
 "swap.private.caution.title" = "Bölünmüş Takas";
 "swap.private.caution.text" = "Bölünmüş Takas, alınan tutarı birden fazla adrese bölerek işlem akışının izlenmesini zorlaştırır ve gizliliği artırır.";
 "swap.rate_unavailable" = "kur mevcut değil";
@@ -2230,7 +2228,7 @@
 "fee_settings.replace_by_fee.description" = "Bu seçenek, takılı kalmış bir işlemi ücret miktarını artırarak yeniden göndermenizi sağlar.";
 "fee_settings.time_lock" = "TimeLock";
 "fee_settings.time_lock.description" = "TimeLock yalnızca BIP44 adreslerine (1 ile başlayan) gönderim için çalışır.";
-"fee_settings.time_lock.not_applied" = "Gizli Gönderim ve Cross Pay için uygulanmaz.";
+"fee_settings.time_lock.not_applied" = "Gizli Gönderim ve CrossPay için uygulanmaz.";
 
 "fee_settings.network_fee" = "Ağ Ücreti";
 "fee_settings.network_fee.info" = "Ağda belirli bir işlemi göndermenin tahmini maliyeti.";
@@ -2490,7 +2488,6 @@
 "open_crypto_pay.tx_info.proof_status.pending" = "Beklemede";
 "open_crypto_pay.tx_info.proof_status.reconciliation" = "Mutabakat gerekli";
 
-"cross_pay.send_to" = "Gönder";
 "cross_pay.select_token" = "Token Seç";
 "cross_pay.you_pay" = "Ödediğiniz";
 "cross_pay.you_pay.info" = "Bu ödemeyi finanse etmek için yatırılan tutar; sağlayıcının döviz maliyeti ve iade edilebilir kayma payı rezervi dahildir. Rezervin kullanılmayan kısmı cüzdanınıza iade edilir.";
@@ -2506,7 +2503,10 @@
 "cross_pay.you_will_pay" = "Ödeyeceğiniz";
 "cross_pay.quoting" = "Fiyat alınıyor...";
 "cross_pay.info.title" = "CrossPay";
-"cross_pay.info.text %@" = "CrossPay, bir varlığı başka bir varlıkla ödeyerek göndermenizi sağlar. %@ varlığınız, alıcının aldığı varlığa otomatik olarak dönüştürülür.";
+"cross_pay.info.text" = "Bir token gönderin ve başka bir tokenla ödeyin. CrossPay, ödeme tokenınızı alıcının aldığı tokena otomatik olarak dönüştürür.";
+"cross_pay.buy_to_send" = "Göndermek için satın al";
+"cross_pay.choose_coin" = "Coin Seç";
+"cross_pay.pay_with" = "Şununla öde";
 
 "swap.amount_min" = "(min)";
 "swap.amount_max" = "(maks)";

@@ -361,11 +361,9 @@
 "activity.tab.transfer" = "Переводы";
 "activity.tab.swap" = "Свопы";
 "activity.tab.private_send" = "Приватные";
-"activity.tab.cross_pay" = "CrossPay";
 "activity.empty.transfer" = "У вас пока нет ожидающих или завершённых переводов.";
 "activity.empty.swap" = "У вас пока нет ожидающих или завершённых свопов.";
 "activity.empty.private_send" = "У вас пока нет ожидающих или завершённых приватных отправок.";
-"activity.empty.cross_pay" = "У вас пока нет ожидающих или завершённых платежей CrossPay.";
 "transactions.migrate" = "Мигрировать";
 "transactions.migrate.to_ironwood" = "в Ironwood";
 
@@ -444,7 +442,6 @@
 "send.send" = "Отправить";
 "send.tab.standard" = "Обычная";
 "send.tab.private" = "Приватная";
-"send.tab.cross_pay" = "Cross Pay";
 "send.no_assets" = "У вас нет активов для отправки.";
 "send.amount_placeholder" = "Сумма";
 "send.address_placeholder" = "На адрес";
@@ -642,6 +639,7 @@
 "swap.title" = "Обмен";
 "swap.tab.standard" = "Обычный";
 "swap.tab.private" = "Раздельный";
+"swap.tab.cross_pay" = "CrossPay";
 "swap.private.caution.title" = "Раздельный обмен";
 "swap.private.caution.text" = "Раздельный обмен распределяет полученную сумму между несколькими адресами, что затрудняет отслеживание движения средств и повышает приватность.";
 "swap.rate_unavailable" = "курс недоступен";
@@ -2230,7 +2228,7 @@
 "fee_settings.replace_by_fee.description" = "Эта опция позволяет повторно отправить застрявшую транзакцию, увеличивая сумму комиссии.";
 "fee_settings.time_lock" = "TimeLock";
 "fee_settings.time_lock.description" = "TimeLock работает только при отправке на адреса BIP44 (начинающиеся с 1).";
-"fee_settings.time_lock.not_applied" = "Не применяется к приватной отправке и Cross Pay.";
+"fee_settings.time_lock.not_applied" = "Не применяется к приватной отправке и CrossPay.";
 
 "fee_settings.network_fee" = "Сетевая комиссия";
 "fee_settings.network_fee.info" = "Ориентировочная стоимость отправки данной транзакции по сети.";
@@ -2490,7 +2488,6 @@
 "open_crypto_pay.tx_info.proof_status.pending" = "В ожидании";
 "open_crypto_pay.tx_info.proof_status.reconciliation" = "Требуется сверка";
 
-"cross_pay.send_to" = "Отправить";
 "cross_pay.select_token" = "Выбрать токен";
 "cross_pay.you_pay" = "Вы платите";
 "cross_pay.you_pay.info" = "Сумма, внесённая для финансирования этого платежа, включая стоимость обмена провайдера и возвращаемый резерв на проскальзывание. Любая неиспользованная часть резерва возвращается в ваш кошелёк.";
@@ -2506,7 +2503,10 @@
 "cross_pay.you_will_pay" = "Вы заплатите";
 "cross_pay.quoting" = "Расчёт...";
 "cross_pay.info.title" = "CrossPay";
-"cross_pay.info.text %@" = "CrossPay позволяет отправить один актив, оплачивая другим. Ваш %@ автоматически конвертируется в актив, который получает получатель.";
+"cross_pay.info.text" = "Отправляйте один токен, оплачивая другим. CrossPay автоматически конвертирует ваш токен оплаты в тот, который получает получатель.";
+"cross_pay.buy_to_send" = "Купить для отправки";
+"cross_pay.choose_coin" = "Выбрать монету";
+"cross_pay.pay_with" = "Оплатить с помощью";
 
 "swap.amount_min" = "(мин.)";
 "swap.amount_max" = "(макс.)";

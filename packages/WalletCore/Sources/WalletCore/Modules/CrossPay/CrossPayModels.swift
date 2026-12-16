@@ -4,7 +4,7 @@ import MarketKit
 /// What the `.crossPay` SendData case carries: the funding amount is known at preview, the deposit
 /// address only after commit.
 public struct CrossPayRequest {
-    public let tokenIn: Token // the funding token (the wallet being sent from)
+    public let tokenIn: Token // the funding token, chosen in the You will pay cell
     public let tokenOut: Token // what the recipient receives
     public let recipient: String // the REAL recipient on tokenOut's chain, never a deposit address
     public let amount: Decimal // exact output — the amount of tokenOut the recipient receives
@@ -185,6 +185,20 @@ extension CrossPayError: UserFacingError {
 
     public var failureReason: String? {
         "cross_pay.unavailable".localized
+    }
+
+    /// The short text shown in place of the pay amount and on the button, without a description
+    var title: String {
+        switch self {
+        case .noRoute:
+            return "swap.no_quotes".localized
+        case .tokenUnsupported:
+            return "cross_pay.error.token_unsupported".localized
+        case .belowMinimum, .aboveMaximum:
+            return errorDescription ?? "cross_pay.unavailable".localized
+        default:
+            return "cross_pay.unavailable".localized
+        }
     }
 
     private static func formatted(amount: Decimal, token: Token) -> String {

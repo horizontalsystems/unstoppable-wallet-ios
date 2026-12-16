@@ -53,7 +53,6 @@ extension ActivityTab {
         case .transfer: return .all
         case .swap: return .swap
         case .privateSend: return .privateSend
-        case .crossPay: return .crossPay
         }
     }
 }
