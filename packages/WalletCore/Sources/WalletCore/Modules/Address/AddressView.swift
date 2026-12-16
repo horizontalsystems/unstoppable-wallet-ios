@@ -24,6 +24,22 @@ struct AddressView: View {
 
     @FocusState var isInputActive: Bool
 
+    /// The screen's height as laid out with the keyboard's inset ignored. The keyboard does not change it
+    @State private var keyboardFreeScreenHeight: CGFloat?
+    /// Where the contacts placeholder's area sits in the screen: its top, and its distance from the screen's bottom (the
+    /// button's container). The keyboard moves neither: it shrinks the screen and the area by the same amount
+    @State private var placeholderAreaPlacement: PlaceholderAreaPlacement?
+
+    /// The placeholder's area as it is with the keyboard down. Built only from values the keyboard does not change, so
+    /// opening or closing the keyboard writes no state and leaves the placeholder's frame as it is
+    private var placeholderHeight: CGFloat? {
+        guard let placeholderAreaPlacement, let keyboardFreeScreenHeight else {
+            return nil
+        }
+
+        return max(keyboardFreeScreenHeight - placeholderAreaPlacement.top - placeholderAreaPlacement.bottomInset, 0)
+    }
+
     private var isFlagged: Bool {
         if case let .valid(resolvedAddress) = viewModel.state {
             return !resolvedAddress.issueTypes.isEmpty
@@ -136,6 +152,19 @@ struct AddressView: View {
             .accessibilityIdentifier(TestTags.enterAddressSubmit)
         }
         .background(Color.themeLawrence.ignoresSafeArea(edges: .bottom))
+        // the frame the contacts placeholder's area is measured in
+        .coordinateSpace(Self.screenSpace)
+        // the wrapper's bottom borders the keyboard: its height with the keyboard's inset ignored, for the placeholder.
+        // A background and a geometry read do not size the screen, so the button still rises with the keyboard
+        .background {
+            Color.clear
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    keyboardFreeScreenHeight = height
+                }
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+        }
         .onAppear {
             viewModel.loadWallets(purpose: walletsPurpose, zcashRule: zcashRecipientRule, parserFilter: parserFilter)
         }
@@ -245,12 +274,33 @@ struct AddressView: View {
 
     @ViewBuilder private var contactsList: some View {
         if viewModel.contacts.isEmpty {
-            PlaceholderViewNew(icon: "user", subtitle: "send.address.no_saved_addresses".localized) {
-                ThemeButton(text: "button.add".localized, icon: "plus", style: .secondary, mode: .transparent, size: .small) {
-                    viewModel.addContact()
+            Color.clear
+                .onGeometryChange(for: PlaceholderAreaPlacement?.self) { proxy in
+                    guard let screen = proxy.bounds(of: Self.screenSpace) else {
+                        return nil
+                    }
+
+                    let frame = proxy.frame(in: Self.screenSpace)
+                    return PlaceholderAreaPlacement(top: frame.minY, bottomInset: screen.height - frame.maxY)
+                } action: { placement in
+                    placeholderAreaPlacement = placement
                 }
-                .accessibilityIdentifier(TestTags.enterAddressAddContact)
-            }
+                .overlay(alignment: .top) {
+                    // laid out in the area's keyboard-down height, so the keyboard shrinking the area does not move it
+                    PlaceholderViewNew(icon: "user", subtitle: "send.address.no_saved_addresses".localized) {
+                        ThemeButton(text: "button.add".localized, icon: "plus", style: .secondary, mode: .transparent, size: .small) {
+                            viewModel.addContact()
+                        }
+                        .accessibilityIdentifier(TestTags.enterAddressAddContact)
+                    }
+                    .frame(height: placeholderHeight)
+                    // resolved as one unit: an animated change of the area around it never interpolates the position the
+                    // placeholder computes from its own size
+                    .geometryGroup()
+                }
+                // what lies below the area while the keyboard is up is neither drawn nor tappable
+                .clipped()
+                .contentShape(Rectangle())
         } else {
             ScrollView {
                 VStack(spacing: 0) {
@@ -326,6 +376,15 @@ struct AddressView: View {
         case let .valid(resolvedAddress):
             return (buttonTitle, mustChangeAddress && resolvedAddress.address.lowercased() == viewModel.initialAddress.lowercased())
         }
+    }
+}
+
+extension AddressView {
+    private static let screenSpace = NamedCoordinateSpace.named("address_view_screen")
+
+    private struct PlaceholderAreaPlacement: Equatable {
+        let top: CGFloat
+        let bottomInset: CGFloat
     }
 }
 
