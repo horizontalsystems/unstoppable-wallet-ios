@@ -203,12 +203,12 @@ public class TransactionsViewModel: ObservableObject {
 
         let loadingMore = __loadMoreRequested
 
-        __poolGroup.itemsSingle(count: __lastRequestedCount)
+        __poolGroup.itemsResultSingle(count: __lastRequestedCount)
             .observeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onSuccess: { [weak self] transactionItems in
-                self?.handle(transactionItems: transactionItems, loadedMore: loadingMore)
+            .subscribe(onSuccess: { [weak self] result in
+                self?.handle(transactionItems: result.items, loadedMore: loadingMore, partial: result.partial)
             }, onError: { [weak self] _ in
-                self?.handleLoadError()
+                self?.handleLoadError(loadedMore: loadingMore)
             })
             .disposed(by: __poolGroupDisposeBag)
     }
@@ -290,22 +290,37 @@ public class TransactionsViewModel: ObservableObject {
         }
     }
 
-    private func handleLoadError() {
+    private func handleLoadError(loadedMore: Bool) {
         queue.async {
             // __load() is deliberately not called again: a failing adapter would retry in a loop; the next pool update retries
+            if loadedMore {
+                // so pagination is not frozen: the next scroll near the end requests the page again
+                self.__loadMoreRequested = false
+
+                if !self.__items.isEmpty {
+                    self.__lastRequestedCount = self.__items.count
+                }
+            }
+
             self.__loading = false
             self.__reportItemData()
             self.__isLoaded = true
         }
     }
 
-    private func handle(transactionItems: [TransactionItem], loadedMore: Bool) {
+    private func handle(transactionItems: [TransactionItem], loadedMore: Bool, partial: Bool) {
         queue.async {
             self.__items = transactionItems.map { transactionItem in
                 Item(
                     transactionItem: transactionItem,
                     currencyValue: self.currencyValue(record: transactionItem.record, rate: self.rate(record: transactionItem.record))
                 )
+            }
+
+            if partial, !self.__items.isEmpty {
+                // A pool failed and kept only its earlier rows, so fewer rows than requested does not mean all are loaded:
+                // the next scroll near the end requests more again. Nothing retries automatically, so a failing pool does not spin.
+                self.__lastRequestedCount = self.__items.count
             }
 
             self.__reportItemData()

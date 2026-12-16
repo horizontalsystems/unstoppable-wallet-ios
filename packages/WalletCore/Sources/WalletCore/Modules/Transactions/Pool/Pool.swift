@@ -11,6 +11,8 @@ public class Pool {
 
     private(set) var items = [TransactionItem]()
     private var invalidated = false
+    // bumped on every invalidation, so a load clears only the invalidation it was started for
+    private var invalidationGeneration = 0
     private var allLoaded = false
 
     private let queue = DispatchQueue(label: "\(AppConfig.label).pool", qos: .userInitiated)
@@ -74,6 +76,7 @@ public class Pool {
             }
 
             self.invalidated = true
+            self.invalidationGeneration += 1
             self.invalidatedRelay.accept(())
         }
     }
@@ -114,11 +117,20 @@ public class Pool {
         }
     }
 
-    private func handleFetched(items: [TransactionItem], requestedCount: Int) {
+    /// The rows loaded so far, read on the pool's queue. Not to be called on that queue.
+    var loadedItems: [TransactionItem] {
+        queue.sync { items }
+    }
+
+    private func handleFetched(items: [TransactionItem], requestedCount: Int, clearingInvalidation generation: Int? = nil) {
         queue.async {
             self.items = items
 
             self.allLoaded = items.count < requestedCount
+
+            if let generation, generation == self.invalidationGeneration {
+                self.invalidated = false
+            }
         }
     }
 
@@ -157,14 +169,15 @@ extension Pool {
 //            print("Pool: single for \(count)\(invalidated ? " (INVALIDATED)" : "")")
 
             if invalidated {
-                invalidated = false
+                // cleared only when the load succeeds, so a failed load is retried by the next one
+                let generation = invalidationGeneration
 
                 return provider.recordsSingle(from: nil, limit: count)
                     .map { [weak self] records in
                         self?.transactionItems(records: records) ?? []
                     }
                     .do(onSuccess: { [weak self] items in
-                        self?.handleFetched(items: items, requestedCount: count)
+                        self?.handleFetched(items: items, requestedCount: count, clearingInvalidation: generation)
                     })
             } else if allLoaded {
                 return Single.just(items)
@@ -187,6 +200,11 @@ extension Pool {
                     }
                     .do(onSuccess: { [weak self] items in
                         self?.handleFetched(items: items, requestedCount: count)
+                    }, onError: { [weak self] _ in
+                        // the next load starts this pool from the first page; no invalidation event, so a failing source is not retried in a loop
+                        self?.queue.async {
+                            self?.invalidated = true
+                        }
                     })
             }
         }

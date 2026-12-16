@@ -54,15 +54,50 @@ public extension PoolGroup {
     }
 
     func itemsSingle(count: Int) -> Single<[TransactionItem]> {
+        itemsResultSingle(count: count).map(\.items)
+    }
+
+    /// A failing pool contributes the rows it had loaded before and stays invalidated, so the next load retries it;
+    /// `partial` is true then. The load fails only when every pool fails.
+    func itemsResultSingle(count: Int) -> Single<(items: [TransactionItem], partial: Bool)> {
         let singles = pools.map { pool in
             pool.itemsSingle(count: count)
                 .subscribeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
+                .map { PoolLoad.loaded(items: $0) }
+                .catchError { error in
+                    .just(.failed(error: error, loadedItems: pool.loadedItems))
+                }
         }
 
         return Single.zip(singles)
-            .map { itemsArray in
-                let allItems = itemsArray.flatMap { $0 }
-                return Array(allItems.sorted().prefix(count))
+            .flatMap { loads in
+                let errors = loads.compactMap(\.error)
+
+                if !loads.isEmpty, errors.count == loads.count, let error = errors.first {
+                    return .error(error)
+                }
+
+                let allItems = loads.flatMap(\.items)
+                return .just((items: Array(allItems.sorted().prefix(count)), partial: !errors.isEmpty))
             }
+    }
+}
+
+private enum PoolLoad {
+    case loaded(items: [TransactionItem])
+    case failed(error: Error, loadedItems: [TransactionItem])
+
+    var items: [TransactionItem] {
+        switch self {
+        case let .loaded(items): return items
+        case let .failed(_, loadedItems): return loadedItems
+        }
+    }
+
+    var error: Error? {
+        switch self {
+        case .loaded: return nil
+        case let .failed(error, _): return error
+        }
     }
 }

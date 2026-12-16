@@ -331,7 +331,7 @@ extension BitcoinBaseAdapter {
     }
 
     func unspentOutputs(filters: UtxoFilters) -> [UnspentOutputInfo] {
-        abstractKit.unspentOutputs(filters: filters)
+        (try? abstractKit.unspentOutputs(filters: filters)) ?? []
     }
 
     @discardableResult func send(params: SendParameters) throws -> FullTransaction {
@@ -414,25 +414,33 @@ extension BitcoinBaseAdapter: ITransactionsAdapter {
         default: return Single.just([])
         }
 
-        let transactions = abstractKit.transactions(fromUid: paginationData, type: bitcoinFilter, descending: true, limit: limit)
-            .map {
-                transactionRecord(fromTransaction: $0)
-            }
+        do {
+            let transactions = try abstractKit.transactions(fromUid: paginationData, type: bitcoinFilter, descending: true, limit: limit)
+                .map {
+                    transactionRecord(fromTransaction: $0)
+                }
 
-        return Single.just(transactions)
+            return Single.just(transactions)
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func allTransactionsAfter(paginationData: String?) -> Single<[TransactionRecord]> {
-        let transactions = abstractKit.transactions(fromUid: paginationData, type: nil, descending: false, limit: nil)
-            .map {
-                transactionRecord(fromTransaction: $0)
-            }
+        do {
+            let transactions = try abstractKit.transactions(fromUid: paginationData, type: nil, descending: false, limit: nil)
+                .map {
+                    transactionRecord(fromTransaction: $0)
+                }
 
-        return Single.just(transactions)
+            return Single.just(transactions)
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func rawTransaction(hash: String) -> String? {
-        abstractKit.rawTransaction(transactionHash: hash)
+        try? abstractKit.rawTransaction(transactionHash: hash)
     }
 
     func speedUpTransactionInfo(transactionHash: String) -> (originalTransactionSize: Int, feeRange: Range<Int>)? {
@@ -464,7 +472,7 @@ extension BitcoinBaseAdapter: IDepositAdapter, IHDDepositAdapter {
     }
 
     func usedAddresses(change: Bool) -> [UsedAddress] {
-        abstractKit.usedAddresses(change: change).map {
+        ((try? abstractKit.usedAddresses(change: change)) ?? []).map {
             let url = explorerUrl(address: $0.address).flatMap { URL(string: $0) }
             return UsedAddress(index: $0.index, address: $0.address, explorerUrl: url, transactionsCount: nil)
         }.sorted { $0.index < $1.index }
