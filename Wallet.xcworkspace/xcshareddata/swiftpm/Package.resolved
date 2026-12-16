@@ -1,5 +1,5 @@
 {
-  "originHash" : "87febed574d5b1f33b0df8b5b5fa028977464f3939ec6890e4754d28fae6dd37",
+  "originHash" : "c7348e7ce7b2cf3c3fdc461740043166f1107cc703fb73af686d7a17c508a08f",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinCashKit.Swift",
       "state" : {
-        "revision" : "e37107fa0eaf820975862c6426dde4e760be7234",
-        "version" : "3.0.1"
+        "revision" : "0f2f073608f6b7ab7f4e62ed523636306bd80ceb",
+        "version" : "4.0.0"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinCore.Swift",
       "state" : {
-        "revision" : "64cb79a7ccc644d795c2f648626a841ba235c215",
-        "version" : "3.2.1"
+        "revision" : "9d63d5401fedb65856f37945cd6cfba90f4740c0",
+        "version" : "4.0.1"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinKit.Swift",
       "state" : {
-        "revision" : "9b19462d06347c3fe7f3ad8221a1868306e3b125",
-        "version" : "3.0.1"
+        "revision" : "7792d2084037254b0f12ff021e9ac4d3837b0ff1",
+        "version" : "4.0.0"
       }
     },
     {
@@ -105,8 +105,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/DashKit.Swift",
       "state" : {
-        "revision" : "0220abe7445bb639f1f64770e7ff4b2b0c6585e8",
-        "version" : "3.1.1"
+        "revision" : "4537e265370689c712a3c1c782bfbde0d934d751",
+        "version" : "4.0.0"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/ECashKit.Swift.git",
       "state" : {
-        "revision" : "b928449275093b4c115f239752a20c2abb2a4855",
-        "version" : "3.0.3"
+        "revision" : "172dcbb2a2d308579841e060894b910360cd89bc",
+        "version" : "4.0.0"
       }
     },
     {
@@ -195,8 +195,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/Hodler.Swift",
       "state" : {
-        "revision" : "2f98a4060f71f5b51525e6266d5fa5b631507cae",
-        "version" : "2.0.3"
+        "revision" : "501938ac6b4b1484eb8bb842c10e52ef80cc8b1d",
+        "version" : "3.0.0"
       }
     },
     {
@@ -249,8 +249,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/LitecoinKit.Swift",
       "state" : {
-        "revision" : "15178c7a5ab27f3c6283b4e0fadaecc648f53068",
-        "version" : "3.0.2"
+        "revision" : "b97252fce090771629b4b1bac426cb6b1857b491",
+        "version" : "4.0.0"
       }
     },
     {
