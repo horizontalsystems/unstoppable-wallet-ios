@@ -143,7 +143,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion"
+            "value" : "Identifiant"
           }
         },
         "ko" : {
@@ -951,7 +951,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipo"
+            "value" : "Typ"
           }
         },
         "en" : {

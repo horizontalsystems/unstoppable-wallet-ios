@@ -497,7 +497,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez le nœud que l'application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s)."
+            "value" : "Choisissez le nœud que l’application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s)."
           }
         },
         "ko" : {

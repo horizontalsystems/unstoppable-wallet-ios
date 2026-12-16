@@ -556,7 +556,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette adresse nécessite une balise de destination. Les paiements sans un sont rejetés."
+            "value" : "Cette adresse nécessite une balise de destination. Les paiements qui n'en comportent pas sont rejetés."
           }
         },
         "ko" : {
