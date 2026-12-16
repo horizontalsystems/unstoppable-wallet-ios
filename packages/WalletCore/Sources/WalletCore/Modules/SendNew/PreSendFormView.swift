@@ -108,8 +108,9 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                 focusField = .amount
             }
         }
-        .onFirstAppear {
-            // a prefilled amount (payment link) needs no typing: the keyboard stays closed
+        .onTransitionEnd {
+            // after the push, so the keyboard and the button above it rise together; a prefilled amount (payment link)
+            // keeps the keyboard closed
             if autoFocus, viewModel.amountString.isEmpty {
                 focusField = .amount
             }
