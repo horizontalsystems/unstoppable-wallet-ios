@@ -63,6 +63,7 @@ struct RegularMultiSwapView: View {
                     }) {
                         Image("close")
                     }
+                    .accessibilityIdentifier(TestTags.sheetClose)
                 }
             }
         }

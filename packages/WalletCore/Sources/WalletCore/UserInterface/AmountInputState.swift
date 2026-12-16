@@ -98,7 +98,8 @@ struct AmountInputState: Equatable {
     }
 
     /// Takes over another form's input, as typed: its text and mode where this form can follow them, its amount
-    /// otherwise
+    /// otherwise. Afterwards this form shows what the other shows for that amount: in fiat mode its fiat text, in
+    /// token mode its amount text with the fiat at the current rate
     mutating func adopt(_ other: AmountInputState, context: Context) {
         if other.amount == nil, other.amountString.isEmpty, other.fiatAmountString.isEmpty {
             reset(context: context)
@@ -121,6 +122,10 @@ struct AmountInputState: Equatable {
             if self.amount != amount {
                 apply(amount: amount, context: context)
             }
+
+            // an amount equal to this form's stops at the guards above, which leaves a fiat amount from an earlier
+            // rate or from fiat mode: the token amount now leads, so its fiat is worked out at the current rate
+            syncFiatAmount(context: context)
         }
     }
 }

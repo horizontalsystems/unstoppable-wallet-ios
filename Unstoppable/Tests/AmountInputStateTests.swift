@@ -241,6 +241,39 @@ struct AmountInputStateTests {
         #expect(target.amountString == Self.text("3.33"))
     }
 
+    @Test func adoptInTokenModeRecomputesFiatWhenAmountIsEqual() {
+        // Standard types fiat 10 at rate 2; Private takes it over (both hold 5)
+        var standard = AmountInputState()
+        standard.setFiatAmountString("10", context: Self.context(rate: 2))
+
+        var privateSend = AmountInputState()
+        privateSend.adopt(standard, context: Self.context(rate: 2))
+
+        #expect(privateSend.amount == 5)
+
+        // the rate becomes 2.01: a fiat-led amount is not recomputed
+        let context = Self.context(rate: Self.decimal("2.01"))
+        standard.rateChanged(context: context)
+        privateSend.rateChanged(context: context)
+
+        #expect(standard.fiatAmountString == "10")
+        #expect(standard.amount == 5)
+
+        // Private edits the token amount to 6 and back to 5
+        privateSend.setAmountString("6", context: context)
+        privateSend.setAmountString("5", context: context)
+
+        #expect(privateSend.fiatAmountString == Self.text("10.05"))
+
+        standard.adopt(privateSend, context: context)
+
+        #expect(!standard.enteringFiat)
+        #expect(standard.amount == 5)
+        #expect(standard.amountString == "5")
+        #expect(standard.fiatAmount == Self.decimal("10.05"))
+        #expect(standard.fiatAmountString == Self.text("10.05"))
+    }
+
     @Test func adoptFallsBackToAmountWithoutRate() {
         var source = AmountInputState()
         source.setFiatAmountString("10", context: Self.context(rate: 3, decimals: 2))

@@ -1,3 +1,4 @@
+import Combine
 import MarketKit
 import SwiftUI
 
@@ -7,6 +8,7 @@ struct SendAddressView: View {
     private let buttonTitle: String
     private let fromAddress: String?
     private let walletsPurpose: OtherWalletAddresses.Purpose
+    private let addressUpdates: AnyPublisher<String?, Never>?
     private let onSelect: (ResolvedAddress) -> Void
 
     init(
@@ -15,6 +17,7 @@ struct SendAddressView: View {
         address: String? = nil,
         buttonTitle: String = "button.apply".localized,
         walletsPurpose: OtherWalletAddresses.Purpose = .swap,
+        addressUpdates: AnyPublisher<String?, Never>? = nil,
         onSelect: @escaping (ResolvedAddress) -> Void
     ) {
         self.token = token
@@ -22,6 +25,7 @@ struct SendAddressView: View {
         self.address = address
         self.buttonTitle = buttonTitle
         self.walletsPurpose = walletsPurpose
+        self.addressUpdates = addressUpdates
         self.onSelect = onSelect
     }
 
@@ -30,6 +34,7 @@ struct SendAddressView: View {
         address: String? = nil,
         buttonTitle: String = "button.apply".localized,
         walletsPurpose: OtherWalletAddresses.Purpose = .swap,
+        addressUpdates: AnyPublisher<String?, Never>? = nil,
         onSelect: @escaping (ResolvedAddress) -> Void
     ) {
         self.init(
@@ -38,13 +43,14 @@ struct SendAddressView: View {
             address: address,
             buttonTitle: buttonTitle,
             walletsPurpose: walletsPurpose,
+            addressUpdates: addressUpdates,
             onSelect: onSelect
         )
     }
 
     var body: some View {
         ThemeView {
-            AddressView(token: token, buttonTitle: buttonTitle, destination: .send(fromAddress: fromAddress), address: address, allowRemoval: false, walletsPurpose: walletsPurpose) { resolvedAddress in
+            AddressView(token: token, buttonTitle: buttonTitle, destination: .send(fromAddress: fromAddress), address: address, allowRemoval: false, walletsPurpose: walletsPurpose, addressUpdates: addressUpdates) { resolvedAddress in
                 if let resolvedAddress {
                     onSelect(resolvedAddress)
                 }
@@ -90,6 +96,7 @@ struct SendAddressViewWrapper: View {
                     }) {
                         Image("close")
                     }
+                    .accessibilityIdentifier(TestTags.sheetClose)
                 }
             }
         }

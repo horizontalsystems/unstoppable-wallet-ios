@@ -1,3 +1,4 @@
+import Combine
 import MarketKit
 import SwiftUI
 import UIKit
@@ -11,6 +12,10 @@ struct AddressView: View {
     private let allowRemoval: Bool
     private let walletsPurpose: OtherWalletAddresses.Purpose
     private let zcashRecipientRule: OtherWalletAddresses.ZcashRecipientRule?
+    /// Changes of the recipient this page's address went to (the Send form's tab shown), to show in place of the field's
+    /// text, as if entered: each is parsed and checked again. Skipped while the field is edited and when the field
+    /// already resolves to it (see `apply(addressUpdate:)`)
+    private let addressUpdates: AnyPublisher<String?, Never>?
 
     /// nil until the user picks a tab
     @State private var selectedTab: AddressViewModel.Tab?
@@ -97,6 +102,7 @@ struct AddressView: View {
         allowRemoval: Bool = true,
         walletsPurpose: OtherWalletAddresses.Purpose = .swap,
         zcashRecipientRule: OtherWalletAddresses.ZcashRecipientRule? = nil,
+        addressUpdates: AnyPublisher<String?, Never>? = nil,
         onFinish: @escaping (ResolvedAddress?) -> Void
     ) {
         _viewModel = StateObject(wrappedValue: AddressViewModel(token: token, destination: destination, address: address, zcashRule: zcashRecipientRule))
@@ -106,6 +112,7 @@ struct AddressView: View {
         self.allowRemoval = allowRemoval
         self.walletsPurpose = walletsPurpose
         self.zcashRecipientRule = zcashRecipientRule
+        self.addressUpdates = addressUpdates
         self.onFinish = onFinish
     }
 
@@ -144,6 +151,9 @@ struct AddressView: View {
                         onFinish(nil)
                     }
                 case let .valid(resolvedAddress):
+                    // the field leaves editing with the page: an update of the recipient made after this (another tab
+                    // of the Send form) is then shown on the way back, not taken for the user's typing
+                    isInputActive = false
                     onFinish(resolvedAddress)
                 default: ()
                 }
@@ -167,6 +177,30 @@ struct AddressView: View {
         }
         .onAppear {
             viewModel.loadWallets(purpose: walletsPurpose, zcashRule: zcashRecipientRule, parserFilter: parserFilter)
+        }
+        .onReceive(addressUpdates ?? Empty().eraseToAnyPublisher()) { address in
+            apply(addressUpdate: address)
+        }
+    }
+
+    /// The field follows the recipient, except:
+    /// - while the user edits the field: the typed entry wins and stays, as `Next` sets it on the form anyway;
+    /// - when the field's checked result is already that address: what the user entered (a name, a contact, a payment
+    ///   link) stays as entered, as it is what the recipient came from.
+    /// Otherwise it replaces what the field holds, a half-typed entry included, through the same parse and check.
+    private func apply(addressUpdate address: String?) {
+        guard !isInputActive else {
+            return
+        }
+
+        if let address, case let .valid(resolvedAddress) = viewModel.state, !isParsing, resolvedAddress.address == address {
+            return
+        }
+
+        let text = address ?? ""
+
+        if viewModel.address != text {
+            viewModel.address = text
         }
     }
 

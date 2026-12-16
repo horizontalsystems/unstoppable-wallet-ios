@@ -211,6 +211,9 @@ public enum TestTags {
     }
 
     static let sendErrorCopy = "send_error_copy"
+    /// The bottom sheet Send and CrossPay show before going on to a risky recipient
+    static let riskyAddressContinue = "risky_address_continue"
+    static let riskyAddressCancel = "risky_address_cancel"
 
     static let cryptoPayTokenListRetry = "crypto_pay_token_list_retry"
 
@@ -327,6 +330,8 @@ public enum TestTags {
     static let swapTabCrossPay = "swap_tab_crosspay"
     static let swapRecipient = "swap_recipient"
     static let swapPayToken = "swap_pay_token"
+    /// The CrossPay tab's form, whose tap closes the keyboard
+    static let swapCrossPayForm = "swap_crosspay_form"
     static let slippageInput = "slippage_input"
     static let slippageMinus = "slippage_minus"
     static let slippagePlus = "slippage_plus"

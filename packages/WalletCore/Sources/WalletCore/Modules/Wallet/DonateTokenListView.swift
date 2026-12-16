@@ -66,6 +66,7 @@ struct DonateTokenListView: View {
                     }) {
                         Image("close")
                     }
+                    .accessibilityIdentifier(TestTags.sheetClose)
                 }
             }
         }

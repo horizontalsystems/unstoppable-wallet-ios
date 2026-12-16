@@ -19,12 +19,23 @@ final class PreSendTabsViewModel: ObservableObject {
         didSet {
             if oldValue != currentTab {
                 viewModel(for: currentTab).adoptInput(from: viewModel(for: oldValue))
+                syncRecipientAddress()
             }
         }
     }
 
     @Published private(set) var tabs: [PreSendTab] = []
     @Published private(set) var settingsModified: Bool
+    /// The shown tab's recipient, which Enter Address below the form shows: going back there finds this tab's address,
+    /// or an empty field when the tab has none. Kept in step synchronously, by the only two ways a tab's recipient
+    /// changes here (a tab switch and `set(address:)`), so Enter Address never reads an earlier one
+    @Published private(set) var recipientAddress: String?
+
+    /// The changes of `recipientAddress` only: each subscription skips the value it is given on subscribing, which
+    /// Enter Address already shows (it forwarded it, or it is from before this form). Stored, so it is one instance
+    private(set) lazy var recipientAddressChanges: AnyPublisher<String?, Never> = $recipientAddress
+        .dropFirst()
+        .eraseToAnyPublisher()
 
     init(wallet: Wallet, predefinedAddress: ResolvedAddress?, amount: Decimal?, memo: String?, destinationTag: String?) {
         self.wallet = wallet
@@ -50,6 +61,17 @@ final class PreSendTabsViewModel: ObservableObject {
             .store(in: &cancellables)
 
         syncTabs()
+        // at once, so later changes compare against the form's first recipient; Enter Address, which forwarded it,
+        // skips it on subscribing
+        syncRecipientAddress()
+    }
+
+    private func syncRecipientAddress() {
+        let address = viewModel(for: currentTab).resolvedAddress?.address
+
+        if recipientAddress != address {
+            recipientAddress = address
+        }
     }
 
     private func syncTabs() {
@@ -77,6 +99,7 @@ extension PreSendTabsViewModel {
     /// the other tab takes it over on a switch, under the usual rules
     func set(address: ResolvedAddress) {
         viewModel(for: currentTab).set(address: address)
+        syncRecipientAddress()
     }
 
     /// Settings are shared, so a change made on any tab re-syncs every tab's send data.

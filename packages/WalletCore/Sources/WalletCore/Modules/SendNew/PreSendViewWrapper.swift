@@ -10,7 +10,7 @@ struct PreSendViewWrapper: View {
 
     var body: some View {
         ThemeNavigationStack(path: $path) {
-            SendAddressView(wallet: wallet, buttonTitle: "send.next_button".localized, walletsPurpose: .send) { resolvedAddress in
+            SendAddressView(wallet: wallet, buttonTitle: "send.next_button".localized, walletsPurpose: .send, addressUpdates: PreSendFromAddressView.addressUpdates(kept: preSendViewModel)) { resolvedAddress in
                 PreSendFromAddressView.next(kept: $preSendViewModel, address: resolvedAddress) {
                     PreSendTabsViewModel(wallet: wallet, predefinedAddress: resolvedAddress, amount: nil, memo: nil, destinationTag: nil)
                 }
@@ -33,6 +33,7 @@ struct PreSendViewWrapper: View {
                         }) {
                             Image("close")
                         }
+                        .accessibilityIdentifier(TestTags.sheetClose)
                     }
                 }
             }

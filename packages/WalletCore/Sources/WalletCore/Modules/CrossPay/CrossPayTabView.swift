@@ -22,6 +22,7 @@ struct CrossPayTabView: View {
             .onTapGesture {
                 focusedField.wrappedValue = nil
             }
+            .accessibilityIdentifier(TestTags.swapCrossPayForm)
         } bottomContent: {
             buttonView()
         }
@@ -195,11 +196,11 @@ struct CrossPayTabView: View {
                         .title(icon: ThemeImage.warning, title: "send.address.risky.title".localized),
                         .warning(text: "send.address.risky.description".localized),
                         .buttonGroup(.init(buttons: [
-                            .init(style: .secondary, title: "send.continue_anyway".localized) {
+                            .init(style: .secondary, title: "send.continue_anyway".localized, identifier: TestTags.riskyAddressContinue) {
                                 isPresented.wrappedValue = false
                                 onProceed(confirmation)
                             },
-                            .init(style: .secondary, mode: .transparent, title: "button.cancel".localized) { isPresented.wrappedValue = false },
+                            .init(style: .secondary, mode: .transparent, title: "button.cancel".localized, identifier: TestTags.riskyAddressCancel) { isPresented.wrappedValue = false },
                         ])),
                     ]
                 )
