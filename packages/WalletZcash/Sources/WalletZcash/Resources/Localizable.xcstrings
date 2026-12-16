@@ -373,7 +373,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash se ha actualizado a un nuevo pool protegido (shielded). Tu saldo protegido debe migrarse a ese nuevo pool para seguir siendo totalmente anónimo en futuras transacciones.\n\n\nTen en cuenta que las transacciones de migración no son totalmente anónimas y revelan los importes involucrados.\n\n\nPara mantener un alto nivel de privacidad, puedes usar una VPN o Tor al realizar las transacciones de migración."
+            "value" : "Zcash se ha actualizado a un nuevo pool shielded. Tu saldo shielded debe migrarse a ese nuevo pool para seguir siendo totalmente anónimo en futuras transacciones.\n\n\nTen en cuenta que las transacciones de migración no son totalmente anónimas y exponen los importes implicados.\n\n\nPara mantener un alto nivel de privacidad, puedes usar una VPN o Tor al realizar transacciones de migración."
           }
         },
         "fr" : {
@@ -550,7 +550,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proteger"
+            "value" : "Shield"
           }
         },
         "fr" : {
@@ -609,7 +609,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparente"
+            "value" : "Transparent"
           }
         },
         "fr" : {
@@ -668,7 +668,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe protegerse para garantizar una privacidad total."
+            "value" : "Tienes un saldo de ZEC en una dirección transparent. Para usarlo en Unstoppable, debe pasar por shielding para garantizar total privacidad."
           }
         },
         "fr" : {
@@ -727,7 +727,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZEC transparente detectado"
+            "value" : "Transparent ZEC detectado"
           }
         },
         "fr" : {
@@ -786,7 +786,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe protegerse para garantizar una privacidad total."
+            "value" : "Tienes un saldo de ZEC en una dirección transparent. Para usarlo en Unstoppable, debe pasar por shielding para garantizar total privacidad."
           }
         },
         "fr" : {
@@ -845,7 +845,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monto transparente"
+            "value" : "Monto transparent"
           }
         },
         "fr" : {
@@ -904,7 +904,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparente"
+            "value" : "Transparent"
           }
         },
         "fr" : {
@@ -963,7 +963,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa esta opción para recibir desde exchanges o servicios que no admiten direcciones unificadas."
+            "value" : "Usa esta opción para recibir desde exchanges o servicios que no admiten direcciones unified."
           }
         },
         "fr" : {
@@ -1022,7 +1022,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blindado"
+            "value" : "Shielded"
           }
         },
         "fr" : {
@@ -1317,7 +1317,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las direcciones Sapling ya no aceptan fondos nuevos. Pide al destinatario una dirección unificada (Unified Address)."
+            "value" : "Las direcciones Sapling ya no aceptan fondos nuevos. Pide al destinatario una dirección unified."
           }
         },
         "fr" : {
@@ -1553,7 +1553,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede enviar un memo a una dirección transparente. Elimina el memo e inténtalo de nuevo."
+            "value" : "No se puede enviar un memo a una dirección transparent. Elimina el memo e inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -2084,7 +2084,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tu dirección protegida"
+            "value" : "A tu dirección shielded"
           }
         },
         "fr" : {
@@ -2143,7 +2143,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmar protección"
+            "value" : "Confirmar shielding"
           }
         },
         "fr" : {
@@ -2202,7 +2202,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslizar para proteger"
+            "value" : "Deslizar para hacer shield"
           }
         },
         "fr" : {
@@ -2320,7 +2320,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí solo se puede usar una dirección de Zcash protegida (u- o zs-)"
+            "value" : "Aquí solo se puede usar una dirección shielded (u- o zs-) de Zcash"
           }
         },
         "fr" : {
@@ -2379,7 +2379,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El proveedor seleccionado solo puede entregar a una dirección de Zcash transparente (t-)"
+            "value" : "El proveedor seleccionado solo puede entregar a una dirección transparent (t-) de Zcash"
           }
         },
         "fr" : {

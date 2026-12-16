@@ -728,7 +728,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al hacer clic en aprobar, usted puede permitir que esta aplicación vea su dirección pública. Esto es un paso importante de seguridad para proteger sus datos de posibles riesgos de phishing."
+            "value" : "Al hacer clic en aprobar, permites que esta aplicación vea tu dirección pública. Este es un paso de seguridad importante para proteger tus datos de posibles riesgos de phishing."
           }
         },
         "fr" : {
