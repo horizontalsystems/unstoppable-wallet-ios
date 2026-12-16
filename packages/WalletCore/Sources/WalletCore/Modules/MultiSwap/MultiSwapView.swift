@@ -82,7 +82,9 @@ struct MultiSwapView: View {
                 splitViewModel.stopAutoQuoting()
             }
         }
-        .onFirstAppear {
+        .onTransitionEnd {
+            // once the sheet (or push) has finished opening, so the keyboard rises on its own, not with the screen.
+            // Once per screen: a tab shown later, or a return from a pushed screen, does not take the focus
             if autoFocus {
                 focusedField = .amount(currentTab)
             }

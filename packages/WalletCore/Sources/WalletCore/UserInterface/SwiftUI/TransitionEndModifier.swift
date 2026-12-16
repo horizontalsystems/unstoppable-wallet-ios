@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Runs `action` once, when the screen is shown and its navigation transition has finished: the push animation has
-/// ended, not merely started. Without a running transition (a root screen, animations off) it runs right after
-/// appearing. A transition that ends with the screen gone, such as a cancelled push, does not run it.
+/// Runs `action` once, when the screen is shown and the transition that shows it has finished: the push, or the
+/// presentation of the sheet it is in, has ended, not merely started. Without a running transition (animations off)
+/// it runs right after appearing. A transition that ends with the screen gone, such as a cancelled push, does not
+/// run it.
 struct TransitionEndModifier: ViewModifier {
     let action: () -> Void
 
@@ -19,7 +20,8 @@ extension View {
 }
 
 /// An invisible child view controller: UIKit forwards the hosting screen's appearance to it, and its
-/// `transitionCoordinator` is the one of the navigation transition the screen is part of
+/// `transitionCoordinator` is the one of the navigation or presentation transition the screen is part of. A presented
+/// sheet's screens get `viewDidAppear` once its presentation animation has ended
 private struct TransitionEndProbe: UIViewControllerRepresentable {
     let action: () -> Void
 
