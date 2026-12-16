@@ -2,14 +2,14 @@ import SwiftUI
 
 struct StandardPreSendTabView: View {
     @ObservedObject var viewModel: PreSendViewModel
-    let addressVisible: Bool
+    let recipientRow: PreSendRecipientRow
     var autoFocus = false
 
     @Binding var path: NavigationPath
     @Binding var isPresented: Bool
 
     var body: some View {
-        PreSendFormView(viewModel: viewModel, addressVisible: addressVisible, autoFocus: autoFocus, path: $path, isPresented: $isPresented) { focus in
+        PreSendFormView(viewModel: viewModel, recipientRow: recipientRow, autoFocus: autoFocus, path: $path, isPresented: $isPresented) { focus in
             if viewModel.memoType != .none {
                 memoView(type: viewModel.memoType, focus: focus)
             }

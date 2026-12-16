@@ -7,6 +7,8 @@ struct SendTokenListView: View {
     @State private var path = NavigationPath()
     @State private var searchText = ""
     @State private var blockchainFilter: SendTokenListViewModel.BlockchainFilter? = .all
+    /// The Send form kept across the trips back to Enter Address (`PreSendFromAddressView`), for the token picked last
+    @State private var preSendViewModel: PreSendTabsViewModel?
 
     @Binding var isPresented: Bool
 
@@ -38,21 +40,24 @@ struct SendTokenListView: View {
                     switch route {
                     case let .address(wallet, options):
                         SendAddressView(wallet: wallet, address: options.address, buttonTitle: "send.next_button".localized, walletsPurpose: .send) { resolvedAddress in
-                            path.append(Route.preSend(wallet, options, resolvedAddress))
+                            PreSendFromAddressView.next(kept: $preSendViewModel, address: resolvedAddress) {
+                                PreSendTabsViewModel(
+                                    wallet: wallet,
+                                    predefinedAddress: resolvedAddress,
+                                    amount: options.amount?.humanReadable(decimals: wallet.token.decimals),
+                                    memo: options.memo,
+                                    // The link's tag belongs to the link's address, not to one entered instead
+                                    destinationTag: resolvedAddress.address == options.address ? options.destinationTag : nil
+                                )
+                            }
+
+                            path.append(Route.preSend)
                         }
                         .toolbarRole(.editor)
-                    case let .preSend(wallet, options, resolvedAddress):
-                        PreSendView(
-                            wallet: wallet,
-                            predefinedAddress: resolvedAddress,
-                            amount: options.amount?.humanReadable(decimals: wallet.token.decimals),
-                            memo: options.memo,
-                            // The link's tag belongs to the link's address, not to one entered instead
-                            destinationTag: resolvedAddress?.address == options.address ? options.destinationTag : nil,
-                            path: $path,
-                            isPresented: $isPresented
-                        )
-                        .toolbarRole(.editor)
+                    case .preSend:
+                        if let preSendViewModel {
+                            PreSendFromAddressView(viewModel: preSendViewModel, path: $path, isPresented: $isPresented)
+                        }
                     }
                 }
                 .toolbar {
@@ -70,6 +75,8 @@ struct SendTokenListView: View {
 
     private func select(wallet: Wallet) {
         stat(page: .sendTokenList, event: .openSend(token: wallet.token))
+        // a token picked again starts a new form: only the trip back to Enter Address keeps the one entered
+        preSendViewModel = nil
 
         guard let onPrepare else {
             path.append(route(wallet: wallet, options: viewModel.options))
@@ -91,6 +98,6 @@ struct SendTokenListView: View {
 extension SendTokenListView {
     enum Route: Hashable {
         case address(Wallet, SendTokenListViewModel.SendOptions)
-        case preSend(Wallet, SendTokenListViewModel.SendOptions, ResolvedAddress?)
+        case preSend
     }
 }

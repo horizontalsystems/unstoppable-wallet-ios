@@ -6,17 +6,23 @@ struct PreSendViewWrapper: View {
     @Binding var isPresented: Bool
 
     @State private var path = NavigationPath()
+    @State private var preSendViewModel: PreSendTabsViewModel?
 
     var body: some View {
         ThemeNavigationStack(path: $path) {
             SendAddressView(wallet: wallet, buttonTitle: "send.next_button".localized, walletsPurpose: .send) { resolvedAddress in
-                path.append(Route.preSend(resolvedAddress))
+                PreSendFromAddressView.next(kept: $preSendViewModel, address: resolvedAddress) {
+                    PreSendTabsViewModel(wallet: wallet, predefinedAddress: resolvedAddress, amount: nil, memo: nil, destinationTag: nil)
+                }
+
+                path.append(Route.preSend)
             }
             .navigationDestination(for: Route.self) { route in
                 switch route {
-                case let .preSend(resolvedAddress):
-                    PreSendView(wallet: wallet, predefinedAddress: resolvedAddress, path: $path, isPresented: $isPresented)
-                        .toolbarRole(.editor)
+                case .preSend:
+                    if let preSendViewModel {
+                        PreSendFromAddressView(viewModel: preSendViewModel, path: $path, isPresented: $isPresented)
+                    }
                 }
             }
             .toolbar {
@@ -36,6 +42,6 @@ struct PreSendViewWrapper: View {
 
 private extension PreSendViewWrapper {
     enum Route: Hashable {
-        case preSend(ResolvedAddress)
+        case preSend
     }
 }

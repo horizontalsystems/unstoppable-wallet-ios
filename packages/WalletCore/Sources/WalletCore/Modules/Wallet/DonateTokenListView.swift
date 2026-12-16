@@ -56,14 +56,8 @@ struct DonateTokenListView: View {
                 DonateAddressesView()
             }
             .navigationDestination(for: DestinationData.self) { data in
-                PreSendView(
-                    wallet: data.wallet,
-                    predefinedAddress: ResolvedAddress(address: data.address, issueTypes: []),
-                    addressVisible: false,
-                    path: $path,
-                    isPresented: $isPresented
-                )
-                .toolbarRole(.editor)
+                DonatePreSendView(wallet: data.wallet, address: data.address, path: $path, isPresented: $isPresented)
+                    .toolbarRole(.editor)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -82,5 +76,30 @@ extension DonateTokenListView {
     struct DestinationData: Hashable {
         let wallet: Wallet
         let address: String
+    }
+}
+
+/// The Send screen for a donation: owns its form, whose recipient is the fixed donation address, so it has no
+/// recipient row
+private struct DonatePreSendView: View {
+    @StateObject private var viewModel: PreSendTabsViewModel
+
+    @Binding var path: NavigationPath
+    @Binding var isPresented: Bool
+
+    init(wallet: Wallet, address: String, path: Binding<NavigationPath>, isPresented: Binding<Bool>) {
+        _viewModel = StateObject(wrappedValue: PreSendTabsViewModel(
+            wallet: wallet,
+            predefinedAddress: ResolvedAddress(address: address, issueTypes: []),
+            amount: nil,
+            memo: nil,
+            destinationTag: nil
+        ))
+        _path = path
+        _isPresented = isPresented
+    }
+
+    var body: some View {
+        PreSendView(viewModel: viewModel, recipientRow: .hidden, path: $path, isPresented: $isPresented)
     }
 }

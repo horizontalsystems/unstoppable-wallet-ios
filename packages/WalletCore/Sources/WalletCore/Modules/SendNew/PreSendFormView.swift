@@ -7,7 +7,7 @@ import SwiftUI
 /// BottomAnchoredScrollContent); a footer view supplies only its cards, without outer padding.
 struct PreSendFormView<Fields: View, Footer: View>: View {
     @ObservedObject var viewModel: BasePreSendViewModel
-    let addressVisible: Bool
+    let recipientRow: PreSendRecipientRow
     let autoFocus: Bool
 
     @Binding var path: NavigationPath
@@ -25,7 +25,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
 
     init(
         viewModel: BasePreSendViewModel,
-        addressVisible: Bool,
+        recipientRow: PreSendRecipientRow,
         autoFocus: Bool,
         path: Binding<NavigationPath>,
         isPresented: Binding<Bool>,
@@ -33,7 +33,7 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         @ViewBuilder footer: @escaping () -> Footer
     ) {
         self.viewModel = viewModel
-        self.addressVisible = addressVisible
+        self.recipientRow = recipientRow
         self.autoFocus = autoFocus
         _path = path
         _isPresented = isPresented
@@ -70,11 +70,12 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                             .padding(.top, .margin16)
                             .padding(.bottom, .margin24)
 
-                        if addressVisible {
+                        if case let .editable(onEdit) = recipientRow {
                             SendInputSeparatorView()
 
                             Button(action: {
-                                presentAddressPicker()
+                                focusField = nil
+                                onEdit()
                             }) {
                                 SendRecipientView(recipient: viewModel.recipient)
                                     .padding(.horizontal, .margin16)
@@ -109,9 +110,9 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
             }
         }
         .onTransitionEnd {
-            // after the push, so the keyboard and the button above it rise together; a prefilled amount (payment link)
-            // keeps the keyboard closed
-            if autoFocus, viewModel.amountString.isEmpty {
+            // after the push, so the keyboard and the button above it rise together; an amount already there (payment
+            // link, or one kept from before the trip back to Enter Address) keeps the keyboard closed
+            if autoFocus, viewModel.amountString.isEmpty, viewModel.fiatAmountString.isEmpty {
                 focusField = .amount
             }
         }
@@ -191,26 +192,6 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
         .accessibilityIdentifier(state.identifier)
     }
 
-    private func presentAddressPicker() {
-        focusField = nil
-
-        guard let addressToken = viewModel.addressToken else {
-            return
-        }
-
-        Coordinator.shared.present { isPresented in
-            SendAddressViewWrapper(
-                token: addressToken,
-                fromAddress: viewModel.addressFromAddress,
-                address: viewModel.resolvedAddress?.address,
-                walletsPurpose: viewModel.addressWalletsPurpose,
-                isPresented: isPresented
-            ) { resolved in
-                viewModel.set(address: resolved)
-            }
-        }
-    }
-
     private func presentRegularSendView(sendData: SendData, address: String?, addressBlockchainType: BlockchainType?) {
         Coordinator.shared.present { regularSendPresented in
             RegularSendViewWrapper(
@@ -230,16 +211,24 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
 extension PreSendFormView where Footer == EmptyView {
     init(
         viewModel: BasePreSendViewModel,
-        addressVisible: Bool,
+        recipientRow: PreSendRecipientRow,
         autoFocus: Bool,
         path: Binding<NavigationPath>,
         isPresented: Binding<Bool>,
         @ViewBuilder fields: @escaping (FocusState<PreSendFocusField?>.Binding) -> Fields
     ) {
-        self.init(viewModel: viewModel, addressVisible: addressVisible, autoFocus: autoFocus, path: path, isPresented: isPresented, fields: fields) {
+        self.init(viewModel: viewModel, recipientRow: recipientRow, autoFocus: autoFocus, path: path, isPresented: isPresented, fields: fields) {
             EmptyView()
         }
     }
+}
+
+/// The recipient row of the Send form
+enum PreSendRecipientRow {
+    /// No row: the screen's recipient is fixed (Donate)
+    case hidden
+    /// The row, whose tap goes back to the Enter Address screen the form was pushed from
+    case editable(onEdit: () -> Void)
 }
 
 enum PreSendFocusField: Hashable {

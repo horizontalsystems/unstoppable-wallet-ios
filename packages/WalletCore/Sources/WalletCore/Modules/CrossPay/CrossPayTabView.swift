@@ -249,7 +249,6 @@ struct CrossPayTabView: View {
         Coordinator.shared.present { isPresented in
             SendAddressViewWrapper(
                 token: tokenOut,
-                fromAddress: nil,
                 address: viewModel.resolvedAddress?.address,
                 walletsPurpose: .swap,
                 isPresented: isPresented

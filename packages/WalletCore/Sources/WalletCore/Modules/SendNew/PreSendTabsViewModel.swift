@@ -2,9 +2,9 @@ import Combine
 import Foundation
 
 /// Owns the one send-settings handler shared by the Standard and Private tabs of PreSendView, plus the per-tab view
-/// models. Everything is created inside a single `@StateObject` autoclosure, so the tabs are guaranteed to share
-/// the same handler and their state survives tab switches. A switch carries the recipient and the amount over to the
-/// tab shown.
+/// models. Everything is built in this one init, so the tabs share the same handler. The screen's host keeps the
+/// instance, so the form's state survives tab switches and the trips back to Enter Address. A switch carries the
+/// recipient and the amount over to the tab shown.
 final class PreSendTabsViewModel: ObservableObject {
     private let wallet: Wallet
     private var cancellables = Set<AnyCancellable>()
@@ -71,6 +71,12 @@ final class PreSendTabsViewModel: ObservableObject {
 extension PreSendTabsViewModel {
     var title: String {
         handler?.title(wallet.token.coin.code) ?? "send.send".localized
+    }
+
+    /// The recipient chosen again on Enter Address for a form kept across the trip back there: set on the tab shown;
+    /// the other tab takes it over on a switch, under the usual rules
+    func set(address: ResolvedAddress) {
+        viewModel(for: currentTab).set(address: address)
     }
 
     /// Settings are shared, so a change made on any tab re-syncs every tab's send data.

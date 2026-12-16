@@ -190,16 +190,6 @@ public class BasePreSendViewModel: ObservableObject {
         return .address(resolvedAddress.address, risky: risky)
     }
 
-    /// Why the address picker is opened: decides which Zcash address the other wallets offer.
-    var addressWalletsPurpose: OtherWalletAddresses.Purpose {
-        .send
-    }
-
-    /// The source address for the address picker's self-send check.
-    var addressFromAddress: String? {
-        Core.shared.adapterManager.depositAdapter(for: wallet)?.receiveAddress.address
-    }
-
     var balancePercents: [Int] {
         [25, 50, 75]
     }

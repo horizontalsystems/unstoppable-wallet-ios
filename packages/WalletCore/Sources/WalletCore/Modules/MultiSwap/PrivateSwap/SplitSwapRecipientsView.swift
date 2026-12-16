@@ -147,11 +147,8 @@ struct SplitSwapRecipientsView: View {
         }
 
         Coordinator.shared.present { isPresented in
-            // fromAddress is the sender's own address, used to flag a send-to-self; the swap output
-            // may go to any address, the account's own included
             SendAddressViewWrapper(
                 token: tokenOut,
-                fromAddress: nil,
                 address: viewModel.recipients[index]?.address,
                 walletsPurpose: .swap,
                 isPresented: isPresented
