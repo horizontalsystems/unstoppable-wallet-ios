@@ -112,7 +112,9 @@ protocol ISendBitcoinAdapter {
     func maximumSendAmount(pluginData: [UInt8: IBitcoinPluginData]) -> Decimal?
     func minimumSendAmount(params: SendParameters) -> Decimal
     func validate(address: String, pluginData: [UInt8: IPluginData]) throws
+    /// Empty when the outputs cannot be read: callers that must tell "none" from "unreadable" use `unspentOutputsResult(filters:)`.
     func unspentOutputs(filters: UtxoFilters) -> [UnspentOutputInfo]
+    func unspentOutputsResult(filters: UtxoFilters) throws -> [UnspentOutputInfo]
     func sendInfo(params: SendParameters) throws -> SendInfo
     func sendSingle(params: SendParameters, logger: HsToolKit.Logger) -> Single<Void>
     func convertToSatoshi(value: Decimal) -> Int

@@ -145,8 +145,13 @@ class BitcoinPreSendHandler: PreSendHandler {
         return .valid(sendData: .bitcoin(token: token, params: params))
     }
 
+    /// A failed read keeps the last known outputs and publishes nothing, so a storage error never shows a funded wallet as empty.
     private func syncBalance() {
-        allUtxos = adapter.unspentOutputs(filters: .init())
+        guard let utxos = try? adapter.unspentOutputsResult(filters: .init()) else {
+            return
+        }
+
+        allUtxos = utxos
         balanceSubject.send(availableBalanceDecimal)
     }
 }

@@ -331,7 +331,11 @@ extension BitcoinBaseAdapter {
     }
 
     func unspentOutputs(filters: UtxoFilters) -> [UnspentOutputInfo] {
-        (try? abstractKit.unspentOutputs(filters: filters)) ?? []
+        (try? unspentOutputsResult(filters: filters)) ?? []
+    }
+
+    func unspentOutputsResult(filters: UtxoFilters) throws -> [UnspentOutputInfo] {
+        try abstractKit.unspentOutputs(filters: filters)
     }
 
     @discardableResult func send(params: SendParameters) throws -> FullTransaction {
