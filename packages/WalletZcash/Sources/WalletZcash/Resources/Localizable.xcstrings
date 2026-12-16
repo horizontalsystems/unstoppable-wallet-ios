@@ -397,7 +397,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash перешёл на новый защищённый пул. Ваш защищённый баланс нужно перенести в этот новый пул, чтобы будущие транзакции оставались полностью анонимными.\n\n\nОбратите внимание: транзакции миграции не полностью анонимны и раскрывают переводимые суммы.\n\n\nЧтобы сохранить высокий уровень приватности, при выполнении транзакций миграции можно использовать VPN или Tor."
           }
         },
         "tr" : {
