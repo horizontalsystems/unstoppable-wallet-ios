@@ -171,24 +171,30 @@ public class TransactionsViewModel: ObservableObject {
 
         __poolGroupSyncing = __poolGroup.syncing
 
-        __poolGroup.invalidatedObservable
+        // every callback carries the group it was subscribed for: one already queued when the group is replaced is dropped
+        let poolGroup = __poolGroup
+
+        poolGroup.invalidatedObservable
             .observeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onNext: { [weak self] in
-                self?.onPoolGroupInvalidated()
+            .subscribe(onNext: { [weak self, weak poolGroup] in
+                guard let self, let poolGroup else { return }
+                onPoolGroupInvalidated(poolGroup: poolGroup)
             })
             .disposed(by: __poolGroupDisposeBag)
 
-        __poolGroup.itemsUpdatedObservable
+        poolGroup.itemsUpdatedObservable
             .observeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onNext: { [weak self] transactionItems in
-                self?.handleUpdated(transactionItems: transactionItems)
+            .subscribe(onNext: { [weak self, weak poolGroup] transactionItems in
+                guard let self, let poolGroup else { return }
+                handleUpdated(transactionItems: transactionItems, poolGroup: poolGroup)
             })
             .disposed(by: __poolGroupDisposeBag)
 
-        __poolGroup.syncingObservable
+        poolGroup.syncingObservable
             .observeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onNext: { [weak self] syncing in
-                self?.handleUpdated(poolGroupSyncing: syncing)
+            .subscribe(onNext: { [weak self, weak poolGroup] syncing in
+                guard let self, let poolGroup else { return }
+                handleUpdated(poolGroupSyncing: syncing, poolGroup: poolGroup)
             })
             .disposed(by: __poolGroupDisposeBag)
     }
@@ -202,15 +208,23 @@ public class TransactionsViewModel: ObservableObject {
         __poolUpdateRequested = false
 
         let loadingMore = __loadMoreRequested
+        let poolGroup = __poolGroup
 
-        __poolGroup.itemsResultSingle(count: __lastRequestedCount)
+        poolGroup.itemsResultSingle(count: __lastRequestedCount)
             .observeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onSuccess: { [weak self] result in
-                self?.handle(transactionItems: result.items, loadedMore: loadingMore, partial: result.partial)
-            }, onError: { [weak self] _ in
-                self?.handleLoadError(loadedMore: loadingMore)
+            .subscribe(onSuccess: { [weak self, weak poolGroup] result in
+                guard let self, let poolGroup else { return }
+                handle(transactionItems: result.items, loadedMore: loadingMore, partial: result.partial, poolGroup: poolGroup)
+            }, onError: { [weak self, weak poolGroup] _ in
+                guard let self, let poolGroup else { return }
+                handleLoadError(loadedMore: loadingMore, poolGroup: poolGroup)
             })
             .disposed(by: __poolGroupDisposeBag)
+    }
+
+    /// Whether a callback subscribed for `poolGroup` still belongs to the current group
+    private func __isCurrent(poolGroup: PoolGroup) -> Bool {
+        poolGroup === __poolGroup
     }
 
     private func __reportItemData() {
@@ -283,15 +297,19 @@ public class TransactionsViewModel: ObservableObject {
         }
     }
 
-    private func onPoolGroupInvalidated() {
+    private func onPoolGroupInvalidated(poolGroup: PoolGroup) {
         queue.async {
+            guard self.__isCurrent(poolGroup: poolGroup) else { return }
+
             self.__poolUpdateRequested = true
             self.__load()
         }
     }
 
-    private func handleLoadError(loadedMore: Bool) {
+    private func handleLoadError(loadedMore: Bool, poolGroup: PoolGroup) {
         queue.async {
+            guard self.__isCurrent(poolGroup: poolGroup) else { return }
+
             // __load() is deliberately not called again: a failing adapter would retry in a loop; the next pool update retries
             if loadedMore {
                 // so pagination is not frozen: the next scroll near the end requests the page again
@@ -308,8 +326,10 @@ public class TransactionsViewModel: ObservableObject {
         }
     }
 
-    private func handle(transactionItems: [TransactionItem], loadedMore: Bool, partial: Bool) {
+    private func handle(transactionItems: [TransactionItem], loadedMore: Bool, partial: Bool, poolGroup: PoolGroup) {
         queue.async {
+            guard self.__isCurrent(poolGroup: poolGroup) else { return }
+
             self.__items = transactionItems.map { transactionItem in
                 Item(
                     transactionItem: transactionItem,
@@ -335,8 +355,10 @@ public class TransactionsViewModel: ObservableObject {
         }
     }
 
-    private func handleUpdated(transactionItems: [TransactionItem]) {
+    private func handleUpdated(transactionItems: [TransactionItem], poolGroup: PoolGroup) {
         queue.async {
+            guard self.__isCurrent(poolGroup: poolGroup) else { return }
+
             var updatedItems = [Item]()
 
             for transactionItem in transactionItems {
@@ -357,8 +379,10 @@ public class TransactionsViewModel: ObservableObject {
         }
     }
 
-    private func handleUpdated(poolGroupSyncing: Bool) {
+    private func handleUpdated(poolGroupSyncing: Bool, poolGroup: PoolGroup) {
         queue.async {
+            guard self.__isCurrent(poolGroup: poolGroup) else { return }
+
             self.__poolGroupSyncing = poolGroupSyncing
         }
     }
