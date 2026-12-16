@@ -25,7 +25,7 @@ class BitcoinAddressParserItem {
                 guard let tokenType = tokenType(scriptType: btcAddress.scriptType) else {
                     throw ParseError.couldNotInfereDerivation
                 }
-                return Single.just(BitcoinAddress(raw: address, domain: nil, blockchainType: blockchainType, tokenType: tokenType))
+                return Single.just(BitcoinAddress(raw: address, domain: nil, blockchainType: blockchainType, tokenType: tokenType, scriptType: btcAddress.scriptType))
             }
         } catch {
             return Single.error(error)
