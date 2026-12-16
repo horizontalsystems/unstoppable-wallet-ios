@@ -554,7 +554,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해자"
+            "value" : "하락자"
           }
         },
         "pt-BR" : {
@@ -782,7 +782,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Principales pièces"
+            "value" : "Top des cryptomonnaies"
           }
         },
         "ko" : {

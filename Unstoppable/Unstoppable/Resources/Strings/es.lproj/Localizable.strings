@@ -28,7 +28,7 @@
 "button.save" = "Guardar";
 "button.create" = "Crear";
 "button.send" = "Enviar";
-"button.sign" = "Firma";
+"button.sign" = "Firmar";
 "button.i_understand" = "Entiendo";
 "button.understood" = "Entendido";
 "button.select" = "Seleccionar";
@@ -40,14 +40,14 @@
 
 "alert" = "Alerta";
 "alert.copied" = "Copiado";
-"alert.saved" = "Salvar";
+"alert.saved" = "Guardado";
 "alert.saved_to_icloud" = "Guardado en iCloud";
 "alert.no_internet" = "Sin conexión a Internet";
 "alert.wrong_amount" = "Cantidad Incorrecta";
 "alert.no_fee" = "Tarifa Incorrecta";
 "alert.warning" = "Aviso";
 "alert.notice" = "Aviso";
-"alert.error" = "Erreur";
+"alert.error" = "Error";
 "alert.unknown_error" = "Error Desconocido";
 "alert.success_action" = "Listo";
 "alert.restored" = "Restaurado";
@@ -60,7 +60,7 @@
 "alert.already_added_to_wallet" = "Ya añadido a la cartera";
 "alert.not_supported_yet" = "Aún no compatible";
 "alert.created" = "Creado";
-"alert.imported" = "Restaurado ";
+"alert.imported" = "Importado";
 "alert.wallet_added" = "Cartera añadida";
 "alert.deleted" = "Eliminado";
 "alert.disabled" = "Desactivado";
@@ -73,17 +73,17 @@
 "alert.enabling" = "Activando";
 "alert.enabled_coins" = "Activado %@ monedas más";
 "alert.preparing" = "Preparando";
-"alert.sending" = "Enviar";
+"alert.sending" = "Enviando";
 "alert.sent" = "Enviado";
-"alert.swapping" = "Intercambio";
+"alert.swapping" = "Intercambiando";
 "alert.swapped" = "Cambiado";
 "alert.approving" = "Aprobando";
-"alert.approved" = "Aprobar";
+"alert.approved" = "Aprobado";
 "alert.revoking" = "Revocando";
 "alert.revoked" = "Revocada";
 "alert.cant_recognize" = "No se puede reconocer";
 "alert.change_wallet" = "Cambia de billetera";
-"alert.not_founded" = "No encontrado.";
+"alert.not_founded" = "No se han encontrado resultados";
 
 "alert.fee_too_low" = "Tarifa Demasiado Baja";
 "alert.rbf_not_Enabled" = "RBF (Reemplazar por tarifa) no habilitado";
@@ -119,10 +119,10 @@
 "number.trillion" = "%@T";
 "number.quadrillion" = "%@Q";
 
-"selector.any" = "Cualquier";
-"selector.none" = "None";
+"selector.any" = "Cualquiera";
+"selector.none" = "Ninguno";
 
-"face_id" = "ID de rostro";
+"face_id" = "Face ID";
 "touch_id" = "Touch ID";
 
 "auto_lock.immediate" = "Inmediato";
@@ -143,22 +143,22 @@
 "access_camera.message" = "Se denegó el acceso de esta aplicación a tu cámara. Puedes permitirlo en Ajustes.";
 "access_camera.not_supported" = "Su dispositivo no es compatible con el escaneo de un código de un artículo. Por favor, use un dispositivo con cámara.";
 "access_camera.settings" = "Ajustes";
-"scan_qr.gallery.no_qr" = "No QR code found in the selected image";
+"scan_qr.gallery.no_qr" = "No se encontró ningún código QR en la imagen seleccionada";
 
 // Restore
 
-"restore.title" = "Importar Cartera";
+"restore.title" = "Importar cartera";
 "restore.advanced" = "Avanzado";
 "restore.suggestions" = "Las sugerencias de palabras aparecerán aquí";
-"restore.mnemonic.placeholder" = "Introduzca 12, 15, 18, 21 o 24 palabras";
-"restore.private_key.placeholder" = "Ingrese la clave privada de EVM o TRON, la clave secreta de Stellar, la clave raíz BIP32 o la clave privada extendida de cuenta";
+"restore.mnemonic.placeholder" = "Introduce la frase de recuperación";
+"restore.private_key.placeholder" = "Ingrese la clave privada de EVM o TRON, la clave secreta de Stellar, la clave raíz BIP32 o la Account Extended Private Key";
 "restore.private_key.invalid_key" = "Clave no válida";
-"restore_error.mnemonic_word_count" = "Número de palabras erróneas. Debe tener entre 12 y 24 palabras. Has ingresado: %@";
+"restore_error.mnemonic_word_count" = "Número de palabras incorrecto. Debe tener entre 12 y 24 palabras. Has ingresado: %@";
 "restore.checksum_error" = "Suma de verificación inválida";
 "restore.input.passphrase" = "Frase de contraseña (opcional)";
-"restore.wallet.passphrase_description" = "Introduce la contraseña que utilizaste al crear esta frase de recuperación. Restaurar una billetera existente con una nueva contraseña generará una billetera completamente nueva.";
-"restore.warning.non_recommended.description" = "Parece que esta cartera utiliza un carácter no estándar en su frase de recuperación y/o contraseña. Si no ves un saldo o transacciones, por favor lee abajo para más detalles. \n\nHAGA CLIC PARA OBTENER MÁS INFORMACIÓN";
-"restore.error.non_standard.description" = "Esta es una cartera no estándar. \n\nCLICK PARA CONTRAR MÁS INFO";
+"restore.wallet.passphrase_description" = "Introduce la frase de contraseña que utilizaste al crear esta frase de recuperación. Restaurar una billetera existente con una nueva frase de contraseña generará una billetera completamente nueva.";
+"restore.warning.non_recommended.description" = "Parece que esta cartera utiliza un carácter no estándar en su frase de recuperación y/o frase de contraseña. Si no ves el saldo o las transacciones, lee abajo para más detalles.\n\n";
+"restore.error.non_standard.description" = "Esta es una cartera no estándar. Migra a una cartera estándar para evitar el riesgo de perder tus fondos.\n\n";
 
 "restore.error.non_standard.link" = "Haz clic para obtener más información";
 
@@ -185,7 +185,7 @@
 "restore.cloud.empty" = "No se encontraron copias de seguridad.";
 "restore.cloud.full" = "Completo";
 
-"restore.cloud.password.placeholder" = "Copiar contraseña";
+"restore.cloud.password.placeholder" = "Contraseña de la copia de seguridad";
 "restore.cloud.password.description" = "Ingresa la contraseña de este archivo de respaldo para restaurar tus datos.";
 
 "restore.near_account.title" = "Cuenta NEAR";
@@ -212,7 +212,7 @@
 "sync_mode.hybrid" = "Híbrido";
 "sync_mode.from_blockchain" = "Blockchain de %@";
 "blockchain_settings.description" = "Selecciona el formato de dirección para la moneda.";
-"blockchain_settings.footer" = "Sigue la opción recomendada si no estás seguro. Debe elegirse el formato correcto al restaurar una wallet existente.";
+"blockchain_settings.footer" = "Si no estás seguro, continúa con la opción recomendada. Debe elegirse el formato correcto al restaurar una cartera existente.";
 
 // Coin Platforms
 
@@ -257,7 +257,7 @@
 "extended_key.blockchain" = "Blockchain";
 "extended_key.account" = "Account";
 "extended_key.account.description" = "Esta es una configuración para usuarios avanzados. Si está intentando importar una wallet (a través de la clave privada extendida) o una lista de transacciones (a través de la clave pública extendida), necesita la cuenta 0.";
-"extended_key.tap_to_show" = "Toque para mostrar extended private key";
+"extended_key.tap_to_show" = "Toca para mostrar la clave privada extendida";
 
 // Backup
 
@@ -305,7 +305,7 @@
 
 // Errors
 
-"error.send.self_transfer" = "Enviarte a vos mismo no está soportado";
+"error.send.self_transfer" = "No se admite el envío a tu propia dirección";
 "error.send.in_progress" = "Un envío está en curso. Inténtelo de nuevo en un momento.";
 "error.send_binance.memo_required" = "El receptor requiere que el memo no esté vacío en la transacción de transferencia";
 "error.send_binance.only_digits_allowed" = "Es necesario que el memo contenga únicamente dígitos";
@@ -314,7 +314,7 @@
 
 "balance.title" = "Cartera";
 "balance.send" = "Enviar";
-"balance.swap" = "Permutar";
+"balance.swap" = "Intercambiar";
 "balance.receive" = "Recibir";
 "balance.chart" = "Gráfico";
 "balance.scan" = "Escanear";
@@ -327,8 +327,8 @@
 "balance.connecting" = "Conectando...";
 "balance.stopped" = "Detenido";
 "balance.downloading_sapling" = "Descargando...";
-"balance.watch_wallet" = "Wallet de solo visualización";
-"balance.watch_wallet.typed" = "Wallet de observación %@";
+"balance.watch_wallet" = "Cartera de observación";
+"balance.watch_wallet.typed" = "Cartera de observación %@";
 
 "balance.add_wallet" = "Añadir wallet";
 "balance.no_tokens" = "No hay tokens aquí. Añade uno para comenzar.";
@@ -342,7 +342,7 @@
 "balance_error.sync_error" = "Error de sincronización";
 "balance_error.sync_error.description.with_source" = "No se pudo obtener datos de la fuente actual. Puedes volver a intentarlo o cambiar a otra fuente de sincronización.";
 "balance_error.sync_error.description.without_source" = "No se pudo obtener datos de la fuente actual. Por favor, inténtalo más tarde.";
-"lost_accounts.warning_title" = "Error de la cadena de Claves del iOs ";
+"lost_accounts.warning_title" = "Error del llavero de iOS";
 "lost_accounts.warning_message" = "Debido a un error del llavero de iOS, no pudimos acceder a las siguientes wallets:\n\n%@\n\nReiniciar la aplicación normalmente soluciona el problema. Si el inconveniente persiste, puedes desvincular y restaurar estas wallets.";
 
 // Token Balance Page
@@ -388,11 +388,11 @@
 "deposit.receive_coin" = "Recibir %@";
 
 "deposit.address" = "Dirección";
-"receive_alert.not_backed_up_description" = "Necesita una Copia de seguridad %@ antes de poder recibir %@.";
+"receive_alert.not_backed_up_description" = "Necesitas hacer una copia de seguridad de %@ antes de poder recibir %@.";
 "receive_alert.any_coins.not_backed_up_description" = "Necesitas hacer una copia de seguridad de %@ antes de poder recibir cualquier moneda.";
 "deposit.no_adapter.error" = "No se puede proporcionar la dirección";
 
-"deposit.address_format" = "Formatear";
+"deposit.address_format" = "Formato";
 "deposit.address_network" = "La red";
 "deposit.trustline" = "Trustline";
 "deposit.trustline.not_activated" = "No activada";
@@ -407,17 +407,17 @@
 
 "deposit.not_active" = "inactivo";
 "deposit.not_active.title" = "TRON no activado";
-"deposit.not_active.tron_description" = "TRON requiere al menos 1 TRX para la activación.\n\nHasta que el wallet esté activado, se pueden recibir tokens, pero es posible que los saldos no se muestren.";
+"deposit.not_active.tron_description" = "TRON requiere al menos 1 TRX para la activación. Hasta que la cartera esté activada, se pueden recibir tokens, pero es posible que los saldos no se muestren.";
 "deposit.not_active.view_address" = "Ver mi dirección";
 "deposit.stellar.inactive_asset.title" = "Activar token";
-"deposit.stellar.inactive_asset.description" = "Para recibir %@, debes activar el token. La red Stellar requiere que se establezca una línea de confianza para cada token. Sin ella, tu billetera no podrá recibir %@ — la transacción será rechazada y los fondos no se entregarán.";
+"deposit.stellar.inactive_asset.description" = "Para recibir %@, debes activar el token. La red Stellar requiere que se establezca una línea de confianza para cada token. Sin ella, tu cartera no podrá recibir %@ — la transacción será rechazada y los fondos no se entregarán.";
 "deposit.xrp.inactive_asset.description" = "Para recibir %@, necesita activar el token. XRP Ledger requiere una línea de confianza para cada token, que bloquea 0,2 XRP de su saldo mientras exista. Sin ella, su billetera no puede recibir %@ – la transacción será rechazada y los fondos no se entregarán.";
 
 "deposit.used_addresses.title" = "Direcciones Utilizadas";
-"deposit.used_addresses.description" = "%@ direcciones cambian por privacidad y seguridad. A continuación, una lista de las direcciones utilizadas en esta billetera.";
+"deposit.used_addresses.description" = "Las direcciones de %@ cambian por privacidad y seguridad. A continuación, una lista de las direcciones utilizadas en esta billetera.";
 
 "receive_used_addresses.external" = "Direcciones para recibir";
-"receive_used_addresses.change" = "Cambiar direcciones";
+"receive_used_addresses.change" = "Direcciones de cambio";
 
 "deposit.subaddresses.transactions_count" = "Transacciones: %@";
 
@@ -425,14 +425,14 @@
 "deposit.warning.watch_account" = "Esta dirección es la dirección de la cuenta observada";
 
 "receive_network_select.title" = "La red";
-"receive_network_select.description" = "Elija una red y obtenga una dirección a recibir.";
+"receive_network_select.description" = "Elige una red y obtén una dirección para recibir.";
 
 "receive_address_format_select.title" = "Formato de Dirección";
 "receive_address_format_select.description" = "Seleccione un formato de dirección para recibir su dirección.";
 "receive_address_format_select.bitcoin.bottom_description" = "El formato de SegWit nativo es preferido en Bitcoin para un mejor rendimiento y seguridad. Todos los formatos de dirección (Tapproot, SegWit, Legacy) pueden utilizarse de forma intercambiable para recibir BTC independientemente del formato de dirección del remitente, habilitando transacciones perfectas en diferentes tipos de moneda.";
-"receive_address_format_select.bitcoin_cash.bottom_description" = "El formato de Dirección de Efectivo es preferido para recibir Bitcoin Cash (BCH) debido a su mejor experiencia de usuario y compatibilidad. Sin embargo, ambos formatos de dirección se pueden utilizar de forma intercambiable para recibir BCH, independientemente del formato de dirección del remitente.";
+"receive_address_format_select.bitcoin_cash.bottom_description" = "El formato de Cash Address es preferido para recibir Bitcoin Cash (BCH) debido a su mejor experiencia de usuario y compatibilidad. Sin embargo, ambos formatos de dirección se pueden utilizar de forma intercambiable para recibir BCH, independientemente del formato de dirección del remitente.";
 
-"blockchain_type.recommended" = " (promedio)";
+"blockchain_type.recommended" = " (recomendado)";
 
 // Address
 
@@ -451,7 +451,7 @@
 "send.address_or_domain_placeholder" = "Dominio o dirección";
 "send.fee" = "Comisión";
 "send.network_fee" = "Comisión";
-"send.estimated_fee" = "Tasa Estimada";
+"send.estimated_fee" = "Comisión estimada";
 "send.max_fee" = "Comisión Máx.";
 "send.max_fee.info" = "La comisión máxima que un usuario puede pagar para enviar una transacción en la red.";
 "send.duration.hours" = "%d h.";
@@ -496,7 +496,7 @@
 "send.memo.local_warning" = "Este memo se guardará solo en tu teléfono.";
 "send.memo.too_long" = "El memo es demasiado largo";
 "send.xrp.destination_tag.title" = "Etiqueta de destino";
-"send.xrp.destination_tag.info" = "Los intercambios y algunos servicios requieren una etiqueta de destino para acreditar su depósito. La etiqueta es pública en el libro mayor.";
+"send.xrp.destination_tag.info" = "Los exchanges y algunos servicios requieren una etiqueta de destino para acreditar tu depósito. La etiqueta es pública en el libro mayor.";
 "send.xrp.destination_tag.invalid" = "La etiqueta de destino debe ser un número entero de 0 a 4294967295.";
 "send.confirmation.fee" = "Comisión";
 "send.confirmation.fee_sponsored" = "Patrocinado";
@@ -513,13 +513,13 @@
 "send.confirmation.send_to_own" = "La transacción se enviará a la propia dirección";
 
 "send.confirmation.edit_fee" = "Editar comisión";
-"send.confirmation.transaction_nonce" = "Transacción Nonce";
+"send.confirmation.transaction_nonce" = "Nonce de la transacción";
 
 "send.confirmation.failed_to_fetch_data" = "Error al obtener los datos";
 "send.confirmation.refresh" = "Actualizar";
 "send.confirmation.refreshing" = "Actualizando";
 "send.confirmation.slide_to_send" = "Deslizar para enviar";
-"send.confirmation.sending" = "Enviar";
+"send.confirmation.sending" = "Enviando";
 "send.confirmation.unexpected_error" = "Error inesperado";
 "send.confirmation.unexpected_error.text" = "Algo salió mal al enviar tu transacción. Inténtalo de nuevo o copia el código de error y contacta con soporte.";
 
@@ -533,7 +533,7 @@
 "send.confirmation.cancel" = "Cancelar transacción";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "Método";
-"send.confirmation.replace_by_fee.disabled" = "Desabilitado";
+"send.confirmation.replace_by_fee.disabled" = "Desactivado";
 "send.amount_error.balance" = "Saldo insuficiente";
 "send.address_error.own_address" = "No está permitido enviar %@ a tu propia dirección. Ingresa una dirección de destinatario diferente.";
 "send.amount_error.maximum_amount" = "Monto máximo %@";
@@ -549,7 +549,7 @@
 "send.fee_settings.stuck_warning" = "La transacción puede quedarse atascada o fallar.";
 "send.fee_settings.fee_error.title" = "Error de tarifa";
 "send.fee_settings.too_low" = "La tarifa es demasiado baja.";
-"send.fee_settings.fee_rate_unavailable" = "Tarifa Tasa no disponible. Por favor, consulte las tarifas manualmente";
+"send.fee_settings.fee_rate_unavailable" = "Tasa de comisión no disponible. Por favor, consulta las tasas de comisión manualmente";
 
 "send.unspent_outputs" = "UTXOs";
 "send.unspent_outputs.auto" = "Auto";
@@ -559,7 +559,7 @@
 
 "approve.confirmation.you_approve" = "Apruebas";
 "approve.confirmation.you_revoke" = "Revocas";
-"approve.confirmation.spender" = "Gastador";
+"approve.confirmation.spender" = "Autorizado a gastar";
 
 "send.enter_amount" = "Introducir cantidad";
 "send.token_not_enabled" = "Token no habilitado";
@@ -576,10 +576,10 @@
 "send.address.no_saved_addresses" = "No hay direcciones guardadas";
 "send.address.check.clear" = "Sin alertas";
 "send.address.check.detected" = "Detectado";
-"send.address.check.disabled" = "Desabilitado";
+"send.address.check.disabled" = "Desactivado";
 "send.address.risky.title" = "¡Dirección de alto riesgo!";
 "send.address.risky.description" = "Estás a punto de enviar fondos a una dirección considerada de alto riesgo. Continuar podría resultar en la pérdida de fondos u otros riesgos de seguridad. Al continuar, aceptas los posibles peligros. ¿Seguro que deseas proceder?";
-"send.address.phishing_check" = "Phishing Check";
+"send.address.phishing_check" = "Verificación de phishing";
 "send.address.phishing_check.subtitle" = "Detecta direcciones sospechosas antes de confirmar la transferencia.";
 "send.address.phishing.description" = "Analiza la dirección de destino indicada en busca de posibles riesgos de phishing.\n\nSin alertas: No se detectó actividad sospechosa.\n\nDetectado: Parece que alguien podría estar intentando engañarte para que envíes fondos a una dirección incorrecta. No continúes a menos que tengas absoluta certeza de que la dirección es correcta. Considera enviar primero una transacción de prueba con un monto pequeño.";
 "send.address.phishing.caution.title" = "¡Dirección de Phishing Detectada!";
@@ -589,7 +589,7 @@
 "send.address.sanction.description" = "Verifica si la dirección del destinatario está sujeta a sanciones internacionales, utilizando datos de Chainalysis.com.\n\nSin alertas: No se detectaron sanciones.\n\nDetectado: Riesgo legal potencial. Las transacciones con esta dirección pueden estar restringidas o ser ilegales en ciertas jurisdicciones.";
 "send.address.sanction.caution.title" = "¡Dirección sancionada!";
 "send.address.sanction.caution.description" = "La dirección que ingresaste está marcada como sancionada. Las transacciones hacia esta dirección podrían ocasionar pérdida de fondos u otros riesgos. Verifica los datos del destinatario antes de continuar.";
-"send.address.blacklist_check" = "Verificación de Lista Negra";
+"send.address.blacklist_check" = "Verificación de lista negra";
 "send.address.blacklist_check.subtitle" = "Comprueba la dirección en bases de datos de fraude y alto riesgo.";
 "send.address.blacklist.description" = "Verifica si la dirección de destino está incluida en listas negras oficiales o no oficiales.\n\nSin alertas: No hay registros en listas negras.\n\nDetectado: La dirección está en una lista negra y puede estar asociada con riesgos legales o de seguridad. Procede con precaución. Muchas casas de cambio restringen a los usuarios que depositan o retiran fondos desde wallets que han interactuado con direcciones en listas negras. Tenlo en cuenta.";
 "send.address.blacklist.caution.title" = "¡Dirección en lista negra!";
@@ -639,7 +639,7 @@
 
 // Swap
 
-"swap.title" = "Permutar";
+"swap.title" = "Intercambiar";
 "swap.tab.standard" = "Estándar";
 "swap.tab.private" = "Dividido";
 "swap.private.caution.title" = "Intercambio Dividido";
@@ -665,8 +665,8 @@
 "swap.advanced_settings" = "Ajustes de intercambio";
 "swap.proceed_button" = "Siguiente";
 "swap.approve.title" = "Aprobación de Swap";
-"swap.approve.description" = "Para intercambiar un token dado en tu nombre debes conceder permiso a un contrato inteligente. Este permiso establece la cantidad que puede ser utilizada por un contrato inteligente. Esto no afecta su saldo, requiere una pequeña comisión para ejecutar la transacción de aprobación.\n\nSi bien se puede hacer bajo demanda antes de cada operación, para nosotros es más barato aprobar una cantidad más alta por adelantado en operaciones futuras.";
-"swap.approve.amount_error.already_approved" = "Usted ya tiene una concesión para esta cantidad";
+"swap.approve.description" = "Debes conceder permiso a un contrato inteligente para que intercambie un token determinado en tu nombre. Este permiso establece la cantidad que puede utilizar el contrato inteligente. No afecta a tu saldo, pero requiere una pequeña comisión para ejecutar la transacción de aprobación.\n\nSi bien se puede hacer bajo demanda antes de cada operación, es más barato aprobar por adelantado una cantidad más alta para futuras operaciones.";
+"swap.approve.amount_error.already_approved" = "Ya tienes una autorización para esta cantidad";
 "swap.approving_button" = "Aprobando...";
 "swap.revoking_button" = "Revocando...";
 "swap.not_available_button" = "Saldo N/A";
@@ -680,9 +680,9 @@
 "swap.rate_not_available" = "Tasa no disponible";
 "swap.route" = "Ruta";
 "token_selector.select" = "Seleccionar";
-"swap.quoting" = "Cotización";
-"swap.select_token_in" = "Seleccionar Token de Entrada";
-"swap.select_token_out" = "Seleccionar Token de Salida";
+"swap.quoting" = "Cotizando";
+"swap.select_token_in" = "Seleccionar token de entrada";
+"swap.select_token_out" = "Seleccionar token de salida";
 "swap.no_providers" = "Sin rutas";
 "swap.suggested_path.no_quotes_available" = "No hay oferta disponible";
 "swap.suggested_path.text" = "Puedes %@ primero y luego %@ a %@.";
@@ -716,19 +716,19 @@
 "swap.provider.swap_time" = "Tiempo de swap";
 
 
-"swap.allowance" = "Permiso de acceso";
-"swap.allowance.description" = "La cantidad que un intercambio puede gastar en nombre de un usuario al ejecutar intercambios de tokens. Se requiere una transacción previa que establezca una autorización suficiente antes de que pueda tener lugar una transacción de intercambio real.";
-"swap.pending_allowance" = "Asignación pendiente";
+"swap.allowance" = "Autorización";
+"swap.allowance.description" = "La autorización es la cantidad que permites que el exchange utilice en tu nombre para los intercambios. Antes de hacer un intercambio, primero debes aprobar una transacción de autorización.";
+"swap.pending_allowance" = "Autorización pendiente";
 "swap.approve" = "Aprobar";
 "swap.approve_to_swap" = "Aprobar para intercambiar";
 "swap.approving" = "Aprobando";
-"swap.allowance_error" = "Error de asignación";
+"swap.allowance_error" = "Error de autorización";
 "swap.revoke" = "Revocar";
 "swap.revoking" = "Revocando";
-"swap.revoke_warning" = "Puedes cambiar %@o necesitas revocar y aprobar la nueva cantidad";
+"swap.revoke_warning" = "Puedes intercambiar %@, o necesitas revocar y aprobar la nueva cantidad";
 
 "swap.unlock.title" = "Aprobar";
-"swap.unlock.description" = "Conceder permiso a un contrato inteligente para el comercio de tokens en su nombre, especificando el monto permitido. No impacta en su saldo, pero incurre en una pequeña tarifa por la aprobación.\n\nLa preaprobación de un monto mayor para futuros intercambios es más rentable en comparación con las aprobaciones bajo demanda.";
+"swap.unlock.description" = "Concede permiso a un contrato inteligente para operar con tokens en tu nombre, especificando la cantidad permitida. No afecta a tu saldo, pero conlleva una pequeña comisión por la aprobación.\n\nAprobar por adelantado una cantidad mayor para operaciones futuras es más económico que aprobar cada vez.";
 "swap.unlock.unlimited" = "Ilimitado";
 
 "swap.price_impact" = "Impacto en el precio";
@@ -764,7 +764,7 @@
 // Swap Advanced Settings
 
 "swap.advanced_settings.slippage" = "Tolerancia de deslizamiento";
-"swap.advanced_settings.slippage.info" = "La desviación máxima de precio aceptable para tu swap. Más allá de este límite, la transacción se revierte.";
+"swap.advanced_settings.slippage.info" = "El cambio máximo de precio que aceptas para este intercambio. Si el precio supera este límite, el intercambio no se completa y los fondos se devuelven, menos las comisiones de red.";
 "swap.advanced_settings.deadline" = "Fecha límite de transacción";
 "swap.advanced_settings.deadline.footer" = "Su transacción se revertirá si está pendiente por más de este tiempo.";
 "swap.advanced_settings.recipient.footer" = "Después de la operación de cambio, el monto se transferirá a la dirección especificada";
@@ -772,7 +772,7 @@
 "swap.advanced_settings.recipient_address" = "Dirección del destinatario";
 "swap.advanced_settings.recipient_address.to" = "Para";
 "swap.advanced_settings.add_recipient_address" = "Agregar dirección del destinatario";
-"swap.advanced_settings.warning.unusual_slippage" = "Su transacción puede ser anticipada";
+"swap.advanced_settings.warning.unusual_slippage" = "Otros podrían adelantarse a tu transacción (frontrunning)";
 "swap.advanced_settings.service_fee_description" = "Tasa de servicio para la acción de intercambio en la plataforma típicamente de 0,3% o 0,6%";
 "swap.advanced_settings.error.lower_slippage" = "Es probable que su transacción falle.";
 "swap.advanced_settings.error.higher_slippage" = "Tolerancia de deslizamiento no puede ser más de %@%%";
@@ -785,12 +785,12 @@
 
 // Swap Approving
 
-"swap.approve.subtitle" = "Permutar";
+"swap.approve.subtitle" = "Intercambiar";
 
 // Swap Confirmation
 
 "swap.confirmation.title" = "Confirmar";
-"swap.confirmation.quoting" = "Cotización...";
+"swap.confirmation.quoting" = "Cotizando…";
 "swap.confirmation.invalid_quote" = "Cotización no válida";
 "swap.confirmation.please_wait" = "Por favor, espere";
 "swap.confirmation.quote_expires_in" = "La cotización expira en %@";
@@ -800,24 +800,24 @@
 "swap.confirmation.set_recipient" = "Establecer destinatario";
 
 "swap.confirmation.slide_to_swap" = "Deslizar para intercambiar";
-"swap.confirmation.swapping" = "Intercambio";
+"swap.confirmation.swapping" = "Intercambiando";
 "swap.confirmation.refresh" = "Actualizar";
 "swap.confirmation.commit.rate_changed" = "El precio ha cambiado. Revisa la cotización actualizada e inténtalo de nuevo.";
 "swap.confirmation.commit.refresh_required" = "La cotización ha expirado. Se ha cargado una nueva cotización.";
 "swap.confirmation.commit.failed" = "No se pudo iniciar el swap. Se ha cargado una nueva cotización.";
 "swap.confirmation.unsupported_instruction" = "Esta ruta usa un tipo de transacción que la app no puede construir. Elige otra ruta.";
 "swap.confirmation.recipient_not_accepted" = "Esta ruta no acepta el tipo de dirección del destinatario. Cambia el destinatario e inténtalo de nuevo.";
-"swap.confirmation.destination_not_deliverable" = "Esta ruta no puede entregar a una dirección de Zcash protegida desde esta cadena. Elige otra ruta o introduce un destinatario transparente.";
+"swap.confirmation.destination_not_deliverable" = "Esta ruta no puede entregar a una dirección shielded de Zcash desde esta cadena. Elige otra ruta o introduce un destinatario transparent.";
 "swap.confirmation.impact_high" = "Perderás una gran parte (%@) de tus fondos en este swap.";
 "swap.confirmation.impact_too_high" = "Este intercambio supondría una gran pérdida (%@) debido a una liquidez muy baja.";
-"swap.confirmation.impact_warning" = "¡Importante! Has obtenido un precio extremadamente desfavorable debido a la baja liquidez del mercado.";
+"swap.confirmation.impact_warning" = "¡Importante! Estás obteniendo un precio extremadamente desfavorable debido a una liquidez extremadamente baja.";
 
 "swap.confirmation.minimum_received" = "Garantizado";
 "swap.confirmation.minimum_received.info" = "La cantidad mínima que recibirás una vez completado el swap. Esta cantidad está garantizada por el proveedor y no se ve afectada por cambios de precio durante el procesamiento.";
 "swap.confirmation.maximum_sent" = "Gasto máximo";
 
-"swap.dex_info.header_allowance" = "Permiso de acceso";
-"swap.dex_info.content_allowance" = "La cantidad que un intercambio puede gastar en nombre de un usuario al ejecutar intercambios de tokens. Se requiere una transacción previa que establezca una autorización suficiente antes de que pueda tener lugar una transacción de intercambio real.";
+"swap.dex_info.header_allowance" = "Autorización";
+"swap.dex_info.content_allowance" = "La cantidad que un exchange puede gastar en nombre de un usuario al ejecutar intercambios de tokens. Se requiere una transacción previa que establezca una autorización suficiente antes de que pueda tener lugar una transacción de intercambio real.";
 "swap.dex_info.header_price_impact" = "Impacto en el precio";
 "swap.dex_info.content_price_impact" = "Desviación de precio esperada de un valor mostrado, normalmente aumenta con la cantidad de swap.";
 
@@ -830,7 +830,7 @@
 "swap_info.recipient" = "Destinatario";
 "swap_info.view" = "Ver";
 "swap_info.deposit" = "Depósito %@";
-"swap_info.swap" = "Swap";
+"swap_info.swap" = "Intercambio";
 "swap_info.receive" = "Recibir %@";
 "swap_info.refund" = "Reembolso %@";
 "swap_info.unknown" = "Desconocido";
@@ -870,7 +870,7 @@
 
 "market.tab.news" = "Noticias";
 "market.tab.coins" = "Monedas";
-"market.tab.watchlist" = "Lista de Seguimiento";
+"market.tab.watchlist" = "Favoritos";
 "market.tab.vaults" = "Ganar";
 "market.tab.platforms" = "Plataformas";
 "market.tab.pairs" = "Pares";
@@ -894,7 +894,7 @@
 "market.time_period.2w" = "2 Semanas";
 "market.time_period.1m" = "1 Mes";
 "market.time_period.3m" = "3 Meses";
-"market.time_period.6m" = "6 Meses";
+"market.time_period.6m" = "6 meses";
 "market.time_period.1y" = "1 Año";
 "market.time_period.2y" = "2 Años";
 "market.time_period.3y" = "3 Años";
@@ -921,7 +921,7 @@
 "market.top.section.header.news" = "Noticias";
 "market.top.volume.title" = "Volumen";
 "market.top.market_cap.title" = "Capitalización de Mercado";
-"market.top.diluted_market_cap.title" = "Capitalización de Mercado Diliuída";
+"market.top.diluted_market_cap.title" = "Cap. de mercado diluida";
 
 "market.market_field.mcap" = "Capitalización de Mercado";
 "market.market_field.vol" = "Volumen";
@@ -934,7 +934,7 @@
 "market.sort_by" = "Ordenar por";
 
 "market.top.title" = "Monedas Top";
-"market.top.description" = "Mejores monedas por rango de límite de mercado";
+"market.top.description" = "Mejores monedas por capitalización de mercado";
 
 "market.top.highest_cap" = "Cap Mayor";
 "market.top.lowest_cap" = "Cap Menor";
@@ -952,14 +952,14 @@
 "top_pairs.description" = "Mejores pares de trading por volumen en cada bolsa";
 
 "top_platforms.title" = "Rango de plataformas";
-"top_platforms.description" = "Líder de plataformas blockchain por mercado acumulado de proyectos construidos arriba.";
+"top_platforms.description" = "Principales plataformas blockchain por capitalización de mercado acumulada de los proyectos construidos sobre ellas.";
 
 "top_platform.title" = "Ecosistema %@";
 "top_platform.total_cap" = "Capitalización Total";
 
 "market.search.title" = "Buscar";
-"market.search.recent" = "Reciente";
-"market.search.popular" = "Popular";
+"market.search.recent" = "Recientes";
+"market.search.popular" = "Populares";
 
 "market_discovery.title" = "Descubrimiento";
 "market_discovery.filters" = "Filtros";
@@ -967,9 +967,9 @@
 "market_discovery.top_coins" = "Monedas TOP";
 "market_discovery.not_found" = "No se han encontrado resultados";
 
-"market_watchlist.empty.caption" = "Tu Watchlist está vacía.";
+"market_watchlist.empty.caption" = "Tu lista de favoritos está vacía.";
 "market.watchlist.signals" = "Señales";
-"market.watchlist.empty" = "Tu Watchlist está vacía";
+"market.watchlist.empty" = "Tu lista de favoritos está vacía.";
 "market.watchlist.signals.description" = "Las señales a continuación se basan en los indicadores técnicos de precio Bollinger Bands y RSI durante aproximadamente los últimos 30 días. Estas señales son algorítmicas y pueden cambiar con frecuencia.";
 "market.watchlist.signals.strong_buy.description" = "Alta confianza en aumento del precio";
 "market.watchlist.signals.buy.description" = "Probable aumento del precio en el futuro cercano";
@@ -984,7 +984,7 @@
 "market.advanced_search.show_results" = "Mostrar Resultados";
 "market.advanced_search.empty_results" = "Resultados Vacíos";
 "market.advanced_search.retry" = "Reintentar";
-"market.advanced_search.dex_description" = "Esta opción se aplica a las fichas negociadas en Ethereum (Uniswap DEX) y Binance Smart Chain (Pancake DEX).";
+"market.advanced_search.dex_description" = "Esta opción se aplica a los tokens negociados en Ethereum (Uniswap DEX) y Binance Smart Chain (Pancake DEX).";
 "market.advanced_search.24h" = "24 horas";
 
 "market.advanced_search.market_parameters" = "Parámetros de Mercado";
@@ -1008,10 +1008,10 @@
 "market.advanced_search.price_period" = "Período de Precio";
 "market.advanced_search.price_change" = "Cambio de Precio";
 
-"market.advanced_search.outperformed_btc" = "BTC superado";
-"market.advanced_search.outperformed_eth" = "ETH superado";
-"market.advanced_search.outperformed_bnb" = "BNB superado";
-"market.advanced_search.outperformed_sp500" = "Superó al S&P500";
+"market.advanced_search.outperformed_btc" = "Superó a BTC";
+"market.advanced_search.outperformed_eth" = "Superó a ETH";
+"market.advanced_search.outperformed_bnb" = "Superó a BNB";
+"market.advanced_search.outperformed_sp500" = "Superó al S&P 500";
 "market.advanced_search.outperformed_gold" = "Superó al oro";
 "market.advanced_search.price_close_to" = "Precio cercano a";
 "market.advanced_search.price_close_to_ath" = "Precio cercano a ATH";
@@ -1057,7 +1057,7 @@
 "market.advanced_search.week" = "1 Semana";
 "market.advanced_search.week2" = "2 Semanas";
 "market.advanced_search.month" = "1 Mes";
-"market.advanced_search.month6" = "6 Meses";
+"market.advanced_search.month6" = "6 meses";
 "market.advanced_search.year" = "1 Año";
 
 "market.advanced_search.day.short" = "24H";
@@ -1104,7 +1104,7 @@
 "market.signal.buy" = "Comprar";
 "market.signal.neutral" = "Neutral";
 "market.signal.sell" = "Vender";
-"market.signal.strong_sell" = "Vender fuerte";
+"market.signal.strong_sell" = "Venta fuerte";
 
 // Market Vaults
 
@@ -1124,7 +1124,7 @@
 "market.vaults.sort.highest_tvl.short" = "TVL";
 
 "market.vaults.chains.title" = "Blockchains";
-"market.vaults.chains.any" = "Cualquier";
+"market.vaults.chains.any" = "Cualquiera";
 "market.vaults.chains.all_chains" = "Todas las cadenas";
 "market.vaults.chains.n_chains" = "%@ Cadenas";
 
@@ -1154,8 +1154,8 @@
 "coin_overview.indicators.hide" = "Ocultar";
 "coin_overview.market_cap" = "Capitalización del Mercado";
 "coin_overview.circulating_supply" = "En Circulación";
-"coin_overview.total_supply" = "Suminstro Total";
-"coin_overview.diluted_market_cap" = "Capitalización de Mercado Diliuída";
+"coin_overview.total_supply" = "Suministro total";
+"coin_overview.diluted_market_cap" = "Cap. de mercado diluida";
 "coin_overview.genesis_date" = "Fecha de inicio";
 "coin_overview.trading_volume" = "Volumen de Comercio";
 
@@ -1165,7 +1165,7 @@
 "coin_overview.roi.day7" = "1 Semana";
 "coin_overview.roi.day14" = "2 Semanas";
 "coin_overview.roi.day30" = "1 Mes";
-"coin_overview.roi.day200" = "6 Months";
+"coin_overview.roi.day200" = "6 meses";
 "coin_overview.roi.year1" = "1 Año";
 
 "coin_overview.overview" = "Información General";
@@ -1192,7 +1192,7 @@
 "technical_advice.over.bought" = "sobrecomprado";
 "technical_advice.over.sold" = "sobrevendido";
 "technical_advice.down" = "abajo";
-"technical_advice.up" = "abajo";
+"technical_advice.up" = "arriba";
 
 "technical_advice.over.main" = "Las acciones con el activo son riesgosas.";
 "technical_advice.over.indicators.signal_date" = "Comenzando desde el %@";
@@ -1202,7 +1202,7 @@
 
 "technical_advice.strong.indicators" = "El activo estaba %@, pero ahora ha regresado al canal de Bandas de Bollinger. Esto indica una posible reversión de la tendencia.";
 "technical_advice.strong.rsi" = " Mientras tanto, el RSI es %@, lo que aún indica que está %@.";
-"technical_advice.strong.advice" = " Este podría ser una señal muy fuerte para ingresar al mercado. Ten en cuenta que puede haber varios intentos de movimiento hacia %@ después de regresar al canal, así que no olvides el manejo del riesgo.";
+"technical_advice.strong.advice" = " Esta podría ser una señal muy fuerte para ingresar al mercado. Ten en cuenta que puede haber varios intentos de movimiento hacia %@ después de regresar al canal, así que no olvides el manejo del riesgo.";
 
 "technical_advice.stable.rsi" = " Mientras tanto, el RSI es %@, lo que también indica una reversión de la tendencia (el RSI cruzó el límite del 70%).";
 "technical_advice.stable.advice" = "El precio está volviendo a niveles neutrales; sin embargo, aún existe potencial para movimientos hacia arriba. Ten en cuenta que RSI = 50 y el centro de las Bandas de Bollinger son resistencias fuertes y posibles puntos de reversión de la tendencia. No olvides el manejo del riesgo.";
@@ -1217,13 +1217,13 @@
 "technical_advice.ema.below" = "abajo";
 "technical_advice.ema.growth" = "crecimiento";
 "technical_advice.ema.decrease" = "disminución";
-"technical_advice.ema.advice" = "EMA 200. Determina el sentimiento y la tendencia general. El precio diario del activo se encuentra %@ la EMA (%@). Esto significa que globalmente el activo está configurado para %@.";
+"technical_advice.ema.advice" = "EMA 200. Determina el sentimiento y la tendencia generales. El precio diario del activo se encuentra %@ de la EMA (%@). Esto significa que la perspectiva global del activo es de %@.";
 
 "technical_advice.macd.positive" = "arriba";
 "technical_advice.macd.negative" = "abajo";
 "technical_advice.macd.advice" = "MACD. Evalúa la fuerza de la tendencia considerando el cambio promedio de precio. El valor diario del histograma es %@ (%@). El precio del activo a nivel global puede moverse %@.";
 
-"coin_analytics.indicators.title" = "Indicadores técnicos";
+"coin_analytics.indicators.title" = "Asistente de trading";
 "coin_analytics.indicators.disclaimer" = "Recuerda siempre aplicar gestión de riesgos, y ten en cuenta que esto no es un consejo financiero.";
 "coin_analytics.indicators.info.title" = "Indicadores Técnicos";
 "coin_analytics.indicators.info.description" = "Utilizamos la estrategia de Bollinger Bands + RSI para determinar señales de trading. Todos los cálculos se basan en velas diarias y proporcionan consejos para un término moderadamente largo. La esencia de la estrategia es que el precio del activo debe alcanzar un extremo, saliendo del canal de las Bandas de Bollinger, y el RSI debe estar en la zona de sobrecompra/sobreventa. Después de que el precio regrese al canal, hay una alta probabilidad de que el precio regrese a los valores medios o intente romper el canal desde el otro lado. Ten en cuenta que la estrategia puede dar varias señales falsas durante movimientos fuertes del mercado antes de que aparezca una señal correcta.\n\n¡Recuerda que es muy importante aplicar la gestión del riesgo al trading y recordar cortar pérdidas si la situación del mercado cambia! ";
@@ -1237,7 +1237,7 @@
 "coin_analytics.indicators.buy" = "Comprar";
 "coin_analytics.indicators.neutral" = "Neutral";
 "coin_analytics.indicators.sell" = "Vender";
-"coin_analytics.indicators.strong_sell" = "Vender fuerte";
+"coin_analytics.indicators.strong_sell" = "Venta fuerte";
 "coin_analytics.indicators.overbought" = "Arriesgado";
 "coin_analytics.period" = "Period";
 "coin_analytics.period.select_title" = "Seleccionar Periodo";
@@ -1248,24 +1248,24 @@
 
 "coin_analytics.technical_indicators" = "Indicadores Técnicos";
 "coin_analytics.technical_indicators.info1" = "Resumen: Esta es una visión general de los técnicos de un activo, considerando una variedad de indicadores técnicos y plazos. Proporciona un punto de vista de consenso (Compra, Venta o Neutral) basado en estos indicadores.";
-"coin_analytics.technical_indicators.info2" = "Promedio de movimiento (MA): Estos son indicadores técnicos comúnmente utilizados que suavizan los datos de precios para crear un indicador que sigue la tendencia. Ellos muestran el precio medio en un período de tiempo determinado. Hay varios tipos de EMg:\n\nMedia simple de movimiento (SMA): Esto calcula el promedio de un rango de precios seleccionado. por lo general cerrando los precios, por el número de períodos en ese rango.\n\nMedia de movimiento exponencial (EMA): Esto da más peso a los precios recientes, respondiendo así más rápidamente a los cambios recientes de precios.";
+"coin_analytics.technical_indicators.info2" = "Medias móviles (MA): son indicadores técnicos de uso común que suavizan los datos de precios para crear un indicador que sigue la tendencia. Muestran el precio medio durante un período de tiempo determinado. Hay varios tipos de MA:\n\nMedia móvil simple (SMA): calcula la media de un rango de precios seleccionado, normalmente precios de cierre, dividiendo su suma por el número de períodos de ese rango.\n\nMedia móvil exponencial (EMA): da más peso a los precios recientes, por lo que responde más rápidamente a los cambios de precio recientes.";
 "coin_analytics.technical_indicators.info3" = "Osciladores: son indicadores técnicos que fluctúan con el tiempo dentro de una banda (por encima y por debajo de una línea central o entre niveles establecidos). Están diseñados para ayudar a identificar condiciones de sobrecompra y sobreventa en un mercado. Aquí hay algunos osciladores comunes:\n\nÍndice de Fuerza Relativa (RSI): esto mide la velocidad y el cambio de los movimientos de precios. Por lo general, se utiliza para identificar condiciones de sobrecompra o sobreventa.\n\nConvergencia y Divergencia de Medias Móviles (MACD): se utiliza para identificar posibles señales de compra y venta. Dispara señales técnicas cuando cruza por encima (para comprar) o por debajo (para vender) de su línea de señal.";
 
 "coin_analytics.cex_volume" = "Volumen CEX";
 "coin_analytics.cex_volume_rank" = "Rango de Volumen CEX";
 "coin_analytics.cex_volume_rank.description" = "Tokens clasificados por volumen de comercio del token en exchanges centralizados.";
 "coin_analytics.cex_volume_rank.sorting_field" = "Volumen";
-"coin_analytics.cex_volume.info1" = "Total trading volume for the token on leading centralized exchanges over 30-day period.";
+"coin_analytics.cex_volume.info1" = "Volumen total de negociación del token en los principales exchanges centralizados durante un período de 30 días.";
 "coin_analytics.cex_volume.info2" = "Gráfico que muestra la variación en el volumen diario de comercio del token en los principales exchanges centralizados durante un período de 1 año.";
-"coin_analytics.cex_volume.info3" = "Token's rank based on trading volume on leading centralized exchanges over 30-day period.";
+"coin_analytics.cex_volume.info3" = "La posición del token se basa en el volumen de negociación en los principales exchanges centralizados durante un período de 30 días.";
 "coin_analytics.cex_volume.info4" = "Lista de todos los tokens clasificados según el volumen de comercio en exchanges centralizados en intervalos de 24H / 7D / 1M.";
 
 "coin_analytics.dex_volume" = "Volumen DEX";
 "coin_analytics.dex_volume_rank" = "Rango de Volumen DEX";
 "coin_analytics.dex_volume_rank.description" = "Tokens clasificados por volumen de negociación para el token en los intercambios descentralizados.";
 "coin_analytics.dex_volume_rank.sorting_field" = "Volumen";
-"coin_analytics.dex_volume.info1" = "Total trading volume for the token on leading centralized exchanges over 30-day period.";
-"coin_analytics.dex_volume.info2" = "Gráfico que muestra variación en el volumen de operaciones diarias para la ficha de los principales intercambios descentralizados en un período de 1 año.";
+"coin_analytics.dex_volume.info1" = "Volumen total de negociación del token en los principales exchanges descentralizados durante un período de 30 días.";
+"coin_analytics.dex_volume.info2" = "Gráfico que muestra la variación en el volumen diario de negociación del token en los principales exchanges descentralizados durante un período de 1 año.";
 "coin_analytics.dex_volume.info3" = "El rango de Token se basa en el volumen de negociación de los principales intercambios descentralizados durante un período de 30 días.";
 "coin_analytics.dex_volume.info4" = "Lista de todos los tokens clasificados en base al volumen de negociación de intercambios descentralizados sobre intervalos 24H / 7D / 1M.";
 "coin_analytics.dex_volume.tracked_dexes" = "DEXes que están siendo seguidos:";
@@ -1274,7 +1274,7 @@
 
 "coin_analytics.dex_liquidity" = "Liquidez DEX";
 "coin_analytics.dex_liquidity_rank" = "Rango de liquidez DEX";
-"coin_analytics.dex_liquidity_rank.description" = "Tokens clasificados por liquidez disponible en los intercambios descentralizados.";
+"coin_analytics.dex_liquidity_rank.description" = "Tokens clasificados por liquidez disponible en los exchanges descentralizados.";
 "coin_analytics.dex_liquidity_rank.sorting_field" = "Liquidez";
 "coin_analytics.dex_liquidity.info1" = "Liquidez total actualmente disponible para el token en los principales exchanges descentralizados.";
 "coin_analytics.dex_liquidity.info2" = "Gráfico que muestra la variación en la liquidez disponible para el token en los principales exchanges descentralizados durante un período de 1 año.";
@@ -1286,9 +1286,9 @@
 "coin_analytics.active_addresses" = "Direcciones activas diarias";
 "coin_analytics.active_addresses.30_day_unique_addresses" = "Direcciones únicas de 30 días";
 "coin_analytics.active_addresses_rank" = "Rango de direcciones activas";
-"coin_analytics.active_addresses_rank.description" = "Tokens clasificados por el número de direcciones únicas que transaccionan con el token.";
+"coin_analytics.active_addresses_rank.description" = "Tokens clasificados por el número de direcciones únicas que realizan transacciones con el token.";
 "coin_analytics.active_addresses_rank.sorting_field" = "Activo";
-"coin_analytics.active_addresses.info1" = "Total number of unique daily active addresses over 24-hour period.";
+"coin_analytics.active_addresses.info1" = "Número total de direcciones únicas activas diarias durante un período de 24 horas.";
 "coin_analytics.active_addresses.info2" = "Gráfico que muestra la variación en el recuento diario de direcciones activas durante un período de 1 año.";
 "coin_analytics.active_addresses.info3" = "Número total de direcciones únicas de blockchain que realizan transacciones con el token durante un período de 30 días.";
 "coin_analytics.active_addresses.info4" = "El rango del token se basa en el número de carteras activas que realizan transacciones con el token en un período de 30 días.";
@@ -1298,9 +1298,9 @@
 "coin_analytics.transaction_count_rank" = "Rango de conteo Tx";
 "coin_analytics.transaction_count_rank.description" = "Tokens clasificados por el número de transacciones en una cadena de bloques.";
 "coin_analytics.transaction_count_rank.sorting_field" = "Contador";
-"coin_analytics.transaction_count.info1" = "Total number of unique blockchain transactions with token over 30-day period.";
+"coin_analytics.transaction_count.info1" = "Número total de transacciones únicas en la blockchain con el token durante un período de 30 días.";
 "coin_analytics.transaction_count.info2" = "Gráfico que muestra la variación en el número de transacciones durante un período de 1 año.";
-"coin_analytics.transaction_count.info3" = "Token's rank based on the number of transactions with the token 30-day period.";
+"coin_analytics.transaction_count.info3" = "La posición del token se basa en el número de transacciones con el token durante un período de 30 días.";
 "coin_analytics.transaction_count.info4" = "Lista de todos los tokens clasificados según el número de transacciones con el token en intervalos de 24h / 7D / 1M.";
 "coin_analytics.transaction_count.info5" = "El número total de tokens transferidos a través de la blockchain durante el período de 30 días.";
 
@@ -1310,36 +1310,36 @@
 "coin_analytics.holders_rank.sorting_field" = "Titulares";
 "coin_analytics.holders.info1" = "Número total de direcciones únicas que poseen el token en varios blockchains.";
 "coin_analytics.holders.info2" = "Los 10 principales monederos que poseen el token en cada blockchain.";
-"coin_analytics.holders.tracked_blockchains" = "Blockchains seguidos: Ethereum, Binance Smart Chain, Optismo, Arbitrum, Celo, Cronos, Avalanche, Fantom, Polígono";
+"coin_analytics.holders.tracked_blockchains" = "Blockchains seguidos: Ethereum, Binance Smart Chain, Optimism, Arbitrum, Celo, Cronos, Avalanche, Fantom, Polygon";
 "coin_analytics.holders.in_top_10_addresses" = "en los 10 mejores poseedores";
 "coin_analytics.holders.count" = "Total de tenedores: %@";
 "coin_analytics.holders.see_all" = "Ver Todos";
 
-"coin_analytics.project_tvl" = "Proyecto TVL";
+"coin_analytics.project_tvl" = "TVL del proyecto";
 "coin_analytics.tvl_ratio" = "M.Cap / TVL Ratio";
-"coin_analytics.project_tvl.info_title" = "Proyecto TVL (Valor Total bloqueado)";
-"coin_analytics.project_tvl.info1" = "Total-Value-Locked (or Assets Under Management) in the project's smart contracts.";
+"coin_analytics.project_tvl.info_title" = "TVL del proyecto (valor total bloqueado)";
+"coin_analytics.project_tvl.info1" = "Valor total bloqueado (o activos bajo gestión) en los contratos inteligentes del proyecto.";
 "coin_analytics.project_tvl.info2" = "Gráfico que muestra la variación del Valor Total Bloqueado en los contratos inteligentes del proyecto durante un período de 1 año.";
-"coin_analytics.project_tvl.info3" = "Token's rank based on current Total-Value-Locked.";
+"coin_analytics.project_tvl.info3" = "La posición del token se basa en el valor total bloqueado actual.";
 "coin_analytics.project_tvl.info4" = "Lista de todos los tokens clasificados en base al Valor Total Bloqueado actual.";
-"coin_analytics.project_tvl.info5" = "Relación entre la capitalización de mercado y el TVL (Total Value Locked) del proyecto.";
+"coin_analytics.project_tvl.info5" = "Ratio entre la capitalización de mercado y el TVL del proyecto.";
 
 "coin_analytics.project_fee" = "Tarifa del proyecto";
 "coin_analytics.project_fee_rank" = "Rango de tarifa del proyecto";
-"coin_analytics.project_fee_rank.description" = "Las fichas se clasifican de acuerdo a las tarifas generadas por los proyectos respectivos. La forma en que se cobran los honorarios varía de un proyecto a otro.";
+"coin_analytics.project_fee_rank.description" = "Los tokens se clasifican según las comisiones generadas por los respectivos proyectos. La forma en que se cobran las comisiones varía de un proyecto a otro.";
 "coin_analytics.project_fee_rank.sorting_field" = "Volumen";
 
 "coin_analytics.project_revenue" = "Ingresos del Proyecto";
 "coin_analytics.project_revenue_rank" = "Rango de Ingresos del Proyecto";
-"coin_analytics.project_revenue_rank.description" = "Las fichas clasificadas por los ingresos generados para los titulares a través de mecanismos como estocar o quemar fichas.";
+"coin_analytics.project_revenue_rank.description" = "Los tokens se clasifican según los ingresos generados para los titulares mediante mecanismos como el staking o la quema de tokens.";
 "coin_analytics.project_revenue_rank.sorting_field" = "Ingresos";
 
 "coin_analytics.other_data" = "Otros Datos";
 
-"coin_analytics.reports" = "Reportar";
+"coin_analytics.reports" = "Informes";
 
 "coin_analytics.funding" = "Fondos";
-"coin_analytics.funding.lead" = "Plomo";
+"coin_analytics.funding.lead" = "Inversor principal";
 
 "coin_analytics.treasuries" = "Treasuries";
 "coin_analytics.treasuries.filters" = "Filtros";
@@ -1358,7 +1358,7 @@
 "coin_analytics.overall_score" = "Puntuación general";
 "coin_analytics.overall_score.excellent" = "Excelente";
 "coin_analytics.overall_score.good" = "Bueno";
-"coin_analytics.overall_score.fair" = "Justo";
+"coin_analytics.overall_score.fair" = "Regular";
 "coin_analytics.overall_score.poor" = "Pobre";
 "coin_analytics.overall_score.cex_volume" = "El puntaje general se basa en el volumen diario promedio de las operaciones centralizadas en los últimos 7 días.";
 "coin_analytics.overall_score.dex_volume" = "El puntaje general se basa en el volumen diario promedio de las operaciones de los mercados descentralizados en los últimos 7 días.";
@@ -1372,7 +1372,7 @@
 "coin_analytics.30_day_rank" = "Rango de 30 días";
 "coin_analytics.30_day_volume" = "Volumen de 30 días";
 
-"coin_analytics.analysis.title" = "Análisis de contratos inteligente";
+"coin_analytics.analysis.title" = "Análisis de contratos inteligentes";
 "coin_analytics.analysis.high_risk_items" = "Elementos de Alto Riesgo";
 "coin_analytics.analysis.medium_risk_items" = "Elementos de Riesgo Medio";
 "coin_analytics.analysis.attention_required" = "Atención Requerida";
@@ -1391,8 +1391,8 @@
 
 // Coin Page -> Tweets
 
-"coin_tweets.reference_type.retweeted" = "Retwitteado por %@";
-"coin_tweets.reference_type.quoted" = "Cotizado %@";
+"coin_tweets.reference_type.retweeted" = "Retuiteó a @%@";
+"coin_tweets.reference_type.quoted" = "Citó a @%@";
 "coin_tweets.reference_type.replied" = "Respondió a @%@";
 "coin_tweets.no_tweets_yet" = "Aún no hay tweets";
 "coin_tweets.not_available" = "Sin twitter disponible";
@@ -1411,11 +1411,11 @@
 "chart_indicators.settings.ma.period_title" = "Period";
 
 "chart_indicators.settings.rsi.title" = "RSI";
-"chart_indicators.settings.rsi.description" = "El Índice de Fuerza Relativa (RSI) es un oscilador de impulso que mide la velocidad de los precios y el cambio, identificando la sobrecompra (superior a 70) o la sobreventa (inferior a 30) condiciones del mercado. También puede detectar revertidos de precios a través de divergentes.";
+"chart_indicators.settings.rsi.description" = "El Índice de Fuerza Relativa (RSI) es un oscilador de impulso que mide la velocidad y el cambio de los precios, identificando condiciones de mercado de sobrecompra (por encima de 70) o sobreventa (por debajo de 30). También puede detectar reversiones de precio mediante divergencias.";
 "chart_indicators.settings.rsi.period_title" = "Longitud RSI";
 
 "chart_indicators.settings.macd.title" = "MACD";
-"chart_indicators.settings.macd.description" = "La Divergencia de la Conversión Media (MACD) es un indicador de impulso que rastrea la relación entre dos EMA de un precio de seguridad. Enseña la compra o venta de oportunidades cuando la línea MACD (12 períodos EMA menos 26 período EMA) cruza la EMA de 9 periodos, conocida como la línea de señal.";
+"chart_indicators.settings.macd.description" = "La Convergencia/Divergencia de Medias Móviles (MACD) es un indicador de impulso que sigue la relación entre dos EMA del precio de un activo. Señala oportunidades de compra o venta cuando la línea MACD (EMA de 12 períodos menos EMA de 26 períodos) cruza la EMA de 9 períodos, conocida como línea de señal.";
 "chart_indicators.settings.macd.fast_period_title" = "Longitud rápida";
 "chart_indicators.settings.macd.slow_period_title" = "Longitud lenta";
 "chart_indicators.settings.macd.signal_period_title" = "Suavizado de señal";
@@ -1434,14 +1434,14 @@
 "transactions.failed" = "Falló";
 "transactions.not_processed" = "No procesado";
 
-"transactions.receive" = "Recibir";
+"transactions.receive" = "Recibido";
 "transactions.send" = "Enviado";
 "transactions.burn" = "Quemado";
 "transactions.mint" = "Acuñado";
-"transactions.approve" = "Aprobar";
+"transactions.approve" = "Aprobado";
 "transactions.swap" = "Cambiado";
-"transactions.shield" = "Blindado";
-"transactions.unshield" = "Desblindado";
+"transactions.shield" = "Shield";
+"transactions.unshield" = "Unshield";
 "transactions.transfer" = "Transferencia";
 "transactions.contract_call" = "Llamada de Contrato";
 "transactions.contract_creation" = "Creación de Contrato";
@@ -1463,21 +1463,21 @@
 "transactions.unknown_transaction.description" = "La transacción no se puede analizar";
 
 "transactions.pending.receiving" = "Recibiendo...";
-"transactions.pending.sending" = "Enviando...";
+"transactions.pending.sending" = "Enviando…";
 "transactions.pending.approving" = "Aprobando...";
-"transactions.pending.shielding" = "Blindando...";
-"transactions.pending.unshielding" = "Desblindando...";
-"transactions.pending.swapping" = "Intercambiando...";
+"transactions.pending.shielding" = "Shielding...";
+"transactions.pending.unshielding" = "Unshielding...";
+"transactions.pending.swapping" = "Intercambiando…";
 "transactions.pending.generic" = "Pendiente...";
 "transactions.failed.transfer" = "Transferencia fallida";
 "transactions.failed.approval" = "Aprobación fallida";
 "transactions.failed.swap" = "Intercambio fallido";
 "transactions.failed.transaction" = "Transacción fallida";
-"transactions.failed.shielding" = "Blindaje fallido";
-"transactions.failed.unshielding" = "Desblindaje fallido";
+"transactions.failed.shielding" = "Shield fallido";
+"transactions.failed.unshielding" = "Unshield fallido";
 "transactions.to_yourself" = "A ti mismo";
-"transactions.shielded" = "Blindado";
-"transactions.unshielded" = "Desblindado";
+"transactions.shielded" = "Shielded";
+"transactions.unshielded" = "Unshielded";
 "tx_info.operation_type" = "Tipo de Operación";
 "transactions.contract" = "Contrato";
 
@@ -1488,7 +1488,7 @@
 "tx_info.from_hash" = "Desde";
 "tx_info.transaction_id" = "Identificación de la transacción";
 "tx_info.to_hash" = "Para";
-"tx_info.spender" = "Gastador";
+"tx_info.spender" = "Autorizado a gastar";
 "tx_info.contact_name" = "Nombre de contacto";
 "tx_info.rate" = "Tasa histórica";
 "tx_info.options.speed_up" = "Acelerar";
@@ -1508,7 +1508,7 @@
 "tx_info.you_pay" = "Usted paga";
 "tx_info.you_get" = "Obtienes";
 "tx_info.you_paid" = "Has pagado";
-"tx_info.you_got" = "Tienes";
+"tx_info.you_got" = "Has recibido";
 "tx_info.price" = "Precio";
 "tx_info.scam_warning" = "Esta transacción es sospechosa y podría ser una estafa. Por favor, no copies ninguna dirección de esta transacción.";
 "tx_info.resend_description" = "Esta acción intentará invalidar la transacción anterior reenviándola con una tarifa más alta.";
@@ -1539,10 +1539,10 @@
 
 // Settings -> Manage Wallet
 
-"manage_wallets.title" = "Carteras";
+"manage_wallets.title" = "Gestor de monedas";
 "manage_wallets.not_found" = "No se han encontrado resultados. Intente añadir el token manualmente.";
 "manage_wallets.empty" = "Sin wallets activos";
-"manage_accounts.not_found" = "No se encontraron resultados.";
+"manage_accounts.not_found" = "No se han encontrado resultados";
 "manage_wallets.search_placeholder" = "Nombre, código o dirección del contrato";
 "manage_wallets.derivation_description" = "Hay 4 formatos de dirección comunes que las carteras %@ pueden usar para recibir pagos entrantes:\n\n-BIP44 (el más antiguo)\n-BIP49\n-BIP84 (recomendado)\n-BIP86 (el más nuevo)\n\nAunque la cartera %@ admite los 4 formatos, se recomienda usar una cartera %@ operando en formato BIP84.";
 "manage_wallets.bitcoin_cash_coin_type_description" = "Hay 2 formatos de dirección que las carteras de Bitcoin Cash pueden usar para recibir pagos entrantes:\n\n-TYPE 0 (más antiguo)\n-TYPE 145 (más nuevo)\n\nAunque la cartera %@ admite ambos formatos, se recomienda usar una cartera de Bitcoin Cash operando en el formato TYPE 145.";
@@ -1553,10 +1553,10 @@
 "terms.title" = "Términos";
 "terms.i_agree" = "Acepto";
 
-"terms.item.backup_recovery" = "Guarda de forma segura la recovery phrase de cada wallet. Es la única manera de recuperar el acceso a tus fondos si la app se elimina o presenta fallos. Nadie puede restaurarla por ti.";
+"terms.item.backup_recovery" = "Guarda de forma segura la frase de recuperación de cada wallet. Es la única manera de recuperar el acceso a tus fondos si la app se elimina o presenta fallos. Nadie puede restaurarla por ti.";
 "terms.item.device_pin" = "Desactivar el PIN de desbloqueo (código) en el smartphone elimina todas las carteras de la aplicación. Se necesitarán frases de recuperación para restaurar el acceso a los fondos.";
 "terms.item.privacy_notice" = "La aplicación no espía ni recopila datos sobre tus balances o transacciones - ni siquiera sabemos cuántas personas lo utilizan. Solo registra patrones de uso anónimos (páginas abiertas, botones pulsados) para mejorar la usabilidad. Puede desactivarlo en Ajustes → Privacidad";
-"terms.item.decentralized" = "No retenemos tus activos, no accedemos a tus private keys ni ejecutamos transacciones en tu nombre. La app no proporciona servicios de corretaje, exchange, custodia, escrow ni transmisión de dinero. Todas las transacciones son iniciadas, firmadas y difundidas directamente por ti en redes blockchain públicas.";
+"terms.item.decentralized" = "No retenemos tus activos, no accedemos a tus claves privadas ni ejecutamos transacciones en tu nombre. La app no proporciona servicios de corretaje, exchange, custodia, escrow ni transmisión de dinero. Todas las transacciones son iniciadas, firmadas y difundidas directamente por ti en redes blockchain públicas.";
 "terms.item.commission" = "Como parte de su modelo de monetización, la app obtiene pequeñas comisiones de los swaps DEX ejecutados dentro del wallet. Esto nos ayuda a mantenernos independientes, open source y libres de financiación de VC.";
 "terms.item.irreversibility" = "Las transacciones en blockchain son irreversibles. Revisa siempre los detalles de la transacción antes de confirmar.";
 "terms.item.software" = "La aplicación es de código abierto verificable, con todo el código fuente publicado en línea. Todo lo indicado anteriormente puede ser verificado públicamente por cualquiera.";
@@ -1622,7 +1622,7 @@
 
 "backup_app.backup.form.title" = "Proteger copia de seguridad";
 "backup_app.backup.form.description" = "Crea una contraseña para proteger tu archivo de copia de seguridad.";
-"backup_app.backup.password.title" = "Copiar contraseña";
+"backup_app.backup.password.title" = "Contraseña";
 "backup_app.backup.password.description" = "Establezca la contraseña de desbloqueo para su copia de seguridad. La contraseña debe contener al menos 8 caracteres, incluyendo una letra minúscula, una letra mayúscula, un número y un carácter especial.";
 "backup_app.backup.password.highlighted_description" = "Esta contraseña se utiliza para encriptar el archivo de respaldo de tu cartera. No se puede recuperar ni restablecer si se pierde o se olvida.";
 
@@ -1630,7 +1630,7 @@
 
 "backup_app.restore.notice.description" = "Los contactos guardados serán reemplazados con los datos del respaldo.";
 
-"backup.password.title" = "Copiar contraseña";
+"backup.password.title" = "Contraseña de la copia de seguridad";
 "backup.password.description" = "Establezca la contraseña de desbloqueo para su copia de seguridad. La contraseña debe contener al menos 8 caracteres, incluyendo una letra minúscula, una letra mayúscula, un número y un carácter especial.";
 "backup.password.highlighted_description" = "Esta contraseña se utiliza para cifrar el archivo de copia de seguridad de su cartera. No se puede recuperar o reiniciar si se pierde u olvida.";
 
@@ -1646,12 +1646,12 @@
 
 "settings_security.passcode" = "Código de acceso";
 "settings_security.auto_lock" = "Bloqueo automático";
-"settings_security.auto_lock.description" = "Bloquea automáticamente la app después de un tiempo seleccionado.";
-"settings_security.balance_auto_hide" = "Saldo Auto Ocultar";
-"settings_security.balance_auto_hide.description" = "Oculta automáticamente el balance cada vez que se abre la aplicación, independientemente de las preferencias anteriores.";
-"settings_security.enable_duress_mode" = "Establecer modo de Duración";
-"settings_security.edit_duress_passcode" = "Editar contraseña de Duración";
-"settings_security.disable_duress_mode" = "Desactivar Duress Passcode";
+"settings_security.auto_lock.description" = "Bloquea automáticamente la aplicación después del tiempo seleccionado.";
+"settings_security.balance_auto_hide" = "Ocultar saldo automáticamente";
+"settings_security.balance_auto_hide.description" = "Oculta automáticamente el saldo cada vez que se abre la aplicación.";
+"settings_security.enable_duress_mode" = "Establecer Modo Coacción";
+"settings_security.edit_duress_passcode" = "Editar código de acceso de coacción";
+"settings_security.disable_duress_mode" = "Desactivar código de acceso de coacción";
 "settings_security.duress_mode.description" = "Un modo especializado diseñado para mantener seguras las carteras seleccionadas bajo coacción.";
 "settings_security.disable_robbery_protection.title" = "Desactivar Protección contra robo";
 "settings_security.disable_robbery_protection.description" = "Esta protección se desactivará. Todas las billeteras añadidas en este modo permanecerán en la billetera principal donde se creó la Protección contra robo.";
@@ -1663,7 +1663,7 @@
 
 // Create Passcode
 
-"create_passcode.title" = "Crear contraseña";
+"create_passcode.title" = "Crear código de acceso";
 "create_passcode.description" = "El código de acceso se utilizará para desbloquear";
 "create_passcode.description.biometry" = "Establecer un código de acceso para habilitar %@";
 "create_passcode.description.duress_mode" = "Establecer un código de acceso para activar la Protección contra robo";
@@ -1671,34 +1671,34 @@
 
 // Enable Duress Mode
 
-"enable_duress_mode.intro.title" = "Modo Duración";
-"enable_duress_mode.intro.description" = "Este modo permite a los usuarios configurar múltiples códigos de desbloqueo para la aplicación, donde un código deseado muestra solo las carteras especificadas. Diseñado para mantener seguras las carteras seleccionadas bajo coacción o amenazas.";
+"enable_duress_mode.intro.title" = "Modo Coacción";
+"enable_duress_mode.intro.description" = "Este modo te permite configurar varios códigos de acceso para desbloquear la aplicación, de forma que un código concreto muestre solo las carteras especificadas. Diseñado para mantener seguras las carteras seleccionadas bajo coacción o amenazas.";
 "enable_duress_mode.intro.notes" = "Notas";
-"enable_duress_mode.intro.biometrics.description" = "La función %@ funcionará para desbloquear el Modo Duración. Puede desactivar %@ para mayor comodidad.";
-"enable_duress_mode.intro.passcode_disabling" = "Desactivando contraseña";
-"enable_duress_mode.intro.passcode_disabling.description" = "Deshabilitar el código de acceso en el modo principal restablecerá automáticamente el modo Duración.";
-"enable_duress_mode.intro.passcode_change" = "Cambiar contraseña";
-"enable_duress_mode.intro.passcode_change.description" = "Cambiar el código de acceso en el modo Duress también cambiará el código de acceso actual para ese modo.";
+"enable_duress_mode.intro.biometrics.description" = "La función %@ funcionará para desbloquear el Modo Coacción. Puede desactivar %@ para mayor comodidad.";
+"enable_duress_mode.intro.passcode_disabling" = "Desactivación del código de acceso";
+"enable_duress_mode.intro.passcode_disabling.description" = "Deshabilitar el código de acceso en el modo principal restablecerá automáticamente el Modo Coacción.";
+"enable_duress_mode.intro.passcode_change" = "Cambio del código de acceso";
+"enable_duress_mode.intro.passcode_change.description" = "Cambiar el código de acceso en el Modo Coacción también cambiará el código de acceso actual para ese modo.";
 
 "enable_duress_mode.select.title" = "Seleccionar Carteras";
-"enable_duress_mode.select.description" = "Seleccione las carteras que se mostrarán en Modo Duración.";
+"enable_duress_mode.select.description" = "Seleccione las carteras que se mostrarán en el Modo Coacción.";
 "enable_duress_mode.select.wallets" = "Carteras";
-"enable_duress_mode.select.watch_wallets" = "Ver carteras";
+"enable_duress_mode.select.watch_wallets" = "Carteras de observación";
 
-"enable_duress_mode.passcode.title" = "Crear contraseña";
+"enable_duress_mode.passcode.title" = "Crear código de acceso";
 "enable_duress_mode.passcode.description" = "Establecer un código de acceso para la Protección contra robo";
 "enable_duress_mode.passcode.confirm" = "Confirmar";
 
 // Edit Passcode
 
 "edit_passcode.title" = "Editar el código";
-"edit_passcode.enter_new_passcode" = "Introducir nueva contraseña";
+"edit_passcode.enter_new_passcode" = "Introducir nuevo código de acceso";
 "edit_passcode.confirm_new_passcode" = "Confirmar";
 
 // Edit Duress Passcode
 
-"edit_duress_passcode.title" = "Editar contraseña de Duración";
-"edit_duress_passcode.enter_new_passcode" = "Introduzca una nueva contraseña para el modo Duress";
+"edit_duress_passcode.title" = "Editar código de acceso de coacción";
+"edit_duress_passcode.enter_new_passcode" = "Introduce un nuevo código de acceso para el Modo Coacción";
 "edit_duress_passcode.confirm_new_passcode" = "Confirmar";
 
 // Set Passcode
@@ -1717,20 +1717,20 @@
 
 "security_settings.delete_alert_button" = "Eliminar del teléfono";
 
-"btc_blockchain_settings.restore_source" = "Restaurar Fuente";
+"btc_blockchain_settings.restore_source" = "Fuente de restauración";
 "btc_blockchain_settings.restore_source.description" = "Elige la fuente que la aplicación Unstoppable debería usar para sincronizar la(s) cartera(s).";
 "btc_blockchain_settings.restore_source.alert" = "Después de cambiar la Fuente de Restauración, la cartera tendrá que resincronizarse con la cadena de bloques %@.";
 
-"btc_restore_mode.blockchair" = "Rápido, sin privado";
-"btc_restore_mode.hybrid" = "Lento, sin privado";
-"btc_restore_mode.blockchain" = "Lento, sin privado";
+"btc_restore_mode.blockchair" = "Muy rápido";
+"btc_restore_mode.hybrid" = "Rápido";
+"btc_restore_mode.blockchain" = "Lento. Máxima privacidad.";
 
 "btc_transaction_sort_mode.shuffle" = "Shuffle";
 "btc_transaction_sort_mode.shuffle.description" = "Indexación aleatoria";
 "btc_transaction_sort_mode.bip69" = "Determinista";
 "btc_transaction_sort_mode.bip69.description" = "Indexación Lexicográfica";
 
-"blockchain_settings.info.restore_source" = "Restaurar Fuente";
+"blockchain_settings.info.restore_source" = "Fuente de restauración";
 "blockchain_settings.info.restore_source.content" = "Esta configuración solo es relevante al restaurar una cartera existente. Es un proceso de obtención del historial de transacciones para una criptomoneda dada, de modo que la aplicación de la cartera pueda mostrar transacciones pasadas y calcular el saldo del usuario. Esto solo necesita suceder una vez cuando el usuario restaura carteras previamente creadas.\n\nEn este punto, hay dos formas potenciales para que una cartera móvil como %@ haga esto:\n\n1. desde el Servidor API: Hay un servidor de terceros predefinido que almacena toda la cadena de bloques y tiene todos los datos procesados y optimizados para proporcionar esos datos de manera rápida. Este método es rápido, pero potencialmente (no necesariamente) menos privado. También es un método centralizado para restaurar una cartera, ya que depende de la disponibilidad de un servidor de terceros. Esta opción se recomienda debido a su velocidad para obtener datos (5-10 minutos).\n\n2. desde Blockchain: La aplicación intenta restaurar directamente desde una red de nodos de la cadena de bloques. Esta es una forma descentralizada de restaurar el saldo de la cartera y las transacciones pasadas. La aplicación consulta a muchos de los nodos de la red y solicita datos de ellos sin dirigirse a algunos nodos específicamente. Esta opción es lenta y fácilmente puede tomar 2-3 horas; la aplicación necesita estar abierta mientras se realiza la restauración. Este método de restauración no depende de ninguna entidad y debería funcionar en todas las condiciones.";
 "blockchain_settings.info.rpc_source" = "Fuente RPC";
 "blockchain_settings.info.rpc_source.content" = "Esta configuración controla cómo esta aplicación interactúa con las cadenas de bloques al enviar o recibir transacciones.\n\nEn el caso de Bitcoin, Bitcoin Cash, Litecoin y Dash, la comunicación con los nodos de la red de la cadena de bloques es completamente peer-to-peer. %@ consulta a muchos nodos y se comunica con uno de ellos. Cada vez, la aplicación se conecta a un nodo diferente.\n\nEn el caso de Ethereum, Binance Smart Chain y otras cadenas de bloques EVM, no hay alternativas para que las carteras móviles interactúen con las respectivas cadenas de bloques aparte de a través de proveedores de servicios RPC de terceros (es decir, Infura.io) o nodos personales. Eso significa esencialmente que tu comunicación con esa cadena de bloques no es descentralizada. Esto no afecta tus fondos de ninguna manera, solo la capacidad de conectarse a la red de la cadena de bloques.\n\nDescansa tranquilo, estamos manteniendo esto en el radar y pronto intentaremos proporcionar una manera descentralizada de sincronizar. Paciencia.";
@@ -1766,7 +1766,7 @@
 // Settings -> Privacy
 
 "settings.privacy" = "Privacidad";
-"settings.privacy.description" = "%@ no recopila datos personales que exponen su información privada, es decir, saldos de monedas o direcciones. Mientras recopilamos algunas estadísticas de uso de la interfaz de usuario, es sólo para entender nuestras tendencias de uso de la base de usuarios y de la aplicación. Esto puede desactivarse si lo desea.";
+"settings.privacy.description" = "%@ no recopila datos personales como tus saldos o las direcciones de tus carteras. Solo usamos datos anónimos para mejorar la aplicación.";
 "settings.privacy.allow" = "Compartir datos de UI";
 "settings.privacy.allow.description" = "Esta configuración te permite desactivar el análisis de UI/UX y garantizar total confidencialidad.";
 "settings.privacy.nym" = "Consigue Nym VPN";
@@ -1792,13 +1792,13 @@
 "appearance.launch_screen.description" = "Elige qué pantalla se abre por defecto al iniciar la app.";
 "appearance.launch_screen.auto" = "Auto";
 "appearance.launch_screen.balance" = "Saldo";
-"appearance.launch_screen.watchlist" = "Lista de Seguimiento";
+"appearance.launch_screen.watchlist" = "Favoritos";
 
 "appearance.balance_tab" = "Pestaña de saldo";
-"appearance.amount_rounding" = "Redondeo de montos";
+"appearance.amount_rounding" = "Redondeo de cantidades";
 "appearance.amount_rounding.description" = "Mostrar saldos y montos de transacciones redondeados.";
 "appearance.hide_buttons" = "Ocultar Botones";
-"appearance.hide_buttons.description" = "Ocultar los botones Send, Receive y Swap de la pestaña Balance.";
+"appearance.hide_buttons.description" = "Oculta los botones Enviar, Recibir e Intercambiar de la pestaña Saldo.";
 "appearance.balance_value" = "Saldos de monedas";
 "appearance.balance_value.description" = "Mostrar los saldos destacados en crypto o en fiat.";
 "appearance.balance_value.coin_fiat" = "Moneda / Fiat";
@@ -1877,7 +1877,7 @@
 "contacts.settings.title" = "Ajustes";
 
 "contacts.settings.restore_contacts" = "Restaurar contactos";
-"contacts.settings.backup_contacts" = "Copiar contactos";
+"contacts.settings.backup_contacts" = "Copia de seguridad de contactos";
 
 "contacts.settings.icloud_sync" = "Sync de iCloud";
 "contacts.settings.description" = "Sincronizar contactos de pago a iCloud para facilitar la copia de seguridad y el acceso a través de múltiples dispositivos.";
@@ -1898,15 +1898,15 @@
 "chart.time_duration.all" = "TODO";
 
 "chart.market_cap" = "Capitalización del Mercado";
-"chart.volume" = "Volumen (24St)";
+"chart.volume" = "Volumen (24h)";
 "chart.circulation" = "En Circulación";
 "chart.selected.volume" = "Vol.";
 
 "chart.market.header" = "Mercado";
 "chart.market.market_cap" = "Capitalización del Mercado";
-"chart.market.volume" = "Volumen (24St)";
+"chart.market.volume" = "Volumen (24h)";
 "chart.market.circulation" = "En Circulación";
-"chart.market.total_supply" = "Suminstro Total";
+"chart.market.total_supply" = "Suministro total";
 
 "chart.performance.week_changes" = "Cambios (1 Semana)";
 "chart.performance.month_changes" = "Cambios (1 Mes)";
@@ -1951,9 +1951,9 @@
 // Double Spend Info
 
 "double_spend_info.title" = "Doble gasto";
-"double_spend_info.header" = "¡Riesgo de doble gasto! Hay otra transacción en blockchain que intenta gastar entradas usadas en esta transacción. Solo una transacción será aceptada por la red";
+"double_spend_info.header" = "¡Riesgo de doble gasto! Hay otra transacción en la blockchain que intenta gastar entradas usadas en esta transacción. La red solo aceptará una transacción";
 "double_spend_info.this_hash" = "Esta Tx";
-"double_spend_info.conflicting_hash" = "Tx en conlicto";
+"double_spend_info.conflicting_hash" = "Transacción en conflicto";
 
 // Relative Date
 "timestamp.days_ago" = "Hace %lu d";
@@ -1987,10 +1987,10 @@
 "wallet_connect.title" = "Walletconnect";
 "wallet_connect.error.invalid_url" = "Dirección URL inválida";
 "wallet_connect.error.expired_url" = "El enlace de conexión ha expirado, genera uno nuevo en la dApp";
-"wallet_connect.active_account" = "Active su cartera";
+"wallet_connect.active_account" = "Cartera activa";
 "wallet_connect.network" = "La red";
 "wallet_connect.list.pending_requests" = "Solicitudes Pendientes";
-"wallet_connect.main.connect" = "%@에 연결";
+"wallet_connect.main.connect" = "Conectar a %@";
 "wallet_connect.main.connected" = "Conectado a %@";
 "wallet_connect.scam_protection" = "Protección contra estafas";
 "wallet_connect.dapp_check" = "Verificación de dApp";
@@ -2001,17 +2001,17 @@
 
 "wallet_connect.main.no_any_supported_chains" = "¡No hay cadenas compatibles!";
 "wallet_connect.main.unsupported_chains" = "¡Algunas cadenas no son soportadas!";
-"wallet_connect.connect_description" = "Al hacer clic en aprobar, usted puede permitir que esta aplicación vea su dirección pública. Esto es un paso importante de seguridad para proteger sus datos de posibles riesgos de phishing.";
+"wallet_connect.connect_description" = "Al hacer clic en conectar, permites que esta aplicación vea tu dirección pública.";
 "wallet_connect.no_connection" = "Error al establecer la conexión. Intenta volver a conectarte.";
 "wallet_connect.button_reconnect" = "Volver a conectar";
 "wallet_connect.button_disconnect" = "Desconectar";
-"ethereum_transaction.error.title" = "Erreur";
+"ethereum_transaction.error.title" = "Error";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "El saldo actual de %@ es inferior al monto requerido para procesar esta transacción, incluida la tarifa de transacción.";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "El valor de la comisión seleccionada es demasiado bajo y será rechazado!";
 "ethereum_transaction.error.nonce_already_in_block" = "La transacción ya está en bloque!";
-"ethereum_transaction.error.replacement_transaction_underpriced" = "Cuota no suficiente para reemplazar la transacción";
-"ethereum_transaction.error.transaction_underpriced" = "Cuota no suficiente para enviar la transacción";
-"ethereum_transaction.error.tips_higher_than_max_fee" = "La tarifa máxima no puede ser inferior a los consejos, ya que la tarifa máxima incluye los consejos.";
+"ethereum_transaction.error.replacement_transaction_underpriced" = "La comisión no es suficiente para reemplazar la transacción";
+"ethereum_transaction.error.transaction_underpriced" = "La comisión no es suficiente para enviar la transacción";
+"ethereum_transaction.error.tips_higher_than_max_fee" = "La comisión máxima no puede ser inferior a las propinas, ya que la comisión máxima incluye las propinas.";
 "ethereum_transaction.error.reverted" = "La transacción no pudo ser ejecutada: %@";
 "wallet_connect.request_title" = "Llamada de Contrato";
 "wallet_connect.button.confirm" = "Confirmar";
@@ -2047,7 +2047,7 @@
 "wallet_connect.connect.description" = "Al conectarte, permites que esta app vea tu dirección pública.";
 "wallet_connect.connect.unsupported" = "Esta dApp requiere redes o métodos que esta wallet no soporta";
 "wallet_connect.defense.danger.title" = "¡Peligro!";
-"wallet_connect.defense.danger.text" = "Esta dApp no está verificada. Conectarse puede poner en riesgo tus fondos.";
+"wallet_connect.defense.danger.text" = "Esta dApp no está verificada. Conectarte puede poner en riesgo tus fondos.";
 "wallet_connect.defense.scam.title" = "¡Estafa conocida!";
 "wallet_connect.defense.scam.text" = "Este sitio está en una lista de dominios maliciosos conocidos. Conectarse muy probablemente te hará perder fondos.";
 "wallet_connect.sign.request_type" = "Tipo de solicitud";
@@ -2060,7 +2060,7 @@
 "wallet_connect.list.disconnect.title" = "Desconectar %@";
 "wallet_connect.list.disconnect.description" = "¿Estás seguro de que deseas eliminar esta conexión?";
 "wallet_connect.error.invalid_url.title" = "URL inválida";
-"wallet_connect.error.invalid_url.description" = "No se puede conectar usando este enlace. Por favor, verifícalo e intenta de nuevo.";
+"wallet_connect.error.invalid_url.description" = "No se puede conectar con este enlace. Compruébalo e inténtalo de nuevo.";
 "wallet_connect.error.request_failed.title" = "Solicitud fallida";
 "wallet_connect.error.request_failed.description" = "Algo salió mal y no se pudo completar la solicitud";
 "wallet_connect.verify.mismatch.title" = "¡Suplantación detectada!";
@@ -2087,7 +2087,7 @@
 // App Status
 
 "app_status.title" = "Estado de la aplicación";
-"app_status.application_status" = "Estado del formulario";
+"app_status.application_status" = "Estado de la aplicación";
 "app_status.linked_wallets" = "Carteras vinculadas";
 "app_status.version_history" = "Historial de la versión";
 "app_status.blockchain_status" = "Estado del Blockchain";
@@ -2099,9 +2099,9 @@
 
 "status_info.title" = "Estado";
 "status_info.pending.title" = "Pendiente";
-"status_info.pending.content" = "La transacción todavía no ha sido confirmada en la blockchain. Las transacciones enviadas con valores de comisión recomendados o más altos, generalmente se procesan dentro de  minutos. Las transacciones enviadas con una tarifa baja pueden permanecer pendientes por unas pocas horas o incluso días, y hasta pueden ser rechazadas por completo. Además, tenga en cuenta que el estado de una transacción individual que se muestra en la interfaz de %@ wallet generalmente se actualiza con un breve retraso.";
+"status_info.pending.content" = "La transacción todavía no ha sido confirmada en la blockchain. Las transacciones enviadas con una comisión recomendada o más alta generalmente se procesan en unos pocos minutos. Las transacciones enviadas con una comisión baja pueden permanecer pendientes durante unas horas o incluso días, y hasta pueden ser rechazadas. Ten en cuenta que el estado de una transacción individual en la interfaz de %@ Wallet normalmente se actualiza con un breve retraso.";
 "status_info.processing.title" = "Procesando";
-"status_info.processing.content" = "La transacción ha sido incluida en el blockchain pero todavía no ha alcanzado la finalidad permanente. En este punto, es posible considerar que la transacción fue completada para pagos más pequeños. Para pagos más grandes se recomienda esperar hasta que el estado cambie a completar.";
+"status_info.processing.content" = "La transacción ya se ha incluido en la blockchain, pero todavía no ha alcanzado la confirmación definitiva. En este punto, es seguro considerar la transacción como completada para pagos pequeños. Para pagos más grandes, se recomienda esperar hasta que el estado de la transacción cambie a completado.";
 "status_info.completed.title" = "Finalizado";
 "status_info.confirmed.content" = "La transacción se completó y se considera permanente e irreversible.";
 "status_info.failed.title" = "Falló";
@@ -2122,7 +2122,7 @@
 "manage_account.cloud_backup_recovery_phrase" = "Copia de seguridad en iCloud";
 "manage_account.cloud_delete_backup_recovery_phrase" = "Eliminar copia de seguridad de iCloud";
 "manage_account.manual_backup_required" = "Copia de seguridad manual requerida";
-"manage_account.manual_backup_required.description" = "Para eliminar de forma segura su copia de seguridad en iCloud, primero necesitará hacer una copia de seguridad de su frase de recuperación.";
+"manage_account.manual_backup_required.description" = "Para eliminar de forma segura tu copia de seguridad en iCloud, primero tendrás que hacer una copia de seguridad manual de tu frase de recuperación.";
 "manage_account.manual_backup_required.button" = "Copia de seguridad ahora";
 "manage_account.unlink" = "Desvincular cartera";
 "manage_account.backup.no_backup_yet_description" = "Completa una de las opciones de copia de seguridad de la cartera para empezar a utilizarla.";
@@ -2137,7 +2137,7 @@
 "public_keys.tron_address" = "Dirección TRON";
 "public_keys.tron_address.description" = "Permite el monitoreo en modo de solo lectura de wallets que poseen activos en la blockchain de TRON.";
 "public_keys.account_extended_public_key" = "Account Extended Public Key";
-"public_keys.account_extended_public_key.description" = "Permite el monitoreo de sólo lectura de carteras con cripto de Bitcoin y otros basados en UTXO (es decir, Litecoin, Bitcoin Cash, Dash, etc.).";
+"public_keys.account_extended_public_key.description" = "Permite el monitoreo en modo de solo lectura de carteras con Bitcoin y otras criptomonedas basadas en UTXO (por ejemplo, Litecoin, Bitcoin Cash, Dash, etc.).";
 
 // Manage Account -> Private Keys
 
@@ -2160,13 +2160,13 @@
 
 // Birthday Height
 
-"birthday_height.title" = "Altura de Cumpleaños";
+"birthday_height.title" = "Altura de creación";
 
 // Birthday Input
 
-"birthday_input.description" = "Introduzca la altura del cumpleaños del monedero para una sincronización más rápida.";
+"birthday_input.description" = "Tu cartera se restaurará desde un punto de partida predeterminado. Puedes cambiar la altura del bloque o seleccionar una fecha aproximada de creación de la cartera.";
 "birthday_input.description.rescan" = "Puedes cambiar la altura del bloque o seleccionar una fecha aproximada para volver a escanear tu historial de transacciones.";
-"birthday_input.block_date" = "Fecha de bloque";
+"birthday_input.block_date" = "Fecha del bloque";
 "birthday_input.invalid_block" = "Bloque no válido";
 "birthday_input.rescan" = "Reescanear";
 "birthday_input.picker.select_date" = "Seleccionar fecha";
@@ -2189,7 +2189,7 @@
 "add_evm_sync_source.rpc_url" = "RPC URL";
 "add_evm_sync_source.basic_auth" = "Auth Básica (opcional)";
 "add_evm_sync_source.warning.url_exists" = "La fuente RPC con esta url ya existe";
-"add_evm_sync_source.error.invalid_url" = "La url introducida no es válida. La url válida debe tener uno de los siguientes esquemas: http, https, ws, wss";
+"add_evm_sync_source.error.invalid_url" = "La URL introducida no es válida. Una URL válida debe tener uno de los siguientes esquemas: https, wss";
 
 // Monero Node
 
@@ -2204,24 +2204,24 @@
 "zcash_network.auto_select" = "Selección automática de servidor";
 "zcash_network.auto_select.description" = "Conectar al servidor actualizado más rápido";
 "zcash_network.unreachable" = "Inaccesible";
-"xrp_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
-"near-protocol_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
+"xrp_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s).";
+"near-protocol_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s).";
 
 "add_zcash_node.description" = "Introduzca la dirección del servidor lightwalletd (host o host:puerto).";
 
 // Send Settings
 
-"evm_send_settings.nonce" = "Transacción Nonce";
-"evm_send_settings.nonce.info" = "El nonce es un valor entero único para una transacción dentro de la cartera del usuario. Normalmente se incrementa con cada transacción enviada y no necesita cambiar. Los usuarios avanzados pueden configurarlo igual a un nonce de una transacción pendiente para cancelar y reemplazar esa transacción, mientras la nueva transacción tenga una comisión lo suficientemente alta como para evitar que la antigua sea confirmada (por ejemplo, pueden querer acelerar su confirmación, o cambiar completamente los parámetros de transacción). Cuando múltiples transacciones pendientes tienen la misma nunca, sólo una se confirma, típicamente la que tiene la comisión más alta.";
-"evm_send_settings.nonce.errors.already_in_use" = "Usado Nonce";
+"evm_send_settings.nonce" = "Nonce de la transacción";
+"evm_send_settings.nonce.info" = "Nonce personalizado para transacciones EVM. Controla el orden de tus transacciones y se puede usar para reemplazar las pendientes.";
+"evm_send_settings.nonce.errors.already_in_use" = "Nonce ya utilizado";
 "evm_send_settings.nonce.errors.already_in_use.info" = "Una transacción ejecutada con este nonce ya existe.";
 
 "fee_settings" = "Avanzado";
-"fee_settings.title" = "Configuración de tarifas";
+"fee_settings.title" = "Configuración de comisiones";
 "fee_settings.fee" = "Comisión";
 "fee_settings.fee.info" = "Blockchains requiere que los usuarios paguen comisiones de red al enviar transacciones. Las comisiones son más altas cuando muchas transacciones tienen lugar en la red.";
 "fee_settings.fee_rate" = "Tasa de comisión";
-"fee_settings.fee_rate.description" = "Este es el valor recomendado para golpear los siguientes 2 bloques";
+"fee_settings.fee_rate.description" = "Este es el valor recomendado para entrar en los próximos 2 bloques";
 "fee_settings.inputs_outputs" = "Entradas/Salidas";
 "fee_settings.inputs_outputs.description" = "Cambia cómo se estructuran las entradas y salidas de la transacción.";
 "fee_settings.transaction_settings" = "Ajustes de la transacción";
@@ -2233,21 +2233,21 @@
 "fee_settings.time_lock.not_applied" = "No se aplica al Envío Privado ni a Cross Pay.";
 
 "fee_settings.network_fee" = "Tarifa de Red";
-"fee_settings.network_fee.info" = "El coste estimado del envío de una transacción en la red.";
+"fee_settings.network_fee.info" = "Tarifa que cobra la red por ejecutar y confirmar la transacción. El importe depende del estado de la red y de la congestión actual.";
 "fee_settings.l1_fee" = "Tarifa L1";
 "fee_settings.l1_fee.info" = "El costo estimado de enviar una transacción dada en la red de capa 1.";
 "fee_settings.gas_limit" = "Gas Limit";
-"fee_settings.gas_limit.info" = "La complejidad de la transacción se mide en unidades llamadas \"gas\". El límite de gas es el máximo estimado de gas necesario para ejecutarlo. El gas utilizado será normalmente más bajo.";
+"fee_settings.gas_limit.info" = "La complejidad de la transacción se mide en unidades llamadas \"gas\" y varía según el contrato inteligente que se ejecute. El límite de gas es el máximo estimado de gas necesario para ejecutarlo. El gas utilizado será normalmente más bajo.";
 
 "fee_settings.gas_price" = "Gas Price";
-"fee_settings.gas_price.info" = "La tarifa por transacción en la red se mide en unidades de gas. El prrecio del gas es la cantidad que un usuario está dispuesto a gastar por unidad de gas. Cuando la red se encuentra ocupada, los precios del gas son altos y bajos cuando está inactiva. Un precio insuficiente del gas es a menudo una razón para que una transacción permanezca pendiente durante un período prolongado.";
+"fee_settings.gas_price.info" = "La comisión por realizar transacciones en la red se mide en unidades de gas. El precio del gas es la cantidad que un usuario está dispuesto a gastar por unidad de gas. Cuando la red está ocupada, los precios del gas son altos; cuando está inactiva, son bajos. Un precio insuficiente del gas es a menudo la razón por la que una transacción permanece pendiente durante un período prolongado.";
 
 "fee_settings.base_fee" = "Tarifa Base";
 "fee_settings.base_fee.info" = "El protocolo de red determina el precio base por gas para cada bloque, llamada tarifa base. Varía en función del nivel de utilización de la red de bloque a bloque. Puede aumentar o disminuir no más del 12,5% en el próximo bloque, haciendo que las comisiones sean más predecibles. El valor que se muestra aquí es la tarifa base del bloque actual.";
-"fee_settings.max_fee_rate" = "Tarifa máxima";
+"fee_settings.max_fee_rate" = "Tasa máxima de comisión";
 "fee_settings.max_fee_rate.info" = "Este es el precio total máximo por gas que el usuario está dispuesto a pagar. Debe cubrir la tarifa base de la red y la tarifa máxima de prioridad. El valor mostrado aquí se sugiere basado en una estimación de la tasa de comisión base del próximo bloque más la tasa de prioridad máxima elegida por el usuario. La tarifa real pagada normalmente será más baja. Establecer esto más bajo que la tarifa base actual limitará la comisión pagada, pero resultará en tiempos de espera más largos para que la transacción sea confirmada, o incluso en una transacción estancada.";
 "fee_settings.tips" = "Tarifa Máxima de prioridad";
-"fee_settings.tips.info" = "Users pay priority fees to incentivize a transaction to be confirmed more quickly. They are sometimes called tips. The max priority fee rate is the maximum additional price per gas the user is willing to pay on top of the base fee rate. The value shown here is suggested based on predicted network conditions. The actual priority fee will normally be lower. Setting this to zero may result in a long waiting time for transaction to be confirmed, as it is placed at the end of the pending transactions queue from all users.";
+"fee_settings.tips.info" = "Los usuarios pagan comisiones de prioridad para incentivar que una transacción se confirme más rápido. A veces se les llama propinas. La tasa máxima de comisión de prioridad es el precio adicional máximo por gas que el usuario está dispuesto a pagar además de la tasa de comisión base. El valor que se muestra aquí se sugiere en función de las condiciones previstas de la red. La comisión de prioridad real normalmente será menor. Establecerla en cero puede provocar una larga espera para que la transacción se confirme, ya que se coloca al final de la cola de transacciones pendientes de todos los usuarios.";
 
 "fee_settings.errors.insufficient_balance" = "Saldo insuficiente";
 "fee_settings.errors.unexpected_error" = "Error inesperado";
@@ -2266,7 +2266,7 @@
 
 // Watch Address
 
-"watch_address.title" = "Wallet de solo visualización";
+"watch_address.title" = "Cartera de observación";
 "watch_address.name" = "Nombre del Wallet";
 "watch_address.watch" = "Ver";
 "watch_address.address" = "Dirección";
@@ -2285,11 +2285,11 @@
 
 "subscription_info.title" = "Características Premium";
 "subscription_info.info1.title" = "Análisis de criptomonedas";
-"subscription_info.info1.text" = "Oportunidades lucrativas, evite las estafas y maximice sus beneficios en el mundo dinámico de la criptomoneda.";
-"subscription_info.info2.title" = "Indicadores de cartas";
-"subscription_info.info2.text" = "Oportunidades lucrativas, evite las estafas y maximice sus beneficios en el mundo dinámico de la criptomoneda.";
+"subscription_info.info1.text" = "Detecta oportunidades lucrativas, evita las estafas y maximiza tus beneficios en el mundo dinámico de las criptomonedas.";
+"subscription_info.info2.title" = "Indicadores de gráficos";
+"subscription_info.info2.text" = "Detecta oportunidades lucrativas, evita las estafas y maximiza tus beneficios en el mundo dinámico de las criptomonedas.";
 "subscription_info.info3.title" = "Soporte personal";
-"subscription_info.info3.text" = "Oportunidades lucrativas, evite las estafas y maximice sus beneficios en el mundo dinámico de la criptomoneda.";
+"subscription_info.info3.text" = "Detecta oportunidades lucrativas, evita las estafas y maximiza tus beneficios en el mundo dinámico de las criptomonedas.";
 "subscription_info.get_premium" = "Hazte usuario Premium";
 "subscription_info.already_have" = "Ya tengo Premium";
 
@@ -2299,7 +2299,7 @@
 "activate_subscription.wallet" = "Cartera";
 "activate_subscription.address" = "Dirección";
 "activate_subscription.message" = "Mensaje a firmar";
-"activate_subscription.sign" = "Firma";
+"activate_subscription.sign" = "Firmar";
 "activate_subscription.activating" = "Activando...";
 "activate_subscription.failed_to_activate" = "Error al activar la suscripción";
 "activate_subscription.activated" = "Activado";
@@ -2316,8 +2316,8 @@
 "tron.send.resources_consumed" = "Recursos consumidos";
 "tron.send.bandwidth" = "Bandwidth";
 "tron.send.energy" = "Energy";
-"tron.send.fee.info" = "El coste estimado del envío de una transacción en la red. (sin excluir Energía, Ancho de Banda y Tarifa Activa)";
-"tron.send.resources_consumed.info" = "El bandwidth es la unidad que mide el tamaño de los bytes de transacción almacenados en la base de datos de la cadena de bloques. Cuanto más grande sea la transacción, más recursos de ancho de banda se consumirán.\n\nEnerge es la unidad que mide la cantidad de computación requerida por la máquina virtual TRON para realizar operaciones específicas en la red TRON.\n\nDado que las transacciones de contratos inteligentes requieren recursos informáticos para ejecutarse, cada transacción de contrato inteligente debe pagar la tarifa de energy.";
+"tron.send.fee.info" = "El coste estimado del envío de una transacción en la red. (sin excluir Energy, Bandwidth y la tarifa de activación)";
+"tron.send.resources_consumed.info" = "El bandwidth es la unidad que mide el tamaño de los bytes de transacción almacenados en la base de datos de la cadena de bloques. Cuanto más grande sea la transacción, más recursos de bandwidth se consumirán.\n\nLa energy es la unidad que mide la cantidad de computación requerida por la máquina virtual TRON para realizar operaciones específicas en la red TRON.\n\nDado que las transacciones de contratos inteligentes requieren recursos informáticos para ejecutarse, cada transacción de contrato inteligente debe pagar la tarifa de energy.";
 "tron.send.activation_fee.info" = "Transferir tokens TRX o TRC-10 a una dirección de cuenta inactiva activará la cuenta.";
 
 // No Passcode
@@ -2325,7 +2325,7 @@
 "no_passcode.info_text" = "Esta aplicación requiere que el teléfono tenga habilitado el código de acceso (bloqueo de pantalla).\n\nPuedes activarlo en los ajustes de iOS.\n\nTen en cuenta que cuando desactivas el PIN a nivel del sistema operativo, las medidas de seguridad en el almacenamiento seguro de tu teléfono invalidan los datos almacenados previamente. Necesitarás Restaurar las claves de tu cartera para volver a acceder a tu cartera.";
 "cannot_check_passcode.info_text" = "No se puede verificar el estado del código de acceso (bloqueo de pantalla). Por favor, reinicia la aplicación.";
 "cannot_read_passcode.info_text" = "Unstoppable no puede leer el PIN de la aplicación desde el Llavero de iOS en este momento. Tus carteras están a salvo y no se ha eliminado nada. Desbloquea tu dispositivo, luego cierra y vuelve a abrir la aplicación.";
-"jailbreak.info_text" = "El equipo de Unstoppable recomienda ejecutar la aplicación solo en teléfonos no rooteados (no jailbreak).\n\nTenga en cuenta que cuando usa un dispositivo rooteado, la aplicación ya no puede garantizar la seguridad de su criptomoneda contra software malicioso.";
+"jailbreak.info_text" = "El equipo de Unstoppable recomienda ejecutar la aplicación solo en teléfonos sin root (sin jailbreak).\n\nTen en cuenta que, cuando usas un dispositivo con root, la aplicación ya no puede garantizar la seguridad de tus criptomonedas frente a software malicioso.";
 
 // Transaction Filter
 
@@ -2333,7 +2333,7 @@
 "transaction_filter.description" = "El filtrado por contactos funciona en %@ blockchains. A continuación se muestran los contactos adecuados";
 
 "transaction_filter.blockchain" = "Blockchain";
-"transaction_filter.all_blockchains" = "Todos los bloqueos";
+"transaction_filter.all_blockchains" = "Todas las blockchains";
 "transaction_filter.coin" = "Moneda";
 "transaction_filter.all_coins" = "Todas";
 "transaction_filter.contact" = "Contacto";
@@ -2383,7 +2383,7 @@
 "purchase.period.monthly" = "Mensual";
 "purchase.period.onetime" = "Única vez";
 "purchase.period.onetime.price" = "%@ con acceso de por vida";
-"purchase.period.save" = "ahorrar";
+"purchase.period.save" = "ahorra";
 "purchase.period.year" = "año";
 "purchase.period.month" = "mes";
 "purchase.period.description1" = "Disfruta 7 días GRATIS.";
@@ -2419,7 +2419,7 @@
 // Check Address
 
 "check_address.sanctions_check" = "Verificación de sanciones";
-"check_address.coin_blacklist_check" = "Comprobación de lista negra %@";
+"check_address.coin_blacklist_check" = "Verificación de lista negra de %@";
 "check_address.on_blockchain" = "en %@";
 "check_address.chainalysis.description" = "Chainalysis es una plataforma de análisis blockchain que proporciona herramientas para rastrear, investigar y evaluar el riesgo de direcciones de criptomonedas. Ayuda a identificar direcciones asociadas a sanciones, fraudes y otras actividades ilícitas.";
 "check_address.hashdit.description" = "HashDit es una plataforma de seguridad que permite a los usuarios verificar direcciones de billeteras para detectar riesgos como sanciones o inclusión en listas negras. Ayuda a los usuarios a evitar interactuar con direcciones potencialmente maliciosas o bloqueadas.";
@@ -2435,7 +2435,7 @@
 
 // Secure Send Bottom Sheet
 
-"secure_send.bottom_sheet.title" = "Envío Seguro";
+"secure_send.bottom_sheet.title" = "Envío seguro";
 "secure_send.bottom_sheet.description" = "Elige las verificaciones de seguridad.";
 
 // Add Wallet
@@ -2450,7 +2450,7 @@
 "add_wallet.create.standard" = "Estándar";
 "add_wallet.create.standard.description" = "Copia manual de la frase de recuperación";
 
-"add_wallet.import.title" = "Importar Cartera";
+"add_wallet.import.title" = "Importar cartera";
 "add_wallet.import.passkey" = "desde Passkey";
 "add_wallet.import.passkey.description" = "Recuperación con dispositivo e iCloud";
 "add_wallet.import.recovery_phrase" = "desde frase de recuperación";
@@ -2504,7 +2504,7 @@
 "cross_pay.error.commit_failed" = "No se pudo configurar el pago. Inténtalo más tarde.";
 "cross_pay.unavailable" = "Pago no disponible";
 "cross_pay.you_will_pay" = "Pagarás";
-"cross_pay.quoting" = "Cotizando...";
+"cross_pay.quoting" = "Cotizando…";
 "cross_pay.info.title" = "CrossPay";
 "cross_pay.info.text %@" = "CrossPay te permite enviar un activo mientras pagas con otro. Tu %@ se convierte automáticamente en el activo que recibe el destinatario.";
 

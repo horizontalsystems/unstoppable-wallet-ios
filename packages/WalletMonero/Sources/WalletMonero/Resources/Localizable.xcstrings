@@ -137,13 +137,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar sesión"
+            "value" : "Usuario"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion"
+            "value" : "Identifiant"
           }
         },
         "ko" : {
@@ -951,7 +951,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipo"
+            "value" : "Typ"
           }
         },
         "en" : {
@@ -1282,7 +1282,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Средняя"
+            "value" : "Средний"
           }
         },
         "tr" : {
@@ -1553,7 +1553,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s)."
+            "value" : "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s)."
           }
         },
         "fr" : {
@@ -1577,7 +1577,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов)."
+            "value" : "Выберите узел, который приложение Unstoppable будет использовать для синхронизации кошельков."
           }
         },
         "tr" : {
@@ -1925,7 +1925,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Give it a tap, folks, and reveal that private key. It's like finding the secret to success!"
+            "value" : "Toque para mostrar a chave privada"
           }
         },
         "ru" : {
@@ -1954,7 +1954,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claves públicas de Monero"
+            "value" : "Private Monero-Schlüssel"
           }
         },
         "en" : {
@@ -2072,7 +2072,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claves públicas de Monero"
+            "value" : "Private Monero-Schlüssel"
           }
         },
         "en" : {
@@ -2173,7 +2173,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu cüzdan, Monero (XMR) varlıkları üzerinde tam kontrol sağlar; fon harcama yetkisi dâhil."
+            "value" : "Bu cüzdandaki Monero (XMR) varlıkları üzerinde, fon harcama yetkisi dâhil tam kontrol sağlar."
           }
         },
         "zh" : {
@@ -2285,7 +2285,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позволяет в режиме «только для чтения» отслеживать кошельки с активами Monero (XMR), без возможности их тратить."
+            "value" : "Позволяет отслеживать кошельки с активами Monero (XMR) в режиме «только для чтения», без возможности тратить средства."
           }
         },
         "tr" : {

@@ -153,12 +153,12 @@
 "restore.mnemonic.placeholder" = "Insira 12, 15, 18, 21 ou 24 palavras";
 "restore.private_key.placeholder" = "Insira a chave privada EVM ou TRON, a chave secreta Stellar, a chave raiz BIP32 ou a chave privada estendida da conta";
 "restore.private_key.invalid_key" = "Chave Inválida";
-"restore_error.mnemonic_word_count" = "Hey, you, %@! You're off the mark. You need between 12 and 24 words, no less, no more. Let's get it right!";
+"restore_error.mnemonic_word_count" = "Número de palavras incorreto. Deve ter entre 12 e 24 palavras. Você inseriu: %@";
 "restore.checksum_error" = "Soma de Verificação Inválida";
 "restore.input.passphrase" = "Frase secreta (opcional)";
-"restore.wallet.passphrase_description" = "Digite a senha que você usou ao criar esta frase mnemônica.";
+"restore.wallet.passphrase_description" = "Digite a frase-senha que você usou ao criar esta frase de recuperação. Restaurar uma carteira existente com uma frase-senha nova vai gerar uma carteira totalmente nova.";
 "restore.warning.non_recommended.description" = "Esta carteira parece usar um caractere não padrão em sua lista de palavras secretas e/ou uma frase secreta.  Se você não ver um saldo ou transações, leia abaixo para obter detalhes.\n\nCLIQUE PARA OBTER MAIS INFORMAÇÕES";
-"restore.error.non_standard.description" = "Esta é uma carteira não padrão. \n\nCLIQUE PARA OBTER MAIS INFORMAÇÕES";
+"restore.error.non_standard.description" = "Esta é uma carteira não padrão. Migre para uma carteira padrão para evitar o risco de perda de fundos.\n\n";
 
 "restore.error.non_standard.link" = "Clique para mais informações";
 
@@ -182,10 +182,10 @@
 
 "restore.cloud.title" = "Backups";
 "restore.cloud.description" = "Escolha um backup para restaurar sua wallet, ou importe um dos Arquivos no seu dispositivo.";
-"restore.cloud.empty" = "Can you believe it, folks? No backups found. It's a clean slate, a fresh start!";
+"restore.cloud.empty" = "Nenhum backup encontrado.";
 "restore.cloud.full" = "Completo";
 
-"restore.cloud.password.placeholder" = "Fazer Backup da Senha";
+"restore.cloud.password.placeholder" = "Senha do Backup";
 "restore.cloud.password.description" = "Digite a senha deste arquivo de backup para restaurar seus dados.";
 
 "restore.near_account.title" = "Conta NEAR";
@@ -228,17 +228,17 @@
 // Recovery Phrase
 
 "recovery_phrase.title" = "Frase de Recuperação";
-"recovery_phrase.warning" = "Listen up, folks, and listen good. This key, you never, ever share it with anyone, okay? Not even with the %@ Wallet support team. They'll never ask for it. It's your key to the kingdom, so keep it locked up tight!";
-"recovery_phrase.tap_to_show" = "Tap right there, folks, and behold the recovery phrase. It's like unlocking a treasure chest!";
-"recovery_phrase.passphrase" = "Senha";
+"recovery_phrase.warning" = "Nunca compartilhe esta chave com ninguém. A equipe de suporte da %@ Wallet nunca pedirá esta chave.";
+"recovery_phrase.tap_to_show" = "Toque para mostrar a frase de recuperação";
+"recovery_phrase.passphrase" = "Frase-senha";
 
 // EVM Private Key
 
 "evm_private_key.title" = "Chave Privada EVM";
-"evm_private_key.tap_to_show" = "Give it a tap, folks, and reveal that private key. It's like finding the secret to success!";
+"evm_private_key.tap_to_show" = "Toque para mostrar a chave privada";
 
 "tron_private_key.title" = "Chave privada Tron";
-"tron_private_key.tap_to_show" = "Toque para exibir a chave privada";
+"tron_private_key.tap_to_show" = "Toque para mostrar a chave privada";
 
 // Stellar Secret Key
 
@@ -257,14 +257,14 @@
 "extended_key.blockchain" = "Blockchain";
 "extended_key.account" = "Conta";
 "extended_key.account.description" = "Esta é uma configuração para usuários avançados. Se você está tentando importar uma carteira (via chave privada estendida) ou uma lista de transações (via chave pública estendida), você precisa da conta 0.";
-"extended_key.tap_to_show" = "Get ready for it, folks! A little tap, and you'll see that extended private key. It's like unlocking a world of possibilities!";
+"extended_key.tap_to_show" = "Toque para mostrar a chave privada estendida";
 
 // Backup
 
 "backup.title" = "Frase de Recuperação";
-"backup.description" = "Here's the drill, folks: Write these words down, in the right order, and keep 'em locked up tight in a safe place. It's your ticket to security!";
-"backup.tap_to_show" = "Tap right there, folks, and behold the recovery phrase. It's like unlocking a treasure chest!";
-"backup.passphrase" = "Senha";
+"backup.description" = "Escreva estas palavras em ordem e as mantenha seguras.";
+"backup.tap_to_show" = "Toque para mostrar a frase de recuperação";
+"backup.passphrase" = "Frase-senha";
 "backup.verify" = "Confirmar";
 "backup.verified" = "Confirmado";
 
@@ -286,7 +286,7 @@
 
 // Backup to iCloud
 
-"backup.cloud.name.error.empty" = "Remember, folks, that backup name, it can't be an empty slate. Give it some character!";
+"backup.cloud.name.error.empty" = "O nome do backup não pode estar vazio";
 "backup.cloud.name.error.already_exist" = "O nome do backup já existe!";
 "backup.cloud.name.error.invalid_characters" = "O nome contém caracteres inválidos";
 "backup.cloud.name.placeholder" = "Nome";
@@ -557,7 +557,7 @@
 "send.unspent_outputs.send_to" = "Enviar para";
 "send.unspent_outputs.change" = "Alterar";
 
-"approve.confirmation.you_approve" = "Você concorda";
+"approve.confirmation.you_approve" = "Você aprova";
 "approve.confirmation.you_revoke" = "Você revoga";
 "approve.confirmation.spender" = "Gastador";
 
@@ -716,8 +716,8 @@
 "swap.provider.swap_time" = "Tempo de swap";
 
 
-"swap.allowance" = "Preço";
-"swap.allowance.description" = "O montante que uma exchange pode gastar em nome do usuário na execução de trocas simbólicas. É necessária uma margem suficiente para que uma transação de troca efetiva possa ocorrer.";
+"swap.allowance" = "Permissão";
+"swap.allowance.description" = "A permissão é o valor que você permite que a exchange use em seu nome para swaps. Antes de fazer um swap, primeiro é preciso aprovar uma transação de permissão.";
 "swap.pending_allowance" = "Pendente de Autorização";
 "swap.approve" = "Aprovar";
 "swap.approve_to_swap" = "Aprovar para trocar";
@@ -816,8 +816,8 @@
 "swap.confirmation.minimum_received.info" = "O valor mínimo que você receberá após a conclusão do swap. Esse valor é garantido pelo provedor e não é afetado por variações de preço durante o processamento.";
 "swap.confirmation.maximum_sent" = "Gastos máximos";
 
-"swap.dex_info.header_allowance" = "Preço";
-"swap.dex_info.content_allowance" = "O montante que uma exchange pode gastar em nome do usuário na execução de trocas simbólicas. É necessária uma margem suficiente para que uma transação de troca efetiva possa ocorrer.";
+"swap.dex_info.header_allowance" = "Permissão";
+"swap.dex_info.content_allowance" = "O valor que uma exchange pode gastar em nome do usuário ao executar swaps de tokens. Antes do swap, é necessária uma transação que defina uma permissão suficiente.";
 "swap.dex_info.header_price_impact" = "Impacto de preço";
 "swap.dex_info.content_price_impact" = "O desvio de preço esperado de um valor mostrado, normalmente aumenta com o montante de swap.";
 
@@ -1618,11 +1618,11 @@
 "backup.disclaimer.file.description" = "Dispositivos de armazenamento, ou seja, discos rígidos, discos USB, armazenamento em smartphone, etc. são todos vulneráveis a perdas devido a danos físicos, roubo ou outras circunstâncias imprevistas.";
 "backup.disclaimer.file.checkbox_label" = "Eu entendo que o roubo ou dano de um dispositivo de backup resultará na perda de um backup de uma respectiva carteira.";
 "backup_app.backup.name.title" = "Nome do Backup";
-"backup_app.backup.name.description" = "Give it a name, folks! This backup file needs an identity. Make it memorable!";
+"backup_app.backup.name.description" = "Insira um nome para o arquivo de backup.";
 
 "backup_app.backup.form.title" = "Proteger Backup";
 "backup_app.backup.form.description" = "Crie uma senha para proteger seu arquivo de backup.";
-"backup_app.backup.password.title" = "Fazer Backup da Senha";
+"backup_app.backup.password.title" = "Senha";
 "backup_app.backup.password.description" = "Defina a senha de desbloqueio para o seu backup. Deve consistir de pelo menos 8 símbolos e incluir pelo menos uma letra minúscula, uma letra maiúscula, um número e um caractere especial.";
 "backup_app.backup.password.highlighted_description" = "Esta senha é usada para criptografar o arquivo de backup da sua carteira. Ela não pode ser recuperada ou redefinida se for perdida ou esquecida.";
 
@@ -1630,7 +1630,7 @@
 
 "backup_app.restore.notice.description" = "Os contatos salvos serão substituídos pelos dados do backup.";
 
-"backup.password.title" = "Fazer Backup da Senha";
+"backup.password.title" = "Senha do Backup";
 "backup.password.description" = "Defina a senha de desbloqueio para o seu backup. Deve consistir de pelo menos 8 símbolos e incluir pelo menos uma letra minúscula, uma letra maiúscula, um número e um caractere especial.";
 "backup.password.highlighted_description" = "Esta senha é usada para criptografar o arquivo de backup da sua carteira. Ela não pode ser recuperada ou redefinida se for perdida ou esquecida.";
 
@@ -1649,9 +1649,9 @@
 "settings_security.auto_lock.description" = "Bloqueia automaticamente o app após um tempo selecionado.";
 "settings_security.balance_auto_hide" = "Ocultar Saldo Automaticamente";
 "settings_security.balance_auto_hide.description" = "Oculta automaticamente o saldo cada vez que o aplicativo é aberto, independentemente das preferências anteriores.";
-"settings_security.enable_duress_mode" = "Definir modo de dureza";
+"settings_security.enable_duress_mode" = "Definir Modo de Coação";
 "settings_security.edit_duress_passcode" = "Editar Senha do Modo Coação";
-"settings_security.disable_duress_mode" = "Desabilitar senha de cobrança";
+"settings_security.disable_duress_mode" = "Desativar Senha do Modo de Coação";
 "settings_security.duress_mode.description" = "Um modo especializado projetado para manter as carteiras selecionadas seguras sob coação.";
 "settings_security.disable_robbery_protection.title" = "Desativar Proteção contra Roubo";
 "settings_security.disable_robbery_protection.description" = "Esta proteção será desativada. Todas as carteiras adicionadas neste modo permanecerão na carteira principal onde a Proteção contra Roubo foi criada.";
@@ -1671,7 +1671,7 @@
 
 // Enable Duress Mode
 
-"enable_duress_mode.intro.title" = "Modo de dureza";
+"enable_duress_mode.intro.title" = "Modo de Coação";
 "enable_duress_mode.intro.description" = "Esta modalidade permite ao usuário configurar várias senhas de desbloqueio de aplicativos, onde uma senha desejada mostra apenas carteiras especificadas. Projetado para manter carteiras selecionadas seguras sob coação ou ameaças.";
 "enable_duress_mode.intro.notes" = "Anotações";
 "enable_duress_mode.intro.biometrics.description" = "O recurso %@ funcionará para desbloquear o Modo de Coação. Você pode desativar %@ por conveniência.";
@@ -1721,8 +1721,8 @@
 "btc_blockchain_settings.restore_source.description" = "Selecione uma fonte de dados para restaurar uma carteira com transações.";
 "btc_blockchain_settings.restore_source.alert" = "Após mudar a Restauração, a carteira terá que ressincronizar-se com a blockchain %@.";
 
-"btc_restore_mode.blockchair" = "Rápido, Sem Privado";
-"btc_restore_mode.hybrid" = "Devagar, Sem Privado";
+"btc_restore_mode.blockchair" = "Muito rápido";
+"btc_restore_mode.hybrid" = "Rápido";
 "btc_restore_mode.blockchain" = "Lento, Privado";
 
 "btc_transaction_sort_mode.shuffle" = "Embaralhar";
@@ -1929,7 +1929,7 @@
 "create_wallet.12_words" = "12 palavras (recomendado)";
 "create_wallet.n_words" = "%@ palavras";
 "create_wallet.word_list" = "Listas de palavras";
-"create_wallet.passphrase" = "Senha";
+"create_wallet.passphrase" = "Frase-senha";
 "create_wallet.passphrase_optional" = "Frase secreta (opcional)";
 "create_wallet.input.passphrase" = "Adicionar Frase Secreta";
 "create_wallet.input.confirm" = "Confirmar";
@@ -2011,7 +2011,7 @@
 "ethereum_transaction.error.nonce_already_in_block" = "A transação já foi confirmada!";
 "ethereum_transaction.error.replacement_transaction_underpriced" = "Taxa insuficiente para substituir a transação";
 "ethereum_transaction.error.transaction_underpriced" = "Taxa insuficiente para realizar transação";
-"ethereum_transaction.error.tips_higher_than_max_fee" = "Taxa máxima não pode ser inferior à dica, porque a taxa máxima inclui as dicas.";
+"ethereum_transaction.error.tips_higher_than_max_fee" = "A taxa máxima não pode ser menor que a taxa de prioridade, pois a taxa máxima já inclui a taxa de prioridade.";
 "ethereum_transaction.error.reverted" = "A transação não pode ser executada: %@";
 "wallet_connect.request_title" = "Chamada de Contrato";
 "wallet_connect.button.confirm" = "Confirmar";
@@ -2021,7 +2021,7 @@
 "wallet_connect.sign_transaction.title" = "Assinar transação";
 "wallet_connect.allowance.title" = "Autorização de Token";
 "wallet_connect.allowance.description" = "%@ poderá movimentar esses tokens em seu nome.";
-"wallet_connect.allowance.amount" = "Valor autorizado";
+"wallet_connect.allowance.amount" = "Valor da permissão";
 "wallet_connect.sign.domain" = "Domínio";
 "wallet_connect.sign.dapp_name" = "dApp";
 "wallet_connect.sign.message" = "Mensagem";
@@ -2285,11 +2285,11 @@
 
 "subscription_info.title" = "Recursos Premium";
 "subscription_info.info1.title" = "Análise de Criptomoedas";
-"subscription_info.info1.text" = "Oportunidades Spot Lucrativas, Evite Bases e Maximize Seus Lucros no Mundo Dinâmico das Criptomoedas.";
+"subscription_info.info1.text" = "Identifique oportunidades lucrativas, evite golpes e maximize seus lucros no mundo dinâmico das criptomoedas.";
 "subscription_info.info2.title" = "Indicadores de Gráfico";
-"subscription_info.info2.text" = "Oportunidades Spot Lucrativas, Evite Bases e Maximize Seus Lucros no Mundo Dinâmico das Criptomoedas.";
+"subscription_info.info2.text" = "Identifique oportunidades lucrativas, evite golpes e maximize seus lucros no mundo dinâmico das criptomoedas.";
 "subscription_info.info3.title" = "Suporte Pessoal";
-"subscription_info.info3.text" = "Oportunidades Spot Lucrativas, Evite Bases e Maximize Seus Lucros no Mundo Dinâmico das Criptomoedas.";
+"subscription_info.info3.text" = "Identifique oportunidades lucrativas, evite golpes e maximize seus lucros no mundo dinâmico das criptomoedas.";
 "subscription_info.get_premium" = "Obter Premium";
 "subscription_info.already_have" = "Eu já tenho Premium";
 
@@ -2351,7 +2351,7 @@
 
 "purchases.description" = "Escolha o plano";
 "purchases.type.pro" = "Pro";
-"purchases.type.vip" = "Мшз";
+"purchases.type.vip" = "VIP";
 
 // Defense System
 "purchases.defense_system" = "Sistema de Defesa";

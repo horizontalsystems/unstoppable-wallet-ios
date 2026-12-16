@@ -479,7 +479,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählen Sie den Node, den die Unstoppable-App zur Synchronisierung der Wallet(s) verwenden soll."
+            "value" : "Wählen Sie den Knoten aus, den die Unstoppable-App zur Synchronisierung der Wallet(s) verwenden soll."
           }
         },
         "en" : {
@@ -491,13 +491,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elija el nodo que la app Unstoppable debe usar para sincronizar la(s) wallet(s)."
+            "value" : "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez le nœud que l'application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s)."
+            "value" : "Choisissez le nœud que l’application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s)."
           }
         },
         "ko" : {
@@ -509,13 +509,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha o node que o app Unstoppable deve usar para sincronizar a(s) carteira(s)."
+            "value" : "Escolha o nó que o app Unstoppable deve usar para sincronizar a(s) carteira(s)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов)."
+            "value" : "Выберите узел, который приложение Unstoppable будет использовать для синхронизации кошельков."
           }
         },
         "tr" : {

@@ -361,7 +361,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash hat auf einen neuen Shielded-Pool umgestellt. Ihr Shielded-Guthaben muss in diesen neuen Pool migriert werden, damit es bei künftigen Transaktionen vollständig anonym bleibt.\n\n\nBitte beachten Sie, dass Migrationstransaktionen nicht vollständig anonym sind und die beteiligten Beträge offenlegen.\n\n\nUm ein hohes Maß an Privatsphäre zu wahren, können Sie bei Migrationstransaktionen ein VPN oder Tor verwenden."
           }
         },
         "en" : {
@@ -373,13 +373,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash se ha actualizado a un nuevo pool shielded. Tu saldo shielded debe migrarse a ese nuevo pool para seguir siendo totalmente anónimo en futuras transacciones.\n\n\nTen en cuenta que las transacciones de migración no son totalmente anónimas y exponen los importes implicados.\n\n\nPara mantener un alto nivel de privacidad, puedes usar una VPN o Tor al realizar transacciones de migración."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash est passé à un nouveau pool shielded. Votre solde shielded doit être migré vers ce nouveau pool pour rester totalement anonyme lors des transactions futures.\n\n\nVeuillez noter que les transactions de migration ne sont pas totalement anonymes et révèlent les montants concernés.\n\n\nPour conserver un haut niveau de confidentialité, vous pouvez utiliser un VPN ou Tor lors des transactions de migration."
           }
         },
         "ko" : {
@@ -391,25 +391,25 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "O Zcash foi atualizado para um novo pool blindado. Seu saldo blindado deve ser migrado para esse novo pool para permanecer totalmente anônimo em transações futuras.\n\n\nObserve que as transações de migração não são totalmente anônimas e expõem os valores envolvidos.\n\n\nPara manter um alto nível de privacidade, você pode considerar usar uma VPN ou o Tor ao fazer transações de migração."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash перешёл на новый защищённый пул. Ваш защищённый баланс нужно перенести в этот новый пул, чтобы будущие транзакции оставались полностью анонимными.\n\n\nОбратите внимание: транзакции миграции не полностью анонимны и раскрывают переводимые суммы.\n\n\nЧтобы сохранить высокий уровень приватности, при выполнении транзакций миграции можно использовать VPN или Tor."
+            "value" : "Zcash перешёл на новый shielded-пул. Ваш shielded-баланс нужно перенести в этот новый пул, чтобы будущие транзакции оставались полностью анонимными.\n\n\nОбратите внимание: транзакции миграции не полностью анонимны и раскрывают переводимые суммы.\n\n\nЧтобы сохранить высокий уровень приватности, при выполнении транзакций миграции можно использовать VPN или Tor."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash yeni bir korumalı havuza geçmiştir. Korumalı bakiyeniz, gelecekteki işlemlerde tam anonimlik için bu yeni havuza taşınmalıdır.\n\n\nGeçiş işlemlerinin tamamen anonim olmadığını ve ilgili tutarları açığa çıkardığını lütfen unutmayın.\n\n\nYüksek düzeyde gizlilik sağlamak için geçiş işlemlerini gerçekleştirirken VPN veya TOR kullanmayı göz önünde bulundurabilirsiniz."
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash 已升级到新的屏蔽池。您的屏蔽余额必须迁移到新池，才能在未来的交易中保持完全匿名。\n\n\n请注意，迁移交易并非完全匿名，会暴露所涉及的金额。\n\n\n为保持较高的隐私水平，您在进行迁移交易时可以考虑使用 VPN 或 Tor。"
           }
         }
       }
@@ -538,7 +538,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abschirmen"
+            "value" : "Shield"
           }
         },
         "en" : {
@@ -550,13 +550,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proteger"
+            "value" : "Shield"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shield"
+            "value" : "Protéger"
           }
         },
         "ko" : {
@@ -597,7 +597,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparente"
+            "value" : "Transparent"
           }
         },
         "en" : {
@@ -609,7 +609,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparente"
+            "value" : "Transparent"
           }
         },
         "fr" : {
@@ -656,7 +656,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie besitzen ein ZEC-Guthaben auf einer transparenten Adresse. Um es in Unstoppable zu verwenden, muss es für vollständige Privatsphäre abgeschirmt werden."
+            "value" : "Sie besitzen ein ZEC-Guthaben auf einer Transparent-Adresse. Um es in Unstoppable zu verwenden, muss es für vollständige Privatsphäre per Shielding geschützt werden."
           }
         },
         "en" : {
@@ -668,13 +668,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe ser protegido (shielded) para garantizar total privacidad."
+            "value" : "Tienes un saldo de ZEC en una dirección transparent. Para usarlo en Unstoppable, debe pasar por shielding para garantizar total privacidad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous détenez un solde ZEC sur une adresse transparente. Pour l’utiliser dans Unstoppable, il doit être protégé (shielded) afin de garantir une confidentialité totale."
+            "value" : "Vous détenez un solde ZEC sur une adresse transparent. Pour l’utiliser dans Unstoppable, il doit passer par le shielding afin de garantir une confidentialité totale."
           }
         },
         "ko" : {
@@ -692,7 +692,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вас есть ZEC, находящийся на transparent адресе. Чтобы использовать его в Unstoppable, необходимо выполнить shielding для полной приватности."
+            "value" : "У вас есть ZEC на transparent-адресе. Чтобы использовать их в Unstoppable, необходимо выполнить shielding для полной приватности."
           }
         },
         "tr" : {
@@ -715,7 +715,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparenter ZEC erkannt"
+            "value" : "Transparent ZEC erkannt"
           }
         },
         "en" : {
@@ -727,7 +727,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZEC transparente detectado"
+            "value" : "Transparent ZEC detectado"
           }
         },
         "fr" : {
@@ -774,7 +774,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie besitzen ein ZEC-Guthaben auf einer transparenten Adresse. Um es in Unstoppable zu verwenden, muss es für vollständige Privatsphäre abgeschirmt werden."
+            "value" : "Sie besitzen ein ZEC-Guthaben auf einer Transparent-Adresse. Um es in Unstoppable zu verwenden, muss es für vollständige Privatsphäre per Shielding geschützt werden."
           }
         },
         "en" : {
@@ -786,13 +786,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe ser protegido (shielded) para garantizar total privacidad."
+            "value" : "Tienes un saldo de ZEC en una dirección transparent. Para usarlo en Unstoppable, debe pasar por shielding para garantizar total privacidad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous détenez un solde ZEC sur une adresse transparente. Pour l’utiliser dans Unstoppable, il doit être protégé (shielded) afin de garantir une confidentialité totale."
+            "value" : "Vous détenez un solde ZEC sur une adresse transparent. Pour l’utiliser dans Unstoppable, il doit passer par le shielding afin de garantir une confidentialité totale."
           }
         },
         "ko" : {
@@ -810,7 +810,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вас есть ZEC, находящийся на transparent адресе. Чтобы использовать его в Unstoppable, необходимо выполнить shielding для полной приватности."
+            "value" : "У вас есть ZEC на transparent-адресе. Чтобы использовать их в Unstoppable, необходимо выполнить shielding для полной приватности."
           }
         },
         "tr" : {
@@ -833,7 +833,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparenter Betrag"
+            "value" : "Transparent-Betrag"
           }
         },
         "en" : {
@@ -845,7 +845,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monto transparente"
+            "value" : "Monto transparent"
           }
         },
         "fr" : {
@@ -892,7 +892,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparente"
+            "value" : "Transparent"
           }
         },
         "en" : {
@@ -904,7 +904,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparente"
+            "value" : "Transparent"
           }
         },
         "fr" : {
@@ -951,7 +951,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwenden Sie diese Option, um Zahlungen von Börsen oder Diensten zu empfangen, die keine vereinheitlichten Adressen unterstützen."
+            "value" : "Verwenden Sie diese Option, um Zahlungen von Börsen oder Diensten zu empfangen, die keine Unified-Adressen unterstützen."
           }
         },
         "en" : {
@@ -963,13 +963,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa esta opción para recibir desde exchanges o servicios que no admiten direcciones unificadas."
+            "value" : "Usa esta opción para recibir desde exchanges o servicios que no admiten direcciones unified."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À utiliser pour recevoir depuis des plateformes ou services ne prenant pas en charge les adresses unifiées."
+            "value" : "À utiliser pour recevoir depuis des plateformes ou services ne prenant pas en charge les adresses unified."
           }
         },
         "ko" : {
@@ -987,7 +987,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Используйте для получения от бирж или сервисов, которые не поддерживают унифицированные адреса."
+            "value" : "Используйте для получения от бирж или сервисов, которые не поддерживают unified-адреса."
           }
         },
         "tr" : {
@@ -1010,7 +1010,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschützt"
+            "value" : "Shielded"
           }
         },
         "en" : {
@@ -1022,13 +1022,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blindado"
+            "value" : "Shielded"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protégé"
+            "value" : "Shielded"
           }
         },
         "ko" : {
@@ -1046,7 +1046,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Защищённый"
+            "value" : "Shielded"
           }
         },
         "tr" : {
@@ -1317,7 +1317,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las direcciones Sapling ya no aceptan fondos nuevos. Pide al destinatario una dirección unificada (Unified Address)."
+            "value" : "Las direcciones Sapling ya no aceptan fondos nuevos. Pide al destinatario una dirección unified."
           }
         },
         "fr" : {
@@ -1541,7 +1541,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An eine transparente Adresse kann kein Memo gesendet werden. Entfernen Sie das Memo und versuchen Sie es erneut."
+            "value" : "An eine Transparent-Adresse kann kein Memo gesendet werden. Entfernen Sie das Memo und versuchen Sie es erneut."
           }
         },
         "en" : {
@@ -1553,13 +1553,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede enviar un memo a una dirección transparente. Elimina el memo e inténtalo de nuevo."
+            "value" : "No se puede enviar un memo a una dirección transparent. Elimina el memo e inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d'envoyer un mémo à une adresse transparente. Supprimez le mémo et réessayez."
+            "value" : "Impossible d'envoyer un mémo à une adresse transparent. Supprimez le mémo et réessayez."
           }
         },
         "ko" : {
@@ -1577,7 +1577,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мемо нельзя отправить на прозрачный адрес. Удалите мемо и попробуйте снова."
+            "value" : "Мемо нельзя отправить на transparent-адрес. Удалите мемо и попробуйте снова."
           }
         },
         "tr" : {
@@ -2072,7 +2072,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An Ihre abgeschirmte Adresse"
+            "value" : "An Ihre Shielded-Adresse"
           }
         },
         "en" : {
@@ -2084,13 +2084,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tu dirección protegida"
+            "value" : "A tu dirección shielded"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vers votre adresse protégée"
+            "value" : "Vers votre adresse shielded"
           }
         },
         "ko" : {
@@ -2108,7 +2108,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На ваш shielded адрес"
+            "value" : "На ваш shielded-адрес"
           }
         },
         "tr" : {
@@ -2131,7 +2131,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abschirmung bestätigen"
+            "value" : "Shielding bestätigen"
           }
         },
         "en" : {
@@ -2143,13 +2143,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmar protección"
+            "value" : "Confirmar shielding"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmer la protection"
+            "value" : "Confirmer le shielding"
           }
         },
         "ko" : {
@@ -2190,7 +2190,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Abschirmen wischen"
+            "value" : "Zum Shielden wischen"
           }
         },
         "en" : {
@@ -2202,13 +2202,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslizar para proteger"
+            "value" : "Deslizar para hacer shield"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glisser pour protéger"
+            "value" : "Glisser pour shield"
           }
         },
         "ko" : {
@@ -2267,7 +2267,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shield %@ pour envoyer"
+            "value" : "Protéger %@ pour envoyer"
           }
         },
         "ko" : {
@@ -2285,7 +2285,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shield %@ для отправки"
+            "value" : "Экранируйте %@ для отправки"
           }
         },
         "tr" : {
@@ -2308,7 +2308,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier kann nur eine geschützte (u- oder zs-) Zcash-Adresse verwendet werden"
+            "value" : "Hier kann nur eine Shielded-Zcash-Adresse (u- oder zs-) verwendet werden"
           }
         },
         "en" : {
@@ -2320,13 +2320,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí solo se puede usar una dirección de Zcash protegida (u- o zs-)"
+            "value" : "Aquí solo se puede usar una dirección shielded (u- o zs-) de Zcash"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seule une adresse Zcash protégée (u- ou zs-) peut être utilisée ici"
+            "value" : "Seule une adresse Zcash shielded (u- ou zs-) peut être utilisée ici"
           }
         },
         "ko" : {
@@ -2344,7 +2344,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Здесь можно использовать только защищённый (u- или zs-) адрес Zcash"
+            "value" : "Здесь можно использовать только shielded-адрес Zcash (u- или zs-)"
           }
         },
         "tr" : {
@@ -2367,7 +2367,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der ausgewählte Anbieter kann nur an eine transparente (t-) Zcash-Adresse liefern"
+            "value" : "Der ausgewählte Anbieter kann nur an eine Transparent-Adresse (t-) von Zcash liefern"
           }
         },
         "en" : {
@@ -2379,13 +2379,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El proveedor seleccionado solo puede entregar a una dirección de Zcash transparente (t-)"
+            "value" : "El proveedor seleccionado solo puede entregar a una dirección transparent (t-) de Zcash"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fournisseur sélectionné ne peut livrer que vers une adresse Zcash transparente (t-)"
+            "value" : "Le fournisseur sélectionné ne peut livrer que vers une adresse Zcash transparent (t-)"
           }
         },
         "ko" : {
@@ -2403,7 +2403,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбранный провайдер может доставить только на прозрачный (t-) адрес Zcash"
+            "value" : "Выбранный провайдер может доставить только на transparent-адрес Zcash (t-)"
           }
         },
         "tr" : {
@@ -2444,7 +2444,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shield %@ pour échanger"
+            "value" : "Protéger %@ pour échanger"
           }
         },
         "ko" : {
@@ -2462,7 +2462,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shield %@ для обмена"
+            "value" : "Экранируйте %@ для обмена"
           }
         },
         "tr" : {
