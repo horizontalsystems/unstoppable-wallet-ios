@@ -158,7 +158,7 @@
 "restore.input.passphrase" = "密码短语（可选）";
 "restore.wallet.passphrase_description" = "请输入您在创建恢复短语时使用的密码。使用新密码恢复现有钱包将生成全新的钱包。";
 "restore.warning.non_recommended.description" = "这个钱包似乎在其密码列表和/或密码短语中使用了非标准字符。 如果您没有看到余额或交易，请阅读下面的详细信息。\n\n点击获取更多信息";
-"restore.error.non_standard.description" = "这是一个不符合标准的钱包。 详情请阅读下文。\n\n点击获取更多信息";
+"restore.error.non_standard.description" = "这是一个非标准钱包。请迁移到标准钱包，以避免资金损失风险。\n\n";
 
 "restore.error.non_standard.link" = "点击获取更多信息";
 
@@ -230,7 +230,7 @@
 "recovery_phrase.title" = "恢复码";
 "recovery_phrase.warning" = "切勿与任何人共享此密钥。 %@ 钱包支持团队永远不会要求它。";
 "recovery_phrase.tap_to_show" = "点击显示恢复密语";
-"recovery_phrase.passphrase" = "密码";
+"recovery_phrase.passphrase" = "密码短语";
 
 // EVM Private Key
 
@@ -264,7 +264,7 @@
 "backup.title" = "恢复码";
 "backup.description" = "按正确顺序写下这些单词，并将其保留在一个安全的地方";
 "backup.tap_to_show" = "点击显示恢复密语";
-"backup.passphrase" = "密码";
+"backup.passphrase" = "密码短语";
 "backup.verify" = "验证";
 "backup.verified" = "已验证";
 
@@ -716,8 +716,8 @@
 "swap.provider.swap_time" = "兑换时间";
 
 
-"swap.allowance" = "补贴";
-"swap.allowance.description" = "当执行令牌交换时，交易所可以代表用户花费的金额。 在进行实际互换交易之前，需要先确定足够的备抵。";
+"swap.allowance" = "授权额度";
+"swap.allowance.description" = "授权额度是您允许交易所代表您用于兑换的金额。进行兑换之前，您需要先批准一笔授权额度交易。";
 "swap.pending_allowance" = "待批准的额度";
 "swap.approve" = "批准";
 "swap.approve_to_swap" = "批准以兑换";
@@ -763,7 +763,7 @@
 
 // Swap Advanced Settings
 
-"swap.advanced_settings.slippage" = "下跌容忍度";
+"swap.advanced_settings.slippage" = "滑点容忍度";
 "swap.advanced_settings.slippage.info" = "您的 swap 可接受的最大价格偏差。超过此限制，交易将被 reverted（回滚）。";
 "swap.advanced_settings.deadline" = "交易截止日期";
 "swap.advanced_settings.deadline.footer" = "如果您交易的待定时间多于此时间，您的交易将恢复原有的状态。";
@@ -796,7 +796,7 @@
 "swap.confirmation.quote_expires_in" = "报价在 %@ 后失效";
 "swap.confirmation.quote_expired" = "报价已过期";
 
-"swap.confirmation.slippage_tolerance" = "下跌容忍度";
+"swap.confirmation.slippage_tolerance" = "滑点容忍度";
 "swap.confirmation.set_recipient" = "设置接收方";
 
 "swap.confirmation.slide_to_swap" = "滑动切换";
@@ -816,7 +816,7 @@
 "swap.confirmation.minimum_received.info" = "兑换完成后您将收到的最小金额。该金额由服务提供方保证，不受处理过程中价格波动的影响。";
 "swap.confirmation.maximum_sent" = "最大支出";
 
-"swap.dex_info.header_allowance" = "补贴";
+"swap.dex_info.header_allowance" = "授权额度";
 "swap.dex_info.content_allowance" = "当执行令牌交换时，交易所可以代表用户花费的金额。 在进行实际互换交易之前，需要先确定足够的备抵。";
 "swap.dex_info.header_price_impact" = "价格影响";
 "swap.dex_info.content_price_impact" = "预期价格和显示价格的偏差通常会增加互兑金额。";
@@ -1189,8 +1189,8 @@
 "coin_overview.performance.only_3" = "最多选择 3 种资产";
 
 // Coin Page -> Analytics
-"technical_advice.over.bought" = "已购买过期的";
-"technical_advice.over.sold" = "超价";
+"technical_advice.over.bought" = "超买";
+"technical_advice.over.sold" = "超卖";
 "technical_advice.down" = "下";
 "technical_advice.up" = "上";
 
@@ -1205,7 +1205,7 @@
 "technical_advice.strong.advice" = " 这可能是一个非常强有力的进入市场的信号。请记住，在回到通道后，可能会有多次尝试%@向运动，所以不要忽视风险管理。";
 
 "technical_advice.stable.rsi" = " 与此同时，RSI为 %@，这也表明了一种扭转趋势(RSI跨越边界，占70%)。";
-"technical_advice.stable.advice" = "然而，价格正在回到中度水平，但仍有上升的潜力。 牢记RSI=50和Bollinger区中部是强大的抗药性和可能的趋势逆转点。 不要忘记风险管理。";
+"technical_advice.stable.advice" = "价格正在回到中性水平；不过仍有上涨空间。请记住，RSI = 50 和布林带中轨是强阻力位，也是可能的趋势反转点。不要忘记风险管理。";
 
 "technical_advice.neutral.rsi" = "RSI = %@ 也证实没有强有力的趋势。";
 "technical_advice.neutral.indicators" = "该资产处于被推销/出售区内，但此时价格已回到中立区内的Bollinger频道。 RSI 是 %@ 也证实了没有强大的趋势。 因此，整体资产价格正在走向平均值，任何方向都有可能进一步发展。";
@@ -1217,7 +1217,7 @@
 "technical_advice.ema.below" = "下面";
 "technical_advice.ema.growth" = "发展";
 "technical_advice.ema.decrease" = "减少";
-"technical_advice.ema.advice" = "EMA 200。确定总体情绪和趋势。资产的日价格位于 EMA (%@) %@。这意味着全球资产已设定为 %@。";
+"technical_advice.ema.advice" = "EMA 200。确定总体情绪和趋势。资产的日价格位于 EMA %@（%@）。这意味着从全局来看，该资产趋于%@。";
 
 "technical_advice.macd.positive" = "以上";
 "technical_advice.macd.negative" = "下面";
@@ -1415,7 +1415,7 @@
 "chart_indicators.settings.rsi.period_title" = "RSI 长度";
 
 "chart_indicators.settings.macd.title" = "MACD";
-"chart_indicators.settings.macd.description" = "移动平均趋同差(MACD)是一个动态指标，它追踪两种证券价格的环境管理协议之间的关系。 它表明当MACD线(12期间EMA 减26期EMA)跨越9期EMA时即信号线时有机会购买或出售。";
+"chart_indicators.settings.macd.description" = "移动平均线趋同/背离指标（MACD）是一种动量指标，用于追踪证券价格的两条 EMA 之间的关系。当 MACD 线（12 周期 EMA 减去 26 周期 EMA）穿越 9 周期 EMA（即信号线）时，会提示买入或卖出机会。";
 "chart_indicators.settings.macd.fast_period_title" = "快速长度";
 "chart_indicators.settings.macd.slow_period_title" = "慢长度";
 "chart_indicators.settings.macd.signal_period_title" = "信号平滑化";
@@ -1650,8 +1650,8 @@
 "settings_security.balance_auto_hide" = "自动隐藏余额";
 "settings_security.balance_auto_hide.description" = "每次打开应用程序时自动隐藏平衡，不管先前的偏好设置。";
 "settings_security.enable_duress_mode" = "设置压力模式";
-"settings_security.edit_duress_passcode" = "编辑货币密码";
-"settings_security.disable_duress_mode" = "禁用冒险密码";
+"settings_security.edit_duress_passcode" = "编辑胁迫密码";
+"settings_security.disable_duress_mode" = "禁用胁迫密码";
 "settings_security.duress_mode.description" = "专用模式用于在胁迫下使选定的钱包安全。";
 "settings_security.disable_robbery_protection.title" = "禁用抢劫保护";
 "settings_security.disable_robbery_protection.description" = "此保护将被禁用。在此模式下添加的所有钱包将保留在创建抢劫保护的主钱包中。";
@@ -1671,17 +1671,17 @@
 
 // Enable Duress Mode
 
-"enable_duress_mode.intro.title" = "服用模式";
+"enable_duress_mode.intro.title" = "胁迫模式";
 "enable_duress_mode.intro.description" = "此模式允许用户设置多个解锁应用密码，当需要的密码只显示指定的钱包。 设计用来使选定的钱包在胁迫或威胁下安全。";
 "enable_duress_mode.intro.notes" = "注";
-"enable_duress_mode.intro.biometrics.description" = "%@ 功能可以解锁时尚模式。您可以为方便而禁用 %@。";
+"enable_duress_mode.intro.biometrics.description" = "%@ 功能可以解锁胁迫模式。您可以为方便而禁用 %@。";
 "enable_duress_mode.intro.passcode_disabling" = "密码已禁用";
-"enable_duress_mode.intro.passcode_disabling.description" = "在主模式下禁用密码将自动重置压力模式。";
+"enable_duress_mode.intro.passcode_disabling.description" = "在主模式下禁用密码将自动重置胁迫模式。";
 "enable_duress_mode.intro.passcode_change" = "密码更改";
-"enable_duress_mode.intro.passcode_change.description" = "更改时尚模式中的密码也会更改当前模式下的密码。";
+"enable_duress_mode.intro.passcode_change.description" = "在胁迫模式中更改密码，也会更改该模式当前的密码。";
 
 "enable_duress_mode.select.title" = "选择钱包";
-"enable_duress_mode.select.description" = "选择将显示在时尚模式中的钱包。";
+"enable_duress_mode.select.description" = "选择将在胁迫模式中显示的钱包。";
 "enable_duress_mode.select.wallets" = "钱包";
 "enable_duress_mode.select.watch_wallets" = "观察地址";
 
@@ -1697,8 +1697,8 @@
 
 // Edit Duress Passcode
 
-"edit_duress_passcode.title" = "编辑货币密码";
-"edit_duress_passcode.enter_new_passcode" = "输入新的密码来复位模式";
+"edit_duress_passcode.title" = "编辑胁迫密码";
+"edit_duress_passcode.enter_new_passcode" = "输入胁迫模式的新密码";
 "edit_duress_passcode.confirm_new_passcode" = "确认";
 
 // Set Passcode
@@ -1721,8 +1721,8 @@
 "btc_blockchain_settings.restore_source.description" = "通过交易为恢复钱包选择数据源。";
 "btc_blockchain_settings.restore_source.alert" = "更改恢复源后，钱包必须将自身与 %@ 区块链重新同步。";
 
-"btc_restore_mode.blockchair" = "快速，不私密";
-"btc_restore_mode.hybrid" = "慢，无隐私";
+"btc_restore_mode.blockchair" = "非常快";
+"btc_restore_mode.hybrid" = "快";
 "btc_restore_mode.blockchain" = "慢，私密";
 
 "btc_transaction_sort_mode.shuffle" = "随机排序";
@@ -1929,12 +1929,12 @@
 "create_wallet.12_words" = "12 个单词(推荐)";
 "create_wallet.n_words" = "%@ 个单词";
 "create_wallet.word_list" = "字符列表";
-"create_wallet.passphrase" = "密码";
+"create_wallet.passphrase" = "密码短语";
 "create_wallet.passphrase_optional" = "密码短语（可选）";
 "create_wallet.input.passphrase" = "添加密码短语";
 "create_wallet.input.confirm" = "确认";
 "create_wallet.passphrase_description" = "为您的钱包增加额外保护。恢复访问时需要与助记词一起使用。";
-"create_wallet.error.empty_passphrase" = "密码不能为空";
+"create_wallet.error.empty_passphrase" = "密码短语不能为空";
 "create_wallet.error.forbidden_symbols" = "请只使用支持的符号：A-Z a-z 0-9 ' \" & / ? , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
 "create_wallet.error.invalid_confirmation" = "密码短语不匹配";
 
@@ -1978,7 +1978,7 @@
 "add_token.invalid_contract_address" = "请输入正确的合约地址";
 "add_token.contract_address_not_found" = "在 %@ 区块链中找不到合同地址";
 "add_token.input_placeholder.contract_address" = "智能合约地址";
-"add_token.coin_name" = "代币图片";
+"add_token.coin_name" = "代币名称";
 "add_token.symbol" = "标志";
 "add_token.decimals" = "小数";
 

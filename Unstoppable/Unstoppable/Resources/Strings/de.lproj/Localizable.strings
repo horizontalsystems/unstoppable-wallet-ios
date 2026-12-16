@@ -83,7 +83,7 @@
 "alert.revoked" = "Widerrufen";
 "alert.cant_recognize" = "Kann nicht erkennen";
 "alert.change_wallet" = "Wallet wechseln";
-"alert.not_founded" = "Nicht gefunden.";
+"alert.not_founded" = "Keine Ergebnisse gefunden";
 
 "alert.fee_too_low" = "Gebühr zu niedrig";
 "alert.rbf_not_Enabled" = "RBF(Ersetzen durch Gebühr) nicht aktiviert";
@@ -158,7 +158,7 @@
 "restore.input.passphrase" = "Passphrase (optional)";
 "restore.wallet.passphrase_description" = "Bitte geben Sie die Passphrase ein, die Sie beim Erstellen dieses Wiederherstellungsphrases verwendet haben. Das Wiederherstellen einer bestehenden Brieftasche mit einer neuen Passphrase generiert eine ganz neue Brieftasche.";
 "restore.warning.non_recommended.description" = "Diese Brieftasche scheint ein nicht standardmäßiges Zeichen in ihrer geheimen Wortliste und/oder einer Passphrase zu verwenden. Wenn Sie kein Guthaben oder Transaktionen sehen, lesen Sie bitte unten für Details.\n\nKLICKEN, UM WEITERE INFORMATIONEN ZU ERHALTEN";
-"restore.error.non_standard.description" = "Dies ist eine nicht standardmäßige Wallet. \n\nKLICKEN SIE MEHR INFO";
+"restore.error.non_standard.description" = "Dies ist eine nicht standardmäßige Wallet. Bitte wechseln Sie zu einer Standard-Wallet, um das Risiko eines Verlusts Ihrer Gelder zu vermeiden.\n\n";
 
 "restore.error.non_standard.link" = "Klicken Sie hier, um weitere Informationen zu erhalten";
 
@@ -228,9 +228,9 @@
 // Recovery Phrase
 
 "recovery_phrase.title" = "Wiederherstellungsphrase";
-"recovery_phrase.warning" = "Teilen Sie diesen Schlüssel niemals mit niemandem. %@ Wallet-Support-Team wird ihn niemals anfragen.";
+"recovery_phrase.warning" = "Geben Sie diesen Schlüssel niemals an andere weiter. Das Support-Team von %@ Wallet wird Sie niemals danach fragen.";
 "recovery_phrase.tap_to_show" = "Tippen, um Wiederherstellungsphrase anzuzeigen";
-"recovery_phrase.passphrase" = "Passwort";
+"recovery_phrase.passphrase" = "Passphrase";
 
 // EVM Private Key
 
@@ -262,9 +262,9 @@
 // Backup
 
 "backup.title" = "Wiederherstellungsphrase";
-"backup.description" = "Schreibe diese Wörter in die richtige Reihenfolge und halte sie an einem sicheren Ort";
+"backup.description" = "Schreiben Sie diese Wörter in der richtigen Reihenfolge auf und bewahren Sie sie sicher auf.";
 "backup.tap_to_show" = "Tippen, um Wiederherstellungsphrase anzuzeigen";
-"backup.passphrase" = "Passwort";
+"backup.passphrase" = "Passphrase";
 "backup.verify" = "Prüfen";
 "backup.verified" = "Verifiziert";
 
@@ -407,7 +407,7 @@
 
 "deposit.not_active" = "nicht aktiv";
 "deposit.not_active.title" = "TRON nicht aktiviert";
-"deposit.not_active.tron_description" = "TRON erfordert mindestens 1 TRX zur Aktivierung.\n\nBis die wallet aktiviert ist, können Token empfangen werden, jedoch werden die Salden möglicherweise nicht angezeigt.";
+"deposit.not_active.tron_description" = "TRON erfordert mindestens 1 TRX zur Aktivierung. Bis die Wallet aktiviert ist, können Token empfangen werden, die Salden werden jedoch möglicherweise nicht angezeigt.";
 "deposit.not_active.view_address" = "Meine Adresse anzeigen";
 "deposit.stellar.inactive_asset.title" = "Token aktivieren";
 "deposit.stellar.inactive_asset.description" = "Um %@ zu empfangen, müssen Sie das Token aktivieren. Das Stellar-Netzwerk verlangt, dass für jedes Token eine Trustline eingerichtet wird. Ohne diese kann Ihre Wallet %@ nicht empfangen — die Transaktion wird abgelehnt und die Gelder nicht gutgeschrieben.";
@@ -416,7 +416,7 @@
 "deposit.used_addresses.title" = "Verwendete Adressen";
 "deposit.used_addresses.description" = "%@ Adressen werden aus Datenschutz- und Sicherheitsgründen geändert. Unten finden Sie eine Liste der verwendeten Adressen in diesem Wallet.";
 
-"receive_used_addresses.external" = "Empfängeraddressen";
+"receive_used_addresses.external" = "Empfangsadressen";
 "receive_used_addresses.change" = "Wechselgeldadressen";
 
 "deposit.subaddresses.transactions_count" = "Transaktionen: %@";
@@ -559,7 +559,7 @@
 
 "approve.confirmation.you_approve" = "Sie genehmigen";
 "approve.confirmation.you_revoke" = "Du widerrufen";
-"approve.confirmation.spender" = "Ausgeber";
+"approve.confirmation.spender" = "Ausgabeberechtigter";
 
 "send.enter_amount" = "Betrag eingeben";
 "send.token_not_enabled" = "Token nicht aktiviert";
@@ -574,7 +574,7 @@
 "send.address.contacts" = "Kontakte";
 "send.address.wallets" = "Wallets";
 "send.address.no_saved_addresses" = "Keine gespeicherten Adressen";
-"send.address.check.clear" = "Löschen";
+"send.address.check.clear" = "Sauber";
 "send.address.check.detected" = "Erkannt";
 "send.address.check.disabled" = "Deaktiviert";
 "send.address.risky.title" = "Risikoreiche Adresse!";
@@ -665,8 +665,8 @@
 "swap.advanced_settings" = "Swap-Einstellungen";
 "swap.proceed_button" = "Weiter";
 "swap.approve.title" = "Genehmigen tauschen";
-"swap.approve.description" = "Sie sollten einem intelligenten Vertrag die Erlaubnis erteilen, in Ihrem Namen gegebene Token einzutauschen. Diese Erlaubnis legt einen Betrag fest, der von einem intelligenten Vertrag verwendet werden kann. Sie wirkt sich nicht auf Ihr Guthaben aus, erfordert jedoch eine geringe Gebühr für die Ausführung der Genehmigungstransaktion.\n\nEs kann zwar vor jedem Handel auf Anfrage erfolgen, es ist jedoch günstiger, bei zukünftigen Handelsgeschäften einen höheren Betrag im Voraus für uns zu genehmigen.";
-"swap.approve.amount_error.already_approved" = "Sie haben bereits eine Vergütung für diesen Betrag";
+"swap.approve.description" = "Sie müssen einem Smart Contract die Berechtigung erteilen, einen bestimmten Token in Ihrem Namen zu tauschen. Diese Berechtigung legt den Betrag fest, den der Smart Contract verwenden darf. Sie wirkt sich nicht auf Ihr Guthaben aus, erfordert jedoch eine geringe Gebühr für die Ausführung der Genehmigungstransaktion.\n\nDies kann zwar vor jedem Trade bei Bedarf erfolgen, es ist jedoch günstiger, für künftige Trades im Voraus einen höheren Betrag zu genehmigen.";
+"swap.approve.amount_error.already_approved" = "Sie haben bereits eine Freigabe für diesen Betrag";
 "swap.approving_button" = "Wird bestätigt...";
 "swap.revoking_button" = "Widerrufen...";
 "swap.not_available_button" = "Saldo N/A";
@@ -680,7 +680,7 @@
 "swap.rate_not_available" = "Rate nicht verfügbar";
 "swap.route" = "Route";
 "token_selector.select" = "Auswählen";
-"swap.quoting" = "Preisangeboten";
+"swap.quoting" = "Angebot wird abgerufen";
 "swap.select_token_in" = "Token auswählen";
 "swap.select_token_out" = "Token auswählen";
 "swap.no_providers" = "Keine Routen";
@@ -716,19 +716,19 @@
 "swap.provider.swap_time" = "Swap-Zeit";
 
 
-"swap.allowance" = "Vergütung";
-"swap.allowance.description" = "Die Menge, die eine Börse im Namen eines Benutzers für Token-Austausche ausgeben kann. Eine vorhergehende Transaktion, die eine ausreichende Zulage festlegt, ist erforderlich, bevor eine tatsächliche Austauschtransaktion stattfinden kann.";
-"swap.pending_allowance" = "Ausstehendes Guthaben";
+"swap.allowance" = "Freigabe";
+"swap.allowance.description" = "Die Freigabe ist der Betrag, den die Börse in Ihrem Namen für Swaps verwenden darf. Bevor Sie einen Swap durchführen, müssen Sie zunächst eine Freigabetransaktion genehmigen.";
+"swap.pending_allowance" = "Ausstehende Freigabe";
 "swap.approve" = "Genehmigen";
 "swap.approve_to_swap" = "Für Swap genehmigen";
 "swap.approving" = "Wird bestätigt";
 "swap.allowance_error" = "Zulagenfehler";
 "swap.revoke" = "Widerrufen";
 "swap.revoking" = "Widerrufen";
-"swap.revoke_warning" = "Sie können %@tauschen, oder Sie müssen den neuen Betrag widerrufen und genehmigen";
+"swap.revoke_warning" = "Sie können %@ tauschen. Andernfalls müssen Sie die Freigabe widerrufen und den neuen Betrag genehmigen";
 
 "swap.unlock.title" = "Genehmigen";
-"swap.unlock.description" = "Einer Smart Contract die Berechtigung zum Token-Handel in Ihrem Namen erteilen, wobei der erlaubte Betrag angegeben wird. Es hat keine Auswirkungen auf Ihr Guthaben, verursacht jedoch eine geringe Gebühr für die Genehmigung.\n\nDas Vorabgenehmigen eines höheren Betrags für zukünftige Trades ist kosteneffizienter im Vergleich zu Genehmigungen auf Abruf.";
+"swap.unlock.description" = "Erteilen Sie einem Smart Contract die Berechtigung, in Ihrem Namen mit Token zu handeln, und legen Sie den erlaubten Betrag fest. Ihr Guthaben ändert sich dadurch nicht, für die Genehmigung fällt jedoch eine geringe Gebühr an.\n\nEs ist kostengünstiger, vorab einen höheren Betrag für künftige Trades zu genehmigen, als jedes Mal einzeln.";
 "swap.unlock.unlimited" = "Unbegrenzt";
 
 "swap.price_impact" = "Preisauswirkungen";
@@ -764,7 +764,7 @@
 // Swap Advanced Settings
 
 "swap.advanced_settings.slippage" = "Slippage-Toleranz";
-"swap.advanced_settings.slippage.info" = "Die maximal zulässige Preisabweichung für deinen swap. Wird dieses Limit überschritten, wird die Transaktion rückgängig gemacht.";
+"swap.advanced_settings.slippage.info" = "Die maximale Preisänderung, die Sie für diesen Swap akzeptieren. Ändert sich der Preis stärker, wird der Swap nicht ausgeführt und die Mittel werden abzüglich der Netzwerkgebühren zurückerstattet.";
 "swap.advanced_settings.deadline" = "Transaktionsfrist";
 "swap.advanced_settings.deadline.footer" = "Ihre Transaktion wird rückgängig gemacht, wenn sie länger als diese aussteht.";
 "swap.advanced_settings.recipient.footer" = "Nach dem Umtauschvorgang wird der Betrag an die angegebene Adresse überwiesen";
@@ -772,7 +772,7 @@
 "swap.advanced_settings.recipient_address" = "Empfängeradresse";
 "swap.advanced_settings.recipient_address.to" = "An";
 "swap.advanced_settings.add_recipient_address" = "Empfängeradresse hinzufügen";
-"swap.advanced_settings.warning.unusual_slippage" = "Ihre Transaktion kann vorzeitig ausgeführt werden";
+"swap.advanced_settings.warning.unusual_slippage" = "Ihre Transaktion könnte durch Frontrunning ausgenutzt werden";
 "swap.advanced_settings.service_fee_description" = "Eine Service-Gebühr für die Swap-Aktion auf der Plattform typischerweise entweder 0,3% oder 0,6%";
 "swap.advanced_settings.error.lower_slippage" = "Ihre Transaktion wird wahrscheinlich fehlschlagen.";
 "swap.advanced_settings.error.higher_slippage" = "Die Slippage-Toleranz darf nicht mehr als %@%% betragen";
@@ -790,7 +790,7 @@
 // Swap Confirmation
 
 "swap.confirmation.title" = "Bestätigen";
-"swap.confirmation.quoting" = "Preisangeboten...";
+"swap.confirmation.quoting" = "Angebot wird abgerufen…";
 "swap.confirmation.invalid_quote" = "Ungültiges Angebot";
 "swap.confirmation.please_wait" = "Bitte warten";
 "swap.confirmation.quote_expires_in" = "Angebot läuft in %@ ab";
@@ -816,8 +816,8 @@
 "swap.confirmation.minimum_received.info" = "Der Mindestbetrag, den du nach Abschluss des Swaps erhältst. Dieser Betrag wird vom Provider garantiert und ist während der Verarbeitung nicht von Preisänderungen betroffen.";
 "swap.confirmation.maximum_sent" = "Maximale Ausgaben";
 
-"swap.dex_info.header_allowance" = "Vergütung";
-"swap.dex_info.content_allowance" = "Die Menge, die eine Börse im Namen eines Benutzers für Token-Austausche ausgeben kann. Eine vorhergehende Transaktion, die eine ausreichende Zulage festlegt, ist erforderlich, bevor eine tatsächliche Austauschtransaktion stattfinden kann.";
+"swap.dex_info.header_allowance" = "Freigabe";
+"swap.dex_info.content_allowance" = "Der Betrag, den eine Börse bei der Ausführung von Token-Swaps im Namen eines Benutzers ausgeben darf. Bevor eine Swap-Transaktion stattfinden kann, ist eine vorherige Transaktion erforderlich, die eine ausreichende Freigabe festlegt.";
 "swap.dex_info.header_price_impact" = "Preisauswirkungen";
 "swap.dex_info.content_price_impact" = "Erwartete Preisabweichung von einem angezeigten Preis, steigt normalerweise mit dem Tauschbetrag.";
 
@@ -974,8 +974,8 @@
 "market.watchlist.signals.strong_buy.description" = "Hohe Zuversicht in Preisanstieg";
 "market.watchlist.signals.buy.description" = "Voraussichtlicher Preisanstieg in naher Zukunft";
 "market.watchlist.signals.neutral.description" = "Kein klarer Trend, der Markt befindet sich im Gleichgewicht";
-"market.watchlist.signals.sell.description" = "Voraussichtlicher Preisanstieg in naher Zukunft";
-"market.watchlist.signals.strong_sell.description" = "Hohe Wahrscheinlichkeit für Preissenkungen";
+"market.watchlist.signals.sell.description" = "Voraussichtlicher Preisrückgang in naher Zukunft";
+"market.watchlist.signals.strong_sell.description" = "Hohe Wahrscheinlichkeit eines Preisrückgangs.";
 "market.watchlist.signals.risky.description" = "Erhöhtes Risikoniveau, erfordert Vorsicht";
 "market.watchlist.signals.warning" = "Denken Sie immer daran, das Risikomanagement anzuwenden und beachten Sie, dass dies keine finanzielle Beratung ist.";
 "market.watchlist.signals.turn_on" = "Einschalten";
@@ -1202,7 +1202,7 @@
 
 "technical_advice.strong.indicators" = "Das Asset war %@, aber jetzt ist es wieder in den Bollinger-Bänder-Kanal zurückgekehrt. Dies deutet auf eine mögliche Trendumkehr hin.";
 "technical_advice.strong.rsi" = " In der Zwischenzeit beträgt der RSI %@, was immer noch darauf hindeutet, dass es %@ ist.";
-"technical_advice.strong.advice" = " Dies könnte ein sehr starkes Signal sein, um in den Markt einzusteigen. Bedenken Sie jedoch, dass es nach der Rückkehr in den Kanal mehrere Versuche einer %@wärtsbewegung geben kann, daher vergessen Sie nicht das Risikomanagement.";
+"technical_advice.strong.advice" = " Dies könnte ein sehr starkes Signal für den Markteintritt sein. Bitte beachten Sie, dass es nach der Rückkehr in den Kanal mehrere Versuche einer Bewegung %@ geben kann. Vergessen Sie also nicht das Risikomanagement.";
 
 "technical_advice.stable.rsi" = " Inzwischen beträgt der RSI %@, was ebenfalls auf eine Trendumkehr hinweist (der RSI hat die Grenze von 70% überschritten).";
 "technical_advice.stable.advice" = "Der Preis kehrt auf neutrale Niveaus zurück, jedoch besteht immer noch Potenzial für Aufwärtsbewegungen. Beachten Sie jedoch, dass RSI = 50 und die Mitte der Bollinger-Bänder starke Widerstände und mögliche Trendumkehrpunkte sind. Vergessen Sie nicht das Risikomanagement.";
@@ -1339,7 +1339,7 @@
 "coin_analytics.reports" = "Berichte";
 
 "coin_analytics.funding" = "Finanzierung";
-"coin_analytics.funding.lead" = "Blei";
+"coin_analytics.funding.lead" = "Lead";
 
 "coin_analytics.treasuries" = "Treasuries";
 "coin_analytics.treasuries.filters" = "Filter";
@@ -1488,7 +1488,7 @@
 "tx_info.from_hash" = "Von";
 "tx_info.transaction_id" = "Transaktion ID";
 "tx_info.to_hash" = "An";
-"tx_info.spender" = "Ausgeber";
+"tx_info.spender" = "Ausgabeberechtigter";
 "tx_info.contact_name" = "Kontaktname";
 "tx_info.rate" = "Historischer Rate";
 "tx_info.options.speed_up" = "Beschleunigen";
@@ -1542,7 +1542,7 @@
 "manage_wallets.title" = "Kryptowährung";
 "manage_wallets.not_found" = "Keine Ergebnisse gefunden. Versuchen Sie, Token manuell hinzuzufügen.";
 "manage_wallets.empty" = "Keine aktiven Wallets";
-"manage_accounts.not_found" = "Keine Ergebnisse gefunden.";
+"manage_accounts.not_found" = "Keine Ergebnisse gefunden";
 "manage_wallets.search_placeholder" = "Name, Code oder Vertragsadresse";
 "manage_wallets.derivation_description" = "Es gibt 4 gängige Adressformate %@ Brieftaschen zum Empfang eingehender Zahlungen:\n\n- BIP44 (ältes)\n- BIP49\n- BIP84 (empfohlen)\n- BIP86 (neueste)\n\nWährend %@ alle 4 unterstützt empfiehlt es, eine %@ Brieftasche im BIP84-Format zu verwenden.";
 "manage_wallets.bitcoin_cash_coin_type_description" = "Es gibt 2 Adressformate Bitcoin Cash Wallets zum Empfang eingehender Zahlungen:\n\n- TYPE 0 (älter)\n- TYPE 145 (neuer)\n\nWährend %@ Brieftasche beide unterstützt, empfiehlt es sich, ein Bitcoin Cash Wallet im TYPE 145 Format zu verwenden.";
@@ -1609,14 +1609,14 @@
 "backup_app.backup.disclaimer.cloud.checkbox_label" = "Ich verstehe, dass der Verlust des Zugriffs auf meine iCloud dazu führen wird, dass auch der Zugriff auf die Sicherung einer entsprechenden Brieftasche verloren geht.";
 "backup_app.backup.disclaimer.file.title" = "In Datei sichern";
 "backup_app.backup.disclaimer.file.description" = "Speichergeräte wie Festplatten, USB-Laufwerke und Smartphone-Speicher sind alle anfällig für Datenverlust aufgrund von physischen Schäden, Diebstahl oder anderen unvorhergesehenen Umständen.";
-"backup_app.backup.disclaimer.file.checkbox_label" = "Ich verstehe, dass ein Diebstahl oder eine Beschädigung eines Sicherungsgeräts zum Verlust des Sicherungskopfes an eine entsprechende Brieftasche führen wird.";
+"backup_app.backup.disclaimer.file.checkbox_label" = "Ich verstehe, dass Diebstahl oder Beschädigung eines Sicherungsgeräts zum Verlust der Sicherung der entsprechenden Wallet führt.";
 
 "backup.disclaimer.cloud.title" = "Sicherung in iCloud";
 "backup.disclaimer.cloud.description" = "iCloud ist ein von Apple bereitgestellter Cloud-Speicherdienst. Es ist wichtig zu wissen, dass Ihre Backup-Daten auf Apples Servern gespeichert werden.";
 "backup.disclaimer.cloud.checkbox_label" = "Ich verstehe, dass der Verlust des Zugriffs auf meine iCloud dazu führen wird, dass auch der Zugriff auf die Sicherung einer entsprechenden Brieftasche verloren geht.";
 "backup.disclaimer.file.title" = "In Datei sichern";
 "backup.disclaimer.file.description" = "Speichergeräte wie Festplatten, USB-Laufwerke und Smartphone-Speicher sind alle anfällig für Datenverlust aufgrund von physischen Schäden, Diebstahl oder anderen unvorhergesehenen Umständen.";
-"backup.disclaimer.file.checkbox_label" = "Ich verstehe, dass ein Diebstahl oder eine Beschädigung eines Sicherungsgeräts zum Verlust des Sicherungskopfes an eine entsprechende Brieftasche führen wird.";
+"backup.disclaimer.file.checkbox_label" = "Ich verstehe, dass Diebstahl oder Beschädigung eines Sicherungsgeräts zum Verlust der Sicherung der entsprechenden Wallet führt.";
 "backup_app.backup.name.title" = "Sicherungsname";
 "backup_app.backup.name.description" = "Geben Sie den Namen für die Backup-Datei ein.";
 
@@ -1647,8 +1647,8 @@
 "settings_security.passcode" = "Code";
 "settings_security.auto_lock" = "Auto-Sperren";
 "settings_security.auto_lock.description" = "Sperrt die App automatisch nach einer ausgewählten Zeit.";
-"settings_security.balance_auto_hide" = "Auto-Ausblenden ausgleichen";
-"settings_security.balance_auto_hide.description" = "Bei jedem Öffnen der App wird der Saldo automatisch ausgeblendet, unabhängig von den vorherigen Einstellungen.";
+"settings_security.balance_auto_hide" = "Guthaben automatisch ausblenden";
+"settings_security.balance_auto_hide.description" = "Blendet das Guthaben bei jedem Öffnen der App automatisch aus.";
 "settings_security.enable_duress_mode" = "Duress Modus setzen";
 "settings_security.edit_duress_passcode" = "Duress Code bearbeiten";
 "settings_security.disable_duress_mode" = "Duress Code deaktivieren";
@@ -1683,7 +1683,7 @@
 "enable_duress_mode.select.title" = "Wallets auswählen";
 "enable_duress_mode.select.description" = "Wählen Sie die Wallets, die im Duress Modus angezeigt werden.";
 "enable_duress_mode.select.wallets" = "Wallets";
-"enable_duress_mode.select.watch_wallets" = "Watch-Adresse";
+"enable_duress_mode.select.watch_wallets" = "Watch-Wallets";
 
 "enable_duress_mode.passcode.title" = "Code erstellen";
 "enable_duress_mode.passcode.description" = "Code für den Raubschutz festlegen";
@@ -1718,11 +1718,11 @@
 "security_settings.delete_alert_button" = "Von Telefon löschen";
 
 "btc_blockchain_settings.restore_source" = "Parameter wiederherstellen";
-"btc_blockchain_settings.restore_source.description" = "Wählen Sie die Datenquelle für die Wiederherstellung des Wallets mit Transaktionen aus.";
+"btc_blockchain_settings.restore_source.description" = "Wählen Sie die Quelle, die die Unstoppable-App zur Synchronisierung der Wallet(s) verwenden soll.";
 "btc_blockchain_settings.restore_source.alert" = "Nach dem Ändern der Quelle wiederherstellen muss sich die Wallet mit der %@ Blockchain synchronisieren.";
 
-"btc_restore_mode.blockchair" = "Schnell, kein Privat";
-"btc_restore_mode.hybrid" = "Langsam, kein Privat";
+"btc_restore_mode.blockchair" = "Sehr schnell";
+"btc_restore_mode.hybrid" = "Schnell";
 "btc_restore_mode.blockchain" = "Langsam, privat";
 
 "btc_transaction_sort_mode.shuffle" = "Zufällig";
@@ -1898,13 +1898,13 @@
 "chart.time_duration.all" = "ALLE";
 
 "chart.market_cap" = "Marktkappe";
-"chart.volume" = "Lautstärke(24 St.)";
+"chart.volume" = "Volumen (24h)";
 "chart.circulation" = "Im Kreis";
 "chart.selected.volume" = "Vol.";
 
 "chart.market.header" = "Market";
 "chart.market.market_cap" = "Marktkappe";
-"chart.market.volume" = "Lautstärke(24 St.)";
+"chart.market.volume" = "Volumen (24h)";
 "chart.market.circulation" = "Im Kreis";
 "chart.market.total_supply" = "Gesamtmenge";
 
@@ -1929,7 +1929,7 @@
 "create_wallet.12_words" = "12 Wörter (empfohlen)";
 "create_wallet.n_words" = "%@ Wörter";
 "create_wallet.word_list" = "Wortliste";
-"create_wallet.passphrase" = "Passwort";
+"create_wallet.passphrase" = "Passphrase";
 "create_wallet.passphrase_optional" = "Passphrase (optional)";
 "create_wallet.input.passphrase" = "Passphrase hinzufügen";
 "create_wallet.input.confirm" = "Bestätigen";
@@ -2177,7 +2177,7 @@
 "evm_network.rpc_source" = "RPC-Quelle";
 "evm_network.added" = "Hinzugefügt";
 "evm_network.add_new" = "Neu hinzufügen";
-"evm_network.description" = "Wählen Sie die Datenquelle für die Wiederherstellung des Wallets mit Transaktionen aus.";
+"evm_network.description" = "Wählen Sie die Quelle, die die Unstoppable-App zur Synchronisierung der Wallet(s) verwenden soll.";
 "evm_network.auto_select" = "Quelle automatisch auswählen";
 "evm_network.auto_select.description" = "Automatisch zu einer anderen Quelle wechseln, wenn die aktuelle nicht verfügbar ist";
 "evm_network.auto" = "Auto";
@@ -2358,11 +2358,11 @@
 "purchases.secure_send" = "Sicheres Senden";
 "purchases.secure_send.description" = "Verhindert das Senden von Geldern an riskante oder Phishing-Adressen.";
 "purchases.scam_protection" = "Betrugsschutz";
-"purchases.scam_protection.description" = "Warnt dich beim Verbinden mit gefälschten oder bösartigen dApps.";
+"purchases.scam_protection.description" = "Warnt Sie beim Verbinden mit gefälschten oder bösartigen dApps.";
 "purchases.swap_protection" = "Swap Protection";
 "purchases.swap_protection.description" = "Verhindert Bots und MEV-Angriffe während Swaps.";
 "purchases.robbery_protection" = "Raubschutz";
-"purchases.robbery_protection.description" = "Schützt deine Gelder, falls du gezwungen bist, die App zu entsperren.";
+"purchases.robbery_protection.description" = "Schützt Ihre Gelder, falls Sie gezwungen werden, die App zu entsperren.";
 
 // Features listed on the Premium page
 "purchases.priority_support" = "Prioritäts-Support";
@@ -2504,7 +2504,7 @@
 "cross_pay.error.commit_failed" = "Die Zahlung konnte nicht eingerichtet werden. Bitte versuchen Sie es später erneut.";
 "cross_pay.unavailable" = "Zahlung nicht verfügbar";
 "cross_pay.you_will_pay" = "Sie zahlen";
-"cross_pay.quoting" = "Angebot wird abgerufen...";
+"cross_pay.quoting" = "Angebot wird abgerufen…";
 "cross_pay.info.title" = "CrossPay";
 "cross_pay.info.text %@" = "Mit CrossPay senden Sie ein Asset und bezahlen mit einem anderen. Ihr %@ wird automatisch in das Asset umgewandelt, das der Empfänger erhält.";
 

@@ -373,13 +373,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash se ha actualizado a un nuevo pool protegido (shielded). Tu saldo protegido debe migrarse a ese nuevo pool para seguir siendo totalmente anónimo en futuras transacciones.\n\n\nTen en cuenta que las transacciones de migración no son totalmente anónimas y revelan los importes involucrados.\n\n\nPara mantener un alto nivel de privacidad, puedes usar una VPN o Tor al realizar las transacciones de migración."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash est passé à un nouveau pool protégé. Votre solde protégé doit être migré vers ce nouveau pool pour rester totalement anonyme dans vos transactions futures.\n\n\nVeuillez noter que les transactions de migration ne sont pas totalement anonymes et révèlent les montants concernés.\n\n\nPour conserver un haut niveau de confidentialité, vous pouvez envisager d'utiliser un VPN ou Tor lors des transactions de migration."
           }
         },
         "ko" : {
@@ -391,7 +391,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "O Zcash foi atualizado para um novo pool blindado. Seu saldo blindado deve ser migrado para esse novo pool para permanecer totalmente anônimo em transações futuras.\n\n\nObserve que as transações de migração não são totalmente anônimas e expõem os valores envolvidos.\n\n\nPara manter um alto nível de privacidade, você pode considerar usar uma VPN ou o Tor ao fazer transações de migração."
           }
         },
         "ru" : {
@@ -403,13 +403,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash yeni bir korumalı havuza geçmiştir. Korumalı bakiyeniz, gelecekteki işlemlerde tam anonimlik için bu yeni havuza taşınmalıdır.\n\n\nGeçiş işlemlerinin tamamen anonim olmadığını ve ilgili tutarları açığa çıkardığını lütfen unutmayın.\n\n\nYüksek düzeyde gizlilik sağlamak için geçiş işlemlerini gerçekleştirirken VPN veya TOR kullanmayı göz önünde bulundurabilirsiniz."
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions."
+            "value" : "Zcash 已升级到新的屏蔽池。您的屏蔽余额必须迁移到新池，才能在未来的交易中保持完全匿名。\n\n\n请注意，迁移交易并非完全匿名，会暴露所涉及的金额。\n\n\n为保持较高的隐私水平，您在进行迁移交易时可以考虑使用 VPN 或 Tor。"
           }
         }
       }
@@ -668,7 +668,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe ser protegido (shielded) para garantizar total privacidad."
+            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe protegerse para garantizar una privacidad total."
           }
         },
         "fr" : {
@@ -786,7 +786,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe ser protegido (shielded) para garantizar total privacidad."
+            "value" : "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe protegerse para garantizar una privacidad total."
           }
         },
         "fr" : {

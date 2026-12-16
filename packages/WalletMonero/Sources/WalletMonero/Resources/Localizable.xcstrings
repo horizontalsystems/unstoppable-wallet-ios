@@ -1553,7 +1553,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s)."
+            "value" : "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s)."
           }
         },
         "fr" : {
@@ -1925,7 +1925,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Give it a tap, folks, and reveal that private key. It's like finding the secret to success!"
+            "value" : "Toque para mostrar a chave privada"
           }
         },
         "ru" : {
@@ -1954,7 +1954,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claves públicas de Monero"
+            "value" : "Private Monero-Schlüssel"
           }
         },
         "en" : {
@@ -2072,7 +2072,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claves públicas de Monero"
+            "value" : "Private Monero-Schlüssel"
           }
         },
         "en" : {
@@ -2173,7 +2173,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu cüzdan, Monero (XMR) varlıkları üzerinde tam kontrol sağlar; fon harcama yetkisi dâhil."
+            "value" : "Bu cüzdandaki Monero (XMR) varlıkları üzerinde, fon harcama yetkisi dâhil tam kontrol sağlar."
           }
         },
         "zh" : {

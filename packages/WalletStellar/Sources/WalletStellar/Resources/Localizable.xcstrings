@@ -739,7 +739,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가격 (매도당 매수)"
+            "value" : "가격 (매수당 매도)"
           }
         },
         "pt-BR" : {
@@ -757,7 +757,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fiyat (Satış başına Alış)"
+            "value" : "Fiyat (Alış başına Satış)"
           }
         },
         "zh" : {
@@ -2568,7 +2568,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가격 (매수당 매도)"
+            "value" : "가격 (매도당 매수)"
           }
         },
         "pt-BR" : {
@@ -2586,7 +2586,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fiyat (Alış başına Satış)"
+            "value" : "Fiyat (Satış başına Alış)"
           }
         },
         "zh" : {

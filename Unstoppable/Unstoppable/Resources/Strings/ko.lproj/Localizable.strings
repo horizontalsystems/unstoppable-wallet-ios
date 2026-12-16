@@ -1,7 +1,7 @@
 "button.ok" = "확인";
 "button.apply" = "적용";
 "button.cancel" = "취소";
-"button.close" = "가까운, 닫힌";
+"button.close" = "닫기";
 "button.confirm" = "확인";
 "button.continue" = "계속";
 "button.done" = "완료";
@@ -22,13 +22,13 @@
 "button.report" = "보고";
 "button.add" = "추가";
 "button.approve" = "승인";
-"button.revoke" = "취소";
+"button.revoke" = "철회";
 "button.reject" = "거절";
 "button.connect" = "연결";
 "button.save" = "저장";
 "button.create" = "생성";
 "button.send" = "전송";
-"button.sign" = "가입";
+"button.sign" = "서명";
 "button.i_understand" = "이해합니다";
 "button.understood" = "확인";
 "button.select" = "선택";
@@ -152,13 +152,13 @@
 "restore.suggestions" = "단어 추천이 여기에 표시됩니다";
 "restore.mnemonic.placeholder" = "12, 15, 18, 21 또는 24단어 입력";
 "restore.private_key.placeholder" = "EVM 또는 TRON 개인 키, Stellar 비밀 키, BIP32 루트 키 또는 계정 확장 개인 키를 입력하세요";
-"restore.private_key.invalid_key" = "잘못된 암호입니다";
+"restore.private_key.invalid_key" = "유효하지 않은 키입니다";
 "restore_error.mnemonic_word_count" = "단어 수가 틀렸습니다. 12 개 와 24개 사이여야 합니다. 이렇게 입력했습니다: %@";
 "restore.checksum_error" = "유효하지 않은 체크섬";
 "restore.input.passphrase" = "패스프레이즈 (선택 사항)";
-"restore.wallet.passphrase_description" = "이 복구 문구를 생성할 때 사용한 암호를 입력하십시오. 새로운 암호로 기존 지갑을 복원하면 새로운 지갑이 생성됩니다.";
+"restore.wallet.passphrase_description" = "이 복구 문구를 생성할 때 사용한 패스프레이즈를 입력하십시오. 기존 지갑을 새로운 패스프레이즈로 복원하면 완전히 새로운 지갑이 생성됩니다.";
 "restore.warning.non_recommended.description" = "이 지갑은 비밀 단어 목록 및/또는 암호 문구에 비표준 문자를 사용하는 것 같습니다. 잔액이나 거래 내역이 보이지 않으면 아래에서 자세한 내용을 읽어보세요.\n\n더 많은 정보를 얻으려면 클릭하십시오";
-"restore.error.non_standard.description" = "비표준 호환 지갑입니다. 자세한 내용은 아래를 참조하십시오.\n\n더 많은 정보를 얻으려면 클릭하십시오";
+"restore.error.non_standard.description" = "표준이 아닌 지갑입니다. 자금 손실 위험을 피하려면 표준 지갑으로 이전하세요.\n\n";
 
 "restore.error.non_standard.link" = "자세한 정보 보려면 클릭";
 
@@ -325,7 +325,7 @@
 "balance.syncing" = "동기화 중입니다...";
 "balance.searching" = "거래 검색 중...";
 "balance.connecting" = "연결 중...";
-"balance.stopped" = "은행 정지";
+"balance.stopped" = "중지됨";
 "balance.downloading_sapling" = "다운로드 중...";
 "balance.watch_wallet" = "조회 전용 지갑";
 "balance.watch_wallet.typed" = "%@ 조회 전용 지갑";
@@ -487,7 +487,7 @@
 "send.confirmation.you_send" = "보냅니다";
 "send.confirmation.transfer" = "전송";
 "send.confirmation.to" = "에게";
-"send.confirmation.own" = "아군";
+"send.confirmation.own" = "본인";
 "send.confirmation.contact_name" = "담당자 이름";
 "send.confirmation.memo" = "Memo";
 "send.confirmation.memo_placeholder" = "Memo";
@@ -524,7 +524,7 @@
 "send.confirmation.unexpected_error.text" = "트랜잭션 전송 중 문제가 발생했습니다. 다시 시도하거나 오류 코드를 복사하여 지원팀에 문의하세요.";
 
 "send.confirmation.slide_to_approve" = "승인하기 위해 슬라이드하십시오";
-"send.confirmation.slide_to_revoke" = "취소하기 위해 슬라이드하십시오";
+"send.confirmation.slide_to_revoke" = "슬라이드하여 철회";
 
 "send.confirmation.slide_to_resend" = "재전송";
 "send.confirmation.slide_to_cancel" = "거래 취소";
@@ -555,10 +555,10 @@
 "send.unspent_outputs.auto" = "자동";
 "send.unspent_outputs.description" = "거래에서 사용할 코인을 수동으로 선택하세요.";
 "send.unspent_outputs.send_to" = "보내기";
-"send.unspent_outputs.change" = "변경";
+"send.unspent_outputs.change" = "거스름돈";
 
 "approve.confirmation.you_approve" = "승인합니다";
-"approve.confirmation.you_revoke" = "당신은 취소";
+"approve.confirmation.you_revoke" = "철회 금액";
 "approve.confirmation.spender" = "스펜더";
 
 "send.enter_amount" = "금액 입력";
@@ -628,7 +628,7 @@
 
 "donate.list.title" = "기부하기";
 "donate.list.get_address" = "기부 주소 획득";
-"donate.list.get_address.title" = "구애";
+"donate.list.get_address.title" = "주소";
 "donate.title" = "기부하기 %@";
 "donate.support.description" = "함께, 여러분의 지원으로 우리는 이 앱을 더 좋게 만들 수 있습니다!";
 "donate.support.bottom_description" = "기부할 코인을 선택하세요";
@@ -723,9 +723,9 @@
 "swap.approve_to_swap" = "스왑하려면 승인";
 "swap.approving" = "승인 중";
 "swap.allowance_error" = "허용량 오류";
-"swap.revoke" = "취소";
+"swap.revoke" = "철회";
 "swap.revoking" = "철회";
-"swap.revoke_warning" = "%@을(를) 교환하거나 새 금액을 취소하고 승인해야 합니다.";
+"swap.revoke_warning" = "%@을(를) 교환할 수 있습니다. 그렇지 않으면 기존 승인을 철회하고 새 금액을 승인해야 합니다.";
 
 "swap.unlock.title" = "승인";
 "swap.unlock.description" = "스마트 계약에 토큰 거래 권한을 부여하여 지정된 허용 금액을 설정합니다. 귀하의 잔액에 영향을 주지 않지만 승인을 위한 소액 수수료가 발생합니다. \n\n미래 거래를 위해 미리 더 높은 금액을 승인하는 것은 요청에 따른 승인보다 비용 효율적입니다.";
@@ -763,13 +763,13 @@
 
 // Swap Advanced Settings
 
-"swap.advanced_settings.slippage" = "토큰 범위 설정";
+"swap.advanced_settings.slippage" = "슬리피지 허용 오차";
 "swap.advanced_settings.slippage.info" = "스왑에 대해 허용되는 최대 가격 편차입니다. 이 한도를 초과하면 트랜잭션이 되돌려집니다.";
 "swap.advanced_settings.deadline" = "거래 마감 시간";
 "swap.advanced_settings.deadline.footer" = "귀하의 거래가 이 시간 이상 보류되면 원상 복귀됩니다.";
 "swap.advanced_settings.recipient.footer" = "교환 작업 후, 금액은 지정된 주소로 이체됩니다.";
-"swap.advanced_settings.deadline_minute" = "최소 %@";
-"swap.advanced_settings.recipient_address" = "수취인 주소";
+"swap.advanced_settings.deadline_minute" = "%@분";
+"swap.advanced_settings.recipient_address" = "수신자 주소";
 "swap.advanced_settings.recipient_address.to" = "에게";
 "swap.advanced_settings.add_recipient_address" = "수신자 주소 추가";
 "swap.advanced_settings.warning.unusual_slippage" = "거래가 프론트런 당할 수 있습니다";
@@ -796,7 +796,7 @@
 "swap.confirmation.quote_expires_in" = "견적 유효 기간이 %@ 후에 만료됩니다";
 "swap.confirmation.quote_expired" = "견적이 만료되었습니다";
 
-"swap.confirmation.slippage_tolerance" = "토큰 범위 설정";
+"swap.confirmation.slippage_tolerance" = "슬리피지 허용 오차";
 "swap.confirmation.set_recipient" = "수신자 설정";
 
 "swap.confirmation.slide_to_swap" = "밀어서 결제하기";
@@ -814,7 +814,7 @@
 
 "swap.confirmation.minimum_received" = "보장 수량";
 "swap.confirmation.minimum_received.info" = "스왑이 완료된 후 수령하게 되는 최소 금액입니다. 이 금액은 제공업체에 의해 보장되며, 처리 중 발생하는 가격 변동의 영향을 받지 않습니다.";
-"swap.confirmation.maximum_sent" = "최대 속도";
+"swap.confirmation.maximum_sent" = "최대 송금액";
 
 "swap.dex_info.header_allowance" = "허용량";
 "swap.dex_info.content_allowance" = "토큰 스왑을 실행할 때 거래소가 사용자 대신 소비할 수 있는 금액입니다. 실제 스왑 거래가 발생하기 전에 충분한 할당을 설정하는 이전 거래가 필요합니다.";
@@ -881,7 +881,7 @@
 "market.sort_by.highest_cap" = "가장 높은 시가총액";
 "market.sort_by.lowest_cap" = "가장 낮은 시가총액";
 "market.sort_by.gainers" = "이득자";
-"market.sort_by.losers" = "해자";
+"market.sort_by.losers" = "하락자";
 "market.sort_by.highest_volume" = "가장 높은 거래량";
 "market.sort_by.lowest_volume" = "가장 낮은 거래량";
 
@@ -1217,7 +1217,7 @@
 "technical_advice.ema.below" = "아래";
 "technical_advice.ema.growth" = "성장";
 "technical_advice.ema.decrease" = "감소";
-"technical_advice.ema.advice" = "EMA 200. 전반적인 센티먼트와 트렌드를 결정합니다. 자산의 일일 가격은 EMA(%@)에 %@ 위치합니다. 이는 전반적으로 자산이 %@으로 설정되어 있음을 의미합니다.";
+"technical_advice.ema.advice" = "EMA 200. 전반적인 심리와 추세를 결정합니다. 자산의 일일 가격은 EMA보다 %@에 있습니다 (%@). 이는 전반적으로 자산이 %@ 추세임을 의미합니다.";
 
 "technical_advice.macd.positive" = "위";
 "technical_advice.macd.negative" = "아래";
@@ -1493,7 +1493,7 @@
 "tx_info.rate" = "과거 환율";
 "tx_info.options.speed_up" = "가속";
 "tx_info.options.cancel" = "거래 취소";
-"tx_info.transaction.already_in_block" = "이미 차단된 거래";
+"tx_info.transaction.already_in_block" = "이미 블록에 포함된 거래";
 "tx_info.fee" = "수수료";
 "tx_info.fee.estimated" = "수수료 (추정)";
 "tx_info.to_self_note" = "이 거래는 자신의 주소로 전송됩니다";
@@ -1605,14 +1605,14 @@
 "backup_content.data.preferences.subtitle" = "언어, 통화, 외관...";
 
 "backup_app.backup.disclaimer.cloud.title" = "iCloud에 백업";
-"backup_app.backup.disclaimer.cloud.description" = "iCloud는 Apple에서 제공하는 클라우드 저장소 서비스입니다. 귀하의 백";
+"backup_app.backup.disclaimer.cloud.description" = "iCloud는 Apple에서 제공하는 클라우드 저장소 서비스입니다. 귀하의 백업 데이터는 Apple 서버에 저장된다는 점을 알아두세요.";
 "backup_app.backup.disclaimer.cloud.checkbox_label" = "내 iCloud에 대한 액세스 권한을 상실하면 해당 지갑의 백업에 대한 액세스 권한도 잃게 된다는 점을 이해합니다.";
 "backup_app.backup.disclaimer.file.title" = "파일로 백업";
 "backup_app.backup.disclaimer.file.description" = "하드 드라이브, USB 드라이브, 스마트폰 저장소 등의 저장 장치는 물리적인 손상, 도난 또는 예기치 않은 사건으로 인해 모두 손실의 위험이 있습니다.";
 "backup_app.backup.disclaimer.file.checkbox_label" = "백업 장치의 도난 또는 손상은 해당 지갑의 백업을 손실할 수 있음을 이해합니다.";
 
 "backup.disclaimer.cloud.title" = "iCloud에 백업";
-"backup.disclaimer.cloud.description" = "iCloud는 Apple에서 제공하는 클라우드 저장소 서비스입니다. 귀하의 백";
+"backup.disclaimer.cloud.description" = "iCloud는 Apple에서 제공하는 클라우드 저장소 서비스입니다. 귀하의 백업 데이터는 Apple 서버에 저장된다는 점을 알아두세요.";
 "backup.disclaimer.cloud.checkbox_label" = "내 iCloud에 대한 액세스 권한을 상실하면 해당 지갑의 백업에 대한 액세스 권한도 잃게 된다는 점을 이해합니다.";
 "backup.disclaimer.file.title" = "파일로 백업";
 "backup.disclaimer.file.description" = "하드 드라이브, USB 드라이브, 스마트폰 저장소 등의 저장 장치는 물리적인 손상, 도난 또는 예기치 않은 사건으로 인해 모두 손실의 위험이 있습니다.";
@@ -1721,8 +1721,8 @@
 "btc_blockchain_settings.restore_source.description" = "매매거래로 지갑을 복원 할 데이터 소스를 선택하세요.";
 "btc_blockchain_settings.restore_source.alert" = "복원 소스를 변경한 후 지갑은 %@ 블록체인과 자체적으로 다시 동기화해야 합니다.";
 
-"btc_restore_mode.blockchair" = "빠르게, 개인 정보 없음";
-"btc_restore_mode.hybrid" = "느리고 개인 정보 없음";
+"btc_restore_mode.blockchair" = "매우 빠름";
+"btc_restore_mode.hybrid" = "빠름";
 "btc_restore_mode.blockchain" = "느리지만 개인 정보 보호";
 
 "btc_transaction_sort_mode.shuffle" = "셔플";
@@ -1747,7 +1747,7 @@
 "settings_manage_keys.backup" = "백업";
 "settings_manage_keys.delete.title" = "지갑 삭제하기";
 "settings_manage_keys.delete.confirmation_remove" = "장치에서 이 지갑을 삭제합니다.";
-"settings_manage_keys.delete.confirmation_loose" = "이 지갑의 개인 암호를 백업하지 않으면 귀하께서는 자금 접근을 하지 못합니다.";
+"settings_manage_keys.delete.confirmation_loose" = "이 지갑의 개인 키를 백업하지 않았다면 자금에 접근할 수 없게 됩니다.";
 "settings_manage_keys.delete.confirmation_watch" = "이 지갑 주소 보기를 중지하시겠습니까?";
 "settings_manage_keys.delete.confirmation_watch.button" = "그만 보기";
 
@@ -1837,8 +1837,8 @@
 "contacts.list.not_found_search" = "검색 결과가 없습니다";
 "contacts.add_new_contact" = "새 연락처 추가";
 "contacts.update_contact.already_has_address" = "선택된 연락처는 이미 %@에 주소가 있습니다. 이 작업은 %@ 주소를 %@로 대체합니다.";
-"contacts.update_contact.replace" = "위젯 변경";
-"contacts.list.addresses_count" = "구애: %d";
+"contacts.update_contact.replace" = "교체";
+"contacts.list.addresses_count" = "주소: %d";
 "contacts.contact.new.title" = "새로운 연락처";
 "contacts.contact.name.placeholder" = "이름";
 "contacts.contact.update.error.name_already_exist" = "이름이 이미 존재합니다";
@@ -1852,7 +1852,7 @@
 "contacts.restore.parsing_error" = "파일에 잘못된 데이터가 있습니다!";
 "contacts.restore.restore_error" = "연락처 복원에 실패했습니다";
 "contacts.restore.overwrite_alert.description" = "이 작업은 로컬 결제 연락처와 iCloud 복사본(있는 경우)을 덮어씁니다.";
-"contacts.restore.overwrite_alert.replace" = "위젯 변경";
+"contacts.restore.overwrite_alert.replace" = "교체";
 "contacts.restore.storage_error" = "백업 파일을 생성하지 못했습니다";
 
 "contacts.add_address.title" = "주소 추가";
@@ -2008,7 +2008,7 @@
 "ethereum_transaction.error.title" = "오류";
 "ethereum_transaction.error.insufficient_balance_with_fee" = "현재 %@ 잔액은 거래 수수료를 포함하여이 거래를 처리하는 데 필요한 금액보다 적습니다.";
 "ethereum_transaction.error.lower_than_base_gas_limit" = "선택한 수수료 값이 너무 낮아 거부됩니다!";
-"ethereum_transaction.error.nonce_already_in_block" = "이미 차단된 거래!";
+"ethereum_transaction.error.nonce_already_in_block" = "이 거래는 이미 블록에 포함되었습니다";
 "ethereum_transaction.error.replacement_transaction_underpriced" = "거래를 대체하기에 충분하지 않은 수수료";
 "ethereum_transaction.error.transaction_underpriced" = "거래를 보내기에 수수료가 충분하지 않음";
 "ethereum_transaction.error.tips_higher_than_max_fee" = "최대 수수료에는 팁이 포함되어 있으므로 최대 수수료는 팁보다 낮을 수 없습니다.";
@@ -2117,7 +2117,7 @@
 "manage_account.name" = "이름";
 "manage_account.recovery_phrase" = "복구 문구";
 "manage_account.public_keys" = "공개 키";
-"manage_account.private_keys" = "개인 암호";
+"manage_account.private_keys" = "개인 키";
 "manage_account.backup_recovery_phrase" = "수동으로 백업합니다";
 "manage_account.cloud_backup_recovery_phrase" = "iCloud에 백업";
 "manage_account.cloud_delete_backup_recovery_phrase" = "iCloud에서 백업 삭제";
@@ -2141,7 +2141,7 @@
 
 // Manage Account -> Private Keys
 
-"private_keys.title" = "개인 암호";
+"private_keys.title" = "개인 키";
 "private_keys.evm_private_key" = "EVM 개인 키";
 "private_keys.evm_private_key.description" = "이 지갑은 EVM 기반 네트워크(예: Ethereum, BNB Smart Chain, Polygon, Avalanche)의 자산에 대한 완전한 제어 권한을 부여합니다.";
 "private_keys.tron_private_key" = "Tron 개인 키";
@@ -2160,11 +2160,11 @@
 
 // Birthday Height
 
-"birthday_height.title" = "생일 신장";
+"birthday_height.title" = "지갑 생성 블록 높이";
 
 // Birthday Input
 
-"birthday_input.description" = "더 빠른 동기화를 위해 지갑의 생일 키를 입력하세요.";
+"birthday_input.description" = "지갑은 기본 시작 지점부터 복원됩니다. 블록 높이를 변경하거나 대략적인 지갑 생성 날짜를 선택할 수 있습니다.";
 "birthday_input.description.rescan" = "블록 높이를 변경하거나 대략적인 날짜를 선택하여 트랜잭션 기록을 다시 스캔할 수 있습니다.";
 "birthday_input.block_date" = "블록 날짜";
 "birthday_input.invalid_block" = "유효하지 않은 블록";
@@ -2239,7 +2239,7 @@
 "fee_settings.gas_limit" = "Gas Limit";
 "fee_settings.gas_limit.info" = "거래 복잡성은 '가스'라고 불리는 단위로 측정됩니다. 이는 실행되는 스마트 계약에 따라 다릅니다. 가스 한도는 해당 거래를 실행하는 데 필요한 최대 가스를 예상한 값입니다. 실제로 사용된 가스는 일반적으로 더 낮을 것입니다.";
 
-"fee_settings.gas_price" = "Gas Used";
+"fee_settings.gas_price" = "가스 가격";
 "fee_settings.gas_price.info" = "네트워크 거래 수수료는 가스 단위로 측정됩니다. 가스 가격은 사용자가 가스 단위당 지출할 의향이 있는 금액입니다. 네트워크가 사용 중일 때는 가스 가격이 높고 유휴 상태일 때는 가스 가격이 낮습니다. 가스 가격이 충분하지 않아 거래가 장기간 보류 상태로 남아 있는 경우가 많습니다.";
 
 "fee_settings.base_fee" = "기본 수수료";
@@ -2268,7 +2268,7 @@
 
 "watch_address.title" = "조회 전용 지갑";
 "watch_address.name" = "지갑 이름";
-"watch_address.watch" = "시계";
+"watch_address.watch" = "조회";
 "watch_address.address" = "주소";
 "watch_address.error.not_supported" = "주소 형식은 지원되지 않습니다";
 "watch_address.error.address_required" = "계속하려면 주소를 입력하세요";
@@ -2299,7 +2299,7 @@
 "activate_subscription.wallet" = "지갑";
 "activate_subscription.address" = "주소";
 "activate_subscription.message" = "서명할 메시지";
-"activate_subscription.sign" = "가입";
+"activate_subscription.sign" = "서명";
 "activate_subscription.activating" = "활성화 중...";
 "activate_subscription.failed_to_activate" = "구독 활성화 실패";
 "activate_subscription.activated" = "활성화됨";
@@ -2358,7 +2358,7 @@
 "purchases.secure_send" = "안전 전송";
 "purchases.secure_send.description" = "위험하거나 피싱으로 의심되는 주소로의 자금 전송을 방지합니다.";
 "purchases.scam_protection" = "스캠 보호";
-"purchases.scam_protection.description" = "가짜 또는 악성 dApps에 연결하려 할 때 경고합니다.";
+"purchases.scam_protection.description" = "가짜 또는 악성 dApp에 연결하려 할 때 경고합니다.";
 "purchases.swap_protection" = "스왑 보호";
 "purchases.swap_protection.description" = "스왑 중 봇 및 MEV 공격을 방지합니다.";
 "purchases.robbery_protection" = "강제 상황 보호";

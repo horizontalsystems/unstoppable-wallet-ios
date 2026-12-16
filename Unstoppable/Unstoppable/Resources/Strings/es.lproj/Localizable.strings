@@ -83,7 +83,7 @@
 "alert.revoked" = "Revocada";
 "alert.cant_recognize" = "No se puede reconocer";
 "alert.change_wallet" = "Cambia de billetera";
-"alert.not_founded" = "No encontrado.";
+"alert.not_founded" = "No se han encontrado resultados";
 
 "alert.fee_too_low" = "Tarifa Demasiado Baja";
 "alert.rbf_not_Enabled" = "RBF (Reemplazar por tarifa) no habilitado";
@@ -158,7 +158,7 @@
 "restore.input.passphrase" = "Frase de contraseña (opcional)";
 "restore.wallet.passphrase_description" = "Introduce la contraseña que utilizaste al crear esta frase de recuperación. Restaurar una billetera existente con una nueva contraseña generará una billetera completamente nueva.";
 "restore.warning.non_recommended.description" = "Parece que esta cartera utiliza un carácter no estándar en su frase de recuperación y/o contraseña. Si no ves un saldo o transacciones, por favor lee abajo para más detalles. \n\nHAGA CLIC PARA OBTENER MÁS INFORMACIÓN";
-"restore.error.non_standard.description" = "Esta es una cartera no estándar. \n\nCLICK PARA CONTRAR MÁS INFO";
+"restore.error.non_standard.description" = "Esta es una cartera no estándar. Migra a una cartera estándar para evitar el riesgo de perder tus fondos.\n\n";
 
 "restore.error.non_standard.link" = "Haz clic para obtener más información";
 
@@ -185,7 +185,7 @@
 "restore.cloud.empty" = "No se encontraron copias de seguridad.";
 "restore.cloud.full" = "Completo";
 
-"restore.cloud.password.placeholder" = "Copiar contraseña";
+"restore.cloud.password.placeholder" = "Contraseña de la copia de seguridad";
 "restore.cloud.password.description" = "Ingresa la contraseña de este archivo de respaldo para restaurar tus datos.";
 
 "restore.near_account.title" = "Cuenta NEAR";
@@ -417,7 +417,7 @@
 "deposit.used_addresses.description" = "%@ direcciones cambian por privacidad y seguridad. A continuación, una lista de las direcciones utilizadas en esta billetera.";
 
 "receive_used_addresses.external" = "Direcciones para recibir";
-"receive_used_addresses.change" = "Cambiar direcciones";
+"receive_used_addresses.change" = "Direcciones de cambio";
 
 "deposit.subaddresses.transactions_count" = "Transacciones: %@";
 
@@ -559,7 +559,7 @@
 
 "approve.confirmation.you_approve" = "Apruebas";
 "approve.confirmation.you_revoke" = "Revocas";
-"approve.confirmation.spender" = "Gastador";
+"approve.confirmation.spender" = "Autorizado a gastar";
 
 "send.enter_amount" = "Introducir cantidad";
 "send.token_not_enabled" = "Token no habilitado";
@@ -680,7 +680,7 @@
 "swap.rate_not_available" = "Tasa no disponible";
 "swap.route" = "Ruta";
 "token_selector.select" = "Seleccionar";
-"swap.quoting" = "Cotización";
+"swap.quoting" = "Cotizando";
 "swap.select_token_in" = "Seleccionar Token de Entrada";
 "swap.select_token_out" = "Seleccionar Token de Salida";
 "swap.no_providers" = "Sin rutas";
@@ -790,7 +790,7 @@
 // Swap Confirmation
 
 "swap.confirmation.title" = "Confirmar";
-"swap.confirmation.quoting" = "Cotización...";
+"swap.confirmation.quoting" = "Cotizando…";
 "swap.confirmation.invalid_quote" = "Cotización no válida";
 "swap.confirmation.please_wait" = "Por favor, espere";
 "swap.confirmation.quote_expires_in" = "La cotización expira en %@";
@@ -959,7 +959,7 @@
 
 "market.search.title" = "Buscar";
 "market.search.recent" = "Reciente";
-"market.search.popular" = "Popular";
+"market.search.popular" = "Populares";
 
 "market_discovery.title" = "Descubrimiento";
 "market_discovery.filters" = "Filtros";
@@ -1011,7 +1011,7 @@
 "market.advanced_search.outperformed_btc" = "BTC superado";
 "market.advanced_search.outperformed_eth" = "ETH superado";
 "market.advanced_search.outperformed_bnb" = "BNB superado";
-"market.advanced_search.outperformed_sp500" = "Superó al S&P500";
+"market.advanced_search.outperformed_sp500" = "Superó al S&P 500";
 "market.advanced_search.outperformed_gold" = "Superó al oro";
 "market.advanced_search.price_close_to" = "Precio cercano a";
 "market.advanced_search.price_close_to_ath" = "Precio cercano a ATH";
@@ -1192,7 +1192,7 @@
 "technical_advice.over.bought" = "sobrecomprado";
 "technical_advice.over.sold" = "sobrevendido";
 "technical_advice.down" = "abajo";
-"technical_advice.up" = "abajo";
+"technical_advice.up" = "arriba";
 
 "technical_advice.over.main" = "Las acciones con el activo son riesgosas.";
 "technical_advice.over.indicators.signal_date" = "Comenzando desde el %@";
@@ -1339,7 +1339,7 @@
 "coin_analytics.reports" = "Reportar";
 
 "coin_analytics.funding" = "Fondos";
-"coin_analytics.funding.lead" = "Plomo";
+"coin_analytics.funding.lead" = "Inversor principal";
 
 "coin_analytics.treasuries" = "Treasuries";
 "coin_analytics.treasuries.filters" = "Filtros";
@@ -1488,7 +1488,7 @@
 "tx_info.from_hash" = "Desde";
 "tx_info.transaction_id" = "Identificación de la transacción";
 "tx_info.to_hash" = "Para";
-"tx_info.spender" = "Gastador";
+"tx_info.spender" = "Autorizado a gastar";
 "tx_info.contact_name" = "Nombre de contacto";
 "tx_info.rate" = "Tasa histórica";
 "tx_info.options.speed_up" = "Acelerar";
@@ -1542,7 +1542,7 @@
 "manage_wallets.title" = "Carteras";
 "manage_wallets.not_found" = "No se han encontrado resultados. Intente añadir el token manualmente.";
 "manage_wallets.empty" = "Sin wallets activos";
-"manage_accounts.not_found" = "No se encontraron resultados.";
+"manage_accounts.not_found" = "No se han encontrado resultados";
 "manage_wallets.search_placeholder" = "Nombre, código o dirección del contrato";
 "manage_wallets.derivation_description" = "Hay 4 formatos de dirección comunes que las carteras %@ pueden usar para recibir pagos entrantes:\n\n-BIP44 (el más antiguo)\n-BIP49\n-BIP84 (recomendado)\n-BIP86 (el más nuevo)\n\nAunque la cartera %@ admite los 4 formatos, se recomienda usar una cartera %@ operando en formato BIP84.";
 "manage_wallets.bitcoin_cash_coin_type_description" = "Hay 2 formatos de dirección que las carteras de Bitcoin Cash pueden usar para recibir pagos entrantes:\n\n-TYPE 0 (más antiguo)\n-TYPE 145 (más nuevo)\n\nAunque la cartera %@ admite ambos formatos, se recomienda usar una cartera de Bitcoin Cash operando en el formato TYPE 145.";
@@ -1622,7 +1622,7 @@
 
 "backup_app.backup.form.title" = "Proteger copia de seguridad";
 "backup_app.backup.form.description" = "Crea una contraseña para proteger tu archivo de copia de seguridad.";
-"backup_app.backup.password.title" = "Copiar contraseña";
+"backup_app.backup.password.title" = "Contraseña";
 "backup_app.backup.password.description" = "Establezca la contraseña de desbloqueo para su copia de seguridad. La contraseña debe contener al menos 8 caracteres, incluyendo una letra minúscula, una letra mayúscula, un número y un carácter especial.";
 "backup_app.backup.password.highlighted_description" = "Esta contraseña se utiliza para encriptar el archivo de respaldo de tu cartera. No se puede recuperar ni restablecer si se pierde o se olvida.";
 
@@ -1630,7 +1630,7 @@
 
 "backup_app.restore.notice.description" = "Los contactos guardados serán reemplazados con los datos del respaldo.";
 
-"backup.password.title" = "Copiar contraseña";
+"backup.password.title" = "Contraseña de la copia de seguridad";
 "backup.password.description" = "Establezca la contraseña de desbloqueo para su copia de seguridad. La contraseña debe contener al menos 8 caracteres, incluyendo una letra minúscula, una letra mayúscula, un número y un carácter especial.";
 "backup.password.highlighted_description" = "Esta contraseña se utiliza para cifrar el archivo de copia de seguridad de su cartera. No se puede recuperar o reiniciar si se pierde u olvida.";
 
@@ -1649,8 +1649,8 @@
 "settings_security.auto_lock.description" = "Bloquea automáticamente la app después de un tiempo seleccionado.";
 "settings_security.balance_auto_hide" = "Saldo Auto Ocultar";
 "settings_security.balance_auto_hide.description" = "Oculta automáticamente el balance cada vez que se abre la aplicación, independientemente de las preferencias anteriores.";
-"settings_security.enable_duress_mode" = "Establecer modo de Duración";
-"settings_security.edit_duress_passcode" = "Editar contraseña de Duración";
+"settings_security.enable_duress_mode" = "Establecer Modo Coacción";
+"settings_security.edit_duress_passcode" = "Editar código de acceso de coacción";
 "settings_security.disable_duress_mode" = "Desactivar Duress Passcode";
 "settings_security.duress_mode.description" = "Un modo especializado diseñado para mantener seguras las carteras seleccionadas bajo coacción.";
 "settings_security.disable_robbery_protection.title" = "Desactivar Protección contra robo";
@@ -1671,17 +1671,17 @@
 
 // Enable Duress Mode
 
-"enable_duress_mode.intro.title" = "Modo Duración";
+"enable_duress_mode.intro.title" = "Modo Coacción";
 "enable_duress_mode.intro.description" = "Este modo permite a los usuarios configurar múltiples códigos de desbloqueo para la aplicación, donde un código deseado muestra solo las carteras especificadas. Diseñado para mantener seguras las carteras seleccionadas bajo coacción o amenazas.";
 "enable_duress_mode.intro.notes" = "Notas";
-"enable_duress_mode.intro.biometrics.description" = "La función %@ funcionará para desbloquear el Modo Duración. Puede desactivar %@ para mayor comodidad.";
+"enable_duress_mode.intro.biometrics.description" = "La función %@ funcionará para desbloquear el Modo Coacción. Puede desactivar %@ para mayor comodidad.";
 "enable_duress_mode.intro.passcode_disabling" = "Desactivando contraseña";
-"enable_duress_mode.intro.passcode_disabling.description" = "Deshabilitar el código de acceso en el modo principal restablecerá automáticamente el modo Duración.";
+"enable_duress_mode.intro.passcode_disabling.description" = "Deshabilitar el código de acceso en el modo principal restablecerá automáticamente el Modo Coacción.";
 "enable_duress_mode.intro.passcode_change" = "Cambiar contraseña";
 "enable_duress_mode.intro.passcode_change.description" = "Cambiar el código de acceso en el modo Duress también cambiará el código de acceso actual para ese modo.";
 
 "enable_duress_mode.select.title" = "Seleccionar Carteras";
-"enable_duress_mode.select.description" = "Seleccione las carteras que se mostrarán en Modo Duración.";
+"enable_duress_mode.select.description" = "Seleccione las carteras que se mostrarán en el Modo Coacción.";
 "enable_duress_mode.select.wallets" = "Carteras";
 "enable_duress_mode.select.watch_wallets" = "Ver carteras";
 
@@ -1697,7 +1697,7 @@
 
 // Edit Duress Passcode
 
-"edit_duress_passcode.title" = "Editar contraseña de Duración";
+"edit_duress_passcode.title" = "Editar código de acceso de coacción";
 "edit_duress_passcode.enter_new_passcode" = "Introduzca una nueva contraseña para el modo Duress";
 "edit_duress_passcode.confirm_new_passcode" = "Confirmar";
 
@@ -1721,9 +1721,9 @@
 "btc_blockchain_settings.restore_source.description" = "Elige la fuente que la aplicación Unstoppable debería usar para sincronizar la(s) cartera(s).";
 "btc_blockchain_settings.restore_source.alert" = "Después de cambiar la Fuente de Restauración, la cartera tendrá que resincronizarse con la cadena de bloques %@.";
 
-"btc_restore_mode.blockchair" = "Rápido, sin privado";
-"btc_restore_mode.hybrid" = "Lento, sin privado";
-"btc_restore_mode.blockchain" = "Lento, sin privado";
+"btc_restore_mode.blockchair" = "Muy rápido";
+"btc_restore_mode.hybrid" = "Rápido";
+"btc_restore_mode.blockchain" = "Lento. Máxima privacidad.";
 
 "btc_transaction_sort_mode.shuffle" = "Shuffle";
 "btc_transaction_sort_mode.shuffle.description" = "Indexación aleatoria";
@@ -1951,7 +1951,7 @@
 // Double Spend Info
 
 "double_spend_info.title" = "Doble gasto";
-"double_spend_info.header" = "¡Riesgo de doble gasto! Hay otra transacción en blockchain que intenta gastar entradas usadas en esta transacción. Solo una transacción será aceptada por la red";
+"double_spend_info.header" = "¡Riesgo de doble gasto! Hay otra transacción en la blockchain que intenta gastar entradas usadas en esta transacción. La red solo aceptará una transacción";
 "double_spend_info.this_hash" = "Esta Tx";
 "double_spend_info.conflicting_hash" = "Tx en conlicto";
 
@@ -1990,7 +1990,7 @@
 "wallet_connect.active_account" = "Active su cartera";
 "wallet_connect.network" = "La red";
 "wallet_connect.list.pending_requests" = "Solicitudes Pendientes";
-"wallet_connect.main.connect" = "%@에 연결";
+"wallet_connect.main.connect" = "Conectar a %@";
 "wallet_connect.main.connected" = "Conectado a %@";
 "wallet_connect.scam_protection" = "Protección contra estafas";
 "wallet_connect.dapp_check" = "Verificación de dApp";
@@ -2011,7 +2011,7 @@
 "ethereum_transaction.error.nonce_already_in_block" = "La transacción ya está en bloque!";
 "ethereum_transaction.error.replacement_transaction_underpriced" = "Cuota no suficiente para reemplazar la transacción";
 "ethereum_transaction.error.transaction_underpriced" = "Cuota no suficiente para enviar la transacción";
-"ethereum_transaction.error.tips_higher_than_max_fee" = "La tarifa máxima no puede ser inferior a los consejos, ya que la tarifa máxima incluye los consejos.";
+"ethereum_transaction.error.tips_higher_than_max_fee" = "La comisión máxima no puede ser inferior a las propinas, ya que la comisión máxima incluye las propinas.";
 "ethereum_transaction.error.reverted" = "La transacción no pudo ser ejecutada: %@";
 "wallet_connect.request_title" = "Llamada de Contrato";
 "wallet_connect.button.confirm" = "Confirmar";
@@ -2204,8 +2204,8 @@
 "zcash_network.auto_select" = "Selección automática de servidor";
 "zcash_network.auto_select.description" = "Conectar al servidor actualizado más rápido";
 "zcash_network.unreachable" = "Inaccesible";
-"xrp_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
-"near-protocol_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
+"xrp_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s).";
+"near-protocol_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) cartera(s).";
 
 "add_zcash_node.description" = "Introduzca la dirección del servidor lightwalletd (host o host:puerto).";
 
@@ -2244,7 +2244,7 @@
 
 "fee_settings.base_fee" = "Tarifa Base";
 "fee_settings.base_fee.info" = "El protocolo de red determina el precio base por gas para cada bloque, llamada tarifa base. Varía en función del nivel de utilización de la red de bloque a bloque. Puede aumentar o disminuir no más del 12,5% en el próximo bloque, haciendo que las comisiones sean más predecibles. El valor que se muestra aquí es la tarifa base del bloque actual.";
-"fee_settings.max_fee_rate" = "Tarifa máxima";
+"fee_settings.max_fee_rate" = "Tasa máxima de comisión";
 "fee_settings.max_fee_rate.info" = "Este es el precio total máximo por gas que el usuario está dispuesto a pagar. Debe cubrir la tarifa base de la red y la tarifa máxima de prioridad. El valor mostrado aquí se sugiere basado en una estimación de la tasa de comisión base del próximo bloque más la tasa de prioridad máxima elegida por el usuario. La tarifa real pagada normalmente será más baja. Establecer esto más bajo que la tarifa base actual limitará la comisión pagada, pero resultará en tiempos de espera más largos para que la transacción sea confirmada, o incluso en una transacción estancada.";
 "fee_settings.tips" = "Tarifa Máxima de prioridad";
 "fee_settings.tips.info" = "Users pay priority fees to incentivize a transaction to be confirmed more quickly. They are sometimes called tips. The max priority fee rate is the maximum additional price per gas the user is willing to pay on top of the base fee rate. The value shown here is suggested based on predicted network conditions. The actual priority fee will normally be lower. Setting this to zero may result in a long waiting time for transaction to be confirmed, as it is placed at the end of the pending transactions queue from all users.";
@@ -2333,7 +2333,7 @@
 "transaction_filter.description" = "El filtrado por contactos funciona en %@ blockchains. A continuación se muestran los contactos adecuados";
 
 "transaction_filter.blockchain" = "Blockchain";
-"transaction_filter.all_blockchains" = "Todos los bloqueos";
+"transaction_filter.all_blockchains" = "Todas las blockchains";
 "transaction_filter.coin" = "Moneda";
 "transaction_filter.all_coins" = "Todas";
 "transaction_filter.contact" = "Contacto";
@@ -2504,7 +2504,7 @@
 "cross_pay.error.commit_failed" = "No se pudo configurar el pago. Inténtalo más tarde.";
 "cross_pay.unavailable" = "Pago no disponible";
 "cross_pay.you_will_pay" = "Pagarás";
-"cross_pay.quoting" = "Cotizando...";
+"cross_pay.quoting" = "Cotizando…";
 "cross_pay.info.title" = "CrossPay";
 "cross_pay.info.text %@" = "CrossPay te permite enviar un activo mientras pagas con otro. Tu %@ se convierte automáticamente en el activo que recibe el destinatario.";
 

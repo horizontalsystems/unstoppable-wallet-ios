@@ -28,7 +28,7 @@
 "button.save" = "Kaydet";
 "button.create" = "Oluştur";
 "button.send" = "Gönder";
-"button.sign" = "kaydol";
+"button.sign" = "İmzala";
 "button.i_understand" = "Anlıyorum";
 "button.understood" = "Anlaşıldı";
 "button.select" = "Seç";
@@ -158,7 +158,7 @@
 "restore.input.passphrase" = "Parola (isteğe bağlı)";
 "restore.wallet.passphrase_description" = "Bu kurtarma cümlesini oluştururken kullandığınız parolayı girin. Mevcut bir cüzdanı yeni bir parola ile geri yüklemek tamamen yeni bir cüzdan oluşturacaktır.";
 "restore.warning.non_recommended.description" = "Bu cüzdan, gizli sözcükler listesinde ve/veya bir şifrede standart olmayan bir karakter kullanıyor gibi görünüyor. Bir bakiye veya işlem göremiyorsanız lütfen bilgi için aşağıya bakınız.\n\nDAHA FAZLA BİLGİ ALMAK İÇİN TIKLAYINIZ";
-"restore.error.non_standard.description" = "Bu standart olmayan bir cüzdandır. \n\nDAHA FAZLA BİLGİ ALMAK İÇİN TIKLAYIN";
+"restore.error.non_standard.description" = "Bu standart olmayan bir cüzdandır. Fon kaybı riskini önlemek için lütfen standart bir cüzdana geçin.\n\n";
 
 "restore.error.non_standard.link" = "Daha fazla bilgi için tıklayın";
 
@@ -228,7 +228,7 @@
 // Recovery Phrase
 
 "recovery_phrase.title" = "Kurtarma cümlesi";
-"recovery_phrase.warning" = "Kurtarma ifadenizi asla kimseyle paylaşmayın. %@ ekip asla kurtarma ifadenizi istemez.";
+"recovery_phrase.warning" = "Bu anahtarı asla kimseyle paylaşmayın. %@ Wallet destek ekibi bunu sizden asla istemez.";
 "recovery_phrase.tap_to_show" = "Kurtarma ifadesini göstermek için dokunun";
 "recovery_phrase.passphrase" = "Parola";
 
@@ -416,7 +416,7 @@
 "deposit.used_addresses.title" = "Kullanılan Adresler";
 "deposit.used_addresses.description" = "%@ adresi gizlilik ve güvenlik nedeniyle değişiyor. Bu cüzdanın kullanılan adreslerinin bir listesi aşağıda verilmiştir.";
 
-"receive_used_addresses.external" = "Alıcının adresi";
+"receive_used_addresses.external" = "Alım Adresleri";
 "receive_used_addresses.change" = "Değişiklik Adresleri";
 
 "deposit.subaddresses.transactions_count" = "İşlemler: %@";
@@ -772,7 +772,7 @@
 "swap.advanced_settings.recipient_address" = "Alıcı Adresi";
 "swap.advanced_settings.recipient_address.to" = "Alan";
 "swap.advanced_settings.add_recipient_address" = "Alıcı Adresi Ekle";
-"swap.advanced_settings.warning.unusual_slippage" = "İşleminiz varlık fiyatını etkileyebilir";
+"swap.advanced_settings.warning.unusual_slippage" = "İşleminizin önüne geçilebilir (front-running)";
 "swap.advanced_settings.service_fee_description" = "Platformdaki takas işlemi için bir hizmet ücreti genellikle %0,3 veya %0,6'dır";
 "swap.advanced_settings.error.lower_slippage" = "İşleminizin başarısız olması muhtemeldir.";
 "swap.advanced_settings.error.higher_slippage" = "Slipaj Toleransı %@%% üzerinde olamaz";
@@ -1721,8 +1721,8 @@
 "btc_blockchain_settings.restore_source.description" = "İşlemler yapılmış cüzdanı geri yüklemek için veri kaynağını seçin.";
 "btc_blockchain_settings.restore_source.alert" = "Bu değişiklikten sonra cüzdan %@ blok zinciri ile kendini yeniden senkronize etmek zorunda kalacak.";
 
-"btc_restore_mode.blockchair" = "Hızlı, Gizli Değil";
-"btc_restore_mode.hybrid" = "Yavaş, Gizli Değil";
+"btc_restore_mode.blockchair" = "Çok Hızlı";
+"btc_restore_mode.hybrid" = "Hızlı";
 "btc_restore_mode.blockchain" = "Yavaş, Özel";
 
 "btc_transaction_sort_mode.shuffle" = "Karıştır";
@@ -1738,7 +1738,7 @@
 // Manage Accounts
 
 "manage_accounts.migration_required" = "Taşıma Gerekli";
-"manage_accounts.migration_recommended" = "Değiştirme işlemi için Düşük Ücret";
+"manage_accounts.migration_recommended" = "Geçiş Önerilir";
 "manage_accounts.backup_required" = "Yedekleme Gerekli";
 
 // Manage Keys
@@ -2143,15 +2143,15 @@
 
 "private_keys.title" = "Özel Anahtar";
 "private_keys.evm_private_key" = "EVM Özel anahtar";
-"private_keys.evm_private_key.description" = "Bu cüzdan, EVM tabanlı ağlardaki (ör. Ethereum, BNB Smart Chain, Polygon, Avalanche) varlıklar üzerinde tam kontrol sağlar.";
+"private_keys.evm_private_key.description" = "Bu cüzdanda, EVM tabanlı ağlardaki (ör. Ethereum, BNB Smart Chain, Polygon, Avalanche) varlıklar üzerinde tam kontrol sağlar.";
 "private_keys.tron_private_key" = "Tron Özel Anahtarı";
 "private_keys.tron_private_key.description" = "Bu cüzdandaki Tron ağındaki varlıklar üzerinde tam kontrol sağlar.";
 "private_keys.stellar_secret_key" = "Stellar Gizli Anahtarı";
-"private_keys.stellar_secret_key.description" = "Bu cüzdan, Stellar ağındaki varlıklar üzerinde tam kontrol sağlar.";
+"private_keys.stellar_secret_key.description" = "Bu cüzdanda, Stellar ağındaki varlıklar üzerinde tam kontrol sağlar.";
 "private_keys.bip32_root_key" = "BIP32 Root Key";
 "private_keys.bip32_root_key.description" = "Cüzdanın ana özel anahtarı. Türev tüm hesaplar ve varlıklar üzerinde tam kontrol sağlar.";
 "private_keys.account_extended_private_key" = "Account Extended Private Key";
-"private_keys.account_extended_private_key.description" = "Bu cüzdan, Bitcoin ve diğer UTXO tabanlı varlıklar (örn. Litecoin, Bitcoin Cash, Dash) üzerinde tam kontrol sağlar.";
+"private_keys.account_extended_private_key.description" = "Bu cüzdanda, Bitcoin ve diğer UTXO tabanlı varlıklar (örn. Litecoin, Bitcoin Cash, Dash) üzerinde tam kontrol sağlar.";
 
 // Manage Account -> EVM Address
 
@@ -2299,7 +2299,7 @@
 "activate_subscription.wallet" = "Cüzdanı";
 "activate_subscription.address" = "Adres";
 "activate_subscription.message" = "İmza için mesaj";
-"activate_subscription.sign" = "kaydol";
+"activate_subscription.sign" = "İmzala";
 "activate_subscription.activating" = "Etkinleştiriliyor...";
 "activate_subscription.failed_to_activate" = "Abonelik etkinleştirilemedi";
 "activate_subscription.activated" = "Etkinleştirildi";
