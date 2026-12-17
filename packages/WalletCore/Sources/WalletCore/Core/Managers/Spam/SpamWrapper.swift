@@ -136,7 +136,8 @@ extension SpamWrapper {
 }
 
 extension SpamWrapper {
-    func isSpam(address: String) -> Bool {
-        (try? storage.findScanned(address: address))?.isSpam ?? false
+    /// Throws when the saved verdicts cannot be read: that is not a clear address
+    func isSpam(address: String) throws -> Bool {
+        try storage.findScanned(address: address)?.isSpam ?? false
     }
 }

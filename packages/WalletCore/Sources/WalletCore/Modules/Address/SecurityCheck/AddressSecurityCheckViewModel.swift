@@ -71,7 +71,7 @@ class AddressSecurityCheckViewModel: ObservableObject {
         if hasEnabledChecks {
             check(address: address)
         } else {
-            state = .completed(address: address, detectedTypes: [])
+            state = .completed(address: address, detectedTypes: [], hasFailed: false)
         }
     }
 
@@ -117,7 +117,8 @@ class AddressSecurityCheckViewModel: ObservableObject {
         }
 
         let detectedTypes = issueTypes.filter { checkStates[$0] == .detected }
-        state = .completed(address: address, detectedTypes: detectedTypes)
+        let hasFailed = issueTypes.contains { checkStates[$0] == .notAvailable }
+        state = .completed(address: address, detectedTypes: detectedTypes, hasFailed: hasFailed)
     }
 
     private var currentAddress: Address?
@@ -132,7 +133,8 @@ extension AddressSecurityCheckViewModel {
     enum State {
         case idle
         case checking
-        case completed(address: Address, detectedTypes: [AddressSecurityIssueType])
+        /// `hasFailed`: a check could not be made, so no detected types does not mean a clear address
+        case completed(address: Address, detectedTypes: [AddressSecurityIssueType], hasFailed: Bool)
     }
 
     enum CheckState {
