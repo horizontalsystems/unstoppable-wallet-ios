@@ -240,7 +240,7 @@ public final class SpamManager {
 
         // Evaluate spam
         let isSpam = evaluateSpam(spamInfo: spamInfo)
-        let spamAddress = isSpam ? spamInfo.events.incoming.first?.address : nil
+        let spamAddress = isSpam ? Self.spamAddress(events: spamInfo.events) : nil
 
         // Senders of received transfers are correlation context too (a look-alike of whoever just
         // paid the user), but never spam senders: dust must not flush or poison the window
@@ -260,6 +260,23 @@ public final class SpamManager {
     }
 
     // MARK: - Helpers
+
+    /// The address a spam transaction is remembered by, which Phishing Check later finds. As on Android,
+    /// it is that of the transfer scored highest, the first on a tie, incoming before outgoing: an
+    /// unknown token or a zero native value, then a zero token value, then the first transfer. A fake
+    /// transfer "from" the user comes with no incoming one at all, and names the look-alike as its recipient
+    static func spamAddress(events: TransferEvents) -> String? {
+        let events = events.incoming + events.outgoing
+
+        let autoSpam = events.first { event in
+            switch event.value.kind {
+            case .raw, .unknownToken: return true
+            default: return event.value.zeroValue && (event.value.kind.token?.type.isNative ?? false)
+            }
+        }
+
+        return (autoSpam ?? events.first(where: \.value.zeroValue) ?? events.first)?.address
+    }
 
     /// Deterministic sort: oldest first → block position → hash as tiebreaker
     private func sorted(_ records: [TransactionRecord]) -> [TransactionRecord] {

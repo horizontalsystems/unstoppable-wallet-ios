@@ -17,18 +17,9 @@ final class OutgoingPoisoningFilter: SpamFilter {
             return .ignore
         }
 
-        // if somebody transfer from your wallet some token, which you don't add as wallet (like phising token) mark it spam
-        if transaction.events.outgoing.contains(where: { event in
-            switch event.value.kind {
-            case .raw, .unknownToken: return true
-            default: return false
-            }
-        }) {
-            return .spam
-        }
-
-        // if somebody transfer from your wallet some zero value eip20 token. Mark it spam
-        if transaction.events.outgoing.contains(where: \.value.zeroValue) {
+        // if somebody transfer from your wallet some token, which you don't add as wallet (like phising token),
+        // or some zero value eip20 token. Mark it spam
+        if transaction.events.outgoing.contains(where: \.isPoisoning) {
             return .spam
         }
 

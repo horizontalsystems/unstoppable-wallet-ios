@@ -67,6 +67,29 @@ public class ScannedTransactionStorage {
             )
         }
 
+        // Spam was remembered by the sender of an incoming transfer only, so a fake outgoing transfer
+        // to a look-alike was stored without an address and Phishing Check never found it. Forget
+        // such verdicts and rescan their chains from the start: already scanned transactions are
+        // skipped, and these are scored again and saved with their address.
+        migrator.registerMigration("rescan spam without address") { db in
+            let spamWithoutAddress = ScannedTransaction
+                .filter(ScannedTransaction.Columns.isSpam == true)
+                .filter(ScannedTransaction.Columns.spamAddress == nil)
+
+            let blockchainTypeUids = try spamWithoutAddress
+                .select(ScannedTransaction.Columns.blockchainTypeUid, as: String.self)
+                .fetchSet(db)
+
+            guard !blockchainTypeUids.isEmpty else {
+                return
+            }
+
+            try spamWithoutAddress.deleteAll(db)
+            try SpamScanState
+                .filter(blockchainTypeUids.contains(SpamScanState.Columns.blockchainTypeUid))
+                .deleteAll(db)
+        }
+
         return migrator
     }
 }
