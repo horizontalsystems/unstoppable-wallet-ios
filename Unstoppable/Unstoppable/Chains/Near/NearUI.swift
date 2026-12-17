@@ -22,6 +22,7 @@ final class NearUI: RestoreSettingsUI, NetworkSettingsUI {
                 blockchainType: .near,
                 title: plugin.currentNodeName,
                 openStatEvent: .openBlockchainSettingsNear,
+                placement: .afterSyncSources,
                 destination: { blockchain, isPresented in
                     AnyView(NodeNetworkView(blockchain: blockchain, isPresented: isPresented, stats: Self.nodeNetworkStats))
                 }

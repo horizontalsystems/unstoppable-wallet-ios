@@ -39,6 +39,7 @@ final class XrpUI: ReceiveUI, TokenPageUI, NetworkSettingsUI {
                 blockchainType: .xrp,
                 title: plugin.currentNodeName,
                 openStatEvent: .openBlockchainSettingsXrp,
+                placement: .afterSyncSources,
                 destination: { blockchain, isPresented in
                     AnyView(NodeNetworkView(blockchain: blockchain, isPresented: isPresented, stats: Self.nodeNetworkStats))
                 }

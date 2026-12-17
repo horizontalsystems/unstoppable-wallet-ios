@@ -19,6 +19,12 @@ class BlockchainSettingsViewModel: ObservableObject {
     @Published var tronItem: Item?
     @Published var afterSyncSourcesItems: [Item] = []
 
+    /// The second section: every blockchain that is not Bitcoin-like, in blockchain order.
+    var otherItems: [Item] {
+        (evmItems + [tronItem].compactMap { $0 } + afterSyncSourcesItems)
+            .sorted { $0.blockchain.type.order < $1.blockchain.type.order }
+    }
+
     init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
         self.evmBlockchainManager = evmBlockchainManager
