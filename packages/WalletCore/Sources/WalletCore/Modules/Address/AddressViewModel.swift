@@ -60,8 +60,8 @@ public class AddressViewModel: ObservableObject {
     /// The page has gone on (a pick or `Next`): further picks and `Next` are ignored until the page appears again or the
     /// text changes, so a second tap during the push or the dismissal does not go on twice
     private var hasFinished = false
-    /// Every address (raw, lowercased, as the detector looks it up) a check flagged while the page lives: a later pick of
-    /// one carries the flag even after other addresses were checked. Emptied when the check is switched off
+    /// Every address (raw, lowercased, as the detector looks it up) whose latest check on the page flagged it: a later
+    /// pick of one carries the flag even after other addresses were checked. Emptied when the check is switched off
     private var detectedRaws = Set<String>()
     /// Sent when a picked row's address has parsed as valid: the page goes on with it at once, before its check ends
     let selectionFinished = PassthroughSubject<ResolvedAddress, Never>()
@@ -434,6 +434,9 @@ public class AddressViewModel: ObservableObject {
         case let .completed(address, detectedTypes):
             if detectedTypes.contains(.phishing) {
                 detectedRaws.insert(address.raw.lowercased())
+            } else {
+                // the latest result counts: a recheck that found nothing (the address became a contact) ends the flag
+                detectedRaws.remove(address.raw.lowercased())
             }
 
             // the result of a check for an earlier address must never mark the current one valid
