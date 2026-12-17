@@ -683,8 +683,8 @@
 "swap.select_token_out" = "Çıktı olarak jeton seçin";
 "swap.no_providers" = "Rota Yok";
 "swap.suggested_path.no_quotes_available" = "Mevcut teklif yok";
-"swap.suggested_path.text" = "Önce %@ edebilir, ardından %@ varlığını %@ ile takas edebilirsiniz.";
-"swap.suggested_path.text.part" = "%@ varlığını %@ ile takas";
+"swap.suggested_path.text" = "Önce %@, ardından %@ varlığını %@ ile takas etmeyi deneyebilirsiniz.";
+"swap.suggested_path.text.part" = "%@ varlığını %@ ile";
 "swap.enter_amount" = "Miktarı Girin";
 "swap.no_quotes" = "Teklif Yok";
 "swap.deposit_address" = "Yatırma Adresi";

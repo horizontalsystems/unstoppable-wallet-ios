@@ -683,7 +683,7 @@
 "swap.select_token_out" = "토큰 아웃 선택";
 "swap.no_providers" = "경로 없음";
 "swap.suggested_path.no_quotes_available" = "사용 가능한 제안이 없습니다";
-"swap.suggested_path.text" = "먼저 %@한 다음 %@를 %@로 스왑할 수 있습니다.";
+"swap.suggested_path.text" = "먼저 %@한 다음 %@를 %@로 스왑해 볼 수 있습니다.";
 "swap.suggested_path.text.part" = "%@를 %@로 스왑";
 "swap.enter_amount" = "금액 입력";
 "swap.no_quotes" = "제안이 없습니다";

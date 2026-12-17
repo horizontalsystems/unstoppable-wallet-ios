@@ -683,7 +683,7 @@
 "swap.select_token_out" = "Seleccionar Token de Salida";
 "swap.no_providers" = "Sin rutas";
 "swap.suggested_path.no_quotes_available" = "No hay oferta disponible";
-"swap.suggested_path.text" = "Puedes %@ primero y luego %@ a %@.";
+"swap.suggested_path.text" = "Puede intentar %@ primero y luego %@ a %@.";
 "swap.suggested_path.text.part" = "cambiar %@ a %@";
 "swap.enter_amount" = "Introducir cantidad";
 "swap.no_quotes" = "Sin ofertas";
