@@ -14,10 +14,13 @@ class BlockchainSettingsViewModel: ObservableObject {
     private let disposeBag = DisposeBag()
     private var cancellables = Set<AnyCancellable>()
 
-    @Published var evmItems: [Item] = []
     @Published var btcItems: [Item] = []
-    @Published var tronItem: Item?
-    @Published var afterSyncSourcesItems: [Item] = []
+    /// The second section: the EVM chains, Tron and the plugin rows placed with them, all in blockchain order, as on Android
+    @Published var otherItems: [Item] = []
+
+    private var evmItems: [Item] = []
+    private var tronItem: Item?
+    private var withSyncSourcesItems: [Item] = []
 
     init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
         self.btcBlockchainManager = btcBlockchainManager
@@ -55,19 +58,20 @@ class BlockchainSettingsViewModel: ObservableObject {
                 return Item(blockchain: blockchain, type: .btc(restoreMode: restoreMode))
             }
 
-        var afterSyncSourcesItems = [Item]()
+        var withSyncSourcesItems = [Item]()
 
         for item in registry.networkSettingsItems() {
             if let blockchain = try? marketKit.blockchain(uid: item.blockchainType.uid) {
                 switch item.placement {
                 case .standard: items.append(.init(blockchain: blockchain, type: .plugin(item)))
-                case .afterSyncSources: afterSyncSourcesItems.append(.init(blockchain: blockchain, type: .plugin(item)))
+                case .withSyncSources: withSyncSourcesItems.append(.init(blockchain: blockchain, type: .plugin(item)))
                 }
             }
         }
 
         btcItems = items.sorted { $0.blockchain.type.order < $1.blockchain.type.order }
-        self.afterSyncSourcesItems = afterSyncSourcesItems
+        self.withSyncSourcesItems = withSyncSourcesItems
+        syncOtherItems()
     }
 
     private func syncEvmItems() {
@@ -77,7 +81,8 @@ class BlockchainSettingsViewModel: ObservableObject {
                 let autoSelect = evmSyncSourceManager.autoSelectEnabled(blockchainType: blockchain.type)
                 return Item(blockchain: blockchain, type: .evm(syncSource: syncSource, autoSelect: autoSelect))
             }
-            .sorted { $0.blockchain.type.order < $1.blockchain.type.order }
+
+        syncOtherItems()
     }
 
     private func syncTronItem() {
@@ -85,6 +90,12 @@ class BlockchainSettingsViewModel: ObservableObject {
         let syncSource = evmSyncSourceManager.syncSource(blockchainType: .tron)
         let autoSelect = evmSyncSourceManager.autoSelectEnabled(blockchainType: .tron)
         tronItem = Item(blockchain: blockchain, type: .evm(syncSource: syncSource, autoSelect: autoSelect))
+        syncOtherItems()
+    }
+
+    private func syncOtherItems() {
+        otherItems = (evmItems + (tronItem.map { [$0] } ?? []) + withSyncSourcesItems)
+            .sorted { $0.blockchain.type.order < $1.blockchain.type.order }
     }
 }
 
