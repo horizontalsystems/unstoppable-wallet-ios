@@ -683,7 +683,7 @@
 "swap.select_token_out" = "选择代币输出";
 "swap.no_providers" = "无可用路由";
 "swap.suggested_path.no_quotes_available" = "没有可用报价";
-"swap.suggested_path.text" = "您可以先%@，然后再将 %@ 兑换为 %@。";
+"swap.suggested_path.text" = "您可以尝试先%@，然后再将 %@ 兑换为 %@。";
 "swap.suggested_path.text.part" = "将 %@ 兑换为 %@";
 "swap.enter_amount" = "输入金额";
 "swap.no_quotes" = "没有报价";

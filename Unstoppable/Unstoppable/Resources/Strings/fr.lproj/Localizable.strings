@@ -683,8 +683,8 @@
 "swap.select_token_out" = "Sélectionner le token";
 "swap.no_providers" = "Aucune route";
 "swap.suggested_path.no_quotes_available" = "Aucun prix disponible";
-"swap.suggested_path.text" = "Vous pouvez d'abord %@, puis %@ contre %@.";
-"swap.suggested_path.text.part" = "échanger %@ contre %@";
+"swap.suggested_path.text" = "Vous pouvez d'abord essayer %@, puis %@ contre %@.";
+"swap.suggested_path.text.part" = "d'échanger %@ contre %@";
 "swap.enter_amount" = "Entrez le montant";
 "swap.no_quotes" = "Aucun prix disponible";
 "swap.deposit_address" = "Adresse de dépôt";
