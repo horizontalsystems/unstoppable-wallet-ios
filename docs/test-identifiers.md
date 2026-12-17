@@ -33,6 +33,7 @@ Every control the user interacts with, and every value a test checks, gets its n
 - A name sits on the control or value element itself, the one a user taps or a test reads, and not on a container around it. A name that lands on no element is not declared.
 - Identifiers are always on. No build flag gates them.
 - A container that carries a name becomes an accessibility element. `.accessibilityElement(children: .contain)` goes on it only where a test reads a part inside it, never everywhere, and the E2E flag does not gate it. `.combine` serves the other case, a composite a test addresses as one element.
+- A value that cross-fades, where an old and a new copy are on screen at once, is one element: `.accessibilityElement(children: .ignore)`, labeled with the current text and carrying the name, hidden while there is no value.
 - An existing UIKit control is tagged only where that needs no rework.
 
 ## Names one platform has

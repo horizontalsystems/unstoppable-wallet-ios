@@ -571,26 +571,16 @@
 "send.address.contacts" = "Contacts";
 "send.address.wallets" = "Wallets";
 "send.address.no_saved_addresses" = "No saved addresses";
-"send.address.check.clear" = "Clear";
-"send.address.check.detected" = "Detected";
-"send.address.check.disabled" = "Disabled";
-"send.address.risky.title" = "Risky Address";
-"send.address.risky.description" = "You are about to send funds to a high-risk address. Proceeding may result in loss of funds or other security risks. By continuing, you accept the potential dangers. Are you sure you want to proceed?";
 "send.address.phishing_check" = "Phishing Check";
-"send.address.phishing_check.subtitle" = "Detects suspicious addresses before confirming the transfer.";
-"send.address.phishing.description" = "Analyzes the provided destination address for potential phishing risks.\n\nClear: No suspicious activity detected.\n\nDetected: It appears that someone may be trying to trick you into sending funds to an incorrect address. Do not proceed unless absolutely certain that the address is correct. Consider sending a small test transaction first.";
-"send.address.phishing.caution.title" = "Phishing Address Detected";
-"send.address.phishing.caution.description" = "The address you entered may be fraudulent. Scammers often alter the first and last characters. Verify the full address carefully before proceeding to avoid loss.";
-"send.address.sanction_check" = "Sanctions Check";
-"send.address.sanction_check.subtitle" = "Verifies whether the address is subject to sanctions restrictions.";
-"send.address.sanction.description" = "Verifies whether the recipient's address is subject to international sanctions, using data from Chainalysis.com.\n\nClear: No sanctions detected.\n\nDetected: Potential legal risk. Transactions with this address may be restricted or illegal in certain jurisdictions.";
-"send.address.sanction.caution.title" = "Sanctioned Address";
-"send.address.sanction.caution.description" = "The address you entered is flagged as sanctioned. Transactions to this address could lead to loss or other risks. Please verify the recipient's details before proceeding.";
-"send.address.blacklist_check" = "Blacklist Check";
-"send.address.blacklist_check.subtitle" = "Checks the address against fraud and high-risk databases.";
-"send.address.blacklist.description" = "Checks if the destination address is listed on official or unofficial blacklists.\n\nClear: No blacklist flags.\n\nDetected: The address is blacklisted and may be associated with legal or security risks. Proceed with caution. Many crypto exchanges restrict users who deposit or withdraw funds from wallets that have interacted with blacklisted addresses. Keep that in mind.";
-"send.address.blacklist.caution.title" = "Blacklisted Address";
-"send.address.blacklist.caution.description" = "The address you entered is flagged as blacklisted. Transactions to this address could lead to loss or other risks. Please verify the recipient's details before proceeding.";
+"send.address.phishing_check.description" = "Checks addresses before sending on EVM, Tron, NEAR, Stellar, and XRP.";
+"send.address.phishing_check.checking" = "Phishing Check…";
+"send.address.phishing_check.clear" = "No Phishing Detected";
+"send.address.phishing_check.detected" = "Phishing Detected!";
+"send.address.phishing_check.not_available" = "N/A";
+"send.address.unknown" = "Unknown";
+"send.address.phishing_alert.title" = "Phishing Address!";
+"send.address.phishing_alert.description" = "This address has been flagged for phishing. If you continue, you risk losing your funds.";
+"send.address.change_address" = "Change Address";
 
 // Private Send
 
@@ -2353,8 +2343,6 @@
 
 // Defense System
 "purchases.defense_system" = "Defense System";
-"purchases.secure_send" = "Secure Send";
-"purchases.secure_send.description" = "Prevents sending funds to risky or phishing addresses.";
 "purchases.scam_protection" = "Scam Protection";
 "purchases.scam_protection.description" = "Warns you when connecting to fake or malicious dApps.";
 "purchases.swap_protection" = "Swap Protection";
@@ -2406,23 +2394,6 @@
 "purchases.successful_subscription.subscribed" = "Enjoy your Premium features.";
 "purchases.successful_subscription.button.go_app" = "Go to App";
 
-// Address Checker
-
-"address_checker.title" = "Address Checker";
-"address_checker.recipient_check" = "Recipient Check";
-"address_checker.recipient_check.description" = "Scans the recipient address for security risks prior to sending.";
-"address_checker.check_address" = "Check Address";
-"address_checker.check_address.description" = "Allows you to check an address against sanctions and blacklist databases.";
-
-// Check Address
-
-"check_address.sanctions_check" = "Sanctions Check";
-"check_address.coin_blacklist_check" = "%@ Blacklist Check";
-"check_address.on_blockchain" = "on %@";
-"check_address.chainalysis.description" = "Chainalysis is a blockchain analysis platform that provides tools for tracking, investigating, and assessing the risk of cryptocurrency addresses. It helps identify addresses associated with sanctions, fraud, and other illicit activities.";
-"check_address.hashdit.description" = "HashDit is a security platform that allows users to check wallet addresses for risks such as sanctions and blacklist status. It helps users avoid interacting with potentially malicious or blocked addresses.";
-"check_address.coin_blacklist.description" = "Allows you to verify whether a wallet address is blacklisted by %@ (%@). If an address is blacklisted, any %@ tokens associated with it may be frozen, making them inaccessible and non-transferable. This check helps users avoid interacting with high-risk or restricted addresses.";
-
 // Monero
 
 
@@ -2430,11 +2401,6 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Turn on protection to secure your swap and avoid losing value to bots.";
-
-// Secure Send Bottom Sheet
-
-"secure_send.bottom_sheet.title" = "Secure Send";
-"secure_send.bottom_sheet.description" = "Choose security checks.";
 
 // Add Wallet
 

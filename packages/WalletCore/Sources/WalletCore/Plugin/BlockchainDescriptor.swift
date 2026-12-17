@@ -32,10 +32,8 @@ public struct BlockchainDescriptor {
         public static let singleTransactionSource = Flags(rawValue: 1 << 0)
         /// The transaction list can be filtered by a contact's address.
         public static let transactionContactFilter = Flags(rawValue: 1 << 1)
-        /// The send form offers the phishing check.
+        /// Enter Address runs the phishing check.
         public static let phishingCheck = Flags(rawValue: 1 << 2)
-        /// HashDit can screen an address.
-        public static let hashDitCheck = Flags(rawValue: 1 << 3)
         /// Private send cannot pay out on this chain.
         public static let privateSendUnsupported = Flags(rawValue: 1 << 4)
         /// The chain is privacy-native, so swap private send is not offered.

@@ -35,9 +35,11 @@ struct SendRecipientView: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
         case let .address(address, risky):
+            // an address too long for two lines loses its middle, so both its ends stay readable
             ThemeText(address, style: .headline1, colorStyle: risky ? .red : .primary)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
+                .truncationMode(.middle)
         case let .contact(name, address, risky):
             VStack(alignment: .leading, spacing: 0) {
                 ThemeText(name, style: .headline1)

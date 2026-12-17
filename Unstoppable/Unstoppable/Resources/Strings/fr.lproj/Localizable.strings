@@ -571,26 +571,16 @@
 "send.address.contacts" = "Contacts";
 "send.address.wallets" = "Portefeuilles";
 "send.address.no_saved_addresses" = "Aucune adresse enregistrée";
-"send.address.check.clear" = "Effacer";
-"send.address.check.detected" = "Détecté";
-"send.address.check.disabled" = "Désactivé";
-"send.address.risky.title" = "Adresse à risque !";
-"send.address.risky.description" = "Vous êtes sur le point d’envoyer des fonds à une adresse à haut risque. Poursuivre pourrait entraîner une perte de fonds ou d’autres risques de sécurité. En continuant, vous acceptez les dangers potentiels. Êtes-vous sûr(e) de vouloir continuer ?";
 "send.address.phishing_check" = "Vérification d'hameçonnage";
-"send.address.phishing_check.subtitle" = "Détecte les adresses suspectes avant de confirmer le transfert.";
-"send.address.phishing.description" = "Analyse l’adresse de destination fournie afin de détecter d’éventuels risques de phishing.\n\nAucun risque : aucune activité suspecte détectée.\n\nAlerte : il semble que quelqu’un essaie de vous inciter à envoyer des fonds vers une adresse incorrecte. N’avancez pas sans être absolument certain(e) que l’adresse est correcte. Envisagez d’effectuer d’abord une petite transaction test.";
-"send.address.phishing.caution.title" = "Adresse d'hameçonnage détectée !";
-"send.address.phishing.caution.description" = "L'adresse que vous avez saisie pourrait être frauduleuse. Les escrocs modifient souvent les premiers et derniers caractères. Vérifiez soigneusement l'adresse complète avant de continuer pour éviter toute perte.";
-"send.address.sanction_check" = "Vérification des sanctions";
-"send.address.sanction_check.subtitle" = "Vérifie si l'adresse est soumise à des restrictions de sanctions.";
-"send.address.sanction.description" = "Vérifie si l’adresse du destinataire est soumise à des sanctions internationales, en utilisant les données de Chainalysis.com.\n\nAucun risque : aucune sanction détectée.\n\nAlerte : risque juridique potentiel. Les transactions avec cette adresse peuvent être restreintes ou illégales dans certaines juridictions.";
-"send.address.sanction.caution.title" = "Adresse sanctionnée !";
-"send.address.sanction.caution.description" = "L’adresse saisie est signalée comme sanctionnée. Les transactions vers cette adresse peuvent entraîner une perte ou d’autres risques. Veuillez vérifier les informations du destinataire avant de continuer.";
-"send.address.blacklist_check" = "Vérification Liste Noire";
-"send.address.blacklist_check.subtitle" = "Vérifie l'adresse dans les bases de données de fraude et à haut risque.";
-"send.address.blacklist.description" = "Vérifie si l’adresse de destination figure sur des listes noires officielles ou non officielles.\n\nAucun risque : aucune alerte de liste noire.\n\nAlerte : l’adresse est inscrite sur une liste noire et peut être associée à des risques juridiques ou de sécurité. Avancez avec prudence. De nombreux exchanges crypto restreignent les utilisateurs qui déposent ou retirent des fonds depuis des portefeuilles ayant interagi avec des adresses sur liste noire. Gardez cela à l’esprit.";
-"send.address.blacklist.caution.title" = "Adresse sur liste noire!";
-"send.address.blacklist.caution.description" = "L'adresse que vous avez saisie est signalée comme étant sur liste noire. Les transactions vers cette adresse pourraient entraîner des pertes ou d'autres risques. Veuillez vérifier les informations du destinataire avant de continuer.";
+"send.address.phishing_check.description" = "Vérifie les adresses avant l'envoi sur EVM, Tron, NEAR, Stellar et XRP.";
+"send.address.phishing_check.checking" = "Vérification d'hameçonnage…";
+"send.address.phishing_check.clear" = "Aucun hameçonnage détecté";
+"send.address.phishing_check.detected" = "Hameçonnage détecté !";
+"send.address.phishing_check.not_available" = "S. O.";
+"send.address.unknown" = "Inconnu";
+"send.address.phishing_alert.title" = "Adresse d'hameçonnage !";
+"send.address.phishing_alert.description" = "Cette adresse a été signalée pour hameçonnage. Si vous continuez, vous risquez de perdre vos fonds.";
+"send.address.change_address" = "Changer l'adresse";
 
 // Private Send
 
@@ -2353,8 +2343,6 @@
 
 // Defense System
 "purchases.defense_system" = "Système de défense";
-"purchases.secure_send" = "Envoi sécurisé";
-"purchases.secure_send.description" = "Empêche l’envoi de fonds vers des adresses risquées ou de phishing.";
 "purchases.scam_protection" = "Protection anti-fraude";
 "purchases.scam_protection.description" = "Vous avertit lors de la connexion à des dApps fausses ou malveillantes.";
 "purchases.swap_protection" = "Protection des swap";
@@ -2406,23 +2394,6 @@
 "purchases.successful_subscription.subscribed" = "Profitez de vos fonctionnalités Premium.";
 "purchases.successful_subscription.button.go_app" = "Aller à l'App";
 
-// Address Checker
-
-"address_checker.title" = "Vérificateur d’adresses";
-"address_checker.recipient_check" = "Vérification du destinataire";
-"address_checker.recipient_check.description" = "Vérifie l’adresse du destinataire pour détecter les risques avant l’envoi.";
-"address_checker.check_address" = "Vérifier l’adresse";
-"address_checker.check_address.description" = "Permet de vérifier une adresse par rapport aux bases de données de sanctions et de listes noires.";
-
-// Check Address
-
-"check_address.sanctions_check" = "Sanctions Check";
-"check_address.coin_blacklist_check" = "%@ Blacklist Check";
-"check_address.on_blockchain" = "le %@";
-"check_address.chainalysis.description" = "Chainalysis est une plateforme d’analyse blockchain qui fournit des outils de suivi, d’investigation et d’évaluation des risques associés aux adresses de cryptomonnaies. Elle permet d’identifier les adresses liées à des sanctions, à des fraudes ou à d’autres activités illicites.";
-"check_address.hashdit.description" = "HashDit est une plateforme de sécurité qui permet aux utilisateurs de vérifier les adresses de portefeuilles afin de détecter des risques tels que des sanctions ou un statut de liste noire. Elle aide à éviter les interactions avec des adresses potentiellement malveillantes ou bloquées.";
-"check_address.coin_blacklist.description" = "Permet de vérifier si une adresse de portefeuille est inscrite sur une liste noire par %@ (%@). Si une adresse est blacklistée, les jetons %@ qui y sont associés peuvent être gelés, les rendant inaccessibles et non transférables. Cette vérification aide les utilisateurs à éviter d’interagir avec des adresses à haut risque ou restreintes.";
-
 // Monero
 
 
@@ -2430,11 +2401,6 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Activez la protection pour sécuriser votre swap et éviter de perdre de la valeur à cause des bots.";
-
-// Secure Send Bottom Sheet
-
-"secure_send.bottom_sheet.title" = "Envoi Sécurisé";
-"secure_send.bottom_sheet.description" = "Choisissez les vérifications de sécurité.";
 
 // Add Wallet
 

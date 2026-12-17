@@ -2,10 +2,14 @@ import MarketKit
 import SwiftUI
 
 struct AddressViewNew: View {
-    /// How a screen moves its own content when what sits below the input changes (the error caption appearing)
+    /// The one animation of the Enter Address input's changes and what follows them: its border, its check status (a
+    /// cross-fade), its buttons, its height as the text takes more or fewer lines, the error caption under it and the
+    /// tabs that move with it, and the `Next` button
     static let resizeAnimation: Animation = .easeOut(duration: 0.2)
     /// The longest an outside text waits for its parse result before it is applied anyway (a name lookup)
     private static let parseWait: TimeInterval = 0.3
+    /// The lines of text the `.area` input keeps at least, empty included
+    private static let areaMinLineCount = 2
 
     private let placeholder = "send.address_or_domain_placeholder".localized
 
@@ -14,11 +18,14 @@ struct AddressViewNew: View {
     @Binding var text: String
     @Binding var result: AddressInput.Result
     private let isInvalid: Bool
-    /// The address has a detected security issue: its text is red
-    private let isFlagged: Bool
     /// `true`: a single-line field, which shows the value on one line cut in the middle while it is not focused.
     /// `false`: a field that grows to as many lines as the value takes, so the whole value shows, focused or not
     private let truncatesWhenUnfocused: Bool
+    /// `.area`: the buttons sit on their own row under the text, with the check status at its leading end
+    private let inputKind: ThemeInputKind
+    private let checkStatus: AddressCheckStatus?
+    /// The error caption's place under the input is kept also without an error, so a one-line error moves nothing below
+    private let reservesErrorLine: Bool
     private let errorDescription: String?
     private let errorIdentifier: String?
     private let identifier: String?
@@ -33,14 +40,16 @@ struct AddressViewNew: View {
     /// true: the multi-line field has no anchor for it
     @State private var endScroller = TextFieldEndScroller()
 
-    init(initial: AddressInput.Initial, text: Binding<String>, result: Binding<AddressInput.Result>, parserFilter: AddressParserFactory.ParserFilter?, isSwapRecipient: Bool = false, isInvalid: Bool, isFlagged: Bool = false, truncatesWhenUnfocused: Bool = true, errorDescription: String? = nil, errorIdentifier: String? = nil, identifier: String? = nil, buttonIdentifiers: ButtonIdentifiers? = nil, isFocused: FocusState<Bool>.Binding? = nil, onShortcut: (() -> Void)? = nil) {
+    init(initial: AddressInput.Initial, text: Binding<String>, result: Binding<AddressInput.Result>, parserFilter: AddressParserFactory.ParserFilter?, isSwapRecipient: Bool = false, isInvalid: Bool, truncatesWhenUnfocused: Bool = true, inputKind: ThemeInputKind = .field, checkStatus: AddressCheckStatus? = nil, reservesErrorLine: Bool = false, errorDescription: String? = nil, errorIdentifier: String? = nil, identifier: String? = nil, buttonIdentifiers: ButtonIdentifiers? = nil, isFocused: FocusState<Bool>.Binding? = nil, onShortcut: (() -> Void)? = nil) {
         _viewModel = StateObject(wrappedValue: AddressViewModelNew(initial: initial, parserFilter: parserFilter, isSwapRecipient: isSwapRecipient))
 
         _text = text
         _result = result
         self.isInvalid = isInvalid
-        self.isFlagged = isFlagged
         self.truncatesWhenUnfocused = truncatesWhenUnfocused
+        self.inputKind = inputKind
+        self.checkStatus = checkStatus
+        self.reservesErrorLine = reservesErrorLine
         self.errorDescription = errorDescription
         self.errorIdentifier = errorIdentifier
         self.identifier = identifier
@@ -53,10 +62,6 @@ struct AddressViewNew: View {
         externalFocus ?? $ownFocus
     }
 
-    private var colorStyle: ColorStyle {
-        isFlagged ? .red : .primary
-    }
-
     /// The multi-line field shows the whole value itself
     private var showsUnfocusedValue: Bool {
         truncatesWhenUnfocused && !focus.wrappedValue && !fieldText.isEmpty
@@ -64,10 +69,12 @@ struct AddressViewNew: View {
 
     var body: some View {
         ThemeInput(
-            kind: .field,
-            state: isInvalid ? .error : .normal,
+            kind: inputKind,
+            state: isInvalid ? .error : (checkStatus?.inputState ?? .normal),
             description: isInvalid ? errorDescription : nil,
             descriptionIdentifier: errorIdentifier,
+            status: checkStatus?.inputStatus,
+            reservesDescriptionLine: reservesErrorLine,
             buttons: buttons
         ) {
             // on one baseline: the value and the field's text sit at the same height
@@ -126,7 +133,7 @@ struct AddressViewNew: View {
                 }
             }
             .font(.themeBody)
-            .foregroundStyle(colorStyle.color)
+            .foregroundStyle(ColorStyle.primary.color)
             .tint(.themeInputFieldTintColor)
             .autocorrectionDisabled()
             .autocapitalization(.none)
@@ -134,6 +141,15 @@ struct AddressViewNew: View {
             // neither with the views around the input (the error caption) nor with a caller's transaction
             .transaction { $0.animation = nil }
         }
+        // the `.area` input (Enter Address): its buttons swap (scan and paste, or delete) with a fade. The `.field`
+        // input gets no animation of its own here, as its field's width follows the buttons
+        .modifier(ButtonSwapAnimation(isActive: animatesChanges, isEmpty: viewModel.text.isEmpty))
+    }
+
+    /// The `.area` input that shows the whole value animates its changes: its height as the value takes more or fewer
+    /// lines, and its buttons. The text itself never animates
+    private var animatesChanges: Bool {
+        inputKind == .area && !truncatesWhenUnfocused
     }
 
     /// Applies an outside text (paste, scan, a picked row, clearing) to the field. Typed text never needs it: the
@@ -167,7 +183,15 @@ struct AddressViewNew: View {
             return
         }
 
-        fieldText = target
+        // an outside text (paste, scan, a picked row, clearing) may take another number of lines: the input and what
+        // sits below it resize smoothly
+        if animatesChanges {
+            withAnimation(Self.resizeAnimation) {
+                fieldText = target
+            }
+        } else {
+            fieldText = target
+        }
     }
 
     private var buttons: [ThemeInputButton] {
@@ -192,7 +216,7 @@ struct AddressViewNew: View {
     }
 
     @ViewBuilder private var unfocusedValue: some View {
-        let text = ThemeText(fieldText, style: .body, colorStyle: colorStyle)
+        let text = ThemeText(fieldText, style: .body, colorStyle: .primary)
             .lineLimit(1)
 
         // A value that fits starts where the field's text starts. A value cut in the middle ends at the trailing edge,
@@ -233,6 +257,11 @@ struct AddressViewNew: View {
 
         if truncatesWhenUnfocused {
             TextField(placeholder, text: text, prompt: prompt)
+        } else if inputKind == .area {
+            // the empty input keeps the height of two lines of text. A typed character that wraps the text to another
+            // line resizes the input smoothly; the field's own text is kept out of the animation above
+            TextField(placeholder, text: text.animation(Self.resizeAnimation), prompt: prompt, axis: .vertical)
+                .lineLimit(Self.areaMinLineCount...)
         } else {
             TextField(placeholder, text: text, prompt: prompt, axis: .vertical)
         }
@@ -251,6 +280,21 @@ extension AddressViewNew {
             case "scan": return scan
             default: return nil
             }
+        }
+    }
+}
+
+/// Animates a change of `isEmpty` only while `isActive`; otherwise adds nothing, so an animation the caller runs still
+/// reaches the input
+private struct ButtonSwapAnimation: ViewModifier {
+    let isActive: Bool
+    let isEmpty: Bool
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content.animation(AddressViewNew.resizeAnimation, value: isEmpty)
+        } else {
+            content
         }
     }
 }

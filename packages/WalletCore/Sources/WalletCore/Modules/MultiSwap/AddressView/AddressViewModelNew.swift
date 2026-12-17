@@ -76,7 +76,7 @@ public class AddressViewModelNew: ObservableObject {
                 .subscribeOn(ConcurrentDispatchQueueScheduler(qos: .userInitiated))
                 .observeOn(MainScheduler.instance)
                 .subscribe(
-                    onSuccess: { [weak self] in self?.sync($0, uri: uri) },
+                    onSuccess: { [weak self] in self?.sync($0, uri: uri, text: text) },
                     onError: { [weak self] in self?.sync($0, text: text) }
                 )
                 .disposed(by: addressParserDisposeBag)
@@ -93,13 +93,13 @@ public class AddressViewModelNew: ObservableObject {
         }
     }
 
-    private func sync(_ address: Address?, uri: AddressUri?) {
+    private func sync(_ address: Address?, uri: AddressUri?, text: String) {
         guard let address else {
             result = .idle
             return
         }
 
-        result = .valid(.init(address: address, uri: uri))
+        result = .valid(.init(address: address, uri: uri, text: text))
     }
 
     private func sync(_ error: Error, text: String) {
@@ -170,6 +170,8 @@ public enum AddressInput {
     public struct Success: Equatable {
         public let address: Address
         public let uri: AddressUri?
+        /// The input text the parse was run for
+        public let text: String
     }
 
     public struct Failure: Equatable {

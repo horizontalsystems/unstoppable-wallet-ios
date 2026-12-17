@@ -76,13 +76,4 @@ public enum NearAccountOrdering {
 
         return warnings
     }
-
-    /// A long account id cut to its first and last four characters, as the picker shows an implicit account.
-    public static func shortened(_ accountId: String) -> String {
-        guard accountId.count > 9 else {
-            return accountId
-        }
-
-        return String(accountId.prefix(4)) + "..." + String(accountId.suffix(4))
-    }
 }

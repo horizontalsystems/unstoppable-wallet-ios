@@ -119,8 +119,6 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>ChainalysisApiKey</key>
-	<string>${CHAINALYSIS_API_KEY}</string>
 	<key>MerkleApiPath</key>
 	<string>${MERKLE_API_PATH}</string>
 	<key>DefaultPassphrase</key>
@@ -147,8 +145,6 @@
 	<string>${GASFREE_API_SECRET}</string>
 	<key>GnosisscanApiKeys</key>
 	<string>${GNOSISSCAN_API_KEYS}</string>
-	<key>HashDitApiKey</key>
-	<string>${HASHDIT_API_KEY}</string>
 	<key>HsProviderApiKey</key>
 	<string>$(HS_PROVIDER_API_KEY)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

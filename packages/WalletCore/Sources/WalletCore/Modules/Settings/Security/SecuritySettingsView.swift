@@ -150,19 +150,11 @@ struct SecuritySettingsView: View {
                 .padding(.top, .margin8)
 
             ListSection {
-                Cell(
-                    middle: {
-                        MultiText(title: "purchases.secure_send".localized, subtitle: "purchases.secure_send.description".localized)
-                    },
-                    right: {
-                        interceptedToggle(
-                            isOn: viewModel.secureSendEnabled,
-                            title: "purchases.secure_send".localized,
-                            identifier: TestTags.securitySecureSend
-                        ) {
-                            presentSecureSendSheet()
-                        }
-                    }
+                toggledRow(
+                    title: "send.address.phishing_check".localized,
+                    subtitle: "send.address.phishing_check.description".localized,
+                    isOn: Binding(get: { viewModel.phishingCheckEnabled }, set: { viewModel.setPhishingCheck(enabled: $0) }),
+                    identifier: TestTags.securitySecureSend
                 )
 
                 toggledRow(
@@ -183,12 +175,6 @@ struct SecuritySettingsView: View {
 
                 robberyRow()
             }
-        }
-    }
-
-    private func presentSecureSendSheet() {
-        Coordinator.shared.present(type: .bottomSheet) { isPresented in
-            SecureSendBottomSheetView(isPresented: isPresented)
         }
     }
 

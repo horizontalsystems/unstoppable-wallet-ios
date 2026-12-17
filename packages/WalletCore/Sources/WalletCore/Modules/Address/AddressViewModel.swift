@@ -6,7 +6,7 @@ public class AddressViewModel: ObservableObject {
     let token: Token
     let destination: Destination
     let initialAddress: String
-    let securityCheckViewModel: AddressSecurityCheckViewModel
+    private let securityCheckViewModel: AddressSecurityCheckViewModel
     private var cancellables = Set<AnyCancellable>()
     private var walletsTask: Task<Void, Never>?
     private var walletsRequested = false
@@ -17,7 +17,22 @@ public class AddressViewModel: ObservableObject {
         destination.isSwap
     }
 
-    @Published public var address: String = ""
+    @Published public var address: String = "" {
+        didSet {
+            guard address != oldValue else {
+                return
+            }
+
+            // a new text: a pick that went on before no longer holds back the next one
+            hasFinished = false
+
+            // typed or pasted over a picked address that was still being parsed: it no longer goes on by itself
+            if let pendingSelection, address != pendingSelection.address {
+                self.pendingSelection = nil
+            }
+        }
+    }
+
     @Published public var addressResult: AddressInput.Result = .idle {
         didSet {
             syncAddressState()
@@ -35,6 +50,22 @@ public class AddressViewModel: ObservableObject {
 
     @Published private(set) var recents: [RecentAddresses.Item] = []
 
+    /// The phishing check runs for the token and is switched on
+    @Published private(set) var isCheckActive: Bool
+    /// The phishing check's own outcome for the current address, nil while there is none
+    @Published private(set) var checkOutcome: AddressSecurityCheckViewModel.CheckState?
+
+    /// A picked row's address, waiting for its parse to go on
+    private var pendingSelection: PendingSelection?
+    /// The page has gone on (a pick or `Next`): further picks and `Next` are ignored until the page appears again or the
+    /// text changes, so a second tap during the push or the dismissal does not go on twice
+    private var hasFinished = false
+    /// Every address (raw, lowercased, as the detector looks it up) a check flagged while the page lives: a later pick of
+    /// one carries the flag even after other addresses were checked. Emptied when the check is switched off
+    private var detectedRaws = Set<String>()
+    /// Sent when a picked row's address has parsed as valid: the page goes on with it at once, before its check ends
+    let selectionFinished = PassthroughSubject<ResolvedAddress, Never>()
+
     public convenience init(token: Token, destination: AddressViewModel.Destination, address: String?) {
         self.init(token: token, destination: destination, address: address, zcashRule: nil)
     }
@@ -45,6 +76,7 @@ public class AddressViewModel: ObservableObject {
         self.destination = destination
         initialAddress = address ?? ""
         securityCheckViewModel = AddressSecurityCheckViewModel(token: token)
+        isCheckActive = securityCheckViewModel.isActive
         recentAddresses = Core.shared.recentAddressManager.addresses(blockchainType: token.blockchainType)
             .filter { token.blockchainType != .zcash || OtherWalletAddresses.accepts($0, rule: zcashRule) }
 
@@ -80,6 +112,26 @@ public class AddressViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] checkState in
                 self?.syncFromCheckState(checkState)
+            }
+            .store(in: &cancellables)
+
+        securityCheckViewModel.$isActive
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isActive in
+                self?.isCheckActive = isActive
+
+                // a switched-off check never raises the alert from memory
+                if !isActive {
+                    self?.detectedRaws.removeAll()
+                }
+            }
+            .store(in: &cancellables)
+
+        securityCheckViewModel.$checkStates
+            .map { $0[.phishing] }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] outcome in
+                self?.checkOutcome = outcome
             }
             .store(in: &cancellables)
     }
@@ -152,6 +204,8 @@ public class AddressViewModel: ObservableObject {
     private func syncAddressState() {
         switch addressResult {
         case .idle:
+            // a pick is not dropped here: `.idle` may be a late result of the previous text (its parse found nothing),
+            // and a change of the text already drops the pick
             state = .empty
             securityCheckViewModel.check(address: nil)
         case .loading:
@@ -160,6 +214,7 @@ public class AddressViewModel: ObservableObject {
         case let .invalid(failure):
             state = .invalid(Self.caution(failure: failure))
             securityCheckViewModel.check(address: nil)
+            dropPendingSelection(parsedText: failure.text)
         case let .valid(success):
             if isOwnAddress(success.address) {
                 state = .invalid(CautionNew(
@@ -168,13 +223,120 @@ public class AddressViewModel: ObservableObject {
                     type: .error
                 ))
                 securityCheckViewModel.check(address: nil)
+                dropPendingSelection(parsedText: success.text)
             } else {
+                // read before the new check replaces the check view model's result
+                let knownIssueTypes = knownIssueTypes(raw: success.address.raw)
                 // at once, not on the check's next main-queue hop: until then the state of a previous address,
                 // possibly `.valid`, would stay in place for this one
                 state = .checking
                 securityCheckViewModel.check(address: success.address)
+                finishPendingSelection(success: success, parsedText: success.text, knownIssueTypes: knownIssueTypes)
             }
         }
+    }
+
+    /// Goes on with a picked row's address: at once when the field already holds it parsed, otherwise when its parse
+    /// ends. `mustChangeAddress`: the page may not finish with its initial address
+    func select(address: String, mustChangeAddress: Bool) {
+        guard !hasFinished else {
+            return
+        }
+
+        pendingSelection = PendingSelection(address: address, mustChangeAddress: mustChangeAddress)
+
+        guard self.address == address else {
+            self.address = address
+            return
+        }
+
+        switch addressResult {
+        case .idle:
+            // the text parsed to nothing, and no other parse is coming for it
+            pendingSelection = nil
+        case .loading:
+            ()
+        case let .invalid(failure):
+            dropPendingSelection(parsedText: failure.text)
+        case let .valid(success):
+            // the field's text is the parsed address itself also when the parse ran for a payment link that the field
+            // then replaced by its address
+            let parsedText = success.address.raw == address ? address : success.text
+
+            if isOwnAddress(success.address) {
+                dropPendingSelection(parsedText: parsedText)
+            } else {
+                finishPendingSelection(success: success, parsedText: parsedText, knownIssueTypes: knownIssueTypes(raw: success.address.raw))
+            }
+        }
+    }
+
+    /// Takes the page's one way on: false when it has already gone on (a pick, or `Next` tapped again during the push)
+    func beginFinish() -> Bool {
+        guard !hasFinished else {
+            return false
+        }
+
+        hasFinished = true
+        return true
+    }
+
+    /// Called when the page appears: a pick or `Next` may go on again
+    func resetFinish() {
+        hasFinished = false
+    }
+
+    /// The page may not finish with this address: it must change, and this is the initial one
+    func isFinishBlocked(address: String, mustChangeAddress: Bool) -> Bool {
+        mustChangeAddress && address.lowercased() == initialAddress.lowercased()
+    }
+
+    /// A result that refuses the picked text ends the pick; a result for another text leaves it waiting for its own
+    private func dropPendingSelection(parsedText: String) {
+        if pendingSelection?.address == parsedText {
+            pendingSelection = nil
+        }
+    }
+
+    /// The issue types a completed check found for this address, nil when none is known. The check view model's own
+    /// result is read first, as the page's copy of it arrives one main-queue hop later; then the addresses flagged
+    /// earlier on the page, while the check is on. Addresses compare case-insensitively, as the detector does
+    private func knownIssueTypes(raw: String) -> [AddressSecurityIssueType]? {
+        let key = raw.lowercased()
+
+        if case let .completed(address, detectedTypes) = securityCheckViewModel.state, address.raw.lowercased() == key {
+            return detectedTypes
+        }
+
+        if securityCheckViewModel.isActive, detectedRaws.contains(key) {
+            return [.phishing]
+        }
+
+        return nil
+    }
+
+    /// The picked address goes on without waiting for its check, which still runs and shows when the user comes back.
+    /// A result already known for the same address goes with it
+    private func finishPendingSelection(success: AddressInput.Success, parsedText: String, knownIssueTypes: [AddressSecurityIssueType]?) {
+        guard let pendingSelection else {
+            return
+        }
+
+        let isBlocked = isFinishBlocked(address: success.address.raw, mustChangeAddress: pendingSelection.mustChangeAddress)
+
+        guard AddressRowSelection.finishes(pending: pendingSelection.address, parsedText: parsedText, isBlocked: isBlocked) else {
+            // blocked: the pick of this text ends here. A result for another text: the pick keeps waiting for its own
+            dropPendingSelection(parsedText: parsedText)
+            return
+        }
+
+        self.pendingSelection = nil
+
+        guard beginFinish() else {
+            return
+        }
+
+        selectionFinished.send(ResolvedAddress(address: success.address.raw, issueTypes: knownIssueTypes ?? []))
     }
 
     private func isOwnAddress(_ address: Address) -> Bool {
@@ -214,10 +376,7 @@ public class AddressViewModel: ObservableObject {
         }
         walletsRequested = true
 
-        let activeAccountId = Core.shared.accountManager.activeAccount?.id
-        let accounts = Core.shared.accountManager.accounts
-            .filter { $0.id != activeAccountId }
-            .map { (account: $0, name: $0.name) }
+        let accounts = OtherWalletAddresses.otherAccounts()
 
         guard !accounts.isEmpty else {
             return
@@ -273,6 +432,10 @@ public class AddressViewModel: ObservableObject {
 
             state = .checking
         case let .completed(address, detectedTypes):
+            if detectedTypes.contains(.phishing) {
+                detectedRaws.insert(address.raw.lowercased())
+            }
+
             // the result of a check for an earlier address must never mark the current one valid
             guard checkedAddress?.raw == address.raw else {
                 return
@@ -299,6 +462,11 @@ public extension AddressViewModel {
             if case .swap = self { return true }
             return false
         }
+    }
+
+    internal struct PendingSelection {
+        let address: String
+        let mustChangeAddress: Bool
     }
 
     internal enum Tab: String, Hashable {

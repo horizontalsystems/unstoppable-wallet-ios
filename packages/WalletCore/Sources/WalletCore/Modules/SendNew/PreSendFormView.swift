@@ -70,13 +70,10 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                             .padding(.top, .margin16)
                             .padding(.bottom, .margin24)
 
-                        if case let .editable(onEdit) = recipientRow {
+                        if let changeAddress {
                             SendInputSeparatorView()
 
-                            Button(action: {
-                                focusField = nil
-                                onEdit()
-                            }) {
+                            Button(action: changeAddress) {
                                 SendRecipientView(recipient: viewModel.recipient)
                                     .padding(.horizontal, .margin16)
                                     .frame(height: .iconSize40 + 2 * .margin24 + .heightOnePixel)
@@ -168,28 +165,27 @@ struct PreSendFormView<Fields: View, Footer: View>: View {
                     presentRegularSendView(sendData: data, address: address, addressBlockchainType: addressBlockchainType)
                 }
             }
-            if resolvedAddress.issueTypes.isEmpty {
-                proceedToSend()
+            if resolvedAddress.isPhishing {
+                RiskyAddressAlert.present(onChangeAddress: changeAddress, onContinue: proceedToSend)
             } else {
-                Coordinator.shared.present(type: .bottomSheet) { isPresented in
-                    BottomSheetView(
-                        items: [
-                            .title(icon: ThemeImage.warning, title: "send.address.risky.title".localized),
-                            .warning(text: "send.address.risky.description".localized),
-                            .buttonGroup(.init(buttons: [
-                                .init(style: .secondary, title: "send.continue_anyway".localized, identifier: TestTags.riskyAddressContinue) {
-                                    isPresented.wrappedValue = false
-                                    proceedToSend()
-                                },
-                                .init(style: .secondary, mode: .transparent, title: "button.cancel".localized, identifier: TestTags.riskyAddressCancel) { isPresented.wrappedValue = false },
-                            ])),
-                        ]
-                    )
-                }
+                proceedToSend()
             }
         }
         .disabled(state.disabled)
         .accessibilityIdentifier(state.identifier)
+    }
+
+    /// Back to the Enter Address screen: the recipient row's tap and the phishing alert's `Change Address`. Nil when
+    /// the form has no recipient row
+    private var changeAddress: (() -> Void)? {
+        guard case let .editable(onEdit) = recipientRow else {
+            return nil
+        }
+
+        return {
+            focusField = nil
+            onEdit()
+        }
     }
 
     private func presentRegularSendView(sendData: SendData, address: String?, addressBlockchainType: BlockchainType?) {

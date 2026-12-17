@@ -6,7 +6,7 @@ class SecurityManager {
 
     // send settings
     @PostPublished private(set) var securityChecks: [AddressSecurityIssueType: Bool]
-    @PostPublished private(set) var secureSendEnabled: Bool
+    @PostPublished private(set) var phishingCheckEnabled: Bool
 
     /// swap settings
     @PostPublished private(set) var swapProtectionEnabled: Bool
@@ -28,7 +28,7 @@ class SecurityManager {
 
         let checks = Self.loadSecurityChecks(storage: localStorage)
         securityChecks = checks
-        secureSendEnabled = checks.values.contains(true)
+        phishingCheckEnabled = Self.isCheckEnabled(.phishing, in: checks)
         swapProtectionEnabled = localStorage.useMevProtection
         scamProtectionEnabled = localStorage.scamProtection
         spamFilterEnabled = localStorage.spamFilterEnabled
@@ -55,12 +55,17 @@ class SecurityManager {
 
 extension SecurityManager {
     func isCheckEnabled(_ type: AddressSecurityIssueType) -> Bool {
-        securityChecks[type] ?? true
+        Self.isCheckEnabled(type, in: securityChecks)
+    }
+
+    /// A check missing from the loaded values counts as switched on
+    private static func isCheckEnabled(_ type: AddressSecurityIssueType, in checks: [AddressSecurityIssueType: Bool]) -> Bool {
+        checks[type] ?? true
     }
 
     func setCheckEnabled(_ type: AddressSecurityIssueType, enabled: Bool) {
         securityChecks[type] = enabled
-        secureSendEnabled = securityChecks.values.contains(true)
+        phishingCheckEnabled = isCheckEnabled(.phishing)
         localStorage.setAddressSecurityIssue(enabled, type: type)
     }
 

@@ -86,6 +86,15 @@ enum OtherWalletAddresses {
         return (try? USwapZcashAddressPolicy.validateRecipient(address, kind: rule.kind, acceptsTex: false, acceptsTransparent: rule.acceptsTransparent)) != nil
     }
 
+    /// The user's wallets other than the active one, each with its name as read now; read on the main thread
+    static func otherAccounts() -> [(account: Account, name: String)] {
+        let activeAccountId = Core.shared.accountManager.activeAccount?.id
+
+        return Core.shared.accountManager.accounts
+            .filter { $0.id != activeAccountId }
+            .map { (account: $0, name: $0.name) }
+    }
+
     /// Drops wallets without an address and those whose address is the sender's own (a second wallet on the same
     /// seed), then sorts by wallet name
     static func items(candidates: [(accountId: String, name: String, address: String?)], excluding fromAddress: String?) -> [Item] {

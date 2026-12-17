@@ -20,6 +20,8 @@ public class BasePreSendViewModel: ObservableObject {
 
     var cancellables = Set<AnyCancellable>()
     private var coinPriceCancellable: AnyCancellable?
+    /// The lookup of `walletName`; nil once it has ended
+    private var walletNameTask: Task<Void, Never>?
 
     @Published var currency: Currency
     @Published private(set) var isReachable: Bool
@@ -73,6 +75,10 @@ public class BasePreSendViewModel: ObservableObject {
 
     @Published private(set) var resolvedAddress: ResolvedAddress?
     @Published private(set) var contactName: String?
+    /// The name of another of the user's wallets whose address is the recipient's, for the recipient row
+    @Published private(set) var walletName: String?
+    /// The recipient address `walletName` is (being) looked up for
+    private var walletNameAddress: String?
     @Published public internal(set) var sendData: ExtendedSendData?
     @Published public var cautions = [CautionNew]()
 
@@ -133,8 +139,18 @@ public class BasePreSendViewModel: ObservableObject {
             .sink { [weak self] in self?.syncSpendStep() }
             .store(in: &cancellables)
 
+        // a wallet deleted, renamed or hidden (a duress unlock) no longer names the recipient
+        Core.shared.accountManager.accountsPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.syncWalletName(recheck: true) }
+            .store(in: &cancellables)
+
         syncContactName()
         mutateInput { $0.rateChanged(context: inputContext) }
+    }
+
+    deinit {
+        walletNameTask?.cancel()
     }
 
     /// The amount the step is asked for is the one leaving the wallet; a tab denominated in another token overrides it.
@@ -183,8 +199,9 @@ public class BasePreSendViewModel: ObservableObject {
 
         let risky = !resolvedAddress.issueTypes.isEmpty
 
-        if let contactName {
-            return .contact(name: contactName, address: resolvedAddress.address, risky: risky)
+        // a contact's name wins over a wallet's
+        if let name = contactName ?? walletName {
+            return .contact(name: name, address: resolvedAddress.address, risky: risky)
         }
 
         return .address(resolvedAddress.address, risky: risky)
@@ -307,6 +324,7 @@ public class BasePreSendViewModel: ObservableObject {
         let given = other.carriesAddress(to: self)
 
         if given, carriesAddress(to: other) {
+            adoptWalletName(from: other)
             set(address: other.resolvedAddress)
         } else if !given {
             set(address: nil)
@@ -361,10 +379,87 @@ public class BasePreSendViewModel: ObservableObject {
     private func syncContactName() {
         guard let addressToken else {
             contactName = nil
+            syncWalletName()
             return
         }
 
         contactName = resolvedAddress.flatMap { contactManager.name(blockchainType: addressToken.blockchainType, address: $0.address) }
+        syncWalletName()
+    }
+
+    /// Takes over the other tab's finished wallet-name lookup for the address it hands over, so this tab shows the
+    /// name at once instead of looking it up again
+    private func adoptWalletName(from other: BasePreSendViewModel) {
+        guard other.walletNameTask == nil, let address = other.walletNameAddress, address == other.resolvedAddress?.address else {
+            return
+        }
+
+        walletNameTask?.cancel()
+        walletNameTask = nil
+        walletName = other.walletName
+        walletNameAddress = address
+    }
+
+    private func resetWalletName() {
+        walletNameTask?.cancel()
+        walletNameTask = nil
+        walletName = nil
+        walletNameAddress = nil
+    }
+
+    /// Looks the recipient up among the user's other wallets, as Enter Address lists them on its Wallets tab: matched by
+    /// address (exactly, or ignoring case on EVM chains), so a wallet's address typed or pasted shows its name too. The
+    /// name stays while the address does; `recheck` looks it up again for the same address (the wallets changed),
+    /// keeping the shown name until the new result is in
+    private func syncWalletName(recheck: Bool = false) {
+        guard contactName == nil, let address = resolvedAddress?.address, let token = addressToken else {
+            resetWalletName()
+            return
+        }
+
+        guard recheck || address != walletNameAddress else {
+            return
+        }
+
+        walletNameTask?.cancel()
+
+        if address != walletNameAddress {
+            walletName = nil
+        }
+
+        walletNameAddress = address
+
+        let accounts = OtherWalletAddresses.otherAccounts()
+
+        guard !accounts.isEmpty else {
+            walletNameTask = nil
+            walletName = nil
+            return
+        }
+
+        let ignoresCase = token.blockchainType.isEvm
+        // the sender's own address is left out, as on the Wallets tab
+        let fromAddress = Core.shared.adapterManager.depositAdapter(for: wallet)?.receiveAddress.address
+
+        // `OtherWalletAddresses.items` is nonisolated, so the addresses resolve off the main thread; the name is
+        // published after the hop back, and only for the address it was looked up for
+        walletNameTask = Task(priority: .userInitiated) { @MainActor [weak self] in
+            let items = await OtherWalletAddresses.items(
+                token: token,
+                accounts: accounts,
+                fromAddress: fromAddress,
+                purpose: .send,
+                zcashRule: nil,
+                parserFilter: nil
+            )
+
+            guard let self, !Task.isCancelled, walletNameAddress == address else {
+                return
+            }
+
+            walletNameTask = nil
+            walletName = items.first { ignoresCase ? $0.address.lowercased() == address.lowercased() : $0.address == address }?.name
+        }
     }
 }
 

@@ -187,24 +187,12 @@ struct CrossPayTabView: View {
 
         let confirmation = CrossPayConfirmation(sendData: data.sendData, address: data.address, addressBlockchainType: viewModel.tokenOut?.blockchainType)
 
-        if resolvedAddress.issueTypes.isEmpty {
-            onProceed(confirmation)
-        } else {
-            Coordinator.shared.present(type: .bottomSheet) { isPresented in
-                BottomSheetView(
-                    items: [
-                        .title(icon: ThemeImage.warning, title: "send.address.risky.title".localized),
-                        .warning(text: "send.address.risky.description".localized),
-                        .buttonGroup(.init(buttons: [
-                            .init(style: .secondary, title: "send.continue_anyway".localized, identifier: TestTags.riskyAddressContinue) {
-                                isPresented.wrappedValue = false
-                                onProceed(confirmation)
-                            },
-                            .init(style: .secondary, mode: .transparent, title: "button.cancel".localized, identifier: TestTags.riskyAddressCancel) { isPresented.wrappedValue = false },
-                        ])),
-                    ]
-                )
+        if resolvedAddress.isPhishing {
+            RiskyAddressAlert.present(onChangeAddress: presentAddressPicker) {
+                onProceed(confirmation)
             }
+        } else {
+            onProceed(confirmation)
         }
     }
 

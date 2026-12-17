@@ -160,8 +160,6 @@ public class Core {
     private let startScreenAlertManager: StartScreenAlertManager
     private let deepLinkViewManager: DeepLinkViewManager
 
-    let contractAddressValidator = ContractAddressValidatorChain()
-
     let valueFormatter: CurrencyValueFormatter
 
     public let swapAssetStorage: SwapAssetStorage
@@ -427,13 +425,6 @@ public class Core {
             deeplinkManager: deepLinkManager,
             deeplinkStorage: deeplinkStorage
         )
-
-        contractAddressValidator.append(validator:
-            Eip20AddressValidator(
-                evmSyncSourceManager: evmSyncSourceManager,
-                networkManager: networkManager
-            ))
-        contractAddressValidator.append(validator: Trc20AddressValidator(networkManager: networkManager))
 
         valueFormatter = CurrencyValueFormatter(amountRoundingManager: amountRoundingManager)
 

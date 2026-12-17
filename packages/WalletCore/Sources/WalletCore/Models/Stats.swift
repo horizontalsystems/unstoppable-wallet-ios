@@ -10,7 +10,6 @@ public struct StatPage: RawRepresentable, Hashable, Sendable {
     public static let aboutApp = StatPage(rawValue: "about_app")
     public static let accountExtendedPrivateKey = StatPage(rawValue: "account_extended_private_key")
     public static let accountExtendedPublicKey = StatPage(rawValue: "account_extended_public_key")
-    public static let addressChecker = StatPage(rawValue: "address_checker")
     public static let addToken = StatPage(rawValue: "add_token")
     public static let addWallet = StatPage(rawValue: "add_wallet")
     public static let advancedSearch = StatPage(rawValue: "advanced_search")
@@ -29,7 +28,6 @@ public struct StatPage: RawRepresentable, Hashable, Sendable {
     public static let blockchainSettingsEvmAdd = StatPage(rawValue: "blockchain_settings_evm_add")
     public static let blockchainSettingsTron = StatPage(rawValue: "blockchain_settings_tron")
     public static let blockchainSettingsTronAdd = StatPage(rawValue: "blockchain_settings_tron_add")
-    public static let checkAddress = StatPage(rawValue: "check_address")
     public static let cloudBackup = StatPage(rawValue: "cloud_backup")
     public static let coinAnalytics = StatPage(rawValue: "coin_analytics")
     public static let coinAnalyticsActiveAddresses = StatPage(rawValue: "coin_analytics_active_addresses")
@@ -500,7 +498,6 @@ public enum StatPremiumTrigger: String {
     case blockchains
     case dexLiquidity = "dex_liquidity"
     case dexVolume = "dex_volume"
-    case disableAddressChecker = "disable_address_checker"
     case filter
     case getPremium = "get_premium"
     case goodCexVolume = "good_cex_volume"

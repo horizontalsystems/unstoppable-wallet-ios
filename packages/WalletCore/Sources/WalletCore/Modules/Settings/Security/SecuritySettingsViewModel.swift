@@ -42,7 +42,7 @@ class SecuritySettingsViewModel: ObservableObject {
         }
     }
 
-    @Published private(set) var secureSendEnabled: Bool
+    @Published private(set) var phishingCheckEnabled: Bool
     @Published private(set) var scamProtectionEnabled: Bool
     @Published private(set) var swapProtectionEnabled: Bool
     @Published private(set) var swapEnabled: Bool
@@ -58,7 +58,7 @@ class SecuritySettingsViewModel: ObservableObject {
         balanceAutoHide = balanceHiddenManager.balanceAutoHide
         spamFilterEnabled = securityManager.spamFilterEnabled
 
-        secureSendEnabled = securityManager.secureSendEnabled
+        phishingCheckEnabled = securityManager.phishingCheckEnabled
         scamProtectionEnabled = securityManager.scamProtectionEnabled
         swapProtectionEnabled = securityManager.swapProtectionEnabled
         swapEnabled = appStateManager.swapEnabled
@@ -79,9 +79,9 @@ class SecuritySettingsViewModel: ObservableObject {
             .sink { [weak self] in self?.biometryEnabledType = $0 }
             .store(in: &cancellables)
 
-        securityManager.$secureSendEnabled
+        securityManager.$phishingCheckEnabled
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.secureSendEnabled = $0 }
+            .sink { [weak self] in self?.phishingCheckEnabled = $0 }
             .store(in: &cancellables)
         securityManager.$swapProtectionEnabled
             .receive(on: DispatchQueue.main)
@@ -121,6 +121,10 @@ class SecuritySettingsViewModel: ObservableObject {
 
     func set(biometryEnabledType: BiometryManager.BiometryEnabledType) {
         biometryManager.biometryEnabledType = biometryEnabledType
+    }
+
+    func setPhishingCheck(enabled: Bool) {
+        securityManager.setCheckEnabled(.phishing, enabled: enabled)
     }
 
     func setScamProtection(enabled: Bool) {

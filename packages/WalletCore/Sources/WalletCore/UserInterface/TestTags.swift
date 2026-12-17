@@ -211,7 +211,8 @@ public enum TestTags {
     }
 
     static let sendErrorCopy = "send_error_copy"
-    /// The bottom sheet Send and CrossPay show before going on to a risky recipient
+    /// The phishing alert Send and CrossPay show before going on to a flagged recipient. `riskyAddressCancel` names its
+    /// `Change Address` button, which took the place of `Cancel`
     static let riskyAddressContinue = "risky_address_continue"
     static let riskyAddressCancel = "risky_address_cancel"
 
@@ -226,6 +227,8 @@ public enum TestTags {
     static let enterAddressInputValue = inputValue(enterAddressInput)
     static let enterAddressSubmit = "enter_address_submit"
     static let enterAddressError = "enter_address_error"
+    /// The phishing check status inside the Enter Address input
+    static let enterAddressCheckStatus = "enter_address_check_status"
     static let enterAddressScan = "enter_address_scan"
     static let enterAddressPaste = "enter_address_paste"
     static let enterAddressClear = "enter_address_clear"
@@ -401,6 +404,7 @@ public enum TestTags {
         "autolock_\(raw)"
     }
 
+    /// The Phishing Check toggle, which took the place of the Secure Send toggle: the name is kept for existing UI tests
     static let securitySecureSend = "security_secure_send"
     static let securityBalanceAutoHide = "security_balance_auto_hide"
     static let securityScamProtection = "security_scam_protection"
@@ -409,10 +413,6 @@ public enum TestTags {
     static let securityRobberyProtectionEdit = "security_robbery_protection_edit"
     static let securityRobberyProtectionDisable = "security_robbery_protection_disable"
     static let robberyProtectionDisableConfirm = "robbery_protection_disable_confirm"
-    static let secureSendPhishing = "secure_send_phishing"
-    static let secureSendBlacklist = "secure_send_blacklist"
-    static let secureSendSanctions = "secure_send_sanctions"
-    static let secureSendDone = "secure_send_done"
 
     static func accountRow(_ index: Int) -> String {
         "account_row_\(index)"
@@ -455,11 +455,6 @@ public enum TestTags {
     static let contactsAdd = "contacts_add"
     static let contactsAddEmpty = "contacts_add_empty"
     static let contactsSettings = "contacts_settings"
-
-    static let checkAddressInput = "check_address_input"
-    static let checkAddressScan = "check_address_scan"
-    static let checkAddressPaste = "check_address_paste"
-    static let checkAddressClear = "check_address_clear"
 
     static let evmSourceUrlInput = "evm_source_url_input"
     static let evmSourceUrlScan = "evm_source_url_scan"

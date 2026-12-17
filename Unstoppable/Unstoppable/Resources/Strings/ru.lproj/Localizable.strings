@@ -571,26 +571,16 @@
 "send.address.contacts" = "Контакты";
 "send.address.wallets" = "Кошельки";
 "send.address.no_saved_addresses" = "Нет сохранённых адресов";
-"send.address.check.clear" = "Чисто";
-"send.address.check.detected" = "Обнаружено";
-"send.address.check.disabled" = "Выкл.";
-"send.address.risky.title" = "Рискованный адрес!";
-"send.address.risky.description" = "Вы собираетесь отправить средства на адрес с высоким уровнем риска. Продолжение может привести к потере средств или другим угрозам безопасности. Продолжая, вы принимаете потенциальные риски. Вы уверены, что хотите продолжить?";
 "send.address.phishing_check" = "Phishing Check";
-"send.address.phishing_check.subtitle" = "Обнаруживает подозрительные адреса перед подтверждением перевода.";
-"send.address.phishing.description" = "Анализирует указанный адрес назначения на предмет потенциальных рисков фишинга.\n\nЧисто: Подозрительная активность не обнаружена.\n\nОбнаружено: Похоже, кто-то пытается обманом заставить вас отправить средства на неверный адрес. Не продолжайте, если вы не полностью уверены в правильности адреса. Рассмотрите возможность сначала отправить небольшую тестовую транзакцию.";
-"send.address.phishing.caution.title" = "Обнаружен фишинговый адрес!";
-"send.address.phishing.caution.description" = "Введенный вами адрес может быть мошенническим. Мошенники часто изменяют первые и последние символы. Внимательно проверьте полный адрес перед отправкой во избежание потерь.";
-"send.address.sanction_check" = "Sanctions Check";
-"send.address.sanction_check.subtitle" = "Проверяет, подпадает ли адрес под санкционные ограничения.";
-"send.address.sanction.description" = "Проверяет, подпадает ли адрес получателя под международные санкции, используя данные Chainalysis.com.\n\nЧисто: Санкции не обнаружены.\n\nОбнаружено: Потенциальный юридический риск. Транзакции с этим адресом могут быть ограничены или незаконны в определенных юрисдикциях.";
-"send.address.sanction.caution.title" = "Санкционный адрес!";
-"send.address.sanction.caution.description" = "Введенный вами адрес помечен как санкционный. Транзакции на этот адрес могут привести к потерям или другим рискам. Пожалуйста, проверьте данные получателя перед продолжением.";
-"send.address.blacklist_check" = "Blacklist Check";
-"send.address.blacklist_check.subtitle" = "Проверяет адрес по базам данных мошенничества и высокого риска.";
-"send.address.blacklist.description" = "Проверяет, числится ли адрес назначения в официальных или неофициальных черных списках.\n\nЧисто: Отметок в черных списках нет.\n\nОбнаружено: Адрес внесен в черный список и может быть связан с юридическими рисками или угрозами безопасности. Продолжайте с осторожностью. Многие криптовалютные биржи ограничивают пользователей, которые вносят или выводят средства с кошельков, взаимодействовавших с адресами из черных списков. Имейте это в виду.";
-"send.address.blacklist.caution.title" = "Адрес в черном списке!";
-"send.address.blacklist.caution.description" = "Введенный вами адрес помечен как находящийся в черном списке. Транзакции на этот адрес могут привести к потерям или другим рискам. Пожалуйста, проверьте данные получателя перед продолжением.";
+"send.address.phishing_check.description" = "Проверяет адреса перед отправкой в сетях EVM, Tron, NEAR, Stellar и XRP.";
+"send.address.phishing_check.checking" = "Phishing Check…";
+"send.address.phishing_check.clear" = "Фишинг не обнаружен";
+"send.address.phishing_check.detected" = "Обнаружен фишинг!";
+"send.address.phishing_check.not_available" = "Нет данных";
+"send.address.unknown" = "Неизвестно";
+"send.address.phishing_alert.title" = "Фишинговый адрес!";
+"send.address.phishing_alert.description" = "Этот адрес помечен как фишинговый. Если вы продолжите, вы рискуете потерять средства.";
+"send.address.change_address" = "Изменить адрес";
 
 // Private Send
 
@@ -2353,8 +2343,6 @@
 
 // Defense System
 "purchases.defense_system" = "Система защиты";
-"purchases.secure_send" = "Безопасная отправка";
-"purchases.secure_send.description" = "Предупреждает и защищает от отправки средств на опасные адреса.";
 "purchases.scam_protection" = "Скам-защита";
 "purchases.scam_protection.description" = "Обнаруживает поддельные и вредоносные dApps перед подключением.";
 "purchases.swap_protection" = "Защита обмена";
@@ -2406,23 +2394,6 @@
 "purchases.successful_subscription.subscribed" = "Пользуйтесь Премиум-функциями.";
 "purchases.successful_subscription.button.go_app" = "Перейти в приложение";
 
-// Address Checker
-
-"address_checker.title" = "Проверка адреса";
-"address_checker.recipient_check" = "Проверка получателя";
-"address_checker.recipient_check.description" = "Проверяет адрес получателя на наличие рисков перед отправкой.";
-"address_checker.check_address" = "Проверить адрес";
-"address_checker.check_address.description" = "Позволяет проверить адрес на наличие санкций и в базах черных списков.";
-
-// Check Address
-
-"check_address.sanctions_check" = "Sanction Check";
-"check_address.coin_blacklist_check" = "%@ Blacklist Check";
-"check_address.on_blockchain" = "на %@";
-"check_address.chainalysis.description" = "Chainalysis — это аналитическая платформа для блокчейна, предоставляющая инструменты для отслеживания, расследования и оценки рисков криптовалютных адресов. Помогает выявлять адреса, связанные с санкциями, мошенничеством и другими противоправными действиями.";
-"check_address.hashdit.description" = "HashDit - это платформа безопасности, позволяющая проверять криптовалютные адреса на предмет рисков, включая санкции и наличие в черных списках. Помогает пользователям избегать взаимодействия с потенциально вредоносными или заблокированными адресами.";
-"check_address.coin_blacklist.description" = "Позволяет проверить, занесён ли криптовалютный адрес в чёрный список %@ (%@). Если адрес находится в списке, все связанные с ним токены %@ могут быть заморожены, сделав их недоступными и непереводимыми. Эта проверка помогает избежать взаимодействия с адресами с высоким уровнем риска или ограничениями.";
-
 // Monero
 
 
@@ -2430,11 +2401,6 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Включите защиту, чтобы обезопасить свой обмен и не потерять средства из-за ботов.";
-
-// Secure Send Bottom Sheet
-
-"secure_send.bottom_sheet.title" = "Безопасная отправка";
-"secure_send.bottom_sheet.description" = "Выберите проверки безопасности.";
 
 // Add Wallet
 

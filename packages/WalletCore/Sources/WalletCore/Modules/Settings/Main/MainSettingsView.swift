@@ -236,22 +236,6 @@ struct MainSettingsView: View {
         .accessibilityIdentifier(TestTags.settingsPrioritySupport)
     }
 
-    private func addressChecker() -> some View {
-        Cell(
-            left: { ThemeImage("radar", size: .iconSize24, colorStyle: .brand) },
-            middle: { ThemeText("address_checker.title".localized, style: .headline2) },
-            right: { Image.disclosureIcon },
-            action: {
-                Coordinator.shared.present { isPresented in
-                    CheckAddressView(isPresented: isPresented)
-                        .onFirstAppear {
-                            stat(page: .settings, event: .open(page: .addressChecker))
-                        }
-                }
-            }
-        )
-    }
-
     private func aboutApp() -> some View {
         NavigationLink(destination: {
             AboutModule.view()

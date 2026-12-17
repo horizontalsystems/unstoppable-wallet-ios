@@ -571,26 +571,16 @@
 "send.address.contacts" = "Contactos";
 "send.address.wallets" = "Carteras";
 "send.address.no_saved_addresses" = "No hay direcciones guardadas";
-"send.address.check.clear" = "Sin alertas";
-"send.address.check.detected" = "Detectado";
-"send.address.check.disabled" = "Desabilitado";
-"send.address.risky.title" = "¡Dirección de alto riesgo!";
-"send.address.risky.description" = "Estás a punto de enviar fondos a una dirección considerada de alto riesgo. Continuar podría resultar en la pérdida de fondos u otros riesgos de seguridad. Al continuar, aceptas los posibles peligros. ¿Seguro que deseas proceder?";
 "send.address.phishing_check" = "Phishing Check";
-"send.address.phishing_check.subtitle" = "Detecta direcciones sospechosas antes de confirmar la transferencia.";
-"send.address.phishing.description" = "Analiza la dirección de destino indicada en busca de posibles riesgos de phishing.\n\nSin alertas: No se detectó actividad sospechosa.\n\nDetectado: Parece que alguien podría estar intentando engañarte para que envíes fondos a una dirección incorrecta. No continúes a menos que tengas absoluta certeza de que la dirección es correcta. Considera enviar primero una transacción de prueba con un monto pequeño.";
-"send.address.phishing.caution.title" = "¡Dirección de Phishing Detectada!";
-"send.address.phishing.caution.description" = "La dirección que ingresaste puede ser fraudulenta. Los estafadores a menudo alteran los primeros y últimos caracteres. Verifica cuidadosamente la dirección completa antes de proceder para evitar pérdidas.";
-"send.address.sanction_check" = "Verificación de sanciones";
-"send.address.sanction_check.subtitle" = "Verifica si la dirección está sujeta a restricciones por sanciones.";
-"send.address.sanction.description" = "Verifica si la dirección del destinatario está sujeta a sanciones internacionales, utilizando datos de Chainalysis.com.\n\nSin alertas: No se detectaron sanciones.\n\nDetectado: Riesgo legal potencial. Las transacciones con esta dirección pueden estar restringidas o ser ilegales en ciertas jurisdicciones.";
-"send.address.sanction.caution.title" = "¡Dirección sancionada!";
-"send.address.sanction.caution.description" = "La dirección que ingresaste está marcada como sancionada. Las transacciones hacia esta dirección podrían ocasionar pérdida de fondos u otros riesgos. Verifica los datos del destinatario antes de continuar.";
-"send.address.blacklist_check" = "Verificación de Lista Negra";
-"send.address.blacklist_check.subtitle" = "Comprueba la dirección en bases de datos de fraude y alto riesgo.";
-"send.address.blacklist.description" = "Verifica si la dirección de destino está incluida en listas negras oficiales o no oficiales.\n\nSin alertas: No hay registros en listas negras.\n\nDetectado: La dirección está en una lista negra y puede estar asociada con riesgos legales o de seguridad. Procede con precaución. Muchas casas de cambio restringen a los usuarios que depositan o retiran fondos desde wallets que han interactuado con direcciones en listas negras. Tenlo en cuenta.";
-"send.address.blacklist.caution.title" = "¡Dirección en lista negra!";
-"send.address.blacklist.caution.description" = "La dirección que ingresaste está marcada como incluida en lista negra. Las transacciones a esta dirección podrían conducir a pérdidas u otros riesgos. Por favor, verifica los detalles del destinatario antes de proceder.";
+"send.address.phishing_check.description" = "Verifica las direcciones antes de enviar en EVM, Tron, NEAR, Stellar y XRP.";
+"send.address.phishing_check.checking" = "Phishing Check…";
+"send.address.phishing_check.clear" = "No se detectó phishing";
+"send.address.phishing_check.detected" = "¡Phishing detectado!";
+"send.address.phishing_check.not_available" = "N/A";
+"send.address.unknown" = "Desconocido";
+"send.address.phishing_alert.title" = "¡Dirección de phishing!";
+"send.address.phishing_alert.description" = "Esta dirección ha sido marcada como phishing. Si continúas, corres el riesgo de perder tus fondos.";
+"send.address.change_address" = "Cambiar dirección";
 
 // Private Send
 
@@ -2353,8 +2343,6 @@
 
 // Defense System
 "purchases.defense_system" = "Sistema de defensa";
-"purchases.secure_send" = "Envío seguro";
-"purchases.secure_send.description" = "Evita el envío de fondos a direcciones de riesgo o de phishing.";
 "purchases.scam_protection" = "Protección contra estafas";
 "purchases.scam_protection.description" = "Te advierte cuando te conectas a dApps falsas o maliciosas.";
 "purchases.swap_protection" = "Protección de swap";
@@ -2406,23 +2394,6 @@
 "purchases.successful_subscription.subscribed" = "Disfruta de tus funciones Premium.";
 "purchases.successful_subscription.button.go_app" = "Ir a la App";
 
-// Address Checker
-
-"address_checker.title" = "Verificador de direcciones";
-"address_checker.recipient_check" = "Verificación de destinatario";
-"address_checker.recipient_check.description" = "Verifica la dirección del destinatario en busca de riesgos antes de enviar.";
-"address_checker.check_address" = "Verificar dirección";
-"address_checker.check_address.description" = "Permite verificar una dirección contra bases de datos de sanciones y listas negras.";
-
-// Check Address
-
-"check_address.sanctions_check" = "Verificación de sanciones";
-"check_address.coin_blacklist_check" = "Comprobación de lista negra %@";
-"check_address.on_blockchain" = "en %@";
-"check_address.chainalysis.description" = "Chainalysis es una plataforma de análisis blockchain que proporciona herramientas para rastrear, investigar y evaluar el riesgo de direcciones de criptomonedas. Ayuda a identificar direcciones asociadas a sanciones, fraudes y otras actividades ilícitas.";
-"check_address.hashdit.description" = "HashDit es una plataforma de seguridad que permite a los usuarios verificar direcciones de billeteras para detectar riesgos como sanciones o inclusión en listas negras. Ayuda a los usuarios a evitar interactuar con direcciones potencialmente maliciosas o bloqueadas.";
-"check_address.coin_blacklist.description" = "Permite verificar si una dirección de billetera está incluida en la lista negra por %@ (%@). Si una dirección está en la lista negra, los tokens %@ asociados a ella pueden ser congelados, quedando inaccesibles e intransferibles. Esta verificación ayuda a los usuarios a evitar interactuar con direcciones de alto riesgo o restringidas.";
-
 // Monero
 
 
@@ -2430,11 +2401,6 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Activa la protección para asegurar tu swap y evitar perder valor frente a bots.";
-
-// Secure Send Bottom Sheet
-
-"secure_send.bottom_sheet.title" = "Envío Seguro";
-"secure_send.bottom_sheet.description" = "Elige las verificaciones de seguridad.";
 
 // Add Wallet
 

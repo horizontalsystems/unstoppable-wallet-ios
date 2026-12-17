@@ -15,9 +15,13 @@ class AddressSecurityCheckViewModel: ObservableObject {
 
     @Published private(set) var state: State = .idle
 
+    /// The phishing check runs for the token and is switched on
+    @Published private(set) var isActive: Bool
+
     init(token: Token) {
         self.token = token
         issueTypes = AddressSecurityIssueType.issueTypes(token: token)
+        isActive = Self.isActive(issueTypes: issueTypes, securityManager: securityManager)
         securityManager.$securityChecks
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.sync() }
@@ -35,9 +39,14 @@ class AddressSecurityCheckViewModel: ObservableObject {
         checkTasks = []
     }
 
+    private static func isActive(issueTypes: [AddressSecurityIssueType], securityManager: SecurityManager) -> Bool {
+        issueTypes.contains(.phishing) && securityManager.isCheckEnabled(.phishing)
+    }
+
     private func sync() {
         cancelChecks()
         generation += 1
+        isActive = Self.isActive(issueTypes: issueTypes, securityManager: securityManager)
 
         guard let address = currentAddress else {
             checkStates = [:]

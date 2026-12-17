@@ -116,8 +116,7 @@ enum BuiltInDescriptors {
             feePriceScale: FeePriceScale = .gwei,
             resendable: Bool = true,
             blockTime: TimeInterval,
-            description: String,
-            hashDitCheck: Bool = false
+            description: String
         ) -> BlockchainDescriptor {
             BlockchainDescriptor(
                 type: type,
@@ -129,13 +128,13 @@ enum BuiltInDescriptors {
                 blockTime: blockTime,
                 description: description,
                 removesUriScheme: true,
-                flags: hashDitCheck ? accountFlags.union(.hashDitCheck) : accountFlags
+                flags: accountFlags
             )
         }
 
         return [
-            descriptor(.ethereum, order: 1, blockTime: 12, description: "ETH, ERC20 tokens", hashDitCheck: true),
-            descriptor(.polygon, order: 11, blockTime: 2, description: "MATIC, ERC20 tokens", hashDitCheck: true),
+            descriptor(.ethereum, order: 1, blockTime: 12, description: "ETH, ERC20 tokens"),
+            descriptor(.polygon, order: 11, blockTime: 2, description: "MATIC, ERC20 tokens"),
             descriptor(.avalanche, order: 20, feePriceScale: .nAvax, blockTime: 2, description: "AVAX, ERC20 tokens"),
             descriptor(.optimism, order: 13, resendable: false, blockTime: 2, description: "L2 chain"),
             descriptor(.arbitrumOne, order: 12, resendable: false, blockTime: 1, description: "L2 chain"),
@@ -145,7 +144,7 @@ enum BuiltInDescriptors {
             descriptor(.zkSync, order: 23, resendable: false, blockTime: 2, description: "L2 chain"),
             descriptor(.robinhood, order: 24, resendable: false, blockTime: 2, description: "L2 chain"),
             descriptor(.arc, order: 25, resendable: false, blockTime: 1, description: "USDC, ERC20 tokens"),
-            descriptor(.binanceSmartChain, order: 5, blockTime: 1, description: "BNB, BEP20 tokens", hashDitCheck: true),
+            descriptor(.binanceSmartChain, order: 5, blockTime: 1, description: "BNB, BEP20 tokens"),
         ]
     }()
 

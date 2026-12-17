@@ -41,7 +41,7 @@ final class NearAccountPickerViewModel: ObservableObject {
 
             return Row(
                 accountId: account.accountId,
-                title: isImplicit ? NearAccountOrdering.shortened(account.accountId) : account.accountId,
+                title: isImplicit ? account.accountId.shortened : account.accountId,
                 subtitle: subtitleParts.joined(separator: " · "),
                 warnings: NearAccountOrdering.warnings(account)
             )

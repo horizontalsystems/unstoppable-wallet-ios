@@ -571,26 +571,16 @@
 "send.address.contacts" = "Kişiler";
 "send.address.wallets" = "Cüzdanlar";
 "send.address.no_saved_addresses" = "Kayıtlı adres yok";
-"send.address.check.clear" = "Temizle";
-"send.address.check.detected" = "Tespit Edildi";
-"send.address.check.disabled" = "Etkisizleştirildi";
-"send.address.risky.title" = "Riskli Adres!";
-"send.address.risky.description" = "Yüksek riskli bir adrese fon göndermek üzeresiniz. Devam etmek, para kaybına veya diğer güvenlik risklerine yol açabilir. Devam ederek potansiyel tehlikeleri kabul etmiş olursunuz. Devam etmek istediğinizden emin misiniz?";
 "send.address.phishing_check" = "Phishing Check";
-"send.address.phishing_check.subtitle" = "Transferi onaylamadan önce şüpheli adresleri tespit eder.";
-"send.address.phishing.description" = "Girilen hedef adresi olası phishing (oltalama) riskleri açısından analiz eder.\n\nTemiz: Şüpheli bir etkinlik tespit edilmedi.\n\nTespit edildi: Görünüşe göre biri sizi yanlış adrese fon göndermeye ikna etmeye çalışıyor olabilir. Adresin doğruluğundan kesin olarak emin olmadıkça devam etmeyin. Öncelikle küçük bir test işlemi göndermeyi düşünün.";
-"send.address.phishing.caution.title" = "Oltalama Adresi Tespit Edildi!";
-"send.address.phishing.caution.description" = "Girdiğiniz adres sahte olabilir. Dolandırıcılar genellikle ilk ve son karakterleri değiştirirler. Kayıpları önlemek için devam etmeden önce tam adresi dikkatlice doğrulayın.";
-"send.address.sanction_check" = "Sanctions Check";
-"send.address.sanction_check.subtitle" = "Adresin yaptırım kısıtlamalarına tabi olup olmadığını doğrular.";
-"send.address.sanction.description" = "Alıcının adresinin uluslararası yaptırımlara tabi olup olmadığını Chainalysis.com verileriyle doğrular.\n\nTemiz: Herhangi bir yaptırım tespit edilmedi.\n\nTespit edildi: Olası yasal risk. Bu adrese yapılan işlemler bazı yargı bölgelerinde kısıtlanabilir veya yasa dışı olabilir.";
-"send.address.sanction.caution.title" = "Yaptırım Uygulanan Adres!";
-"send.address.sanction.caution.description" = "Girdiğiniz adres yaptırım listesine alınmış. Bu adrese yapılacak işlemler kayıp ya da başka risklere yol açabilir. Devam etmeden önce alıcı bilgilerini mutlaka doğrulayın.";
-"send.address.blacklist_check" = "Kara Liste Kontrolü";
-"send.address.blacklist_check.subtitle" = "Adresi dolandırıcılık ve yüksek riskli veri tabanlarında kontrol eder.";
-"send.address.blacklist.description" = "Hedef adresin resmi veya gayriresmî kara listelerde yer alıp almadığını kontrol eder.\n\nTemiz: Kara liste işareti yok.\n\nTespit edildi: Adres kara listede ve yasal veya güvenlik riskleriyle ilişkili olabilir. Dikkatli ilerleyin. Birçok kripto borsası, kara listedeki adreslerle etkileşimde bulunan cüzdanlardan para yatıran veya çeken kullanıcıları kısıtlamaktadır. Bunu aklınızda bulundurun.";
-"send.address.blacklist.caution.title" = "Kara Listeye Alınmış Adres!";
-"send.address.blacklist.caution.description" = "Girdiğiniz adres kara listeye alınmış olarak işaretlenmiştir. Bu adrese yapılan işlemler kayıplara veya diğer risklere yol açabilir. Lütfen devam etmeden önce alıcının bilgilerini doğrulayın.";
+"send.address.phishing_check.description" = "EVM, Tron, NEAR, Stellar ve XRP ağlarında göndermeden önce adresleri kontrol eder.";
+"send.address.phishing_check.checking" = "Phishing Check…";
+"send.address.phishing_check.clear" = "Oltalama tespit edilmedi";
+"send.address.phishing_check.detected" = "Oltalama tespit edildi!";
+"send.address.phishing_check.not_available" = "N/A";
+"send.address.unknown" = "Bilinmiyor";
+"send.address.phishing_alert.title" = "Oltalama adresi!";
+"send.address.phishing_alert.description" = "Bu adres oltalama olarak işaretlendi. Devam ederseniz fonlarınızı kaybetme riskiyle karşılaşırsınız.";
+"send.address.change_address" = "Adresi değiştir";
 
 // Private Send
 
@@ -2353,8 +2343,6 @@
 
 // Defense System
 "purchases.defense_system" = "Savunma Sistemi";
-"purchases.secure_send" = "Güvenli Gönderim";
-"purchases.secure_send.description" = "Riskli veya phishing amaçlı adreslere fon gönderilmesini engeller.";
 "purchases.scam_protection" = "Dolandırıcılık Koruması";
 "purchases.scam_protection.description" = "Sahte veya kötü amaçlı dApp’lere bağlanırken sizi uyarır.";
 "purchases.swap_protection" = "Swap Protection";
@@ -2406,23 +2394,6 @@
 "purchases.successful_subscription.subscribed" = "Premium özelliklerinizin keyfini çıkarın.";
 "purchases.successful_subscription.button.go_app" = "Uygulamaya Git";
 
-// Address Checker
-
-"address_checker.title" = "Adres Kontrol Aracı";
-"address_checker.recipient_check" = "Alıcı Kontrolü";
-"address_checker.recipient_check.description" = "Göndermeden önce alıcı adresini risklere karşı kontrol eder.";
-"address_checker.check_address" = "Adresi Kontrol Et";
-"address_checker.check_address.description" = "Bir adresi yaptırımlar ve kara liste veritabanlarına karşı kontrol etmenizi sağlar.";
-
-// Check Address
-
-"check_address.sanctions_check" = "Yaptırım Kontrolü";
-"check_address.coin_blacklist_check" = "%@ Kara Liste Kontrolü";
-"check_address.on_blockchain" = "%@ üzerinde";
-"check_address.chainalysis.description" = "Chainalysis, kripto para adreslerini izleme, araştırma ve risk değerlendirmesi için araçlar sağlayan bir blockchain analiz platformudur. Yaptırımlar, dolandırıcılık ve diğer yasa dışı faaliyetlerle ilişkili adresleri belirlemeye yardımcı olur.";
-"check_address.hashdit.description" = "HashDit, kullanıcıların cüzdan adreslerini yaptırımlar ve kara liste durumu gibi riskler açısından kontrol etmesini sağlayan bir güvenlik platformudur. Kullanıcıların kötü niyetli veya engellenmiş adreslerle etkileşimini önlemeye yardımcı olur.";
-"check_address.coin_blacklist.description" = "Bir cüzdan adresinin %@ (%@) tarafından kara listeye alınıp alınmadığını doğrulamanıza olanak tanır. Eğer bir adres kara listedeyse, ilgili %@ tokenleri dondurulabilir; bu durumda bunlara erişilemez ve transfer edilemez. Bu kontrol, kullanıcıların yüksek riskli veya kısıtlanmış adreslerle etkileşime girmesini önlemeye yardımcı olur.";
-
 // Monero
 
 
@@ -2430,11 +2401,6 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Swap işleminizi güvence altına almak ve botlara karşı değer kaybını önlemek için korumayı açın.";
-
-// Secure Send Bottom Sheet
-
-"secure_send.bottom_sheet.title" = "Güvenli Gönderim";
-"secure_send.bottom_sheet.description" = "Güvenlik kontrollerini seçin.";
 
 // Add Wallet
 

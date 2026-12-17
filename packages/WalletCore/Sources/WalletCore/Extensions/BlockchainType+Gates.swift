@@ -11,14 +11,9 @@ extension BlockchainType {
         descriptor?.flags.contains(.transactionContactFilter) ?? false
     }
 
-    /// The send form offers the phishing check for an address on this chain.
+    /// Enter Address runs the phishing check for an address on this chain.
     var supportsPhishingCheck: Bool {
         descriptor?.flags.contains(.phishingCheck) ?? false
-    }
-
-    /// HashDit can screen an address on this chain.
-    var supportsHashDitCheck: Bool {
-        descriptor?.flags.contains(.hashDitCheck) ?? false
     }
 
     /// Private send can pay out on this chain.
