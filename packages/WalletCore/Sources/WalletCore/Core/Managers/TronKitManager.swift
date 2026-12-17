@@ -140,6 +140,11 @@ public class TronKitWrapper {
         self.gasTokenPayment = gasTokenPayment
     }
 
+    deinit {
+        // Off the releasing thread: the last reference can go inside AdapterManager's queue, and stop() publishes a state
+        DispatchQueue.global(qos: .utility).async { [tronKit] in tronKit.stop() }
+    }
+
     @discardableResult
     func send(contract: Contract, feeLimit: Int?) async throws -> CreatedTransactionResponse {
         guard let signer else {

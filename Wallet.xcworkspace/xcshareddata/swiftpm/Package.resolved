@@ -618,8 +618,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/TronKit.Swift.git",
       "state" : {
-        "revision" : "e6f82f4de7b3ee8bc4f51def774a47651bd9fde3",
-        "version" : "1.8.0"
+        "revision" : "f3fc64eb77b50bc3d86ee0f79b054a9c82c80bb5",
+        "version" : "1.9.0"
       }
     },
     {

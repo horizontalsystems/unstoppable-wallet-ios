@@ -128,19 +128,28 @@ extension TronTransactionsAdapter: ITransactionsAdapter {
 
     func transactionsSingle(paginationData: String?, token: MarketKit.Token?, filter: TransactionTypeFilter, address: String?, limit: Int) -> Single<[TransactionRecord]> {
         let address = address.flatMap { try? TronKit.Address(address: $0) }?.hex
-        let transactions = tronKit.transactions(tagQueries: [tagQuery(token: token, filter: filter, address: address)], hash: paginationData?.hs.hexData, descending: true, limit: limit)
 
-        guard !transactions.isEmpty else {
-            return .just([])
+        do {
+            let transactions = try tronKit.loadTransactions(tagQueries: [tagQuery(token: token, filter: filter, address: address)], hash: paginationData?.hs.hexData, descending: true, limit: limit)
+
+            guard !transactions.isEmpty else {
+                return .just([])
+            }
+
+            return .just(handleTransactions(transactions))
+        } catch {
+            return .error(error)
         }
-
-        return .just(handleTransactions(transactions))
     }
 
     func allTransactionsAfter(paginationData: String?) -> Single<[TransactionRecord]> {
-        let transactions = tronKit.transactions(tagQueries: [], hash: paginationData?.hs.hexData, descending: false, limit: nil)
+        do {
+            let transactions = try tronKit.loadTransactions(tagQueries: [], hash: paginationData?.hs.hexData, descending: false, limit: nil)
 
-        return Single.just(transactions.compactMap { transactionConverter.transactionRecord(fromTransaction: $0) })
+            return Single.just(transactions.compactMap { transactionConverter.transactionRecord(fromTransaction: $0) })
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func rawTransaction(hash _: String) -> String? {
