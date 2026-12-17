@@ -43,6 +43,8 @@ class WalletAdapterService {
 
     private func handleAdaptersReady(adapterMap: [Wallet: IAdapter]) {
         queue.async {
+            // Replacing the map can release an old adapter, whose final state must not reach the delegate for a wallet now owned by the new one
+            self.adaptersDisposeBag = DisposeBag()
             self.adapterMap = adapterMap.compactMapValues { $0 as? IBalanceAdapter }
             self.subscribeToAdapters()
             self.delegate?.didPrepareAdapters()
