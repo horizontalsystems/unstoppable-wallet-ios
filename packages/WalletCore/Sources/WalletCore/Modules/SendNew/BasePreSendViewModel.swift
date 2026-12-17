@@ -453,13 +453,20 @@ public class BasePreSendViewModel: ObservableObject {
                 parserFilter: nil
             )
 
-            guard let self, !Task.isCancelled, walletNameAddress == address else {
-                return
-            }
+            let name = items.first { ignoresCase ? $0.address.lowercased() == address.lowercased() : $0.address == address }?.name
 
-            walletNameTask = nil
-            walletName = items.first { ignoresCase ? $0.address.lowercased() == address.lowercased() : $0.address == address }?.name
+            self?.finishWalletNameLookup(name: name, address: address)
         }
+    }
+
+    /// Publishes the looked-up name, unless the lookup was cancelled or the recipient changed meanwhile
+    @MainActor private func finishWalletNameLookup(name: String?, address: String) {
+        guard !Task.isCancelled, walletNameAddress == address else {
+            return
+        }
+
+        walletNameTask = nil
+        walletName = name
     }
 }
 
