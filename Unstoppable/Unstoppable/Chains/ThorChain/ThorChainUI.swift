@@ -16,7 +16,7 @@ final class ThorChainUI: NetworkSettingsUI {
     }
 
     /// The THORChain row, and the Maya row once Maya has a second endpoint family: a single family leaves nothing to
-    /// select. Both are listed after the built-in sync-source rows (`.afterSyncSources`).
+    /// select. Both are listed with the built-in sync-source rows (`.withSyncSources`).
     func networkSettingsItems() -> [NetworkSettingsItem] {
         var items = [NetworkSettingsItem]()
 
@@ -59,7 +59,7 @@ final class ThorChainUI: NetworkSettingsUI {
             blockchainType: endpointSelection.blockchainType,
             title: title,
             openStatEvent: nil,
-            placement: .afterSyncSources,
+            placement: .withSyncSources,
             destination: { blockchain, isPresented in
                 AnyView(ThorChainNetworkView(blockchain: blockchain, endpointSelection: endpointSelection, isPresented: isPresented))
             }
