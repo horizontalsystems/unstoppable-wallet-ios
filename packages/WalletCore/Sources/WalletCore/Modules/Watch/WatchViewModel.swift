@@ -358,6 +358,7 @@ extension WatchViewModel {
         name = accountFactory.generatedAccountName
     }
 
+    @MainActor
     func onProceed() {
         guard let accountType = validateAndGetAccount() else {
             return
@@ -372,6 +373,7 @@ extension WatchViewModel {
         }
     }
 
+    @MainActor
     func watch(items: Items, enabledUids: [String]) {
         guard case let .ready(accountType) = state else {
             return
@@ -379,12 +381,17 @@ extension WatchViewModel {
 
         let account = accountFactory.watchAccount(type: accountType, name: resolvedName)
 
-        accountManager.save(account: account)
+        do {
+            if let birthdayHeight, let blockchainType = accountType.watchBirthdayBlockchainType {
+                try restoreSettingsManager.persist(settings: [.birthdayHeight: String(birthdayHeight)], account: account, blockchainType: blockchainType)
+            }
 
-        if let birthdayHeight, let blockchainType = accountType.watchBirthdayBlockchainType {
-            restoreSettingsManager.save(settings: [.birthdayHeight: String(birthdayHeight)], account: account, blockchainType: blockchainType)
+            try accountManager.persist(account: account)
+
+        } catch {
+            HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+            return
         }
-
         enableWallets(account: account, items: items, enabledUids: enabledUids)
 
         stat(page: .watchWallet, event: .watchWallet(walletType: accountType.statDescription))

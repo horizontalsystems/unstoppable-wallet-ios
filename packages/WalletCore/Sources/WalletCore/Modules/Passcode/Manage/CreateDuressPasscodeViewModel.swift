@@ -25,16 +25,11 @@ class CreateDuressPasscodeViewModel: SetPasscodeViewModel {
 
     override func onEnter(passcode: String) {
         do {
-            try passcodeManager.set(duressPasscode: passcode)
-
-            if !accountIds.isEmpty {
-                accountManager.setDuress(accountIds: accountIds)
-            }
-
+            try accountManager.createDuress(passcode: passcode, accountIds: accountIds)
             finishSubject.send()
             HudHelper.instance.show(banner: .created)
         } catch {
-            print("Create Duress Passcode Error: \(error)")
+            HudHelper.instance.show(banner: .error(string: "alert.error".localized))
         }
     }
 }

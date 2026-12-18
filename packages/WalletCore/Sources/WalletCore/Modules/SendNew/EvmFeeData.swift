@@ -14,8 +14,11 @@ public struct EvmFeeData {
         self.l1Fee = l1Fee
     }
 
-    func totalFee(gasPrice: GasPrice) -> BigUInt {
-        BigUInt(surchargedGasLimit * gasPrice.max) + (l1Fee ?? 0)
+    enum FeeError: Error { case invalidGas }
+
+    func totalFee(gasPrice: GasPrice) throws -> BigUInt {
+        guard surchargedGasLimit >= 0, gasPrice.max >= 0 else { throw FeeError.invalidGas }
+        return BigUInt(surchargedGasLimit) * BigUInt(gasPrice.max) + (l1Fee ?? 0)
     }
 
     func totalAmountData(gasPrice: GasPrice?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AmountData? {

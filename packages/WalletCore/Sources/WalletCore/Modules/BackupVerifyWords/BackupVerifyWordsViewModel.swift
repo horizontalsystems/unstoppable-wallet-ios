@@ -62,8 +62,16 @@ extension BackupVerifyWordsViewModel {
             HudHelper.instance.show(banner: .error(string: "backup_verify_words.incorrect_word".localized))
         case .completed:
             sync()
+            let previous = account.backedUp
             account.backedUp = true
-            accountManager.update(account: account)
+            do {
+                try accountManager.persistUpdate(account: account)
+            } catch {
+                account.backedUp = previous
+                reset()
+                HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+                return
+            }
             HudHelper.instance.show(banner: .success(string: "backup.verified".localized))
             successSubject.send()
         }

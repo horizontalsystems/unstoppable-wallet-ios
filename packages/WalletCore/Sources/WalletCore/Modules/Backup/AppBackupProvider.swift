@@ -74,11 +74,11 @@ class AppBackupProvider {
     }
 
     /// Parts of backups
-    func enabledWallets(account: Account) -> [WalletBackup.EnabledWallet] {
-        walletManager
+    func enabledWallets(account: Account) throws -> [WalletBackup.EnabledWallet] {
+        try walletManager
             .wallets(account: account).map {
-                let settings = restoreSettingsManager
-                    .settings(accountId: account.id, blockchainType: $0.token.blockchainType)
+                let settings = try restoreSettingsManager
+                    .readSettings(accountId: account.id, blockchainType: $0.token.blockchainType)
                     .reduce(into: [:]) { $0[$1.0.rawValue] = $1.1 }
 
                 return WalletBackup.EnabledWallet($0, settings: settings)
@@ -164,9 +164,9 @@ class AppBackupProvider {
     }
 
     func fullBackup(accountIds: [String], sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> RawFullBackup {
-        let accounts = accountIds
+        let accounts = try accountIds
             .compactMap { accountManager.account(id: $0) }
-            .compactMap { RawWalletBackup(account: $0, enabledWallets: enabledWallets(account: $0)) }
+            .compactMap { try RawWalletBackup(account: $0, enabledWallets: enabledWallets(account: $0)) }
 
         let includeCustomRpc = sections.contains(.customRpc)
         let includePreferences = sections.contains(.preferences)
@@ -206,8 +206,10 @@ class AppBackupProvider {
     }
 }
 
+@MainActor
 extension AppBackupProvider {
-    func restore(raws: [RawWalletBackup]) {
+    func restore(raws: [RawWalletBackup]) throws {
+        guard !raws.isEmpty else { return }
         let updated = raws.map { raw in
             let account = accountFactory.account(
                 type: raw.account.type,
@@ -219,10 +221,10 @@ extension AppBackupProvider {
             return RawWalletBackup(account: account, enabledWallets: raw.enabledWallets, restoreSettings: raw.restoreSettings)
         }
 
-        accountManager.save(accounts: updated.map(\.account))
+        var walletGroups = [[EnabledWallet]]()
 
         for raw in updated {
-            let wallets = raw.enabledWallets.compactMap { (wallet: WalletBackup.EnabledWallet) -> EnabledWallet? in
+            let wallets = try raw.enabledWallets.compactMap { (wallet: WalletBackup.EnabledWallet) -> EnabledWallet? in
                 guard let tokenQuery = TokenQuery(id: wallet.tokenQueryId),
                       BlockchainType.supported.contains(tokenQuery.blockchainType)
                 else {
@@ -236,7 +238,7 @@ extension AppBackupProvider {
                             restoreSettings[key] = value
                         }
                     }
-                    restoreSettingsManager.save(settings: restoreSettings, account: raw.account, blockchainType: tokenQuery.blockchainType)
+                    try restoreSettingsManager.persist(settings: restoreSettings, account: raw.account, blockchainType: tokenQuery.blockchainType)
                 }
 
                 return EnabledWallet(
@@ -250,15 +252,19 @@ extension AppBackupProvider {
             // written after the per-wallet loop so the value from the account data wins over the
             // plain-text one in `enabled_wallets`, and lands even when that wallet is not enabled
             for (blockchainType, settings) in raw.restoreSettings {
-                restoreSettingsManager.save(settings: settings, account: raw.account, blockchainType: blockchainType)
+                try restoreSettingsManager.persist(settings: settings, account: raw.account, blockchainType: blockchainType)
             }
 
             // saving wallets starts their adapters, which read the birthday height saved above
+            walletGroups.append(wallets)
+        }
+        try accountManager.save(accounts: updated.map(\.account))
+        for wallets in walletGroups {
             walletManager.save(enabledWallets: wallets)
         }
     }
 
-    func restore(raw: RawFullBackup, accountIds: Set<String>? = nil, sections: Set<BackupSection> = Set(BackupSection.allCases)) {
+    func restore(raw: RawFullBackup, accountIds: Set<String>? = nil, sections: Set<BackupSection> = Set(BackupSection.allCases)) throws {
         let accountsToRestore: [RawWalletBackup]
         if let accountIds {
             accountsToRestore = raw.accounts.filter { accountIds.contains($0.account.id) }
@@ -266,8 +272,8 @@ extension AppBackupProvider {
             accountsToRestore = raw.accounts
         }
 
-        for wallet in accountsToRestore {
-            restore(raws: [wallet])
+        if !accountsToRestore.isEmpty {
+            try restore(raws: accountsToRestore)
         }
 
         if sections.contains(.favourites) {
@@ -313,29 +319,31 @@ extension AppBackupProvider {
 }
 
 extension AppBackupProvider {
-    func decrypt(walletBackup: WalletBackup, name: String, passphrase: String) throws -> RawWalletBackup {
+    func decrypt(walletBackup: WalletBackup, name: String, passphrase: String, level: Int) throws -> RawWalletBackup {
         let decoded = try AccountTypeBackupCodec.decrypt(
             crypto: walletBackup.crypto,
             type: walletBackup.type,
             passphrase: passphrase
         )
 
-        return rawWalletBackup(decoded: decoded, walletBackup: walletBackup, name: name)
+        return rawWalletBackup(decoded: decoded, walletBackup: walletBackup, name: name, level: level)
     }
 
-    private func rawWalletBackup(decoded: AccountTypeBackupCodec.Decoded, walletBackup: WalletBackup, name: String) -> RawWalletBackup {
-        let account = accountFactory.account(
+    private func rawWalletBackup(decoded: AccountTypeBackupCodec.Decoded, walletBackup: WalletBackup, name: String, level: Int) -> RawWalletBackup {
+        let account = Account(
+            id: UUID().uuidString,
+            level: level,
+            name: name,
             type: decoded.accountType,
             origin: .restored,
             backedUp: walletBackup.isManualBackedUp,
-            fileBackedUp: walletBackup.isFileBackedUp,
-            name: name
+            fileBackedUp: walletBackup.isFileBackedUp
         )
 
         return RawWalletBackup(account: account, enabledWallets: walletBackup.enabledWallets, restoreSettings: decoded.restoreSettings)
     }
 
-    func decrypt(fullBackup: FullBackup, passphrase: String) throws -> RawFullBackup {
+    func decrypt(fullBackup: FullBackup, passphrase: String, level: Int = 0) throws -> RawFullBackup {
         // decryption failures (wrong passphrase, tampered file) fail the whole restore; an account whose
         // data does not parse is skipped so the rest of the file still comes back
         let wallets = try fullBackup.wallets.compactMap { restored -> RawWalletBackup? in
@@ -346,7 +354,7 @@ extension AppBackupProvider {
                 return nil
             }
 
-            return rawWalletBackup(decoded: decoded, walletBackup: restored.walletBackup, name: restored.name)
+            return rawWalletBackup(decoded: decoded, walletBackup: restored.walletBackup, name: restored.name, level: level)
         }
 
         guard fullBackup.rawWalletCount == 0 || !wallets.isEmpty else {
@@ -421,8 +429,8 @@ extension AppBackupProvider {
 
         // Android reads a watch account's height from the account data only, so it is written there
         // as well as in the wallet's restore settings; a disabled wallet has no settings to read from
-        let watchHeight = account.type.watchBirthdayBlockchainType
-            .flatMap { restoreSettingsManager.settings(accountId: account.id, blockchainType: $0).birthdayHeight } ?? 0
+        let watchHeight = try account.type.watchBirthdayBlockchainType
+            .flatMap { try restoreSettingsManager.readSettings(accountId: account.id, blockchainType: $0).birthdayHeight } ?? 0
         let message = AccountTypeBackupCodec.data(accountType: account.type, watchHeight: watchHeight)
         let crypto = try BackupCrypto.encrypt(data: message, passphrase: passphrase)
 

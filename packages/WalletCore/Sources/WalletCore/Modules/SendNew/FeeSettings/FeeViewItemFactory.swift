@@ -14,8 +14,11 @@ extension FeeViewItemFactory {
         Decimal(value) / Decimal(scale.scaleValue)
     }
 
-    func intValue(value: Decimal) -> Int {
-        NSDecimalNumber(decimal: value * Decimal(scale.scaleValue)).intValue
+    func intValue(value: Decimal) -> Int? {
+        let scaled = value * Decimal(scale.scaleValue)
+        guard !scaled.isNaN, scaled >= 0, scaled <= Decimal(Int.max) else { return nil }
+        let result = NSDecimalNumber(decimal: scaled).intValue
+        return Decimal(result) == scaled ? result : nil
     }
 
     func updated(value: Decimal, percent: Decimal, direction: StepChangeButtonsViewDirection) -> Decimal {

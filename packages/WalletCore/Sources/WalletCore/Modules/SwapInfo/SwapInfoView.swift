@@ -89,12 +89,13 @@ struct SwapInfoView: View {
 
             ListSection {
                 VStack(spacing: 0) {
-                    ForEach(viewModel.legs.indices, id: \.self) { index in
-                        let leg = viewModel.legs[index]
+                    let legs = viewModel.legs
+                    ForEach(legs.indices, id: \.self) { index in
+                        let leg = legs[index]
 
                         HStack(spacing: 8) {
                             HStack(spacing: 16) {
-                                legStatusIcon(leg: leg, index: index)
+                                legStatusIcon(leg: leg, index: index, count: legs.count)
                                     .frame(width: 24, height: 40)
 
                                 ThemeText(leg.title, style: .subhead, colorStyle: leg.status == .notStarted || leg.status == .signed ? .secondary : .primary)
@@ -121,7 +122,7 @@ struct SwapInfoView: View {
         }
     }
 
-    private func legStatusIcon(leg: SwapInfoViewModel.Leg, index: Int) -> some View {
+    private func legStatusIcon(leg: SwapInfoViewModel.Leg, index: Int, count: Int) -> some View {
         ZStack {
             VStack(spacing: 0) {
                 let color = leg.status == .completed || leg.status == .refunded ? Color.themeRemus : Color.themeBlade
@@ -136,7 +137,7 @@ struct SwapInfoView: View {
 
                 Spacer().frame(height: 20)
 
-                if index != viewModel.legs.count - 1 {
+                if index != count - 1 {
                     Rectangle()
                         .fill(color)
                         .frame(width: 2, height: 10)

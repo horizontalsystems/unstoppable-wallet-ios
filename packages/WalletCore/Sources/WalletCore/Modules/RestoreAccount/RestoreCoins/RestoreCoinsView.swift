@@ -46,7 +46,12 @@ struct RestoreCoinsView: View {
                 .themeListScrollHeader()
             } bottomContent: {
                 ThemeButton(text: "button.restore".localized) {
-                    viewModel.restore()
+                    do {
+                        try viewModel.restore()
+                    } catch {
+                        HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+                        return
+                    }
 
                     HudHelper.instance.show(banner: .imported)
                     isParentPresented = false

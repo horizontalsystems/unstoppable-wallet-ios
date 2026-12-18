@@ -63,11 +63,12 @@ extension PurchaseListViewModel {
         return viewItems
     }
 
+    @MainActor
     func onManageSubscriptions() {
-        if let window = UIApplication.shared.connectedScenes.first {
+        if let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive && $0.windows.contains(where: \.isKeyWindow) }) {
             Task { [weak purchaseManager] in
                 do {
-                    try await AppStore.showManageSubscriptions(in: window as! UIWindowScene)
+                    try await AppStore.showManageSubscriptions(in: window)
                     purchaseManager?.loadPurchases()
                 } catch {
                     print(error)

@@ -13,8 +13,8 @@ struct TransactionInfoView: View {
     var body: some View {
         ScrollableThemeView {
             VStack(spacing: .margin16) {
-                ForEach(viewModel.sections.indices, id: \.self) { index in
-                    sectionView(viewModel.sections[index])
+                ForEach(Array(viewModel.sections.enumerated()), id: \.offset) { _, section in
+                    sectionView(section)
                 }
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))
