@@ -13,10 +13,10 @@ struct AccountStorageWatchTests {
         let maya = Self.account(id: "maya-watch", type: .mayaChainAddress(address: "maya1le9eykyndunax8k24w8fykd8ndx35w2h2fxreh"))
 
         let storage = Self.storage(dbPool: dbPool)
-        storage.save(account: thor)
-        storage.save(account: maya)
+        try storage.save(account: thor)
+        try storage.save(account: maya)
 
-        let (accounts, lostRecords) = Self.storage(dbPool: dbPool).allAccounts
+        let (accounts, lostRecords) = try Self.storage(dbPool: dbPool).allAccounts
 
         #expect(lostRecords.isEmpty)
         #expect(accounts.first { $0.id == thor.id }?.type == thor.type)
@@ -30,14 +30,14 @@ struct AccountStorageWatchTests {
         let account = Self.account(id: "zcash-watch-\(UUID().uuidString)", type: .zcashViewingKey(ufvk: ZcashViewingKeyAccountTests.ufvk))
         let keychainKey = "zcashViewingKey_\(account.id)_data"
 
-        Self.storage(dbPool: dbPool).save(account: account)
+        try Self.storage(dbPool: dbPool).save(account: account)
 
-        let (accounts, lostRecords) = Self.storage(dbPool: dbPool).allAccounts
+        let (accounts, lostRecords) = try Self.storage(dbPool: dbPool).allAccounts
         #expect(lostRecords.isEmpty)
         #expect(accounts.first { $0.id == account.id }?.type == account.type)
         #expect((Self.keychain.value(for: keychainKey) as String?) == ZcashViewingKeyAccountTests.ufvk)
 
-        Self.storage(dbPool: dbPool).delete(account: account)
+        try Self.storage(dbPool: dbPool).delete(account: account)
 
         #expect((Self.keychain.value(for: keychainKey) as String?) == nil)
     }

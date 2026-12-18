@@ -3,13 +3,18 @@ import EvmKit
 import MarketKit
 
 struct EvmFeeEstimator {
-    private static let surchargePercent: Double = 10
+    static func addingSurcharge(_ surcharge: Int, to limit: Int) throws -> Int {
+        let (result, overflow) = limit.addingReportingOverflow(surcharge)
+        guard limit >= 0, surcharge >= 0, !overflow else { throw EvmFeeData.FeeError.invalidGas }
+        return result
+    }
 
     func estimateFee(evmKitWrapper: EvmKitWrapper, transactionData: TransactionData, gasPriceData: GasPriceData, predefinedGasLimit: Int? = nil) async throws -> EvmFeeData {
         let evmKit = evmKitWrapper.evmKit
         let gasLimit: Int
         let gasPrice = gasPriceData.userDefined
 
+        guard gasPrice.max >= 0 else { throw EvmFeeData.FeeError.invalidGas }
         if let predefinedGasLimit {
             gasLimit = predefinedGasLimit
         } else {
@@ -20,6 +25,7 @@ struct EvmFeeEstimator {
             }
         }
 
+        guard gasLimit >= 0 else { throw EvmFeeData.FeeError.invalidGas }
         let txAmount = transactionData.value
         let feeAmount = BigUInt(gasLimit) * BigUInt(gasPrice.max)
         var totalAmount = txAmount + feeAmount
@@ -40,13 +46,13 @@ struct EvmFeeEstimator {
         if !transactionData.input.isEmpty, evmBalance > totalAmount {
             let remainingBalance = evmBalance - totalAmount
 
-            var additionalGasLimit = Int(Double(gasLimit) / 100.0 * Self.surchargePercent)
+            var additionalGasLimit = gasLimit / 10
 
             if remainingBalance < BigUInt(additionalGasLimit) * BigUInt(gasPrice.max) {
                 additionalGasLimit = Int((remainingBalance / BigUInt(gasPrice.max)).description) ?? 0
             }
 
-            surchargedGasLimit = gasLimit + additionalGasLimit
+            surchargedGasLimit = try Self.addingSurcharge(additionalGasLimit, to: gasLimit)
         } else {
             surchargedGasLimit = gasLimit
         }

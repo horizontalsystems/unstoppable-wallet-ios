@@ -60,7 +60,8 @@ class CreateAccountViewModel: ObservableObject {
     // Longer term: make account creation pluggable via an `IAccountCreator` registry that each app
     // registers into (unstoppable: mnemonic + passkey; stable: smartAccount; a CEX app: email+password),
     // and drive the "Add wallet" / restore screen from the registry instead of the hardcoded `WalletType`.
-    private func createAccount(words: [String], salt: String, isPasskey: Bool, statPage: StatPage) -> Account {
+    @MainActor
+    private func createAccount(words: [String], salt: String, name: String, isPasskey: Bool, statPage: StatPage) throws -> Account {
         let accountType: AccountType = .mnemonic(words: words, salt: salt, bip39Compliant: true)
 
         let account = accountFactory.account(
@@ -68,10 +69,10 @@ class CreateAccountViewModel: ObservableObject {
             origin: .created,
             backedUp: isPasskey,
             fileBackedUp: false,
-            name: resolvedName
+            name: name
         )
 
-        accountManager.save(account: account)
+        try accountManager.persist(account: account)
 
         try? activateDefaultWallets(account: account)
 
@@ -88,6 +89,7 @@ extension CreateAccountViewModel {
         name = accountFactory.generatedAccountName
     }
 
+    @MainActor
     func createAccount() throws -> Account {
         let salt: String
         if advanced, !passphrase.isEmpty || !passphraseConfirmation.isEmpty {
@@ -107,14 +109,18 @@ extension CreateAccountViewModel {
         let wordCount = advanced ? wordCount : Self.defaultWordCount
         let words = try Mnemonic.generate(wordCount: wordCount, language: .english)
 
-        return createAccount(words: words, salt: salt, isPasskey: false, statPage: advanced ? .newWalletAdvanced : .newWallet)
+        return try createAccount(words: words, salt: salt, name: resolvedName, isPasskey: false, statPage: advanced ? .newWalletAdvanced : .newWallet)
     }
 
+    @MainActor
     func createPasskeyAccount() async throws -> Account {
-        let credentialID = try await passkeyManager.create(name: resolvedName)
+        let name = resolvedName
+        let level = accountManager.currentLevel
+        let credentialID = try await passkeyManager.create(name: name)
         let passkey = try await passkeyManager.loginWith(credentialID: credentialID)
 
-        return createAccount(words: passkey.mnemonic, salt: "", isPasskey: true, statPage: .newWalletPasskey)
+        guard accountManager.currentLevel == level else { throw CancellationError() }
+        return try createAccount(words: passkey.mnemonic, salt: "", name: name, isPasskey: true, statPage: .newWalletPasskey)
     }
 }
 

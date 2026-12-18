@@ -1,3 +1,4 @@
+import BigInt
 import Foundation
 import MarketKit
 import TonKit
@@ -10,10 +11,14 @@ class TonTransactionRecord: TransactionRecord {
     let fee: AppValue?
     let actions: [Action]
 
+    static func feeAmount(_ extra: Int64) -> Decimal {
+        TonAdapter.amount(kitAmount: BigUInt(extra.magnitude))
+    }
+
     init(source: TransactionSource, event: Event, baseToken: Token, actions: [Action]) {
         lt = event.lt
         inProgress = event.inProgress
-        fee = AppValue(token: baseToken, value: TonAdapter.amount(kitAmount: abs(event.extra)))
+        fee = AppValue(token: baseToken, value: Self.feeAmount(event.extra))
         self.actions = actions
 
         super.init(

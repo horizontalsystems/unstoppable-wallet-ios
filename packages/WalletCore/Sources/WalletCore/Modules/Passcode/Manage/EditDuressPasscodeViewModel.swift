@@ -18,12 +18,21 @@ class EditDuressPasscodeViewModel: SetPasscodeViewModel {
     }
 
     override func onEnter(passcode: String) {
+        // A stale edit screen must not create a new PIN without reconciling account levels.
+        guard passcodeManager.isDuressPasscodeSet else {
+            finishSubject.send()
+            HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+            return
+        }
+
         do {
             try passcodeManager.set(duressPasscode: passcode)
             finishSubject.send()
             HudHelper.instance.show(banner: .updated)
         } catch {
-            print("Edit Duress Passcode Error: \(error)")
+            self.passcode = ""
+            errorText = "alert.try_again".localized
+            shakeTrigger += 1
         }
     }
 }

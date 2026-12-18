@@ -36,7 +36,13 @@ extension BackupManager {
             return
         }
 
+        let previous = account.backedUp
         account.backedUp = true
-        accountManager.update(account: account)
+        do {
+            try accountManager.persistUpdate(account: account)
+        } catch {
+            account.backedUp = previous
+            return
+        }
     }
 }

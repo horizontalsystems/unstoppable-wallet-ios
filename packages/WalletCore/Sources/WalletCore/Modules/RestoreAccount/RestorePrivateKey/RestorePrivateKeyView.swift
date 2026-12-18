@@ -144,7 +144,12 @@ struct RestorePrivateKeyView: View {
             let blockchains = Set(supportedTokens.map(\.blockchain))
 
             if blockchains.count == 1, let token = supportedTokens.first, token.blockchainType.restoreSettingTypes.isEmpty {
-                RestoreHelper.restoreSingleBlockchain(accountName: name, accountType: accountType, token: token)
+                do {
+                    try RestoreHelper.restoreSingleBlockchain(accountName: name, accountType: accountType, token: token)
+                } catch {
+                    HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+                    return
+                }
                 stat(page: .importWalletFromKey, event: .importWallet(walletType: accountType.statDescription))
                 isParentPresented = false
                 return

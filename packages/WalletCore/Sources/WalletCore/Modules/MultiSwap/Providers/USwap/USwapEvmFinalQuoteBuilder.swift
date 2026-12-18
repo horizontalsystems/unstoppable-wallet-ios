@@ -195,7 +195,7 @@ final class USwapEvmFinalQuoteBuilder: USwapFinalQuoteBuilder {
     private static func validateBalance(evmKitWrapper: EvmKitWrapper, transactionData: TransactionData, evmFeeData: EvmFeeData, gasPriceData: GasPriceData) throws {
         let evmBalance = evmKitWrapper.evmKit.accountState?.balance ?? 0
         let txAmount = transactionData.value
-        let feeAmount = evmFeeData.totalFee(gasPrice: gasPriceData.userDefined)
+        let feeAmount = try evmFeeData.totalFee(gasPrice: gasPriceData.userDefined)
 
         if txAmount + feeAmount > evmBalance {
             throw AppError.ethereum(reason: .insufficientBalanceWithFee)

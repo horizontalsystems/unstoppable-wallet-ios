@@ -67,9 +67,15 @@ extension WCEvmSendHandler: ISendHandler {
         // only assert insufficiency when the balance is actually known (accountState loaded); treating an
         // unknown balance as 0 would flash a false alert in the preview that clears after sync (and resizes
         // the fixed-size sheet)
-        if transactionError == nil, let gasPrice, let evmFeeData, let evmBalance = evmKitWrapper.evmKit.accountState?.balance {
-            if evmBalance < transactionData.value + evmFeeData.totalFee(gasPrice: gasPrice) {
-                transactionError = AppError.ethereum(reason: .insufficientBalanceWithFee)
+        if transactionError == nil, let gasPrice, let evmFeeData {
+            do {
+                let fee = try evmFeeData.totalFee(gasPrice: gasPrice)
+                if let evmBalance = evmKitWrapper.evmKit.accountState?.balance, evmBalance < transactionData.value + fee {
+                    transactionError = AppError.ethereum(reason: .insufficientBalanceWithFee)
+                }
+
+            } catch {
+                transactionError = error
             }
         }
 

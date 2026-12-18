@@ -5,7 +5,7 @@ class KeychainManager {
 
     private let storage: KeychainStorage
     private let userDefaultsStorage: UserDefaultsStorage
-    private let hasAccountRecords: () -> Bool
+    private let hasAccountRecords: () throws -> Bool
 
     /// The first-launch wipe failed because the keychain is unavailable (device locked). While pending the app stays
     /// closed (see `LockManager`), so nothing can be written that the deferred wipe would then delete
@@ -14,7 +14,7 @@ class KeychainManager {
     /// Called after a successful first-launch wipe, so state read from the keychain before it is read again
     var onCleared: (() -> Void)?
 
-    init(storage: KeychainStorage, userDefaultsStorage: UserDefaultsStorage, hasAccountRecords: @escaping () -> Bool) {
+    init(storage: KeychainStorage, userDefaultsStorage: UserDefaultsStorage, hasAccountRecords: @escaping () throws -> Bool) {
         self.storage = storage
         self.userDefaultsStorage = userDefaultsStorage
         self.hasAccountRecords = hasAccountRecords
@@ -57,7 +57,11 @@ extension KeychainManager {
         }
 
         // account records in the database mean this is not a fresh install: never wipe their secrets
-        if hasAccountRecords() {
+        guard let hasRecords = try? hasAccountRecords() else {
+            isClearPending = true
+            return
+        }
+        if hasRecords {
             markLaunched()
             return
         }
@@ -73,7 +77,11 @@ extension KeychainManager {
         }
 
         // records written since launch: the wipe can no longer be told apart from deleting the user's secrets
-        if hasAccountRecords() {
+        guard let hasRecords = try? hasAccountRecords() else {
+            isClearPending = true
+            return false
+        }
+        if hasRecords {
             markLaunched()
             isClearPending = false
             return false

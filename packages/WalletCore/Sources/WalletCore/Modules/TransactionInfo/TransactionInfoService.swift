@@ -105,7 +105,8 @@ class TransactionInfoService {
             tokens.append(fee.token)
         }
 
-        return Array(Set(tokens.compactMap { $0 }))
+        var seen = Set<Coin>()
+        return tokens.compactMap { $0 }.filter { !$0.isCustom && seen.insert($0.coin).inserted }
     }
 
     private func fetchRates() {
@@ -153,7 +154,7 @@ extension TransactionInfoService {
         Item(
             record: transactionRecord,
             lastBlockInfo: adapter.lastBlockInfo,
-            rates: Dictionary(uniqueKeysWithValues: rates.map { key, value in (key.token.coin, value) }),
+            rates: Dictionary(rates.map { key, value in (key.token.coin, value) }, uniquingKeysWith: { current, _ in current }),
             explorerTitle: adapter.explorerTitle,
             explorerUrl: adapter.explorerUrl(transactionHash: transactionRecord.transactionHash)
         )

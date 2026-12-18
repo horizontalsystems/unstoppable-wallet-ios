@@ -22,7 +22,7 @@ public class PasscodeLockManager {
     }
 
     private func onSecureStorageInvalidation() {
-        accountManager.clear()
+        guard (try? accountManager.clear()) != nil else { return }
         walletManager.clearWallets()
     }
 

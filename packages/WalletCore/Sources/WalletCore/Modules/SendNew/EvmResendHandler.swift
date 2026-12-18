@@ -81,7 +81,7 @@ extension EvmResendHandler: ISendHandler {
                     feeData = try await feeEstimator.estimateFee(evmKitWrapper: evmKitWrapper, transactionData: transactionData, gasPriceData: gasPriceData)
                 }
 
-                if let feeData, transactionData.value + feeData.totalFee(gasPrice: gasPriceData.userDefined) > (evmKitWrapper.evmKit.accountState?.balance ?? 0) {
+                if let feeData, try transactionData.value + feeData.totalFee(gasPrice: gasPriceData.userDefined) > (evmKitWrapper.evmKit.accountState?.balance ?? 0) {
                     throw AppError.ethereum(reason: .insufficientBalanceWithFee)
                 }
             } catch {

@@ -24,17 +24,17 @@ struct SecureStorageUnavailableTests {
             let env = try Env()
             let mnemonic = Self.mnemonicAccount()
             let ton = Self.account(id: "ton-watch", type: .tonAddress(address: "UQBX6Lp8tSWeWAsdmYLy6jcB3H3y6BVXrRwKSwBdwiaxeA8x"))
-            env.accountStorage.save(account: mnemonic)
-            env.accountStorage.save(account: ton)
+            try env.accountStorage.save(account: mnemonic)
+            try env.accountStorage.save(account: ton)
 
             env.backend.readError = KeychainAccess.Status.interactionNotAllowed
 
-            let result = env.accountStorage.loadAccounts()
+            let result = try env.accountStorage.loadAccounts()
             #expect(result.unavailableRecords.map(\.id) == [mnemonic.id])
             #expect(result.lostRecords.isEmpty)
             #expect(result.accounts.map(\.id) == [ton.id])
 
-            let accountManager = env.accountManager(passcodeManager: env.passcodeManager())
+            let accountManager = try env.accountManager(passcodeManager: env.passcodeManager())
             #expect(accountManager.hasUnavailableAccounts)
             #expect(accountManager.hasAccountRecords)
             #expect(Set(accountManager.allRecordIds) == [mnemonic.id, ton.id])
@@ -42,7 +42,7 @@ struct SecureStorageUnavailableTests {
 
             accountManager.handleLaunch()
             #expect(accountManager.lostAccountRecords == nil)
-            #expect(Set(env.recordStorage.all.map(\.id)) == [mnemonic.id, ton.id])
+            #expect(try Set(env.recordStorage.all().map(\.id)) == [mnemonic.id, ton.id])
         }
     }
 
@@ -50,12 +50,12 @@ struct SecureStorageUnavailableTests {
         try Self.withPreservedDefaults {
             let env = try Env()
             let mnemonic = Self.mnemonicAccount()
-            env.accountStorage.save(account: mnemonic)
+            try env.accountStorage.save(account: mnemonic)
             try env.backend.set("1234", key: Self.pinKey)
 
             env.backend.keyReadErrors["mnemonic_\(mnemonic.id)_words"] = KeychainAccess.Status.interactionNotAllowed
 
-            let accountManager = env.accountManager(passcodeManager: env.passcodeManager())
+            let accountManager = try env.accountManager(passcodeManager: env.passcodeManager())
             accountManager.handleLaunch()
             #expect(accountManager.accounts.isEmpty)
 
@@ -82,7 +82,7 @@ struct SecureStorageUnavailableTests {
     @Test func acknowledgingShownLostRecordsKeepsTheRest() throws {
         try Self.withPreservedDefaults {
             let env = try Env()
-            let accountManager = env.accountManager(passcodeManager: env.passcodeManager())
+            let accountManager = try env.accountManager(passcodeManager: env.passcodeManager())
             let records = ["a", "b", "c"].map { Self.lostRecord(id: $0) }
             accountManager.lostAccountRecords = records
 
@@ -423,11 +423,11 @@ struct SecureStorageUnavailableTests {
         try Self.withPreservedDefaults {
             let env = try Env()
             let mnemonic = Self.mnemonicAccount()
-            env.accountStorage.save(account: mnemonic)
+            try env.accountStorage.save(account: mnemonic)
             try env.backend.set("1234", key: Self.pinKey)
             env.backend.readError = KeychainAccess.Status.interactionNotAllowed
 
-            let managers = env.managers()
+            let managers = try env.managers()
             #expect(managers.recovery.isRecoveryNeeded)
             #expect(managers.lock.isSecureStateUnreadable)
 
@@ -455,7 +455,7 @@ struct SecureStorageUnavailableTests {
                 env.backend.keyReadErrors[key] = KeychainAccess.Status.authFailed // pending, but not waited for
             }
 
-            let managers = env.managers()
+            let managers = try env.managers()
             let wait = SecureStorageRecoveryManager.foregroundWait
 
             // the PIN comes back after a few reads: the call sleeps and retries, and returns once only the
@@ -495,12 +495,12 @@ struct SecureStorageUnavailableTests {
             let env = try Env()
             let mnemonic = Self.mnemonicAccount()
             let ton = Self.account(id: "ton-watch", type: .tonAddress(address: "UQBX6Lp8tSWeWAsdmYLy6jcB3H3y6BVXrRwKSwBdwiaxeA8x"))
-            env.accountStorage.save(account: mnemonic)
-            env.accountStorage.save(account: ton)
+            try env.accountStorage.save(account: mnemonic)
+            try env.accountStorage.save(account: ton)
             try env.backend.set("1234", key: Self.pinKey)
             env.backend.readError = KeychainAccess.Status.interactionNotAllowed
 
-            let managers = env.managers()
+            let managers = try env.managers()
 
             // the PIN is unreadable: no account is visible or active, not even the watch account that did load
             #expect(managers.account.allAccounts.map(\.id) == [ton.id])
@@ -527,10 +527,10 @@ struct SecureStorageUnavailableTests {
         try Self.withPreservedDefaults {
             let env = try Env()
             let ton = Self.account(id: "ton-watch", type: .tonAddress(address: "UQBX6Lp8tSWeWAsdmYLy6jcB3H3y6BVXrRwKSwBdwiaxeA8x"))
-            env.accountStorage.save(account: ton)
+            try env.accountStorage.save(account: ton)
 
             let passcodeManager = env.passcodeManager()
-            let accountManager = env.accountManager(passcodeManager: passcodeManager)
+            let accountManager = try env.accountManager(passcodeManager: passcodeManager)
 
             #expect(!passcodeManager.isPasscodeSet)
             #expect(passcodeManager.currentPasscodeLevel == 0)
@@ -545,7 +545,7 @@ struct SecureStorageUnavailableTests {
             try env.backend.set("1234", key: Self.pinKey)
             env.backend.keyReadErrors[Self.pinKey] = KeychainAccess.Status.authFailed
 
-            let managers = env.managers()
+            let managers = try env.managers()
 
             let pinReads = env.backend.readCount(Self.pinKey)
             managers.recovery.recoverIfNeeded(waitUpTo: 2)
@@ -559,9 +559,9 @@ struct SecureStorageUnavailableTests {
 }
 
 extension SecureStorageUnavailableTests {
-    private static let didLaunchOnceKey = "did_launch_once_key"
+    static let didLaunchOnceKey = "did_launch_once_key"
 
-    private struct Managers {
+    struct Managers {
         let passcode: PasscodeManager
         let lockout: LockoutManager
         let lock: LockManager
@@ -569,7 +569,7 @@ extension SecureStorageUnavailableTests {
         let recovery: SecureStorageRecoveryManager
     }
 
-    private struct Env {
+    struct Env {
         let backend = FakeKeychainBackend()
         let keychain: KeychainStorage
         let recordStorage: AccountRecordStorage
@@ -588,8 +588,8 @@ extension SecureStorageUnavailableTests {
             PasscodeManager(biometryManager: BiometryManager(userDefaultsStorage: UserDefaultsStorage()), keychainStorage: keychain)
         }
 
-        func accountManager(passcodeManager: PasscodeManager) -> AccountManager {
-            AccountManager(passcodeManager: passcodeManager, accountStorage: accountStorage, activeAccountStorage: activeAccountStorage)
+        func accountManager(passcodeManager: PasscodeManager) throws -> AccountManager {
+            try AccountManager(passcodeManager: passcodeManager, accountStorage: accountStorage, activeAccountStorage: activeAccountStorage, initial: .success(accountStorage.loadAccounts()))
         }
 
         func keychainManager(hasAccountRecords: @escaping () -> Bool = { true }) -> KeychainManager {
@@ -605,12 +605,12 @@ extension SecureStorageUnavailableTests {
             )
         }
 
-        func managers() -> Managers {
+        func managers() throws -> Managers {
             let passcode = passcodeManager()
             let lockout = LockoutManager(keychainStorage: keychain)
             let keychainManager = keychainManager()
             let lock = lockManager(passcodeManager: passcode, lockoutManager: lockout, keychainManager: keychainManager)
-            let account = accountManager(passcodeManager: passcode)
+            let account = try accountManager(passcodeManager: passcode)
             let recovery = SecureStorageRecoveryManager(
                 keychainManager: keychainManager,
                 passcodeManager: passcode,
@@ -628,7 +628,7 @@ extension SecureStorageUnavailableTests {
     private static let preservedDefaultsKeys = [didLaunchOnceKey, "biometric_on_key", "biometric_enabled_type_key"]
 
     /// Runs `body` and puts the keys the managers may write back as they were: the tests run inside the app host
-    private static func withPreservedDefaults(_ body: () throws -> Void) throws {
+    static func withPreservedDefaults(_ body: () throws -> Void) throws {
         let saved = preservedDefaultsKeys.map { ($0, UserDefaults.standard.object(forKey: $0)) }
         defer {
             for (key, value) in saved {

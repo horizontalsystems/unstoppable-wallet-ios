@@ -11,7 +11,11 @@ public class RestoreSettingsManager {
 
 extension RestoreSettingsManager {
     public func settings(accountId: String, blockchainType: BlockchainType) -> RestoreSettings {
-        let records = storage.restoreSettings(accountId: accountId, blockchainUid: blockchainType.uid)
+        (try? readSettings(accountId: accountId, blockchainType: blockchainType)) ?? [:]
+    }
+
+    func readSettings(accountId: String, blockchainType: BlockchainType) throws -> RestoreSettings {
+        let records = try storage.restoreSettings(accountId: accountId, blockchainUid: blockchainType.uid)
 
         var settings = RestoreSettings()
 
@@ -25,7 +29,7 @@ extension RestoreSettingsManager {
     }
 
     func accountSettingsInfo(account: Account) -> [(BlockchainType, RestoreSettingType, String)] {
-        let records = storage.restoreSettings(accountId: account.id)
+        let records = (try? storage.restoreSettings(accountId: account.id)) ?? []
 
         return records.compactMap { record in
             guard let settingType = RestoreSettingType(rawValue: record.key) else {
@@ -38,11 +42,15 @@ extension RestoreSettingsManager {
     }
 
     public func save(settings: RestoreSettings, account: Account, blockchainType: BlockchainType) {
+        try? persist(settings: settings, account: account, blockchainType: blockchainType)
+    }
+
+    func persist(settings: RestoreSettings, account: Account, blockchainType: BlockchainType) throws {
         let records = settings.map { type, value in
             RestoreSettingRecord(accountId: account.id, blockchainUid: blockchainType.uid, key: type.rawValue, value: value)
         }
 
-        storage.save(restoreSettingRecords: records)
+        try storage.save(restoreSettingRecords: records)
     }
 
     /// Enabling a chain that needs restore settings without recording them leaves the adapter
@@ -50,7 +58,7 @@ extension RestoreSettingsManager {
     /// Flows that ask the user save their values before the wallet, so this only fills gaps
     /// with the "wallet is new" defaults.
     func saveDefaultSettingsIfNeeded(account: Account, blockchainType: BlockchainType) {
-        let existingSettings = settings(accountId: account.id, blockchainType: blockchainType)
+        guard let existingSettings = try? readSettings(accountId: account.id, blockchainType: blockchainType) else { return }
         var defaultSettings = RestoreSettings()
 
         for type in blockchainType.restoreSettingTypes where existingSettings[type] == nil {

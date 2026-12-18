@@ -194,7 +194,12 @@ struct ManageAccountView: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: {
-                        viewModel.save()
+                        do {
+                            try viewModel.save()
+                        } catch {
+                            HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+                            return
+                        }
                         isPresented = false
                         stat(page: .manageWallet, event: .edit(entity: .walletName))
                     }) {
@@ -284,7 +289,12 @@ struct ManageAccountView: View {
     }
 
     private func unlink() {
-        viewModel.deleteAccount()
+        do {
+            try viewModel.deleteAccount()
+        } catch {
+            HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+            return
+        }
         HudHelper.instance.show(banner: .deleted)
         isPresented = false
     }

@@ -58,6 +58,7 @@ public extension CreatePasskeyAccountService {
         guard !trimmed.isEmpty else { throw CreateError.emptyName }
 
         // Select the provisioner first — it carries the relying-party domain the ceremony must use.
+        let level = await MainActor.run { accountManager.currentLevel }
         let provisioner = try Self.provisioner(for: abstract)
         let ceremony = PasskeyManager(domain: provisioner.domain)
 
@@ -68,8 +69,8 @@ public extension CreatePasskeyAccountService {
         guard let attestationObject = registration.attestationObject else {
             throw CreateError.missingAttestation
         }
-        return try finalize(
-            provisioner: provisioner, abstract: abstract,
+        return try await finalize(
+            provisioner: provisioner, abstract: abstract, level: level,
             credentialID: registration.credentialID, mnemonic: registration.mnemonic,
             credentials: .create(attestation: attestationObject), origin: .created,
             name: trimmed, statPage: .newWalletPasskey
@@ -77,6 +78,7 @@ public extension CreatePasskeyAccountService {
     }
 
     func restore(abstract: AccountType.Abstract) async throws -> Account {
+        let level = await MainActor.run { accountManager.currentLevel }
         let provisioner = try Self.provisioner(for: abstract)
         let ceremony = PasskeyManager(domain: provisioner.domain)
 
@@ -88,15 +90,15 @@ public extension CreatePasskeyAccountService {
 
         // Restore reuses the provisioning path with `.restore`: the provisioner recovers the credential's
         // public key out-of-band (synchronizable keychain). `origin: .restored` keeps provenance correct.
-        return try finalize(
-            provisioner: provisioner, abstract: abstract,
+        return try await finalize(
+            provisioner: provisioner, abstract: abstract, level: level,
             credentialID: passkey.credentialID, mnemonic: passkey.mnemonic,
             credentials: .restore(assertion: passkey.assertion), origin: .restored,
             name: name, statPage: .importWalletPasskey
         ) { .importWallet(walletType: $0) }
     }
 
-    private func finalize(provisioner: IAccountProvisioner, abstract: AccountType.Abstract, credentialID: Data, mnemonic: [String], credentials: ProvisioningCredentials, origin: AccountOrigin, name: String, statPage: StatPage, statEvent: (String) -> StatEvent) throws -> Account {
+    private func finalize(provisioner: IAccountProvisioner, abstract: AccountType.Abstract, level: Int, credentialID: Data, mnemonic: [String], credentials: ProvisioningCredentials, origin: AccountOrigin, name: String, statPage: StatPage, statEvent: (String) -> StatEvent) async throws -> Account {
         guard let type = provisioner.accountType(abstract: abstract, credentialID: credentialID, mnemonic: mnemonic) else {
             throw CreateError.noProvisioner
         }
@@ -104,23 +106,29 @@ public extension CreatePasskeyAccountService {
             throw CreateError.seedDerivationFailed
         }
 
-        let account = accountFactory.account(type: type, origin: origin, backedUp: true, fileBackedUp: false, name: name)
+        let account = try await MainActor.run {
+            guard accountManager.currentLevel == level else { throw CancellationError() }
+            return accountFactory.account(type: type, origin: origin, backedUp: true, fileBackedUp: false, name: name)
+        }
 
         // Provisioner persists its records first; if it or the save below throws the account is never
         // saved, so the provisioner's records are orphaned (its own repair handles them).
         let tokens = try provisioner.provision(account: account, seed: seed, credentials: credentials)
 
-        accountManager.save(account: account)
-        walletManager.save(wallets: tokens.map { Wallet(token: $0, account: account) })
-        // `lastCreatedAccount` is a create-only signal (popped once on Main) — a restored account must
-        // not be marked as the "last created" one.
-        if origin == .created {
-            accountManager.set(lastCreatedAccount: account)
+        return try await MainActor.run {
+            guard account.level == accountManager.currentLevel else { throw CancellationError() }
+            try accountManager.persist(account: account)
+            walletManager.save(wallets: tokens.map { Wallet(token: $0, account: account) })
+            // `lastCreatedAccount` is a create-only signal (popped once on Main) — a restored account must
+            // not be marked as the "last created" one.
+            if origin == .created {
+                accountManager.set(lastCreatedAccount: account)
+            }
+
+            stat(page: statPage, event: statEvent(account.type.statDescription))
+
+            return account
         }
-
-        stat(page: statPage, event: statEvent(account.type.statDescription))
-
-        return account
     }
 }
 

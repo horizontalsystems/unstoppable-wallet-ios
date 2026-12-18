@@ -106,16 +106,13 @@ class RestorePassphraseViewModel: ObservableObject {
         }
     }
 
-    private func next() async throws -> RestoreResult {
+    private static func decrypt(_ restoredBackup: BackupModule.NamedSource, passphrase: String, level: Int, provider: AppBackupProvider) async throws -> RestoreResult {
         switch restoredBackup.source {
         case let .wallet(walletBackup):
-            let rawBackup = try appBackupProvider.decrypt(walletBackup: walletBackup, name: restoredBackup.name, passphrase: passphrase)
-            if walletBackup.version == 2 {
-                appBackupProvider.restore(raws: [rawBackup])
-            }
+            let rawBackup = try provider.decrypt(walletBackup: walletBackup, name: restoredBackup.name, passphrase: passphrase, level: level)
             return .restoredAccount(rawBackup)
         case let .full(fullBackup):
-            let rawBackup = try appBackupProvider.decrypt(fullBackup: fullBackup, passphrase: passphrase)
+            let rawBackup = try provider.decrypt(fullBackup: fullBackup, passphrase: passphrase, level: level)
             return .restoredFullBackup(rawBackup)
         }
     }
@@ -150,18 +147,25 @@ extension RestorePassphraseViewModel {
         }
     }
 
+    @MainActor
     func onTapNext() {
+        guard !processing else { return }
         passphraseCautionState = .none
         processing = true
-
-        Task { [weak self] in
+        let level = Core.shared.accountManager.currentLevel
+        Task { [weak self, restoredBackup, passphrase, appBackupProvider] in
             do {
-                let result = try await self?.next()
-                if let result {
-                    await self?.handle(result)
+                let result = try await Self.decrypt(restoredBackup, passphrase: passphrase, level: level, provider: appBackupProvider)
+                guard let self else { return }
+                guard Core.shared.accountManager.currentLevel == level else { throw CancellationError() }
+                if case let .wallet(wallet) = restoredBackup.source, wallet.version == 2,
+                   case let .restoredAccount(raw) = result
+                {
+                    try appBackupProvider.restore(raws: [raw])
                 }
+                handle(result)
             } catch {
-                await self?.handle(error)
+                self?.handle(error)
             }
         }
     }
