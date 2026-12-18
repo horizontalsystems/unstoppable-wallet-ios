@@ -7,7 +7,8 @@ enum RestoreHelper {
         return allTokens.filter { accountType.supports(token: $0) }
     }
 
-    static func restoreSingleBlockchain(accountName: String, accountType: AccountType, token: Token, backedUp: Bool = true, fileBackedUp: Bool = false) {
+    @MainActor
+    static func restoreSingleBlockchain(accountName: String, accountType: AccountType, token: Token, backedUp: Bool = true, fileBackedUp: Bool = false) throws {
         let account = Core.shared.accountFactory.account(
             type: accountType,
             origin: .restored,
@@ -15,7 +16,7 @@ enum RestoreHelper {
             fileBackedUp: fileBackedUp,
             name: accountName
         )
-        Core.shared.accountManager.save(account: account)
+        try Core.shared.accountManager.persist(account: account)
         Core.shared.restoreStateManager.setShouldRestore(account: account, blockchainType: token.blockchainType)
         Core.shared.walletManager.save(wallets: [Wallet(token: token, account: account)])
     }

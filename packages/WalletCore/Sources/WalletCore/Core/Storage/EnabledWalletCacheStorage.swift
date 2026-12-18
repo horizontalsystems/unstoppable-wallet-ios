@@ -10,13 +10,13 @@ class EnabledWalletCacheStorage {
 
 extension EnabledWalletCacheStorage {
     func enabledWalletCaches(accountId: String) -> [EnabledWalletCache] {
-        try! dbPool.read { db in
+        (try? dbPool.read { db in
             try EnabledWalletCache.filter(EnabledWalletCache.Columns.accountId == accountId).fetchAll(db)
-        }
+        }) ?? []
     }
 
     func save(enabledWalletCaches: [EnabledWalletCache]) {
-        _ = try! dbPool.write { db in
+        _ = try? dbPool.write { db in
             for cache in enabledWalletCaches {
                 try cache.insert(db)
             }
@@ -24,7 +24,7 @@ extension EnabledWalletCacheStorage {
     }
 
     func deleteEnabledWalletCaches(accountId: String) {
-        _ = try! dbPool.write { db in
+        _ = try? dbPool.write { db in
             try EnabledWalletCache.filter(EnabledWalletCache.Columns.accountId == accountId).deleteAll(db)
         }
     }

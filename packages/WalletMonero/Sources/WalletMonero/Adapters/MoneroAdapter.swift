@@ -42,7 +42,7 @@ class MoneroAdapter {
         reachabilityManager: ReachabilityManager
     ) throws {
         let logger = logger.scoped(with: "MoneroKit")
-        let activeAccount = UInt32(activeAccountStorage.activeAccount(accountId: wallet.account.id))
+        let activeAccount = UInt32(exactly: activeAccountStorage.activeAccount(accountId: wallet.account.id)) ?? 0
         birthdayHeight = restoreSettings.birthdayHeight ?? 0
 
         switch wallet.account.type {

@@ -76,16 +76,19 @@ class Eip1559FeeSettingsViewModel: ObservableObject {
 
     private func handleChange() {
         guard let maxFeeDecimal = AmountDecimalParser.parseAnyDecimal(from: _maxFee),
-              let maxTipsDecimal = AmountDecimalParser.parseAnyDecimal(from: _maxTips)
+              let maxTipsDecimal = AmountDecimalParser.parseAnyDecimal(from: _maxTips),
+              let fee = feeViewItemFactory.intValue(value: maxFeeDecimal),
+              let tips = feeViewItemFactory.intValue(value: maxTipsDecimal)
         else {
+            applyEnabled = false
             maxFeeCautionState = .caution(.error)
             maxTipsCautionState = .caution(.error)
             return
         }
 
         gasPrice = .eip1559(
-            maxFeePerGas: feeViewItemFactory.intValue(value: maxFeeDecimal),
-            maxPriorityFeePerGas: feeViewItemFactory.intValue(value: maxTipsDecimal)
+            maxFeePerGas: fee,
+            maxPriorityFeePerGas: tips
         )
     }
 
@@ -121,7 +124,7 @@ extension Eip1559FeeSettingsViewModel {
     }
 
     func apply() {
-        guard let gasPrice, let recommendedGasPrice = service.recommendedGasPrice else {
+        guard applyEnabled, let gasPrice, let recommendedGasPrice = service.recommendedGasPrice else {
             return
         }
 

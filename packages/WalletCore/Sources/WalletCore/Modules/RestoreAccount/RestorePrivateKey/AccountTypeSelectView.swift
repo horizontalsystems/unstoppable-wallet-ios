@@ -68,7 +68,12 @@ struct AccountTypeSelectView: View {
     private func restoreDirectly(accountType: AccountType) {
         let supportedTokens = RestoreHelper.supportedTokens(accountType: accountType)
         if let token = supportedTokens.first {
-            RestoreHelper.restoreSingleBlockchain(accountName: accountName, accountType: accountType, token: token)
+            do {
+                try RestoreHelper.restoreSingleBlockchain(accountName: accountName, accountType: accountType, token: token)
+            } catch {
+                HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+                return
+            }
         }
         HudHelper.instance.show(banner: .imported)
         isParentPresented = false

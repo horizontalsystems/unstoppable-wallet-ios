@@ -151,7 +151,8 @@ public class EvmKitWrapper {
         merkleTransactionAdapter != nil
     }
 
-    func sendSingle(transactionData: TransactionData, gasPrice: GasPrice, gasLimit: Int, privateSend _: Bool, nonce: Int? = nil) -> Single<FullTransaction> {
+    func sendSingle(transactionData: TransactionData, gasPrice: GasPrice, gasLimit: Int, privateSend: Bool, nonce: Int? = nil) -> Single<FullTransaction> {
+        guard !privateSend else { return Single.error(MerkleAdapterError.MerkleAdapterNotSupported) }
         guard let signer else {
             return Single.error(SignerError.signerNotSupported)
         }
@@ -187,7 +188,8 @@ public class EvmKitWrapper {
         let rawTransaction = try await evmKit.fetchRawTransaction(transactionData: transactionData, gasPrice: gasPrice, gasLimit: gasLimit, nonce: nonce)
         let signature = try signer.signature(rawTransaction: rawTransaction)
 
-        if privateSend, let merkleTransactionAdapter {
+        if privateSend {
+            guard let merkleTransactionAdapter else { throw MerkleAdapterError.MerkleAdapterNotSupported }
             return try await merkleTransactionAdapter.send(rawTransaction: rawTransaction, signature: signature)
         }
 

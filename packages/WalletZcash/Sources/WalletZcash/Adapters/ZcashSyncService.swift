@@ -736,7 +736,7 @@ extension ZcashSyncService {
         let isSpendableMasked: Bool
         let isRecovering: Bool
         let latestHeight: Int
-        // height below which every block has been scanned; 0 until the SDK reports one
+        /// height below which every block has been scanned; 0 until the SDK reports one
         let scannedHeight: Int
 
         init(syncStatus: SyncStatus, isSpendableMasked: Bool, isRecovering: Bool, latestHeight: Int, scannedHeight: Int = 0) {
@@ -777,7 +777,7 @@ extension ZcashSyncService {
             // still-unscanned range by the progress, not the range from the birthday: progress
             // covers the current catch-up only, and during a recent-first recovery the fully
             // scanned height stays near the birthday until the old blocks are done.
-            if progress == 0 || progress == 1 {
+            if !progress.isFinite || progress <= 0 || progress >= 1 {
                 state = .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
             } else {
                 let newProgress = min(99, Int(progress * 100))

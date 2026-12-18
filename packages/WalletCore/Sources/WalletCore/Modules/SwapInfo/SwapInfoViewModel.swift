@@ -25,7 +25,7 @@ class SwapInfoViewModel: ObservableObject {
         rawData = manager.rawData(uid: swap.uid)
 
         subscribe(&cancellables, manager.swapUpdatePublisher) { [weak self] in self?.handleUpdated(swap: $0) }
-        subscribe(disposeBag, rateService.rateUpdatedObservable) { [weak self] in self?.handle(rate: $0) }
+        subscribe(MainScheduler.instance, disposeBag, rateService.rateUpdatedObservable) { [weak self] in self?.handle(rate: $0) }
 
         // The venue name comes from the synced provider list: a screen opened before the first sync
         // shows the humanized id until the list arrives.

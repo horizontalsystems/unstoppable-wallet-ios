@@ -98,6 +98,7 @@ extension RestoreFileConfigurationViewModel {
         backupName
     }
 
+    @MainActor
     func onTapRestore() {
         if selectedDataSections.contains(.contacts), !(contactBookManager.state.data?.contacts.isEmpty ?? true) {
             showMergeAlertSubject.send()
@@ -106,13 +107,19 @@ extension RestoreFileConfigurationViewModel {
         }
     }
 
+    @MainActor
     func restore() {
         stat(page: statPage, event: .importFull)
-        appBackupProvider.restore(
-            raw: rawBackup,
-            accountIds: selectedWalletIds,
-            sections: selectedDataSections
-        )
+        do {
+            try appBackupProvider.restore(
+                raw: rawBackup,
+                accountIds: selectedWalletIds,
+                sections: selectedDataSections
+            )
+        } catch {
+            HudHelper.instance.show(banner: .error(string: "alert.error".localized))
+            return
+        }
         finishedSubject.send(true)
     }
 

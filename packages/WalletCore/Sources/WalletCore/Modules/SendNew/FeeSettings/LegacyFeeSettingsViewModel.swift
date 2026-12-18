@@ -54,12 +54,13 @@ class LegacyFeeSettingsViewModel: ObservableObject {
     }
 
     private func handleChange() {
-        guard let gasPriceDecimal = AmountDecimalParser.parseAnyDecimal(from: _gasPriceValue) else {
+        guard let gasPriceDecimal = AmountDecimalParser.parseAnyDecimal(from: _gasPriceValue), let price = feeViewItemFactory.intValue(value: gasPriceDecimal) else {
+            applyEnabled = false
             gasPriceCautionState = .caution(.error)
             return
         }
 
-        gasPrice = .legacy(gasPrice: feeViewItemFactory.intValue(value: gasPriceDecimal))
+        gasPrice = .legacy(gasPrice: price)
     }
 
     private func updateByStep(value: String?, direction: StepChangeButtonsViewDirection) -> Decimal? {
@@ -86,7 +87,7 @@ extension LegacyFeeSettingsViewModel {
     }
 
     func apply() {
-        guard let gasPrice, let defaultGasPrice = service.defaultGasPrice else {
+        guard applyEnabled, let gasPrice, let defaultGasPrice = service.defaultGasPrice else {
             return
         }
 

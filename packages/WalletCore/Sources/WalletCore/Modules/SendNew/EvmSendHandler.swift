@@ -60,7 +60,7 @@ extension EvmSendHandler: ISendHandler {
                 } else if transactionData.input.isEmpty, transactionData.value == evmBalance {
                     let stubTransactionData = TransactionData(to: transactionData.to, value: 1, input: transactionData.input)
                     let stubFeeData = try await evmFeeEstimator.estimateFee(evmKitWrapper: evmKitWrapper, transactionData: stubTransactionData, gasPriceData: gasPriceData)
-                    let totalFee = stubFeeData.totalFee(gasPrice: gasPriceData.userDefined)
+                    let totalFee = try stubFeeData.totalFee(gasPrice: gasPriceData.userDefined)
 
                     evmFeeData = stubFeeData
                     let value = transactionData.value > totalFee ? transactionData.value - totalFee : 0
@@ -71,7 +71,7 @@ extension EvmSendHandler: ISendHandler {
                     }
                 } else {
                     let _evmFeeData = try await evmFeeEstimator.estimateFee(evmKitWrapper: evmKitWrapper, transactionData: transactionData, gasPriceData: gasPriceData)
-                    let totalFee = _evmFeeData.totalFee(gasPrice: gasPriceData.userDefined)
+                    let totalFee = try _evmFeeData.totalFee(gasPrice: gasPriceData.userDefined)
 
                     evmFeeData = _evmFeeData
 

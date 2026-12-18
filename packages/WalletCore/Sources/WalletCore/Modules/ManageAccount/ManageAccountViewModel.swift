@@ -65,16 +65,23 @@ extension ManageAccountViewModel {
         }
     }
 
-    func save() {
+    func save() throws {
+        let previous = account.name
         account.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        accountManager.update(account: account)
+        do {
+            try accountManager.persistUpdate(account: account)
+        } catch {
+            account.name = previous
+            throw error
+        }
     }
 
     func deleteCloudBackup() throws {
         try cloudBackupManager.delete(uniqueId: account.type.uniqueId())
     }
 
-    func deleteAccount() {
-        accountManager.delete(account: account)
+    @MainActor
+    func deleteAccount() throws {
+        try accountManager.remove(account: account)
     }
 }

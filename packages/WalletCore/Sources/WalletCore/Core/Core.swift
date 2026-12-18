@@ -210,7 +210,7 @@ public class Core {
             try lockoutManager?.resetIfUnreadable()
         }
         let accountRecordStorage = AccountRecordStorage(dbPool: dbPool)
-        keychainManager = KeychainManager(storage: keychainStorage, userDefaultsStorage: userDefaultsStorage, hasAccountRecords: { accountRecordStorage.hasRecords })
+        keychainManager = KeychainManager(storage: keychainStorage, userDefaultsStorage: userDefaultsStorage, hasAccountRecords: { try accountRecordStorage.hasRecords() })
         lockManager = LockManager(passcodeManager: passcodeManager, lockoutManager: lockoutManager, keychainManager: keychainManager, userDefaultsStorage: userDefaultsStorage)
         // the wipe runs in `didFinishLaunching`, after this init has read the PIN and counters: read them again.
         // Accounts need no reload: the wipe runs only when the database has no account records
@@ -248,7 +248,7 @@ public class Core {
 
         let accountStorage = AccountStorage(keychainStorage: keychainStorage, storage: accountRecordStorage)
         let activeAccountStorage = ActiveAccountStorage(dbPool: dbPool)
-        accountManager = AccountManager(passcodeManager: passcodeManager, accountStorage: accountStorage, activeAccountStorage: activeAccountStorage)
+        accountManager = try AccountManager(passcodeManager: passcodeManager, accountStorage: accountStorage, activeAccountStorage: activeAccountStorage, initial: .success(accountStorage.loadAccounts()))
         let recoveryManager = SecureStorageRecoveryManager(
             keychainManager: keychainManager,
             passcodeManager: passcodeManager,

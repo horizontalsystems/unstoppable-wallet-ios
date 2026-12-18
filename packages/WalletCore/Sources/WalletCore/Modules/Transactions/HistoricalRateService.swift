@@ -10,6 +10,7 @@ class HistoricalRateService {
     private var cancellables = Set<AnyCancellable>()
     private var tasks = Set<AnyTask>()
 
+    private var generation = UUID()
     private var currency: Currency
     private var rates = [RateKey: CurrencyValue]()
 
@@ -30,17 +31,19 @@ class HistoricalRateService {
     }
 
     private func handleUpdated(currency: Currency) {
-        tasks = Set()
-        ratesChangedRelay.accept(())
-
         queue.async {
+            guard self.currency != currency else { return }
+            self.generation = UUID()
+            self.tasks.removeAll()
             self.currency = currency
             self.rates = [:]
+            self.ratesChangedRelay.accept(())
         }
     }
 
-    private func handle(key: RateKey, rate: Decimal) {
+    private func handle(key: RateKey, rate: Decimal, generation: UUID) {
         queue.async {
+            guard generation == self.generation else { return }
             let rate = CurrencyValue(currency: self.currency, value: rate)
             self.rates[key] = rate
             self.rateUpdatedRelay.accept((key, rate))
@@ -48,9 +51,9 @@ class HistoricalRateService {
     }
 
     private func fetch(key: RateKey) {
-        Task { [weak self, marketKit, currency] in
+        Task { [weak self, marketKit, currency, generation] in
             let rate = try await marketKit.coinHistoricalPriceValue(coinUid: key.token.coin.uid, currencyCode: currency.code, timestamp: key.date.timeIntervalSince1970)
-            self?.handle(key: key, rate: rate)
+            self?.handle(key: key, rate: rate, generation: generation)
         }.store(in: &tasks)
     }
 }

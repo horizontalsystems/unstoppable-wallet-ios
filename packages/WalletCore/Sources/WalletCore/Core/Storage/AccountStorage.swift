@@ -5,6 +5,15 @@ import MarketKit
 import TronKit
 
 public class AccountStorage {
+    /// Managers and direct storage clients can share the same keychain service.
+    /// The cache takes this lock first, then calls the same guarded storage APIs.
+    /// Publishers must only be notified after the outer write has returned.
+    private static let writeLock = NSRecursiveLock()
+
+    static func withWrite<T>(_ body: () throws -> T) rethrows -> T {
+        try writeLock.withLock(body)
+    }
+
     private let keychainStorage: KeychainStorage
     private let storage: AccountRecordStorage
 
@@ -69,7 +78,7 @@ public class AccountStorage {
                 return nil
             }
 
-            type = .tronAddress(address: try! TronKit.Address(raw: data))
+            type = try .tronAddress(address: TronKit.Address(raw: data))
         case .tonAddress:
             guard let address = record.dataKey else {
                 return nil
@@ -160,7 +169,7 @@ public class AccountStorage {
         )
     }
 
-    private func createRecord(account: Account) throws -> AccountRecord {
+    private func createRecord(account: Account, createdKeys: inout [String]) throws -> AccountRecord {
         let id = account.id
 
         let typeName: TypeName
@@ -172,27 +181,27 @@ public class AccountStorage {
         switch account.type {
         case let .mnemonic(words, salt, compliant):
             typeName = .mnemonic
-            wordsKey = try store(stringArray: words, id: id, typeName: typeName, keyName: .words)
-            saltKey = try store(salt, id: id, typeName: typeName, keyName: .salt)
+            wordsKey = try store(stringArray: words, id: id, typeName: typeName, keyName: .words, createdKeys: &createdKeys)
+            saltKey = try store(salt, id: id, typeName: typeName, keyName: .salt, createdKeys: &createdKeys)
             bip39Compliant = compliant
         case let .passkeyOwned(credentialID):
             typeName = .passkeyOwned
-            dataKey = try store(data: credentialID, id: id, typeName: typeName, keyName: .credentialID)
+            dataKey = try store(data: credentialID, id: id, typeName: typeName, keyName: .credentialID, createdKeys: &createdKeys)
         case let .evmPrivateKey(data):
             typeName = .evmPrivateKey
-            dataKey = try store(data: data, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(data: data, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .trcPrivateKey(data):
             typeName = .trcPrivateKey
-            dataKey = try store(data: data, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(data: data, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .stellarSecretKey(secretSeed):
             typeName = .stellarSecretKey
-            dataKey = try store(secretSeed, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(secretSeed, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .evmAddress(address):
             typeName = .evmAddress
-            dataKey = try store(data: address.raw, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(data: address.raw, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .tronAddress(address):
             typeName = .tronAddress
-            dataKey = try store(data: address.raw, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(data: address.raw, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .tonAddress(address):
             typeName = .tonAddress
             dataKey = address
@@ -216,7 +225,7 @@ public class AccountStorage {
             dataKey = address
         case let .hdExtendedKey(key):
             typeName = .hdExtendedKey
-            dataKey = try store(data: key.serialized, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(data: key.serialized, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .btcAddress(address, blockchainType, tokenType):
             typeName = .btcAddress
             wordsKey = address
@@ -225,14 +234,14 @@ public class AccountStorage {
         case let .moneroWatchAccount(address, viewKey):
             typeName = .moneroWatchAccount
             wordsKey = address
-            dataKey = try store(viewKey, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(viewKey, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .zcashViewingKey(ufvk):
             typeName = .zcashViewingKey
-            dataKey = try store(ufvk, id: id, typeName: typeName, keyName: .data)
+            dataKey = try store(ufvk, id: id, typeName: typeName, keyName: .data, createdKeys: &createdKeys)
         case let .moneroMnemonic(words, passphrase):
             typeName = .moneroMnemonic
-            wordsKey = try store(stringArray: words, id: id, typeName: typeName, keyName: .words)
-            saltKey = try store(passphrase, id: id, typeName: typeName, keyName: .salt)
+            wordsKey = try store(stringArray: words, id: id, typeName: typeName, keyName: .words, createdKeys: &createdKeys)
+            saltKey = try store(passphrase, id: id, typeName: typeName, keyName: .salt, createdKeys: &createdKeys)
         }
 
         return AccountRecord(
@@ -289,19 +298,24 @@ public class AccountStorage {
         "\(typeName.rawValue)_\(id)_\(keyName.rawValue)"
     }
 
-    private func store(stringArray: [String], id: String, typeName: TypeName, keyName: KeyName) throws -> String {
-        try store(stringArray.joined(separator: ","), id: id, typeName: typeName, keyName: keyName)
+    private func store(stringArray: [String], id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String]) throws -> String {
+        try store(stringArray.joined(separator: ","), id: id, typeName: typeName, keyName: keyName, createdKeys: &createdKeys)
     }
 
-    private func store(_ value: some LosslessStringConvertible, id: String, typeName: TypeName, keyName: KeyName) throws -> String {
-        let key = secureKey(id: id, typeName: typeName, keyName: keyName)
-        try keychainStorage.set(value: value, for: key)
-        return key
+    private func store(_ value: String, id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String]) throws -> String {
+        try store(data: Data(value.utf8), id: id, typeName: typeName, keyName: keyName, createdKeys: &createdKeys)
     }
 
-    private func store(data: Data, id: String, typeName: TypeName, keyName: KeyName) throws -> String {
+    private func store(data: Data, id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String]) throws -> String {
         let key = secureKey(id: id, typeName: typeName, keyName: keyName)
+        // An account's secret is immutable. A metadata update must never overwrite it
+        // or include it in the rollback of a failed batch.
+        if let existing = try keychainStorage.readData(for: key) {
+            guard existing == data else { throw CocoaError(.fileWriteFileExists) }
+            return key
+        }
         try keychainStorage.set(value: data, for: key)
+        createdKeys.append(key)
         return key
     }
 
@@ -338,13 +352,17 @@ extension AccountStorage {
         let unavailableRecords: [AccountRecord] // KeychainReadError.unavailable: cannot tell yet
     }
 
-    /// Builds accounts from `records`, or from every stored record when `nil`
-    func loadAccounts(records: [AccountRecord]? = nil) -> LoadResult {
+    /// A database failure is distinct from an unreadable individual account.
+    func loadAccounts() throws -> LoadResult {
+        try loadAccounts(records: storage.all())
+    }
+
+    func loadAccounts(records: [AccountRecord]) -> LoadResult {
         var accounts = [Account]()
         var lostRecords = [AccountRecord]()
         var unavailableRecords = [AccountRecord]()
 
-        for record in records ?? storage.all {
+        for record in records {
             do {
                 if let account = try createAccount(record: record) {
                     accounts.append(account)
@@ -363,27 +381,54 @@ extension AccountStorage {
 
     /// Kept for existing callers (including the Stable app's tests): records not loaded for any reason count as lost
     var allAccounts: ([Account], [AccountRecord]) {
-        let result = loadAccounts()
-        return (result.accounts, result.lostRecords + result.unavailableRecords)
-    }
-
-    func save(account: Account) {
-        if let record = try? createRecord(account: account) {
-            storage.save(record: record)
+        get throws {
+            let result = try loadAccounts()
+            return (result.accounts, result.lostRecords + result.unavailableRecords)
         }
     }
 
-    func delete(account: Account) {
-        storage.delete(by: account.id)
-        try? clearSecureStorage(account: account)
+    func reconcileDuress(level: Int, selected: Set<String>) throws -> [AccountRecord] {
+        try Self.withWrite {
+            try storage.reconcileDuress(level: level, selected: selected)
+        }
     }
 
-    func delete(accountId: String) {
-        storage.delete(by: accountId)
+    func save(account: Account) throws {
+        try save(accounts: [account])
     }
 
-    func clear() {
-        storage.clear()
+    func save(accounts: [Account]) throws {
+        try Self.withWrite {
+            var createdKeys = [String]()
+            do {
+                let records = try accounts.map { try createRecord(account: $0, createdKeys: &createdKeys) }
+                try storage.save(records: records)
+            } catch {
+                for key in createdKeys.reversed() {
+                    try? keychainStorage.removeValue(for: key)
+                }
+                throw error
+            }
+        }
+    }
+
+    func delete(account: Account) throws {
+        try Self.withWrite {
+            try storage.delete(by: account.id)
+            try? clearSecureStorage(account: account)
+        }
+    }
+
+    func delete(accountId: String) throws {
+        try Self.withWrite {
+            try storage.delete(by: accountId)
+        }
+    }
+
+    func clear() throws {
+        try Self.withWrite {
+            try storage.clear()
+        }
     }
 }
 

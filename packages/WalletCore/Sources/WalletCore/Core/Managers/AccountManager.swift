@@ -19,10 +19,16 @@ public class AccountManager {
     private var batchDepth = 0
     private var hasBatchedEmission = false
 
-    public init(passcodeManager: PasscodeManager, accountStorage: AccountStorage, activeAccountStorage: ActiveAccountStorage) {
+    /// Compatibility entry point for clients that cannot throw at initialization.
+    /// Keep the load error and block writes until storage can be reopened.
+    public convenience init(passcodeManager: PasscodeManager, accountStorage: AccountStorage, activeAccountStorage: ActiveAccountStorage) {
+        self.init(passcodeManager: passcodeManager, accountStorage: accountStorage, activeAccountStorage: activeAccountStorage, initial: Result { try accountStorage.loadAccounts() })
+    }
+
+    init(passcodeManager: PasscodeManager, accountStorage: AccountStorage, activeAccountStorage: ActiveAccountStorage, initial: Result<AccountStorage.LoadResult, Error>) {
         self.passcodeManager = passcodeManager
 
-        storage = AccountCachedStorage(level: Self.accountsLevel(passcodeManager: passcodeManager), accountStorage: accountStorage, activeAccountStorage: activeAccountStorage)
+        storage = AccountCachedStorage(level: Self.accountsLevel(passcodeManager: passcodeManager), accountStorage: accountStorage, activeAccountStorage: activeAccountStorage, initial: initial)
 
         passcodeManager.$currentPasscodeLevel
             .sink { [weak self] _ in self?.handleLevelChange() }
@@ -77,43 +83,44 @@ public class AccountManager {
 
         let currentLevel = passcodeManager.currentPasscodeLevel
 
-        for account in storage.accounts {
-            if account.level > currentLevel {
-                account.level = currentLevel
-                storage.save(account: account)
-            }
+        guard storage.hasAccounts(above: currentLevel) else { return }
+        do {
+            try storage.reconcileDuress(level: currentLevel, selected: [])
+        } catch {
+            // The higher PIN is already gone. Any subsequent creation must
+            // reconcile every assignment again before it can install a PIN.
+            return
         }
-
         accountsSubject.send(storage.accounts)
     }
 }
 
-extension AccountManager {
-    public var activeAccountPublisher: AnyPublisher<Account?, Never> {
+public extension AccountManager {
+    var activeAccountPublisher: AnyPublisher<Account?, Never> {
         activeAccountSubject.eraseToAnyPublisher()
     }
 
-    public var accountsPublisher: AnyPublisher<[Account], Never> {
+    var accountsPublisher: AnyPublisher<[Account], Never> {
         accountsSubject.eraseToAnyPublisher()
     }
 
-    var accountUpdatedPublisher: AnyPublisher<Account, Never> {
+    internal var accountUpdatedPublisher: AnyPublisher<Account, Never> {
         accountUpdatedSubject.eraseToAnyPublisher()
     }
 
-    public var accountDeletedPublisher: AnyPublisher<Account, Never> {
+    var accountDeletedPublisher: AnyPublisher<Account, Never> {
         accountDeletedSubject.eraseToAnyPublisher()
     }
 
-    var currentLevel: Int {
+    internal var currentLevel: Int {
         passcodeManager.currentPasscodeLevel
     }
 
-    public var activeAccount: Account? {
+    var activeAccount: Account? {
         storage.activeAccount
     }
 
-    public func set(activeAccountId: String?) {
+    func set(activeAccountId: String?) {
         guard storage.activeAccount?.id != activeAccountId else {
             return
         }
@@ -122,64 +129,87 @@ extension AccountManager {
         activeAccountSubject.send(storage.activeAccount)
     }
 
-    public var allAccounts: [Account] {
+    var allAccounts: [Account] {
         storage.allAccounts
     }
 
-    public var accounts: [Account] {
+    var accounts: [Account] {
         storage.accounts
     }
 
-    public func account(id: String) -> Account? {
+    func account(id: String) -> Account? {
         storage.account(id: id)
     }
 
-    public func update(account: Account) {
-        storage.save(account: account)
+    func update(account: Account) {
+        try? persistUpdate(account: account)
+    }
+
+    internal func persistUpdate(account: Account) throws {
+        try storage.save(account: account)
 
         accountsSubject.send(storage.accounts)
         accountUpdatedSubject.send(account)
     }
 
-    public func save(account: Account) {
-        storage.save(account: account)
-
-        accountsSubject.send(storage.accounts)
-
-        set(activeAccountId: account.id)
+    func save(account: Account) {
+        try? persist(account: account)
     }
 
-    func save(accounts: [Account]) {
-        for account in accounts {
-            storage.save(account: account)
+    internal func persist(account: Account) throws {
+        try save(accounts: [account])
+    }
+
+    internal func save(accounts: [Account]) throws {
+        let activeChanged = try AccountStorage.withWrite {
+            try storage.save(accounts: accounts)
+            guard let last = accounts.last, storage.activeAccount?.id != last.id else { return false }
+            storage.set(activeAccountId: last.id)
+            return true
         }
 
         accountsSubject.send(storage.accounts)
-        if let first = accounts.first {
-            set(activeAccountId: first.id)
+        if activeChanged {
+            activeAccountSubject.send(storage.activeAccount)
         }
     }
 
-    public func delete(account: Account) {
-        storage.delete(account: account)
+    func delete(account: Account) {
+        try? remove(account: account)
+    }
+
+    internal func remove(account: Account) throws {
+        let activeChanged = try AccountStorage.withWrite {
+            let wasActive = account == storage.activeAccount
+            try storage.delete(account: account)
+            if wasActive {
+                storage.set(activeAccountId: storage.accounts.first?.id)
+            }
+            return wasActive
+        }
 
         accountsSubject.send(storage.accounts)
         accountDeletedSubject.send(account)
-
-        if account == storage.activeAccount {
-            set(activeAccountId: storage.accounts.first?.id)
+        if activeChanged {
+            activeAccountSubject.send(storage.activeAccount)
         }
     }
 
-    func clear() {
-        storage.clear()
+    internal func clear() throws {
+        let activeChanged = try AccountStorage.withWrite {
+            let hadActiveAccount = storage.activeAccount != nil
+            try storage.clear()
+            storage.set(activeAccountId: nil)
+            return hadActiveAccount
+        }
 
         accountsSubject.send(storage.accounts)
-
-        set(activeAccountId: nil)
+        if activeChanged {
+            activeAccountSubject.send(storage.activeAccount)
+        }
     }
 
-    func handleLaunch() {
+    internal func handleLaunch() {
         // records whose secrets are unavailable (device locked) are not lost: they are reloaded by `reloadIfNeeded()`
         if !storage.lostAccountRecords.isEmpty {
             lostAccountRecords = storage.lostAccountRecords
@@ -187,23 +217,23 @@ extension AccountManager {
     }
 
     /// Accounts whose keychain secrets could not be read yet (device locked); they have DB records
-    public var hasUnavailableAccounts: Bool {
-        !storage.unavailableRecords.isEmpty
+    var hasUnavailableAccounts: Bool {
+        storage.loadError != nil || !storage.unavailableRecords.isEmpty
     }
 
     /// Whether any account record is stored: loaded, hidden at the current passcode level, not readable yet or lost
-    public var hasAccountRecords: Bool {
-        !storage.allRecordIds.isEmpty
+    var hasAccountRecords: Bool {
+        storage.loadError != nil || !storage.allRecordIds.isEmpty
     }
 
     /// Ids of every stored account record: loaded, lost or not readable yet. Cleaners keep data of all of them
-    var allRecordIds: [String] {
+    internal var allRecordIds: [String] {
         storage.allRecordIds
     }
 
     /// Re-reads accounts whose secrets were unavailable. Returns whether anything changed
     @discardableResult
-    func reloadIfNeeded() -> Bool {
+    internal func reloadIfNeeded() -> Bool {
         guard let newlyLost = storage.reloadUnavailable() else {
             return false
         }
@@ -219,7 +249,7 @@ extension AccountManager {
     }
 
     /// Removes the lost records the user has been shown; the list becomes `nil` when none remain
-    func acknowledgeLost(recordIds: Set<String>) {
+    internal func acknowledgeLost(recordIds: Set<String>) {
         guard let lostAccountRecords else {
             return
         }
@@ -229,7 +259,7 @@ extension AccountManager {
     }
 
     /// Runs `body` and sends accounts and the active account at most once, after it, however many changes it made
-    func batchUpdates(_ body: () -> Void) {
+    internal func batchUpdates(_ body: () -> Void) {
         batchDepth += 1
 
         do {
@@ -243,32 +273,37 @@ extension AccountManager {
         }
     }
 
-    func set(lastCreatedAccount: Account) {
+    internal func set(lastCreatedAccount: Account) {
         self.lastCreatedAccount = lastCreatedAccount
     }
 
-    func popLastCreatedAccount() -> Account? {
+    internal func popLastCreatedAccount() -> Account? {
         let account = lastCreatedAccount
         lastCreatedAccount = nil
         return account
     }
 
-    func setDuress(accountIds: [String]) {
-        let currentLevel = passcodeManager.currentPasscodeLevel
-
-        for account in storage.accounts {
-            if accountIds.contains(account.id) {
-                account.level = currentLevel + 1
-                storage.save(account: account)
-            }
+    internal func createDuress(passcode: String, accountIds: [String]) throws {
+        guard !passcodeManager.isPasscodeUnreadable, !passcodeManager.isDuressPasscodeSet else {
+            throw PasscodeManager.PasscodeError.unreadable
         }
-
+        let level = passcodeManager.currentPasscodeLevel
+        let selected = Set(accountIds)
+        guard selected.isSubset(of: storage.accounts.map(\.id)) else { throw CocoaError(.fileWriteUnknown) }
+        try storage.reconcileDuress(level: level, selected: selected)
+        do {
+            try passcodeManager.set(duressPasscode: passcode)
+        } catch {
+            handleDisableDuress()
+            throw error
+        }
         accountsSubject.send(storage.accounts)
     }
 }
 
 /// State is read from background queues too (cleaners, adapters), so every field is guarded by `lock`; getters return
-/// copies taken under it. Mutations come from the main thread. Keychain and database calls run outside the lock
+/// copies taken under it. Writers enter AccountStorage.withWrite before taking the cache lock.
+/// Keychain and database calls always run outside the cache lock.
 class AccountCachedStorage {
     /// A level no account has: filters out every account
     static let noAccountsLevel = Int.max
@@ -285,17 +320,27 @@ class AccountCachedStorage {
     private var _accounts = [String: Account]()
     private var _activeAccount: Account?
 
-    init(level: Int, accountStorage: AccountStorage, activeAccountStorage: ActiveAccountStorage) {
+    let loadError: Error?
+
+    init(level: Int, accountStorage: AccountStorage, activeAccountStorage: ActiveAccountStorage, initial: Result<AccountStorage.LoadResult, Error>) {
         _level = level
         self.accountStorage = accountStorage
         self.activeAccountStorage = activeAccountStorage
 
-        let result = accountStorage.loadAccounts()
+        switch initial {
+        case let .failure(error):
+            loadError = error
+            _allAccounts = [:]
+            _lostAccountRecords = []
+            _unavailableRecords = []
+            return
+        case let .success(result):
+            loadError = nil
 
-        _allAccounts = result.accounts.reduce(into: [String: Account]()) { $0[$1.id] = $1 }
-        _lostAccountRecords = result.lostRecords
-        _unavailableRecords = result.unavailableRecords
-
+            _allAccounts = result.accounts.reduce(into: [String: Account]()) { $0[$1.id] = $1 }
+            _lostAccountRecords = result.lostRecords
+            _unavailableRecords = result.unavailableRecords
+        }
         syncAccounts()
     }
 
@@ -342,38 +387,40 @@ class AccountCachedStorage {
     /// instances, records now found absent move to the lost records. Returns `nil` when nothing changed, otherwise
     /// the records newly found lost
     func reloadUnavailable() -> [AccountRecord]? {
-        let records = unavailableRecords
+        AccountStorage.withWrite {
+            let records = unavailableRecords
 
-        guard !records.isEmpty else {
-            return nil
-        }
-
-        let result = accountStorage.loadAccounts(records: records)
-
-        guard result.unavailableRecords.count != records.count else {
-            return nil
-        }
-
-        let newlyLost: [AccountRecord] = lock.withLock {
-            // a record deleted or saved while the keychain was read is no longer pending: leave it as it is now
-            let pendingIds = Set(_unavailableRecords.map(\.id))
-
-            for account in result.accounts where pendingIds.contains(account.id) && _allAccounts[account.id] == nil {
-                _allAccounts[account.id] = account
+            guard !records.isEmpty else {
+                return nil
             }
 
-            let newlyLost = result.lostRecords.filter { pendingIds.contains($0.id) }
-            let stillUnavailableIds = Set(result.unavailableRecords.map(\.id))
+            let result = accountStorage.loadAccounts(records: records)
 
-            _lostAccountRecords.append(contentsOf: newlyLost)
-            _unavailableRecords.removeAll { !stillUnavailableIds.contains($0.id) }
+            guard result.unavailableRecords.count != records.count else {
+                return nil
+            }
+
+            let newlyLost: [AccountRecord] = lock.withLock {
+                // a record deleted or saved while the keychain was read is no longer pending: leave it as it is now
+                let pendingIds = Set(_unavailableRecords.map(\.id))
+
+                for account in result.accounts where pendingIds.contains(account.id) && _allAccounts[account.id] == nil {
+                    _allAccounts[account.id] = account
+                }
+
+                let newlyLost = result.lostRecords.filter { pendingIds.contains($0.id) }
+                let stillUnavailableIds = Set(result.unavailableRecords.map(\.id))
+
+                _lostAccountRecords.append(contentsOf: newlyLost)
+                _unavailableRecords.removeAll { !stillUnavailableIds.contains($0.id) }
+
+                return newlyLost
+            }
+
+            syncAccounts()
 
             return newlyLost
         }
-
-        syncAccounts()
-
-        return newlyLost
     }
 
     var accounts: [Account] {
@@ -385,8 +432,10 @@ class AccountCachedStorage {
     }
 
     func set(level: Int) {
-        lock.withLock { _level = level }
-        syncAccounts()
+        AccountStorage.withWrite {
+            lock.withLock { _level = level }
+            syncAccounts()
+        }
     }
 
     func account(id: String) -> Account? {
@@ -394,60 +443,126 @@ class AccountCachedStorage {
     }
 
     func set(activeAccountId: String?) {
-        let level = level
+        AccountStorage.withWrite {
+            guard loadError == nil else { return }
+            let level = level
 
-        if level != Self.noAccountsLevel {
-            activeAccountStorage.save(activeAccountId: activeAccountId, level: level)
-        }
+            if level != Self.noAccountsLevel {
+                activeAccountStorage.save(activeAccountId: activeAccountId, level: level)
+            }
 
-        lock.withLock {
-            _activeAccount = activeAccountId.flatMap { _accounts[$0] }
-        }
-    }
-
-    func save(account: Account) {
-        accountStorage.save(account: account)
-
-        lock.withLock {
-            _allAccounts[account.id] = account
-            removeRecords(id: account.id)
-
-            if account.level >= _level {
-                _accounts[account.id] = account
-            } else {
-                _accounts.removeValue(forKey: account.id)
+            lock.withLock {
+                _activeAccount = activeAccountId.flatMap { _accounts[$0] }
             }
         }
     }
 
-    func delete(account: Account) {
-        accountStorage.delete(account: account)
-
+    func hasAccounts(above level: Int) -> Bool {
         lock.withLock {
-            _allAccounts.removeValue(forKey: account.id)
-            _accounts.removeValue(forKey: account.id)
-            removeRecords(id: account.id)
+            _allAccounts.values.contains { $0.level > level } ||
+                _lostAccountRecords.contains { $0.level > level } ||
+                _unavailableRecords.contains { $0.level > level }
         }
     }
 
-    func delete(accountId: String) {
-        accountStorage.delete(accountId: accountId)
-
-        lock.withLock {
-            _allAccounts.removeValue(forKey: accountId)
-            _accounts.removeValue(forKey: accountId)
-            removeRecords(id: accountId)
+    func reconcileDuress(level: Int, selected: Set<String>) throws {
+        try AccountStorage.withWrite {
+            if let loadError {
+                throw loadError
+            }
+            let records = try accountStorage.reconcileDuress(level: level, selected: selected)
+            let byId = Dictionary(records.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            lock.withLock {
+                for account in _allAccounts.values {
+                    if let record = byId[account.id] {
+                        account.level = record.level
+                    }
+                }
+                _unavailableRecords = _unavailableRecords.compactMap { byId[$0.id] }
+                _lostAccountRecords = _lostAccountRecords.compactMap { byId[$0.id] }
+            }
+            syncAccounts()
         }
     }
 
-    func clear() {
-        accountStorage.clear()
+    func save(account: Account) throws {
+        try save(accounts: [account])
+    }
 
-        lock.withLock {
-            _allAccounts = [:]
-            _accounts = [:]
-            _lostAccountRecords = []
-            _unavailableRecords = []
+    func save(accounts: [Account]) throws {
+        try AccountStorage.withWrite {
+            if let loadError {
+                throw loadError
+            }
+            try accountStorage.save(accounts: accounts)
+            lock.withLock {
+                for account in accounts {
+                    _allAccounts[account.id] = account
+                    if _activeAccount?.id == account.id {
+                        _activeAccount = account.level >= _level ? account : nil
+                    }
+                    removeRecords(id: account.id)
+
+                    if account.level >= _level {
+                        _accounts[account.id] = account
+                    } else {
+                        _accounts.removeValue(forKey: account.id)
+                    }
+                }
+            }
+        }
+    }
+
+    func delete(account: Account) throws {
+        try AccountStorage.withWrite {
+            if let loadError {
+                throw loadError
+            }
+            try accountStorage.delete(account: account)
+
+            lock.withLock {
+                _allAccounts.removeValue(forKey: account.id)
+                _accounts.removeValue(forKey: account.id)
+                if _activeAccount?.id == account.id {
+                    _activeAccount = nil
+                }
+                removeRecords(id: account.id)
+            }
+        }
+    }
+
+    func delete(accountId: String) throws {
+        try AccountStorage.withWrite {
+            if let loadError {
+                throw loadError
+            }
+            try accountStorage.delete(accountId: accountId)
+
+            lock.withLock {
+                _allAccounts.removeValue(forKey: accountId)
+                _accounts.removeValue(forKey: accountId)
+                if _activeAccount?.id == accountId {
+                    _activeAccount = nil
+                }
+                removeRecords(id: accountId)
+            }
+        }
+    }
+
+    func clear() throws {
+        try AccountStorage.withWrite {
+            if let loadError {
+                throw loadError
+            }
+            try accountStorage.clear()
+
+            lock.withLock {
+                _allAccounts = [:]
+                _accounts = [:]
+                _activeAccount = nil
+                _lostAccountRecords = []
+                _unavailableRecords = []
+            }
         }
     }
 

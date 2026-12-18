@@ -116,7 +116,8 @@ extension RestoreCoinsViewModel {
         )
     }
 
-    func restore() {
+    @MainActor
+    func restore() throws {
         let account = accountFactory.account(
             type: accountType,
             origin: .restored,
@@ -124,12 +125,12 @@ extension RestoreCoinsViewModel {
             fileBackedUp: isFileBackedUp,
             name: accountName
         )
-        accountManager.save(account: account)
 
         for (token, settings) in restoreSettingsMap {
-            restoreSettingsManager.save(settings: settings, account: account, blockchainType: token.blockchainType)
+            try restoreSettingsManager.persist(settings: settings, account: account, blockchainType: token.blockchainType)
         }
 
+        try accountManager.persist(account: account)
         for blockchainType in Set(enabledTokens.map(\.blockchainType)) {
             restoreStateManager.setShouldRestore(account: account, blockchainType: blockchainType)
         }
