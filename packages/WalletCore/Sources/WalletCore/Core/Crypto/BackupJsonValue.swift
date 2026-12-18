@@ -10,7 +10,8 @@ import Foundation
 /// A number that `JSONDecoder` holds in none of `Int64`, `UInt64` and `Double`, such as `1e400`, becomes
 /// `unrepresentableNumber`, so it costs only that value and not the section around it. A string or an object key that
 /// does not decode, such as one with an invalid escape, still fails the decode of the whole value, and so costs the
-/// section.
+/// section; `init(data:)` checks the keys first with `JsonObjectKeyCheck`, as `JSONDecoder` on iOS 18 traps on such a
+/// key instead of throwing.
 /// A malformed number token, which is not valid JSON but which the scanner of `JSONDecoder` takes in as a number and then
 /// cannot convert (such as `01`, `-`, `1.`, `1e`, `--1` or `1.5.5`), also becomes `unrepresentableNumber`; it does not
 /// fail the decode.
@@ -68,6 +69,7 @@ enum BackupJsonValue: Codable, Equatable {
     }
 
     init(data: Data) throws {
+        try JsonObjectKeyCheck.validate(data)
         self = try JSONDecoder().decode(BackupJsonValue.self, from: data)
     }
 
