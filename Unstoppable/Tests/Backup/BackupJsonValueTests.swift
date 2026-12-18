@@ -23,6 +23,30 @@ struct BackupJsonValueTests {
         #expect(throws: (any Error).self) { try BackupJsonValue(data: Data(#"{"a":{"\ud800":1,"k":"secret"},"b":"x"}"#.utf8)) }
     }
 
+    /// `JSONDecoder` on iOS 18 traps on each of these keys instead of throwing.
+    @Test func invalidKeyFailsTheDecodeWithoutTrapping() throws {
+        let keys = [#"\ud800"#, #"\udc00"#, #"\ud800\u0041"#, #"\ud800x"#, #"\x"#, #"\u12zz"#, "a\u{1}b"]
+        for key in keys {
+            for json in [#"{"\#(key)":1}"#, #"[{"\#(key)":1}]"#, #"{"k":[{"a":2,"\#(key)":1}]}"#] {
+                #expect(throws: DecodingError.self) { try BackupJsonValue(data: Data(json.utf8)) }
+            }
+        }
+
+        for bytes: [UInt8] in [[0xFF], [0xC3], [0xED, 0xA0, 0x80]] {
+            let data = Data(#"{"a":{""#.utf8) + Data(bytes) + Data(#"":1}}"#.utf8)
+            #expect(throws: DecodingError.self) { try BackupJsonValue(data: data) }
+            #expect(throws: DecodingError.self) { try JsonObjectKeyCheck.validate(Data(#"{""#.utf8) + Data(bytes) + Data(#"":1}"#.utf8)) }
+        }
+    }
+
+    @Test func keyCheckPassesValidKeysAndLeavesValuesToTheDecoder() throws {
+        let value = try BackupJsonValue(data: Data(#"{"\ud83d\ude00":1,"\u0000":2,"\"\\\/\b\f\n\r\t" : 3,"é":"\ud83d\ude00"}"#.utf8))
+        #expect(value == .object(["😀": .int(1), "\u{0}": .int(2), "\"\\/\u{8}\u{c}\n\r\t": .int(3), "é": .string("😀")]))
+
+        try JsonObjectKeyCheck.validate(Data(#"{"a":"\ud800","b":["\x"],"c":":"}"#.utf8))
+        try JsonObjectKeyCheck.validate(Data(#"{"\ud800"#.utf8))
+    }
+
     @Test func numbersKeepTheirValuesThroughDecodeAndEncode() throws {
         let json = #"{"min":-9223372036854775808,"max":18446744073709551615,"double":1.5,"tiny":1e-400}"#
 

@@ -5,6 +5,10 @@ enum RestoreFileHelper {
         let data = try FileManager.default.contentsOfFile(coordinatingAccessAt: url)
         let filename = NSString(string: url.lastPathComponent).deletingPathExtension
 
+        guard (try? JsonObjectKeyCheck.validate(data)) != nil else {
+            throw ParseError.wrongFile
+        }
+
         if let oneWallet = try? JSONDecoder().decode(WalletBackup.self, from: data) {
             return .init(name: filename, source: .wallet(oneWallet), origin: destination)
         }

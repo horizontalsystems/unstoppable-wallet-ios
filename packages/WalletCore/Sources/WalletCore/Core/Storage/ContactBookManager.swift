@@ -455,6 +455,7 @@ extension ContactBookManager {
 
     static func decrypt(crypto: BackupCrypto, passphrase: String) throws -> [BackupContact] {
         let data = try crypto.decrypt(passphrase: passphrase)
+        try JsonObjectKeyCheck.validate(data)
         let decoder = JSONDecoder()
         return try decoder.decode([BackupContact].self, from: data)
     }
