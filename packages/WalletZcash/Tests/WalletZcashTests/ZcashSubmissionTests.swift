@@ -60,6 +60,77 @@ struct ZcashSubmissionTests {
         _ = await ZcashSendService.submit(created: created, via: broadcaster, endpoint: endpoint)
         #expect(broadcaster.submitted == [txA, txB])
     }
+
+    // MARK: - creating without the seed (SDK 9.0.0)
+
+    private func spendingKey() throws -> UnifiedSpendingKey {
+        try DerivationTool(networkType: .mainnet).deriveUnifiedSpendingKey(seed: [UInt8](repeating: 7, count: 64), accountIndex: .zero)
+    }
+
+    @Test func aProposalThatNeedsPostQuantumCoinsReadsAsInsufficientFunds() async throws {
+        // the SDK refuses it without the seed, before anything is stored: the shielded funds do not cover the payment
+        let broadcaster = RefusingZcashBroadcaster(error: ZODLSwiftWalletSDK.ZcashError.rustCreateToAddressQuantumSafeSeedRequired)
+        do {
+            _ = try await ZcashSendService.create(proposal: .testOnlyFakeProposal(totalFee: 10000), spendingKey: spendingKey(), via: broadcaster)
+            Issue.record("created")
+        } catch {
+            guard case .insufficientFunds? = error as? ZcashWalletError else {
+                Issue.record("got \(error)")
+                return
+            }
+        }
+        #expect(broadcaster.seedlessCalls == 1)
+    }
+
+    @Test func anyOtherCreationErrorStaysWhatItIs() async throws {
+        let failure = ZODLSwiftWalletSDK.ZcashError.rustProposalScanRequired
+        let broadcaster = RefusingZcashBroadcaster(error: failure)
+        do {
+            _ = try await ZcashSendService.create(proposal: .testOnlyFakeProposal(totalFee: 10000), spendingKey: spendingKey(), via: broadcaster)
+            Issue.record("created")
+        } catch {
+            #expect(error as? ZODLSwiftWalletSDK.ZcashError == failure)
+        }
+    }
+
+    @Test func aProposalThatNeedsNoSeedIsCreatedInOneSeedlessCall() async throws {
+        let broadcaster = RefusingZcashBroadcaster(error: nil)
+        let created = try await ZcashSendService.create(proposal: .testOnlyFakeProposal(totalFee: 10000), spendingKey: spendingKey(), via: broadcaster)
+        #expect(created.isEmpty)
+        #expect(broadcaster.seedlessCalls == 1)
+    }
+}
+
+/// Creates nothing: throws the given error from the seedless creation, or returns no transactions.
+final class RefusingZcashBroadcaster: Broadcaster {
+    private let error: Error?
+    private(set) var seedlessCalls = 0
+
+    init(error: Error?) {
+        self.error = error
+    }
+
+    func createProposedTransactions(proposal _: Proposal, spendingKey _: UnifiedSpendingKey) async throws -> [CreatedTransaction] {
+        seedlessCalls += 1
+        if let error {
+            throw error
+        }
+        return []
+    }
+
+    func createTransactionFromPCZT(pcztWithProofs _: Pczt, pcztWithSigs _: Pczt) async throws -> [CreatedTransaction] {
+        []
+    }
+
+    func submit(transaction _: CreatedTransaction, to _: [LightWalletEndpoint], timing _: SubmissionTiming) async -> TransactionSubmissionOutcome {
+        .unreachable
+    }
+
+    func submit(transactions _: [CreatedTransaction], to _: [LightWalletEndpoint], timing _: SubmissionTiming) async -> [TransactionSubmissionReport] {
+        []
+    }
+
+    func releaseForResubmission(transactions _: [CreatedTransaction], to _: [LightWalletEndpoint]) async {}
 }
 
 final class MockZcashBroadcaster: Broadcaster {

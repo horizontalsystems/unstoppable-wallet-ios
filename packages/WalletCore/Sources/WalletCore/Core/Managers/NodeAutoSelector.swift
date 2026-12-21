@@ -27,11 +27,15 @@ public class NodeAutoSelector {
         public let id: String
         public let responseTime: TimeInterval?
         public let height: UInt64
+        /// False for a node that works but lacks something the chain wants from its nodes. Such a node is
+        /// auto-selected only when no preferred one qualifies; the settings screen still shows it as working.
+        public let isPreferred: Bool
 
-        public init(id: String, responseTime: TimeInterval?, height: UInt64) {
+        public init(id: String, responseTime: TimeInterval?, height: UInt64, isPreferred: Bool = true) {
             self.id = id
             self.responseTime = responseTime
             self.height = height
+            self.isPreferred = isPreferred
         }
     }
 
@@ -62,11 +66,12 @@ public class NodeAutoSelector {
             .store(in: &cancellables)
     }
 
-    /// Picks the fastest reachable candidate that is not lagging behind the best-known tip.
+    /// Picks the fastest reachable candidate that is not lagging behind the best-known tip, among the
+    /// preferred nodes when any qualifies and among all of them otherwise.
     /// Returns nil when the current node should be kept (hysteresis) or no candidate qualifies.
     static func fastestNodeId(results: [PingResult], currentId: String) -> String? {
         let reachable = results.compactMap { result in
-            result.responseTime.map { (id: result.id, responseTime: $0, height: result.height) }
+            result.responseTime.map { (id: result.id, responseTime: $0, height: result.height, isPreferred: result.isPreferred) }
         }
 
         guard let maxHeight = reachable.map(\.height).max() else { return nil }
@@ -74,10 +79,14 @@ public class NodeAutoSelector {
         // Subtraction, not `height + threshold`: a height near UInt64.max would trap the
         // addition; maxHeight is the candidate maximum, so the difference cannot underflow.
         let fresh = reachable.filter { maxHeight - $0.height <= heightLagThreshold }
+        let preferred = fresh.filter(\.isPreferred)
+        // a current node that is not preferred is no candidate while a preferred one qualifies: the
+        // hysteresis below then does not hold it
+        let candidates = preferred.isEmpty ? fresh : preferred
 
-        guard let fastest = fresh.min(by: { $0.responseTime < $1.responseTime }), fastest.id != currentId else { return nil }
+        guard let fastest = candidates.min(by: { $0.responseTime < $1.responseTime }), fastest.id != currentId else { return nil }
 
-        if let current = fresh.first(where: { $0.id == currentId }),
+        if let current = candidates.first(where: { $0.id == currentId }),
            current.responseTime <= fastest.responseTime + Self.switchLatencyGain
         {
             return nil

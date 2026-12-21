@@ -28,4 +28,35 @@ struct ZcashSendHelperTests {
             return
         }
     }
+
+    // MARK: - SDK 9.0.0
+
+    @Test func aTransactionOverAnActionLimitReadsAsTooLarge() {
+        guard let error = ZcashSendHelper.converted(ZODLSwiftWalletSDK.ZcashError.rustProposalShieldedActionLimitExceeded) as? ZcashAppError else {
+            Issue.record("not converted")
+            return
+        }
+        #expect(error.reason == .transactionTooLarge)
+    }
+
+    @Test func aShieldingRefusedWhileTheScanIsBehindAsksToSync() {
+        let refusal = ZODLSwiftWalletSDK.ZcashError.rustShieldFunds("x")
+
+        let behind = ZcashSendHelper.convertedShielding(refusal, isScanBehind: true) as? ZcashAppError
+        #expect(behind?.reason == .syncRequired)
+
+        // the same case reports other causes too: with the scan at the tip it stays what it is
+        #expect(ZcashSendHelper.convertedShielding(refusal, isScanBehind: false) as? ZODLSwiftWalletSDK.ZcashError == refusal)
+    }
+
+    @Test func aShieldingErrorOfTheProposalKindKeepsItsConversion() {
+        let converted = ZcashSendHelper.convertedShielding(ZODLSwiftWalletSDK.ZcashError.rustProposalScanRequired, isScanBehind: false) as? ZcashAppError
+        #expect(converted?.reason == .syncRequired)
+    }
+
+    @Test func onlyTheSeedRefusalMeansPostQuantumCoins() {
+        #expect(ZcashSendHelper.isQuantumSafeSeedRequired(ZODLSwiftWalletSDK.ZcashError.rustCreateToAddressQuantumSafeSeedRequired))
+        #expect(!ZcashSendHelper.isQuantumSafeSeedRequired(ZODLSwiftWalletSDK.ZcashError.rustProposalScanRequired))
+        #expect(!ZcashSendHelper.isQuantumSafeSeedRequired(AppError.unknownError))
+    }
 }

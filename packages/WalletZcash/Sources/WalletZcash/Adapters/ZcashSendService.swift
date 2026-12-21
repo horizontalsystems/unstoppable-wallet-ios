@@ -152,12 +152,18 @@ class ZcashSendService {
 
         let amountInZatoshi = Zatoshi.from(decimal: threshold)
 
-        return try await synchronizer.proposeShielding(
-            accountUUID: accountId,
-            shieldingThreshold: amountInZatoshi,
-            memo: requiredMemo,
-            transparentReceiver: transparentAddress
-        )
+        do {
+            return try await synchronizer.proposeShielding(
+                accountUUID: accountId,
+                shieldingThreshold: amountInZatoshi,
+                memo: requiredMemo,
+                transparentReceiver: transparentAddress
+            )
+        } catch {
+            let state = synchronizer.latestState
+            let isScanBehind = state.fullyScannedHeight < state.latestBlockHeight
+            throw ZcashSendHelper.convertedShielding(error, isScanBehind: isScanBehind)
+        }
     }
 
     func sendSingle(
@@ -234,7 +240,7 @@ class ZcashSendService {
 
     private func send(proposal: Proposal, spendingKey: UnifiedSpendingKey) async throws -> String? {
         // proving runs outside the guard; only the broadcast phase must not overlap an engine restart
-        let created = try await synchronizer.broadcaster.createProposedTransactions(proposal: proposal, spendingKey: spendingKey)
+        let created = try await Self.create(proposal: proposal, spendingKey: spendingKey, via: synchronizer.broadcaster)
         guard let endpoint = endpointService?.currentEndpoint else {
             throw ZcashWalletError.noAccountId
         }
@@ -298,6 +304,17 @@ class ZcashSendService {
         }
 
         return (successCount, outcomes.map { $0.txId.toHexStringTxId() }, submitFailure, resubmitable)
+    }
+
+    /// Created without the wallet's seed: the SDK then refuses, before anything is stored, a proposal that spends
+    /// post-quantum coins. Their spending is public, so it must not happen without the user's consent; until the
+    /// wallet asks for it, the refusal reads as the shielded funds not covering the payment.
+    static func create(proposal: Proposal, spendingKey: UnifiedSpendingKey, via broadcaster: Broadcaster) async throws -> [CreatedTransaction] {
+        do {
+            return try await broadcaster.createProposedTransactions(proposal: proposal, spendingKey: spendingKey)
+        } catch {
+            throw ZcashSendHelper.isQuantumSafeSeedRequired(error) ? ZcashWalletError.insufficientFunds : error
+        }
     }
 
     static func submit(created: [CreatedTransaction], via broadcaster: Broadcaster, endpoint: LightWalletEndpoint) async -> [(txId: Data, outcome: TransactionSubmissionOutcome)] {

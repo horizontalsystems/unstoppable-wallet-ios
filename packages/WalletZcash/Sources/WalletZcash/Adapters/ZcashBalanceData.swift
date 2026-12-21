@@ -12,22 +12,38 @@ class ZcashBalanceData: Record, Equatable {
     let available: Decimal
     let transparent: Decimal
     let orchard: Decimal
+    /// Post-quantum transparent funds (public on the blockchain), kept apart from `full` and `transparent`:
+    /// they are neither private nor shieldable.
+    let quantumSafeSpendable: Decimal
+    let quantumSafeChangePending: Decimal
+    let quantumSafeValuePending: Decimal
 
-    init(id: String, full: Decimal, available: Decimal, transparent: Decimal, orchard: Decimal) {
+    var quantumSafe: Decimal {
+        quantumSafeSpendable + quantumSafeChangePending + quantumSafeValuePending
+    }
+
+    init(
+        id: String, full: Decimal, available: Decimal, transparent: Decimal, orchard: Decimal,
+        quantumSafeSpendable: Decimal = 0, quantumSafeChangePending: Decimal = 0, quantumSafeValuePending: Decimal = 0
+    ) {
         self.id = id
         self.full = full
         self.available = available
         self.transparent = transparent
         self.orchard = orchard
+        self.quantumSafeSpendable = quantumSafeSpendable
+        self.quantumSafeChangePending = quantumSafeChangePending
+        self.quantumSafeValuePending = quantumSafeValuePending
 
         super.init()
     }
 
     /// available is everything the user will be able to spend: now, once confirmed, or once the transparent
-    /// funds are shielded (spec 2026-10-14 §5.0); `available` itself stays the private spendable balance
+    /// funds are shielded (spec 2026-10-14 §5.0); `available` itself stays the private spendable balance.
+    /// Post-quantum funds count in the total only: they are not shieldable, and spending them is public.
     var balanceData: BalanceData {
         BalanceData(
-            total: full + transparent,
+            total: full + transparent + quantumSafe,
             available: ZcashShieldHelper.balance(available: available, full: full, transparent: transparent, threshold: ZcashAdapter.minimalThreshold)
         )
     }
@@ -42,6 +58,9 @@ class ZcashBalanceData: Record, Equatable {
         case available
         case transparent
         case orchard
+        case quantumSafeSpendable
+        case quantumSafeChangePending
+        case quantumSafeValuePending
     }
 
     required init(row: Row) throws {
@@ -50,6 +69,9 @@ class ZcashBalanceData: Record, Equatable {
         available = row[Columns.available]
         transparent = row[Columns.transparent]
         orchard = row[Columns.orchard]
+        quantumSafeSpendable = row[Columns.quantumSafeSpendable]
+        quantumSafeChangePending = row[Columns.quantumSafeChangePending]
+        quantumSafeValuePending = row[Columns.quantumSafeValuePending]
 
         try super.init(row: row)
     }
@@ -60,6 +82,9 @@ class ZcashBalanceData: Record, Equatable {
         container[Columns.available] = available
         container[Columns.transparent] = transparent
         container[Columns.orchard] = orchard
+        container[Columns.quantumSafeSpendable] = quantumSafeSpendable
+        container[Columns.quantumSafeChangePending] = quantumSafeChangePending
+        container[Columns.quantumSafeValuePending] = quantumSafeValuePending
     }
 
     static func == (lhs: ZcashBalanceData, rhs: ZcashBalanceData) -> Bool {
@@ -67,6 +92,9 @@ class ZcashBalanceData: Record, Equatable {
             lhs.full == rhs.full &&
             lhs.available == rhs.available &&
             lhs.transparent == rhs.transparent &&
-            lhs.orchard == rhs.orchard
+            lhs.orchard == rhs.orchard &&
+            lhs.quantumSafeSpendable == rhs.quantumSafeSpendable &&
+            lhs.quantumSafeChangePending == rhs.quantumSafeChangePending &&
+            lhs.quantumSafeValuePending == rhs.quantumSafeValuePending
     }
 }

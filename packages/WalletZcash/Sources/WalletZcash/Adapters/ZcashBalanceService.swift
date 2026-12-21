@@ -61,9 +61,10 @@ class ZcashBalanceService {
             visible: Inputs(balance: visible),
             isSpendableMasked: synchronizerState.isSpendableMasked,
             isRecovering: synchronizerState.isRecovering,
+            isScanLagging: Self.isScanLagging(scannedHeight: synchronizerState.fullyScannedHeight, latestHeight: synchronizerState.latestBlockHeight),
             previous: zCashBalanceData
         )
-        logger?.log(level: .debug, message: "Balance from syncer: full=\(balanceData.full) available=\(balanceData.available) transparent=\(balanceData.transparent) masked=\(synchronizerState.isSpendableMasked) recovering=\(synchronizerState.isRecovering)")
+        logger?.log(level: .debug, message: "Balance from syncer: full=\(balanceData.full) available=\(balanceData.available) transparent=\(balanceData.transparent) quantumSafe=\(balanceData.quantumSafe) masked=\(synchronizerState.isSpendableMasked) recovering=\(synchronizerState.isRecovering)")
 
         update(balanceData: balanceData, syncStatus: synchronizerState.syncStatus, lastBlockHeight: lastBlockHeight)
     }
@@ -151,13 +152,15 @@ extension ZcashBalanceService {
         let unshielded: Zatoshi
         let awaitingResolution: Zatoshi
         let orchardSpendable: Zatoshi
+        let quantumSafe: ZcashQuantumSafeBalance
 
-        init(shieldedTotal: Zatoshi, shieldedSpendable: Zatoshi, unshielded: Zatoshi, awaitingResolution: Zatoshi, orchardSpendable: Zatoshi) {
+        init(shieldedTotal: Zatoshi, shieldedSpendable: Zatoshi, unshielded: Zatoshi, awaitingResolution: Zatoshi, orchardSpendable: Zatoshi, quantumSafe: ZcashQuantumSafeBalance = .zero) {
             self.shieldedTotal = shieldedTotal
             self.shieldedSpendable = shieldedSpendable
             self.unshielded = unshielded
             self.awaitingResolution = awaitingResolution
             self.orchardSpendable = orchardSpendable
+            self.quantumSafe = quantumSafe
         }
 
         init(balance: AccountBalance) {
@@ -166,7 +169,8 @@ extension ZcashBalanceService {
                 shieldedSpendable: balance.shieldedSpendableValue,
                 unshielded: balance.unshielded,
                 awaitingResolution: balance.awaitingResolution,
-                orchardSpendable: balance.orchardBalance.spendableValue
+                orchardSpendable: balance.orchardBalance.spendableValue,
+                quantumSafe: balance.quantumSafe
             )
         }
     }
@@ -174,17 +178,32 @@ extension ZcashBalanceService {
     /// Totals from the unmasked local snapshot; during recovery from the engine-reconciled visible
     /// one, which never over-shows. Spendable only when the SDK is willing to state it: under the
     /// mask and during recovery (where "spendable" carries the whole reconciled total) the cached
-    /// value stays.
-    static func compose(id: String, local: Inputs?, visible: Inputs, isSpendableMasked: Bool, isRecovering: Bool, previous: ZcashBalanceData) -> ZcashBalanceData {
+    /// value stays. The same holds while the scan lags the chain tip by the confirmations a spend needs:
+    /// the SDK then reports nothing as spendable without raising the mask, and a zero would overwrite the
+    /// cached value on every catch-up.
+    ///
+    /// Post-quantum funds stay out of `full` and `transparent`. During recovery the SDK reports them inside
+    /// the one shielded pool and its own post-quantum balance is zero, so they are counted once either way.
+    static func compose(id: String, local: Inputs?, visible: Inputs, isSpendableMasked: Bool, isRecovering: Bool, isScanLagging: Bool = false, previous: ZcashBalanceData) -> ZcashBalanceData {
         let totals = (isRecovering ? nil : local) ?? visible
-        let available = isSpendableMasked || isRecovering ? previous.available : visible.shieldedSpendable.decimalValue.decimalValue
+        let keepsCachedAvailable = isSpendableMasked || isRecovering || isScanLagging
+        let available = keepsCachedAvailable ? previous.available : visible.shieldedSpendable.decimalValue.decimalValue
 
         return ZcashBalanceData(
             id: id,
             full: totals.shieldedTotal.decimalValue.decimalValue,
             available: available,
             transparent: (totals.unshielded + totals.awaitingResolution).decimalValue.decimalValue,
-            orchard: totals.orchardSpendable.decimalValue.decimalValue
+            orchard: totals.orchardSpendable.decimalValue.decimalValue,
+            quantumSafeSpendable: totals.quantumSafe.spendable.decimalValue.decimalValue,
+            quantumSafeChangePending: totals.quantumSafe.changePending.decimalValue.decimalValue,
+            quantumSafeValuePending: totals.quantumSafe.valuePending.decimalValue.decimalValue
         )
+    }
+
+    /// Whether the fully scanned height is behind the chain tip by the confirmations a shielded spend needs.
+    /// Unknown heights (0) are not a lag: before the first sync the mask covers that state.
+    static func isScanLagging(scannedHeight: Int, latestHeight: Int) -> Bool {
+        scannedHeight > 0 && latestHeight > 0 && latestHeight - scannedHeight >= ZcashShieldHelper.anchorConfirmations
     }
 }

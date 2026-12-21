@@ -49,9 +49,19 @@ struct ZcashViewingKeyTests {
         #expect(ZcashAdapter.unifiedFullViewingKey(accountType: withPassphrase) != Self.abandonUfvk)
     }
 
-    @Test func uppercaseKeyIsRejected() {
-        // bech32m allows an all-uppercase string; accepting it would make one key two accounts
-        #expect(!DerivationTool(networkType: .mainnet).isValidUnifiedFullViewingKey(Self.ufvk.uppercased()))
+    @Test func uppercaseKeyOpensTheSameAccount() {
+        // bech32m allows an all-uppercase string, as a QR code encodes it, and from SDK 9.0.0 the SDK accepts one
+        // and keeps its text as given. The account is identified by that text: stored as typed, one key would be
+        // two accounts
+        #expect(ZcashAdapter.normalizedViewingKey(Self.ufvk.uppercased(), networkType: .mainnet) == Self.ufvk)
+        #expect(ZcashAdapter.normalizedViewingKey(Self.ufvk, networkType: .mainnet) == Self.ufvk)
+    }
+
+    @Test func aKeyThatIsNotValidIsNotNormalized() {
+        #expect(ZcashAdapter.normalizedViewingKey("zxviews1notakey", networkType: .mainnet) == nil)
+        // mixed case is no bech32m string
+        let mixed = Self.ufvk.prefix(20).uppercased() + Self.ufvk.dropFirst(20)
+        #expect(ZcashAdapter.normalizedViewingKey(mixed, networkType: .mainnet) == nil)
     }
 
     @Test func rejectsTestnetKeyOnMainnet() throws {

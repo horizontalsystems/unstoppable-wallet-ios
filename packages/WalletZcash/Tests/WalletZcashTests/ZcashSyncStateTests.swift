@@ -92,4 +92,33 @@ struct ZcashSyncStateTests {
         #expect(before.state == .syncing(progress: 90, remaining: 10, lastBlockDate: nil))
         #expect(after.state == .syncing(progress: 20, remaining: 80, lastBlockDate: nil))
     }
+
+    // MARK: - a lost connection (SDK 9.0.0 reports it for a synced wallet too)
+
+    @Test func disconnectAfterTheFirstSyncIsAWaitNotAFailure() {
+        let mapped = ZcashSyncService.mapState(snap(.error(ZODLSwiftWalletSDK.ZcashError.synchronizerDisconnected)), started: true, lastBlockHeight: 1000, stallTerminal: false)
+        #expect(mapped.state == .syncing(progress: nil, remaining: nil, lastBlockDate: nil))
+        #expect(mapped.effectiveSpendable == false)
+    }
+
+    @Test func disconnectBeforeTheFirstSyncStaysIdle() {
+        let mapped = ZcashSyncService.mapState(snap(.error(ZODLSwiftWalletSDK.ZcashError.synchronizerDisconnected)), started: false, lastBlockHeight: 0, stallTerminal: false)
+        #expect(mapped.state == .idle)
+    }
+
+    @Test func aSyncThatKeepsFailingIsNotSynced() {
+        let mapped = ZcashSyncService.mapState(snap(.error(ZODLSwiftWalletSDK.ZcashError.rustSlipstreamSyncFailed(1000))), started: true, lastBlockHeight: 1000, stallTerminal: false)
+        guard case .notSynced = mapped.state else {
+            Issue.record("got \(mapped.state)")
+            return
+        }
+    }
+
+    @Test func aTerminalStallOutranksTheDisconnectWait() {
+        let mapped = ZcashSyncService.mapState(snap(.error(ZODLSwiftWalletSDK.ZcashError.synchronizerDisconnected)), started: true, lastBlockHeight: 1000, stallTerminal: true)
+        guard case .notSynced = mapped.state else {
+            Issue.record("got \(mapped.state)")
+            return
+        }
+    }
 }

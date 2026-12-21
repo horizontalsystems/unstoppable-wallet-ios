@@ -160,12 +160,15 @@ extension ZcashNodeManager {
             return NodeAutoSelector.PingResult(
                 id: node.url.absoluteString,
                 responseTime: probe?.responseTime,
-                height: probe.map { UInt64(max(0, $0.height)) } ?? 0
+                height: probe.map { UInt64(max(0, $0.height)) } ?? 0,
+                // Without it the wallet asks the server nothing about post-quantum coins, and they stay
+                // unseen there. The flag is the server's own word, so it ranks nodes and refuses none.
+                isPreferred: probe?.pqTransparentSupport ?? true
             )
         }
     }
 
-    private func validatedProbe(nodes: [ZcashNode]) async -> [(node: ZcashNode, responseTime: TimeInterval, height: BlockHeight)] {
+    private func validatedProbe(nodes: [ZcashNode]) async -> [(node: ZcashNode, responseTime: TimeInterval, height: BlockHeight, pqTransparentSupport: Bool)] {
         let network = ZcashNetworkBuilder.network(for: testNetManager.testNetEnabled ? .testnet : .mainnet)
         let expectedChainName = network.networkType == .mainnet ? "main" : "test"
         let expectedSaplingActivation = network.constants.saplingActivationHeight
@@ -182,7 +185,7 @@ extension ZcashNodeManager {
                       node.url.host == result.endpoint.host && (node.url.port ?? 443) == result.endpoint.port
                   }) else { return nil }
 
-            return (node: node, responseTime: result.responseTime, height: result.blockHeight)
+            return (node: node, responseTime: result.responseTime, height: result.blockHeight, pqTransparentSupport: result.pqTransparentSupport)
         }
     }
 

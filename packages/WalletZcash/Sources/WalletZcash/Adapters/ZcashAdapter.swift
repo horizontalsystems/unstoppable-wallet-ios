@@ -338,6 +338,14 @@ extension ZcashAdapter {
         DerivationTool(networkType: networkType).isValidUnifiedFullViewingKey(ufvk)
     }
 
+    /// The key as the wallet stores it, or nil when it is not a valid one. Bech32m allows an all-uppercase
+    /// string, as a QR code encodes it, and from SDK 9.0.0 the SDK accepts one and keeps its text as given.
+    /// The account is identified by that text, so the lowercase form is the one stored: otherwise one key
+    /// would open two accounts.
+    static func normalizedViewingKey(_ ufvk: String, networkType: NetworkType = ZcashAdapter.networkType) -> String? {
+        isValidViewingKey(ufvk, networkType: networkType) ? ufvk.lowercased() : nil
+    }
+
     private static let watchAddressLock = NSLock()
     private static var watchAddresses = [String: String]()
 
@@ -535,6 +543,19 @@ extension ZcashAdapter: IAdapter {
             ("Sync State", syncService.state.description),
             ("Birthday Height", birthday.description),
             ("Init Mode", initMode.description),
+        ] + quantumSafeStatusInfo
+    }
+
+    /// Post-quantum funds have no screen of their own yet: the status screen is where their state can be read.
+    private var quantumSafeStatusInfo: [(String, Any)] {
+        let balance = balanceService.zCashBalanceData
+        let state = syncService.synchronizerState
+
+        return [
+            ("Fully Scanned Height", state?.fullyScannedHeight.description ?? "N/A"),
+            ("Recovering", (state?.isRecovering).map { $0 ? "yes" : "no" } ?? "N/A"),
+            ("PQ Transparent Spendable", balance.quantumSafeSpendable.description),
+            ("PQ Transparent Pending", (balance.quantumSafeChangePending + balance.quantumSafeValuePending).description),
         ]
     }
 
@@ -554,7 +575,6 @@ extension ZcashAdapter: IAdapter {
         return """
         ZcashAdapter
         z-address: \(String(describing: zAddress))
-        spendingKeys: \(syncService.spendingKey?.description ?? "N/A")
         balanceState: \(balanceState)
         """
     }
@@ -725,6 +745,11 @@ extension ZcashAdapter {
         case .transparent, .tex:
             return .transparent
         case .sapling, .unified: // I'm keeping changes to the minimum. Unified Address should be treated as a different address type which will include some shielded pool and possibly others as well.
+            // A unified address with a post-quantum receiver and no Orchard or Sapling one is paid through a
+            // transparent output: public, and without a memo.
+            if ZcashQuantumSafe.isPostQuantumTransparent(recipient, networkType: network.networkType) {
+                return .transparent
+            }
             try Self.checkSaplingDeposit(to: recipient, latestHeight: syncService.lastBlockHeight, networkType: network.networkType)
             return .shielded
         }

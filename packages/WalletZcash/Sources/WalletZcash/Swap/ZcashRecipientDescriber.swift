@@ -14,6 +14,11 @@ enum ZcashRecipientDescriber {
         case .tex: return SwapRecipientDescription(kind: .tex)
         case .sapling: return SwapRecipientDescription(kind: .sapling)
         case let .unified(unifiedAddress):
+            // No swap route pays a post-quantum receiver: such an address reads as one the SDK cannot describe,
+            // so the route check refuses it instead of leaving the decision to the provider.
+            if ZcashQuantumSafe.isPostQuantumTransparent(recipient, networkType: network) {
+                return nil
+            }
             let receivers = (try? unifiedAddress.availableReceiverTypecodes()).map { Set($0.compactMap(receiver(typecode:))) }
             return SwapRecipientDescription(kind: .unified, receivers: receivers)
         }
@@ -24,7 +29,7 @@ enum ZcashRecipientDescriber {
         case .p2pkh, .p2sh: ZcashReceiver.transparent.rawValue
         case .sapling: ZcashReceiver.sapling.rawValue
         case .orchard: ZcashReceiver.orchard.rawValue
-        case .unknown: nil
+        case .unknown, .postQuantumTransparent: nil
         }
     }
 }

@@ -26,7 +26,7 @@ extension ZcashPlugin: AccountCapability {
     }
 
     public func watchAccountType(viewingKey: String) -> AccountType? {
-        ZcashAdapter.isValidViewingKey(viewingKey, networkType: networkType) ? .zcashViewingKey(ufvk: viewingKey) : nil
+        ZcashAdapter.normalizedViewingKey(viewingKey, networkType: networkType).map { .zcashViewingKey(ufvk: $0) }
     }
 
     public func watchAddress(accountType: AccountType) -> String? {

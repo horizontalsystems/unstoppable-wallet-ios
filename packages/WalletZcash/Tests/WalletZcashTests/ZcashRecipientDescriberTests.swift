@@ -37,4 +37,27 @@ struct ZcashRecipientDescriberTests {
         #expect(Self.describe("0x1234567890abcdef1234567890abcdef12345678") == nil)
         #expect(Self.describe("") == nil)
     }
+
+    // MARK: - post-quantum transparent address (SDK 9.0.0)
+
+    /// Testnet: a unified address whose only receiver is post-quantum transparent, and the same wallet's shielded and
+    /// transparent addresses.
+    private static let postQuantumAddress = "tutest18a2d7rl88k93kkqjpqqp5smq8mksxxx3uvz762ad5y7pzxs2f0rq5l6xc0jkgjdg9aleq5cczf38rutycv8ev8s6"
+    private static let testnetUnifiedAddress = "utest1dk2xcyn25dt0366cehq2ln4m48xtm5afhrsvq9z52q32vlq9janqyqyt0ef6hp6hn2mk032e5tdd2cxrgnvmlhnk0js0h9usxcnzxptz"
+    private static let testnetTransparentAddress = "tmLmWrGmJogNZa9dtZYedqrVwupVQsvWEfm"
+
+    @Test func aPostQuantumAddressIsNoSwapAddress() {
+        // read as an address the SDK cannot describe, so the route check refuses it
+        #expect(ZcashRecipientDescriber.describe(Self.postQuantumAddress, network: .testnet) == nil)
+        #expect(ZcashRecipientDescriber.describe(Self.testnetUnifiedAddress, network: .testnet)?.kind == .unified)
+        #expect(ZcashRecipientDescriber.describe(Self.testnetTransparentAddress, network: .testnet)?.kind == .transparent)
+    }
+
+    @Test func onlyAPostQuantumAddressIsPaidThroughAPostQuantumOutput() {
+        #expect(ZcashQuantumSafe.isPostQuantumTransparent(address: Self.postQuantumAddress, networkType: .testnet))
+        #expect(!ZcashQuantumSafe.isPostQuantumTransparent(address: Self.testnetUnifiedAddress, networkType: .testnet))
+        #expect(!ZcashQuantumSafe.isPostQuantumTransparent(address: Self.testnetTransparentAddress, networkType: .testnet))
+        #expect(!ZcashQuantumSafe.isPostQuantumTransparent(address: Self.postQuantumAddress, networkType: .mainnet)) // another network's address is no recipient
+        #expect(!ZcashQuantumSafe.isPostQuantumTransparent(address: "not an address", networkType: .testnet))
+    }
 }

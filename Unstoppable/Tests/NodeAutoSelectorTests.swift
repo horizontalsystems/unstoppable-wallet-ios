@@ -109,4 +109,43 @@ struct NodeAutoSelectorTests {
         )
         #expect(winner == "b")
     }
+
+    // MARK: - preferred nodes
+
+    private func result(_ id: String, time: TimeInterval, height: UInt64, preferred: Bool) -> NodeAutoSelector.PingResult {
+        NodeAutoSelector.PingResult(id: id, responseTime: time, height: height, isPreferred: preferred)
+    }
+
+    @Test func aPreferredNodeWinsOverAFasterOneThatIsNot() {
+        let winner = NodeAutoSelector.fastestNodeId(
+            results: [result("a", time: 0.1, height: 100, preferred: false), result("b", time: 0.5, height: 100, preferred: true)],
+            currentId: "c"
+        )
+        #expect(winner == "b")
+    }
+
+    @Test func aCurrentNodeThatIsNotPreferredIsLeftForAPreferredOne() {
+        // the hysteresis that keeps a working current node does not hold one the chain does not prefer
+        let winner = NodeAutoSelector.fastestNodeId(
+            results: [result("a", time: 0.1, height: 100, preferred: false), result("b", time: 0.15, height: 100, preferred: true)],
+            currentId: "a"
+        )
+        #expect(winner == "b")
+    }
+
+    @Test func withoutAPreferredNodeAnyWorkingOneIsSelected() {
+        let winner = NodeAutoSelector.fastestNodeId(
+            results: [result("a", time: 0.5, height: 100, preferred: false), result("b", time: 0.2, height: 100, preferred: false)],
+            currentId: "a"
+        )
+        #expect(winner == "b")
+    }
+
+    @Test func aLaggingPreferredNodeDoesNotCount() {
+        let winner = NodeAutoSelector.fastestNodeId(
+            results: [result("a", time: 0.5, height: 100, preferred: false), result("b", time: 0.1, height: 80, preferred: true)],
+            currentId: "a"
+        )
+        #expect(winner == nil)
+    }
 }

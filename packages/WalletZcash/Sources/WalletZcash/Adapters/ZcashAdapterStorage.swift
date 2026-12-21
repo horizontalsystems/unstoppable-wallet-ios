@@ -59,6 +59,14 @@ class ZcashAdapterStorage {
             }
         }
 
+        migrator.registerMigration("add quantum safe to ZcashBalance") { db in
+            try db.alter(table: ZcashBalanceData.databaseTableName) { t in
+                t.add(column: ZcashBalanceData.Columns.quantumSafeSpendable.name, .text).notNull().defaults(to: "0")
+                t.add(column: ZcashBalanceData.Columns.quantumSafeChangePending.name, .text).notNull().defaults(to: "0")
+                t.add(column: ZcashBalanceData.Columns.quantumSafeValuePending.name, .text).notNull().defaults(to: "0")
+            }
+        }
+
         return migrator
     }
 }

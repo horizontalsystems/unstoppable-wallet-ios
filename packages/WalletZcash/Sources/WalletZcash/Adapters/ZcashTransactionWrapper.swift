@@ -23,6 +23,9 @@ class ZcashTransactionWrapper {
     let isMigration: Bool
     /// The value a migration transfer moved across pools; nil for any other transaction
     let poolCrossingValue: Zatoshi?
+    /// The value that arrived at the account's own post-quantum address when the transaction moved the account's
+    /// funds there; nil for any other transaction
+    let quantumSafeMoveValue: Zatoshi?
 
     var recipientAddress: String? {
         recipients
@@ -50,7 +53,10 @@ class ZcashTransactionWrapper {
         totalSpent = tx.totalSpent
         totalReceived = tx.totalReceived
 
-        isMigration = Self.isMigration(kind: tx.zip318Kind)
+        // The SDK asks to present a move ahead of what `zip318Kind` and `poolCrossingValue` say about it
+        let quantumSafeMove = tx.quantumSafeMove
+        quantumSafeMoveValue = quantumSafeMove
+        isMigration = quantumSafeMove == nil && Self.isMigration(kind: tx.zip318Kind)
         poolCrossingValue = tx.poolCrossingValue
 
         let recipientsAllInternal = !recipients.isEmpty && recipients.allSatisfy { recipient in
@@ -68,8 +74,15 @@ class ZcashTransactionWrapper {
             recipientsAllInternal: recipientsAllInternal
         )
 
-        // if shield or only internal(expect unshield)
-        if tx.isShielding || internalTransaction {
+        if let quantumSafeMove {
+            // The account's funds left for its own public post-quantum address: its balance changed by the fee
+            // only, so the moved amount is the one to show. Until the move has its own record it reads as the
+            // internal operation that makes funds public.
+            shieldDirection = .unshield
+            fee = tx.fee
+            value = quantumSafeMove
+        } else if tx.isShielding || internalTransaction {
+            // shield or only internal (expect unshield)
             shieldDirection = tx.isShielding ? .shield : .unshield
 
             if let spent = tx.totalSpent, let received = tx.totalReceived {

@@ -25,9 +25,17 @@ class ZcashAddressParserItem {
                 if let addressType, parsedType != addressType {
                     return Single.error(addressType == .transparent ? ParseError.onlyTransparent : ParseError.onlyShielded)
                 }
+                // A route that names an address kind means a legacy transparent or a shielded one: a
+                // post-quantum address validates as transparent and is neither.
+                if let addressType, ZcashQuantumSafe.isPostQuantumTransparent(address: address) {
+                    return Single.error(addressType == .transparent ? ParseError.onlyTransparent : ParseError.onlyShielded)
+                }
                 return Single.just(Address(raw: address, domain: nil, blockchainType: blockchainType))
             case let .validator(validator):
                 let recipient = try validator.validate(address: address, applySaplingRule: applyAddressType)
+                if let addressType, ZcashQuantumSafe.isPostQuantumTransparent(recipient, networkType: ZcashAdapter.networkType) {
+                    return Single.error(addressType == .transparent ? ParseError.onlyTransparent : ParseError.onlyShielded)
+                }
                 if let addressType {
                     switch addressType {
                     case .shielded:

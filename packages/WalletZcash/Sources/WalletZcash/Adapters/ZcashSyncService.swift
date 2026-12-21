@@ -788,8 +788,12 @@ extension ZcashSyncService {
                 state = .syncing(progress: newProgress, remaining: newRemaining, lastBlockDate: nil)
             }
         case let .error(error):
-            if !started, case .synchronizerDisconnected = error as? ZcashError {
-                state = .idle
+            if case .synchronizerDisconnected = error as? ZcashError {
+                // The server cannot be reached and the engine keeps retrying. From SDK 9.0.0 a synced
+                // wallet reports this on the second failed attempt, where it used to stay syncing or
+                // up to date: it is a wait, not a failure. A sync that keeps failing ends as
+                // rustSlipstreamSyncFailed, which is an error below. The send gate stays shut.
+                state = started ? .syncing(progress: nil, remaining: nil, lastBlockDate: nil) : .idle
             } else {
                 state = .notSynced(error: AppError.unknownError)
             }

@@ -10,15 +10,37 @@ class ZcashSendHelper {
             return ZcashWalletError.insufficientFunds
         case .rustProposalScanRequired:
             return ZcashAppError(reason: .syncRequired)
-        case .rustProposalTransactionTooLarge:
+        case .rustProposalTransactionTooLarge, .rustProposalShieldedActionLimitExceeded:
             return ZcashAppError(reason: .transactionTooLarge)
         case .rustProposalTransparentMemo:
             return ZcashAppError(reason: .transparentMemo)
         case .rustProposalUnsupportedAddress:
             return ZcashAppError(reason: .unsupportedAddress)
+        case let .rustProposeTransfer(rustError), let .rustProposeTransferFromURI(rustError):
+            // A recipient none of whose receivers this wallet can pay yet, such as a post-quantum address
+            // before the upgrade that allows it
+            return rustError.kind == .noSupportedReceivers ? ZcashAppError(reason: .unsupportedAddress) : error
         default:
             return error
         }
+    }
+
+    /// A shielding proposal fails with one error case whatever the cause. From SDK 9.0.0 it fails while the scan
+    /// is behind the chain tip and goes ahead once the scan catches up: only then it reads as "sync required".
+    static func convertedShielding(_ error: Error, isScanBehind: Bool) -> Error {
+        if isScanBehind, case .rustShieldFunds? = error as? ZODLSwiftWalletSDK.ZcashError {
+            return ZcashAppError(reason: .syncRequired)
+        }
+        return converted(error)
+    }
+
+    /// Creating a transaction without the wallet's seed fails when the proposal spends post-quantum coins; nothing
+    /// is stored. The shielded funds alone do not cover the payment.
+    static func isQuantumSafeSeedRequired(_ error: Error) -> Bool {
+        if case .rustCreateToAddressQuantumSafeSeedRequired? = error as? ZODLSwiftWalletSDK.ZcashError {
+            return true
+        }
+        return false
     }
 
     /// The caution of a failed ZEC send or swap proposal: the insufficient-balance one for too little to fund it,
