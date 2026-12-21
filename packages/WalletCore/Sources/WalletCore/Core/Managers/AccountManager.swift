@@ -53,7 +53,7 @@ public class AccountManager {
     /// While the PIN is unreadable the level it unlocks is unknown: accounts are filtered at a level no account has,
     /// so none is active and nothing starts behind the closed screen. The real level is applied once the PIN is read
     private static func accountsLevel(passcodeManager: PasscodeManager) -> Int {
-        passcodeManager.isPasscodeUnreadable ? AccountCachedStorage.noAccountsLevel : passcodeManager.currentPasscodeLevel
+        PasscodeLockManager.invalidationPending || passcodeManager.isPasscodeUnreadable ? AccountCachedStorage.noAccountsLevel : passcodeManager.currentPasscodeLevel
     }
 
     private func handleLevelChange() {
@@ -74,23 +74,26 @@ public class AccountManager {
             return
         }
 
-        accountsSubject.send(storage.accounts)
-        activeAccountSubject.send(storage.activeAccount)
+        accountsSubject.send(accounts)
+        activeAccountSubject.send(activeAccount)
     }
 
-    private func handleDisableDuress() {
-        guard !passcodeManager.isPasscodeUnreadable, !passcodeManager.isDuressPasscodeSet else { return }
+    @discardableResult
+    private func handleDisableDuress() -> Bool {
+        guard !passcodeManager.isPasscodeUnreadable, !passcodeManager.isDuressPasscodeSet else { return false }
         let level = passcodeManager.currentPasscodeLevel
         guard level == storage.level, storage.hasAccounts(above: level) else {
             pendingDuressLevel = nil
-            return
+            return false
         }
         do {
             try storage.reconcileDuress(level: level, selected: [])
             pendingDuressLevel = nil
             emitAccounts()
+            return true
         } catch {
             pendingDuressLevel = level
+            return false
         }
     }
 }
@@ -117,7 +120,7 @@ public extension AccountManager {
     }
 
     var activeAccount: Account? {
-        storage.activeAccount
+        PasscodeLockManager.invalidationPending ? nil : storage.activeAccount
     }
 
     func set(activeAccountId: String?) {
@@ -126,19 +129,19 @@ public extension AccountManager {
         }
 
         storage.set(activeAccountId: activeAccountId)
-        activeAccountSubject.send(storage.activeAccount)
+        activeAccountSubject.send(activeAccount)
     }
 
     var allAccounts: [Account] {
-        storage.allAccounts
+        PasscodeLockManager.invalidationPending ? [] : storage.allAccounts
     }
 
     var accounts: [Account] {
-        storage.accounts
+        PasscodeLockManager.invalidationPending ? [] : storage.accounts
     }
 
     func account(id: String) -> Account? {
-        storage.account(id: id)
+        PasscodeLockManager.invalidationPending ? nil : storage.account(id: id)
     }
 
     func update(account: Account) {
@@ -148,7 +151,7 @@ public extension AccountManager {
     internal func persistUpdate(account: Account) throws {
         try storage.save(account: account)
 
-        accountsSubject.send(storage.accounts)
+        accountsSubject.send(accounts)
         accountUpdatedSubject.send(account)
     }
 
@@ -168,9 +171,9 @@ public extension AccountManager {
             return true
         }
 
-        accountsSubject.send(storage.accounts)
+        accountsSubject.send(self.accounts)
         if activeChanged {
-            activeAccountSubject.send(storage.activeAccount)
+            activeAccountSubject.send(activeAccount)
         }
     }
 
@@ -188,10 +191,10 @@ public extension AccountManager {
             return wasActive
         }
 
-        accountsSubject.send(storage.accounts)
+        accountsSubject.send(accounts)
         accountDeletedSubject.send(account)
         if activeChanged {
-            activeAccountSubject.send(storage.activeAccount)
+            activeAccountSubject.send(activeAccount)
         }
     }
 
@@ -203,10 +206,19 @@ public extension AccountManager {
             return hadActiveAccount
         }
 
-        accountsSubject.send(storage.accounts)
+        accountsSubject.send(accounts)
         if activeChanged {
-            activeAccountSubject.send(storage.activeAccount)
+            activeAccountSubject.send(activeAccount)
         }
+    }
+
+    internal func syncDevicePasscodeState() {
+        if PasscodeLockManager.invalidationPending {
+            lastCreatedAccount = nil
+            lostAccountRecords = nil
+            pendingDuressLevel = nil
+        }
+        handleLevelChange()
     }
 
     internal func handleLaunch() {
@@ -241,15 +253,18 @@ public extension AccountManager {
         storage.retryCleanup()
         let recoveringDatabase = storage.loadError != nil
         let result = storage.reloadUnavailable()
+        var reconciled = false
         if recoveringDatabase && result != nil || pendingDuressLevel == passcodeManager.currentPasscodeLevel {
-            handleDisableDuress()
+            reconciled = handleDisableDuress()
         } else if !passcodeManager.isPasscodeUnreadable {
             pendingDuressLevel = nil
         }
-        guard let newlyLost = result else { return false }
-        emitAccounts()
+        guard let newlyLost = result else { return reconciled }
+        if !reconciled {
+            emitAccounts()
+        }
 
-        if !newlyLost.isEmpty {
+        if !PasscodeLockManager.invalidationPending, !newlyLost.isEmpty {
             // records still waiting to be shown stay in the list
             lostAccountRecords = (lostAccountRecords ?? []) + newlyLost
         }

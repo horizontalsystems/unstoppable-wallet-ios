@@ -14,11 +14,16 @@ public class WalletManager {
 
     private let queue = DispatchQueue(label: "\(AppConfig.label).wallet_manager", qos: .userInitiated)
 
+    private let loadQueueKey = DispatchSpecificKey<Void>()
+    private let lock = NSLock()
+    private var latestLoad = UUID()
+    private var generation = UUID()
     private var cachedActiveWalletData = WalletData(wallets: [], account: nil)
 
     public init(accountManager: AccountManager, storage: WalletStorage) {
         self.accountManager = accountManager
         self.storage = storage
+        queue.setSpecific(key: loadQueueKey, value: ())
 
         accountManager.activeAccountPublisher
             .sink { [weak self] _ in self?.reloadWallets() }
@@ -38,30 +43,54 @@ public class WalletManager {
         }
     }
 
-    private func _reloadWallets() {
-        if let activeAccount = accountManager.activeAccount {
-            do {
-                cachedActiveWalletData = try WalletData(wallets: storage.wallets(account: activeAccount), account: activeAccount)
-            } catch {
-                // todo
-                cachedActiveWalletData = WalletData(wallets: [], account: activeAccount)
-            }
-        } else {
-            cachedActiveWalletData = WalletData(wallets: [], account: nil)
+    /// Invalidation and publication run on the lifecycle thread. Never wait for
+    /// storage or invoke subscribers while holding the cache lock.
+    func suspendWallets() {
+        let empty = WalletData(wallets: [], account: nil)
+        lock.withLock {
+            generation = UUID()
+            cachedActiveWalletData = empty
         }
+        activeWalletDataRelay.accept(empty)
+        activeWalletDataSubject.send(empty)
+    }
 
-        activeWalletDataRelay.accept(cachedActiveWalletData)
-        activeWalletDataSubject.send(cachedActiveWalletData)
+    var activeGeneration: UUID? {
+        PasscodeLockManager.invalidationPending ? nil : lock.withLock { generation }
     }
 
     private func reloadWallets() {
-        queue.async { [weak self] in self?._reloadWallets() }
+        guard let current = activeGeneration else { return }
+        queue.async { [weak self] in
+            guard let self, activeGeneration == current else { return }
+            let account = accountManager.activeAccount
+            let wallets = account.flatMap { try? self.storage.wallets(account: $0) } ?? []
+            let data = WalletData(wallets: wallets, account: account)
+            let load = UUID()
+            lock.withLock {
+                guard self.generation == current else { return }
+                self.cachedActiveWalletData = data
+                self.latestLoad = load
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, activeGeneration == current, lock.withLock({ self.latestLoad == load }) else { return }
+                activeWalletDataRelay.accept(data)
+                guard activeGeneration == current, lock.withLock({ self.latestLoad == load }) else { return }
+                activeWalletDataSubject.send(data)
+            }
+        }
     }
 }
 
 extension WalletManager {
     public var activeWalletData: WalletData {
-        queue.sync { cachedActiveWalletData }
+        guard !PasscodeLockManager.invalidationPending else { return WalletData(wallets: [], account: nil) }
+        // Launch plugins read immediately after preload. Drain earlier loads,
+        // never publication callbacks, and allow reads from the loader itself.
+        if DispatchQueue.getSpecific(key: loadQueueKey) == nil {
+            queue.sync {}
+        }
+        return lock.withLock { cachedActiveWalletData }
     }
 
     public var activeWallets: [Wallet] {
@@ -109,7 +138,6 @@ extension WalletManager {
 
     func clearWallets() throws {
         try storage.clearWallets()
-        reloadWallets()
     }
 }
 

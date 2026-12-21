@@ -57,6 +57,9 @@ class SecureStorageRecoveryManager {
         if accountManager.hasUnavailableAccounts {
             items.append("accounts")
         }
+        if accountManager.hasPendingMaintenance {
+            items.append("accountMaintenance")
+        }
 
         return items.joined(separator: ", ")
     }

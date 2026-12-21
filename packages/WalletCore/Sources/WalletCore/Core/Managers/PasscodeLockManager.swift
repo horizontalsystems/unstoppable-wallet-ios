@@ -32,6 +32,8 @@ public class PasscodeLockManager {
         }
 
         if pending {
+            walletManager.suspendWallets()
+            accountManager.syncDevicePasscodeState()
             // No account writes are admitted during cleanup, including from
             // synchronous account publisher callbacks.
             do {
@@ -44,6 +46,7 @@ public class PasscodeLockManager {
             AccountStorage.withWrite {
                 UserDefaultsStorage().set(value: false, for: Self.pendingKey)
             }
+            accountManager.syncDevicePasscodeState()
         }
         state = observed
     }

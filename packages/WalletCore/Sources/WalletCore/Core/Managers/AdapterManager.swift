@@ -30,9 +30,8 @@ public class AdapterManager {
         self.registry = registry
 
         walletManager.activeWalletDataUpdatedObservable
-            .observeOn(SerialDispatchQueueScheduler(qos: .userInitiated))
-            .subscribe(onNext: { [weak self] walletData in
-                self?.initAdapters(wallets: walletData.wallets, account: walletData.account)
+            .subscribe(onNext: { [weak self] _ in
+                self?.updateAdapters()
             })
             .disposed(by: disposeBag)
 
@@ -53,43 +52,67 @@ public class AdapterManager {
         }
     }
 
-    private func initAdapters(wallets: [Wallet], account: Account?) {
-        initAdaptersQueue.async {
-            self._initAdapters(wallets: wallets, account: account)
+    private func updateAdapters() {
+        guard walletManager.activeGeneration != nil else {
+            // Detach synchronously, including when account deletion fails.
+            let empty = AdapterData(adapterMap: [:], account: nil)
+            let previous = queue.sync {
+                let previous = _adapterData
+                _adapterData = empty
+                return previous
+            }
+            previous.adapterMap.values.forEach { $0.stop() }
+            adapterDataReadySubject.send(empty)
+            return
         }
+        initMissingAdapters()
     }
 
-    private func _initAdapters(wallets: [Wallet], account: Account?) {
-        var newAdapterMap = queue.sync { _adapterData.adapterMap }
-
-        for wallet in wallets {
-            guard newAdapterMap[wallet] == nil else {
-                continue
+    private func initAdapters(generation: UUID) {
+        guard walletManager.activeGeneration == generation else { return }
+        let data = walletManager.activeWalletData
+        var newAdapterMap = adapterData.adapterMap
+        var created = [IAdapter]()
+        var committed = false
+        defer {
+            if !committed {
+                created.forEach { $0.stop() }
             }
+        }
+
+        for wallet in data.wallets where newAdapterMap[wallet] == nil {
+            guard walletManager.activeGeneration == generation else { return }
             if let adapter = adapterFactory.adapter(wallet: wallet) {
+                created.append(adapter)
+                guard walletManager.activeGeneration == generation else { return }
                 newAdapterMap[wallet] = adapter
                 adapter.start()
             }
         }
 
         var removedAdapters = [IAdapter]()
-
         for wallet in Array(newAdapterMap.keys) {
-            guard !wallets.contains(wallet), let adapter = newAdapterMap.removeValue(forKey: wallet) else {
+            guard !data.wallets.contains(wallet), let adapter = newAdapterMap.removeValue(forKey: wallet) else {
                 continue
             }
 
             removedAdapters.append(adapter)
         }
 
-        queue.async {
-            let newAdapterData = AdapterData(adapterMap: newAdapterMap, account: account)
-            self._adapterData = newAdapterData
-            self.adapterDataReadySubject.send(newAdapterData)
+        committed = queue.sync {
+            guard walletManager.activeGeneration == generation else { return false }
+            _adapterData = AdapterData(adapterMap: newAdapterMap, account: data.account)
+            return true
         }
+        guard committed else { return }
+        publishAdapterData(generation: generation)
+        removedAdapters.forEach { $0.stop() }
+    }
 
-        for adapter in removedAdapters {
-            adapter.stop()
+    private func publishAdapterData(generation: UUID) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, walletManager.activeGeneration == generation else { return }
+            adapterDataReadySubject.send(adapterData)
         }
     }
 
@@ -107,25 +130,22 @@ public class AdapterManager {
     }
 
     private func refreshAdapters(wallets: [Wallet]) {
-        guard !wallets.isEmpty else {
-            return
-        }
-
-        queue.sync {
-            for wallet in wallets {
-                _adapterData.adapterMap[wallet]?.stop()
-                _adapterData.adapterMap[wallet] = nil
+        guard !wallets.isEmpty, let generation = walletManager.activeGeneration else { return }
+        initAdaptersQueue.async { [weak self] in
+            guard let self, walletManager.activeGeneration == generation else { return }
+            let removed = queue.sync {
+                wallets.compactMap { self._adapterData.adapterMap.removeValue(forKey: $0) }
             }
+            removed.forEach { $0.stop() }
+            initAdapters(generation: generation)
         }
-
-        let activeWalletData = walletManager.activeWalletData
-        initAdapters(wallets: activeWalletData.wallets, account: activeWalletData.account)
     }
 }
 
 public extension AdapterManager {
     internal var adapterData: AdapterData {
-        queue.sync { _adapterData }
+        guard !PasscodeLockManager.invalidationPending else { return AdapterData(adapterMap: [:], account: nil) }
+        return queue.sync { _adapterData }
     }
 
     var adapterDataReadyPublisher: AnyPublisher<AdapterData, Never> {
@@ -133,45 +153,43 @@ public extension AdapterManager {
     }
 
     func adapter(for wallet: Wallet) -> IAdapter? {
-        queue.sync { _adapterData.adapterMap[wallet] }
+        adapterData.adapterMap[wallet]
     }
 
     /// Re-emits the current adapter data so consumers (e.g. transaction pools) rebuild against
     /// adapters whose internal scope changed without being recreated - such as a Monero
     /// account switch, which requires no kit restart.
     func reloadAdapterData() {
-        queue.async {
-            self.adapterDataReadySubject.send(self._adapterData)
-        }
+        guard let generation = walletManager.activeGeneration else { return }
+        publishAdapterData(generation: generation)
     }
 
     func adapter(for token: Token) -> IAdapter? {
-        queue.sync {
-            guard let wallet = walletManager.activeWallets.first(where: { $0.token == token }) else {
-                return nil
-            }
-
-            return _adapterData.adapterMap[wallet]
-        }
+        guard let wallet = walletManager.activeWallets.first(where: { $0.token == token }) else { return nil }
+        return adapter(for: wallet)
     }
 
     func balanceAdapter(for wallet: Wallet) -> IBalanceAdapter? {
-        queue.sync { _adapterData.adapterMap[wallet] as? IBalanceAdapter }
+        adapterData.adapterMap[wallet] as? IBalanceAdapter
     }
 
     func depositAdapter(for wallet: Wallet) -> IDepositAdapter? {
-        queue.sync { _adapterData.adapterMap[wallet] as? IDepositAdapter }
+        adapterData.adapterMap[wallet] as? IDepositAdapter
     }
 
     /// Re-runs adapter creation for active wallets that don't have an adapter yet
     /// (e.g. one a plugin deferred until its fastest node was resolved).
     func initMissingAdapters() {
-        let activeWalletData = walletManager.activeWalletData
-        initAdapters(wallets: activeWalletData.wallets, account: activeWalletData.account)
+        guard let generation = walletManager.activeGeneration else { return }
+        initAdaptersQueue.async { [weak self] in
+            self?.initAdapters(generation: generation)
+        }
     }
 
     func recreateAdapter(blockchainType: BlockchainType) {
+        guard let generation = walletManager.activeGeneration else { return }
         Task {
+            guard walletManager.activeGeneration == generation else { return }
             self.registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
             let wallets = queue.sync { _adapterData.adapterMap.keys }
@@ -183,33 +201,43 @@ public extension AdapterManager {
     }
 
     internal func refresh() {
+        guard let generation = walletManager.activeGeneration else { return }
         DispatchQueue.global(qos: .background).async {
+            guard self.walletManager.activeGeneration == generation else { return }
             for blockchain in self.evmBlockchainManager.allBlockchains {
+                guard self.walletManager.activeGeneration == generation else { return }
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchain.type).evmKitWrapper?.evmKit.refresh()
             }
 
-            for (_, adapter) in self._adapterData.adapterMap {
+            for (_, adapter) in self.adapterData.adapterMap {
+                guard self.walletManager.activeGeneration == generation else { return }
                 adapter.refresh()
             }
 
+            guard self.walletManager.activeGeneration == generation else { return }
             self.tronKitManager.tronKitWrapper?.tronKit.refresh()
 
             for capability in self.registry.adapterCapabilities {
+                guard self.walletManager.activeGeneration == generation else { return }
                 capability.refreshAll()
             }
         }
     }
 
     internal func refresh(wallet: Wallet) {
+        guard let generation = walletManager.activeGeneration else { return }
         DispatchQueue.global(qos: .background).async {
+            guard self.walletManager.activeGeneration == generation else { return }
             if let capability = self.registry.adapterCapability(for: wallet.token.blockchainType) {
                 capability.refresh(wallet: wallet, adapter: self.adapter(for: wallet))
             } else if let blockchainType = self.evmBlockchainManager.blockchain(token: wallet.token)?.type {
+                guard self.walletManager.activeGeneration == generation else { return }
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchainType).evmKitWrapper?.evmKit.refresh()
             } else if wallet.token.blockchainType == .tron {
+                guard self.walletManager.activeGeneration == generation else { return }
                 self.tronKitManager.tronKitWrapper?.tronKit.refresh()
             } else {
-                self._adapterData.adapterMap[wallet]?.refresh()
+                self.adapterData.adapterMap[wallet]?.refresh()
             }
         }
     }

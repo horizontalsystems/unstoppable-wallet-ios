@@ -64,6 +64,18 @@ public class AppManager {
         self.secureStorageRecoveryManager = secureStorageRecoveryManager
     }
 
+    private var walletStartupPending = true
+
+    private func startWalletsIfNeeded() {
+        guard walletStartupPending, !PasscodeLockManager.invalidationPending else { return }
+        walletStartupPending = false
+        accountManager.handleLaunch()
+        walletManager.preloadWallets()
+        kitCleaner.clear()
+        swapHistoryManager.sync()
+        registry.lifecycleCapabilities.forEach { $0.didFinishLaunching() }
+    }
+
     private func warmUp() {
         DispatchQueue.global(qos: .userInitiated).async {
             _ = UIImage.qrCodeImage(qrCodeString: "", size: .margin48)
@@ -76,14 +88,8 @@ public extension AppManager {
         warmUp()
 
         keychainManager.handleLaunch()
-        accountManager.handleLaunch()
-        walletManager.preloadWallets()
-        kitCleaner.clear()
-        swapHistoryManager.sync()
-
+        startWalletsIfNeeded()
         rateAppManager.onLaunch()
-
-        registry.lifecycleCapabilities.forEach { $0.didFinishLaunching() }
 
         evmLabelManager.sync()
 
@@ -121,20 +127,24 @@ public extension AppManager {
     }
 
     func willEnterForeground() {
-        // first: re-read keychain state missed while the device was locked, before any lock decision
-        secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait)
-
+        // Suspend wallets before recovery can publish newly readable accounts.
         passcodeLockManager.handleForeground()
+        secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait)
+        startWalletsIfNeeded()
         willEnterForegroundSubject.send()
         willEnterForegroundSubjectOld.onNext(())
 
         coverManager.willEnterForeground()
         lockManager.willEnterForeground()
-        adapterManager.refresh()
+        if !PasscodeLockManager.invalidationPending {
+            adapterManager.refresh()
+        }
 
         statManager.sendStats()
 
-        registry.lifecycleCapabilities.forEach { $0.willEnterForeground() }
+        if !PasscodeLockManager.invalidationPending {
+            registry.lifecycleCapabilities.forEach { $0.willEnterForeground() }
+        }
 
         AppStateManager.instance.syncIfRequired()
 
