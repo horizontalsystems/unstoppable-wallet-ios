@@ -14,12 +14,16 @@ class ZanoKitManager {
     private let reachabilityManager: ReachabilityManager
     let appLabel: String
 
-    // `_kit` and `_currentAccount` are read from the adapters, the delegate queue and the plugin; `stateLock` guards
-    // them. `creationLock` keeps two kits from opening the same wallet at once; it is never taken under `stateLock`.
+    // `stateLock` guards `_kit`, `_currentAccount` and `generation`: the adapters, the delegate queue and the plugin
+    // read them from different threads. `creationLock` serialises `_kit(account:)`, so two kits never open the same
+    // wallet at once. It is taken before `stateLock`, never while `stateLock` is held.
     private let stateLock = NSLock()
     private let creationLock = NSLock()
     private weak var _kit: ZanoKit.Kit?
     private var _currentAccount: Account?
+    /// Incremented by `recreateKit()`. A kit created while it changed was built for the previous node: it is returned
+    /// to its caller but not kept, so the next adapter gets a kit for the node selected now.
+    private var generation = 0
 
     var currentAccount: Account? {
         stateLock.withLock { _currentAccount }
@@ -50,11 +54,11 @@ class ZanoKitManager {
         creationLock.lock()
         defer { creationLock.unlock() }
 
-        let existing: ZanoKit.Kit? = stateLock.withLock {
+        let (existing, startGeneration): (ZanoKit.Kit?, Int) = stateLock.withLock {
             guard let _kit, let _currentAccount, _currentAccount == account else {
-                return nil
+                return (nil, generation)
             }
-            return _kit
+            return (_kit, generation)
         }
 
         if let existing {
@@ -83,6 +87,10 @@ class ZanoKitManager {
             kit.delegate = self
 
             stateLock.withLock {
+                guard generation == startGeneration else {
+                    return
+                }
+
                 _kit = kit
                 _currentAccount = account
             }
@@ -138,7 +146,10 @@ extension ZanoKitManager {
     }
 
     func recreateKit() {
-        stateLock.withLock { _kit = nil }
+        stateLock.withLock {
+            generation += 1
+            _kit = nil
+        }
     }
 }
 
