@@ -6,8 +6,10 @@ import HsToolKit
 class CloudBackupManager {
     private static let batchingInterval: TimeInterval = 1
     private static let fileExtension = ".json"
+    private static let placeholderPrefix = "."
+    private static let placeholderSuffix = ".icloud"
 
-    private let ubiquityContainerIdentifier: String?
+    private let directoryUrl: () -> URL?
     private let fileStorage: FileStorage
     private let appBackupProvider: AppBackupProvider
     private let logger: Logger?
@@ -16,24 +18,42 @@ class CloudBackupManager {
     private var publishers = [AnyCancellable]()
 
     var iCloudUrl: URL? {
-        FileManager
-            .default
-            .url(forUbiquityContainerIdentifier: ubiquityContainerIdentifier)?
-            .appendingPathComponent("Documents")
+        directoryUrl()
     }
 
-    @PostPublished private(set) var oneWalletItems = [String: WalletBackup]()
+    /// Keyed by the file's actual name in the directory, which is what save and delete act on.
+    @PostPublished private(set) var oneWalletItems = [String: WalletItem]()
+    /// Keyed by the file's actual name in the directory.
     @PostPublished private(set) var fullBackupItems = [String: FullBackup]()
     @PostPublished private(set) var state = State.loading
 
-    init(ubiquityContainerIdentifier: String?, appBackupProvider: AppBackupProvider, logger: Logger?) {
-        self.ubiquityContainerIdentifier = ubiquityContainerIdentifier
+    /// Backup names taken by a file in the directory, whether or not the file decodes or is downloaded yet.
+    private var reservedNames = [String]()
+
+    convenience init(ubiquityContainerIdentifier: String?, appBackupProvider: AppBackupProvider, logger: Logger?) {
+        self.init(
+            directoryUrl: {
+                FileManager
+                    .default
+                    .url(forUbiquityContainerIdentifier: ubiquityContainerIdentifier)?
+                    .appendingPathComponent("Documents")
+            },
+            appBackupProvider: appBackupProvider,
+            logger: logger,
+            monitorChanges: true
+        )
+    }
+
+    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool) {
+        self.directoryUrl = directoryUrl
         self.appBackupProvider = appBackupProvider
 
         fileStorage = FileStorage(logger: logger)
         self.logger = logger
 
-        initializeMetadataMonitor()
+        if monitorChanges {
+            initializeMetadataMonitor()
+        }
 
         reload()
     }
@@ -72,18 +92,15 @@ class CloudBackupManager {
         do {
             forceDownloadContainerFiles(url: url)
 
-            var oneWalletItems: [String: WalletBackup] = try Self.downloadItems(url: url, fileStorage: fileStorage, logger: logger)
-            let oneWalletItemsV2: [String: CloudRestoreBackupListModule.RestoredBackup] = try Self.downloadItems(url: url, fileStorage: fileStorage, logger: logger)
-            let mapped = oneWalletItemsV2.reduce(into: [:]) { $0[$1.value.name] = $1.value.walletBackup }
-
-            oneWalletItems.merge(mapped) { _, backup2 in backup2 }
-            let fullBackupItems: [String: FullBackup] = try Self.downloadItems(url: url, fileStorage: fileStorage, logger: logger)
+            let filenames = try fileStorage.fileList(url: url)
+            let items = Self.downloadItems(url: url, filenames: filenames, fileStorage: fileStorage, logger: logger)
 
             state = .success
             logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
 
-            self.oneWalletItems = oneWalletItems
-            self.fullBackupItems = fullBackupItems
+            reservedNames = Self.reservedNames(filenames: filenames)
+            oneWalletItems = items.wallets
+            fullBackupItems = items.fulls
         } catch {
             state = .error(error)
             logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
@@ -107,33 +124,73 @@ class CloudBackupManager {
         }
     }
 
-    private static func downloadItems<T: Decodable>(url: URL, fileStorage: FileStorage, logger: Logger? = nil) throws -> [String: T] {
-        let files = try fileStorage.fileList(url: url).filter { s in s.contains(Self.fileExtension) }
-        var items = [String: T]()
+    private static func downloadItems(url: URL, filenames: [String], fileStorage: FileStorage, logger: Logger? = nil) -> (wallets: [String: WalletItem], fulls: [String: FullBackup]) {
+        var wallets = [String: WalletItem]()
+        var fulls = [String: FullBackup]()
 
-        for file in files {
+        for file in filenames where file.contains(Self.fileExtension) {
+            let data: JsonObjectKeyCheck.Repair
             do {
-                let backup = try JsonObjectKeyCheck.repair(fileStorage.read(directoryUrl: url, filename: file)).decode(T.self)
-                items[file] = backup
+                data = try JsonObjectKeyCheck.repair(fileStorage.read(directoryUrl: url, filename: file))
             } catch {
                 logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, can't read \(file). Because: \(error)")
+                continue
+            }
+
+            // the file's own name stays the key: a name stored inside a V2 file is only shown, never used to find the file
+            if let backup = try? data.decode(WalletBackup.self) {
+                wallets[file] = WalletItem(name: (file as NSString).deletingPathExtension, backup: backup)
+            } else if let backup = try? data.decode(CloudRestoreBackupListModule.RestoredBackup.self) {
+                wallets[file] = WalletItem(name: backup.name, backup: backup.walletBackup)
+            }
+
+            if let backup = try? data.decode(FullBackup.self) {
+                fulls[file] = backup
             }
         }
 
-        logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, read \(items.count) files")
-        return items
+        logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, read \(wallets.count + fulls.count) files")
+        return (wallets, fulls)
     }
 
-    private func save(encoded: Data, name: String) throws {
+    /// The backup name each file takes, compared case-insensitively: `<name>.json`, or its not yet downloaded placeholder `.<name>.json.icloud`.
+    static func reservedNames(filenames: [String]) -> [String] {
+        filenames.compactMap { filename in
+            var filename = filename
+            if filename.hasPrefix(placeholderPrefix), filename.hasSuffix(placeholderSuffix) {
+                filename = String(filename.dropFirst(placeholderPrefix.count).dropLast(placeholderSuffix.count))
+            }
+
+            let name = filename as NSString
+            guard name.pathExtension.lowercased() == String(fileExtension.dropFirst()) else {
+                return nil
+            }
+
+            return name.deletingPathExtension
+        }
+    }
+
+    static func isReserved(name: String, filenames: [String]) -> Bool {
+        let name = name.lowercased()
+        return reservedNames(filenames: filenames).contains { $0.lowercased() == name }
+    }
+
+    func save(encoded: Data, name: String) throws {
         guard let iCloudUrl else {
             throw BackupError.urlNotAvailable
         }
 
-        do {
-            let name = name + Self.fileExtension
+        let filename = name + Self.fileExtension
 
-            try fileStorage.write(directoryUrl: iCloudUrl, filename: name, data: encoded)
-            logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, save \(name)")
+        do {
+            // never replace a backup: the name is checked again against the directory at the moment of writing
+            try fileStorage.writeNew(directoryUrl: iCloudUrl, filename: filename, data: encoded) { filenames in
+                Self.isReserved(name: name, filenames: filenames)
+            }
+            logger?.log(level: .debug, message: "CloudAccountManager.save \(filename)")
+        } catch FileStorage.StorageError.fileExists {
+            logger?.log(level: .debug, message: "CloudAccountManager.save, \(filename) is taken")
+            throw BackupFilenameValidator.ValidationError.alreadyExists
         } catch {
             logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, can't save \(name). Because: \(error)")
             throw error
@@ -143,12 +200,12 @@ class CloudBackupManager {
 
 extension CloudBackupManager {
     func backedUp(uniqueId: Data) -> Bool {
-        oneWalletItems.contains { _, backup in backup.id == uniqueId.hs.hex }
+        oneWalletItems.contains { _, item in item.backup.id == uniqueId.hs.hex }
     }
 
+    /// Every backup name taken in the directory, including files that don't decode.
     var existFilenames: [String] {
-        oneWalletItems.map { ($0.key as NSString).deletingPathExtension } +
-            fullBackupItems.map { ($0.key as NSString).deletingPathExtension }
+        reservedNames
     }
 }
 
@@ -220,30 +277,47 @@ extension CloudBackupManager {
         try delete(uniqueId: hex)
     }
 
-    func delete(name: String) throws {
+    /// Deletes exactly the listed backup file, wallet or full, with this name.
+    func delete(filename: String) throws {
         guard let iCloudUrl else {
             throw BackupError.urlNotAvailable
         }
 
-        let fileUrl = iCloudUrl.appendingPathComponent(name)
+        guard oneWalletItems[filename] != nil || fullBackupItems[filename] != nil else {
+            throw BackupError.itemNotFound
+        }
+
+        let fileUrl = iCloudUrl.appendingPathComponent(filename)
         do {
             try fileStorage.deleteFile(url: fileUrl)
 
             // system will automatically updates items but after 1-2 seconds. So we need force update
-            oneWalletItems[name] = nil
-            logger?.log(level: .debug, message: "CloudAccountManager.delete \(name) successful")
+            if oneWalletItems[filename] != nil {
+                oneWalletItems[filename] = nil
+            }
+            if fullBackupItems[filename] != nil {
+                fullBackupItems[filename] = nil
+            }
+            logger?.log(level: .debug, message: "CloudAccountManager.delete \(filename) successful")
         } catch {
-            logger?.log(level: .debug, message: "CloudAccountManager.delete \(name) unsuccessful because: \(error)")
+            logger?.log(level: .debug, message: "CloudAccountManager.delete \(filename) unsuccessful because: \(error)")
             throw error
         }
     }
 
+    /// Deletes the account's wallet backup, and refuses when more than one file holds a backup of the account.
     func delete(uniqueId: String) throws {
-        guard let item = oneWalletItems.first(where: { _, backup in backup.id == uniqueId }) else {
+        let matches = oneWalletItems.filter { _, item in item.backup.id == uniqueId }
+
+        guard let match = matches.first else {
             throw BackupError.itemNotFound
         }
 
-        try delete(name: item.key)
+        guard matches.count == 1 else {
+            throw BackupError.ambiguousItem
+        }
+
+        try delete(filename: match.key)
     }
 }
 
@@ -251,6 +325,13 @@ extension CloudBackupManager {
     enum BackupError: Error {
         case urlNotAvailable
         case itemNotFound
+        case ambiguousItem
+    }
+
+    struct WalletItem {
+        /// The name shown to the user: the name stored in a V2 file, or else the filename without its extension.
+        let name: String
+        let backup: WalletBackup
     }
 
     enum State {

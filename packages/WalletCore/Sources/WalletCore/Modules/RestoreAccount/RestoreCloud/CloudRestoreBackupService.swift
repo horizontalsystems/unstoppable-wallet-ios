@@ -28,14 +28,15 @@ class CloudRestoreBackupService {
         sync(fullBackupItems: cloudAccountBackupManager.fullBackupItems)
     }
 
-    private func sync(backups: [String: WalletBackup]) {
+    private func sync(backups: [String: CloudBackupManager.WalletItem]) {
         let accountUniqueIds = accountManager.accounts.map { $0.type.uniqueId().hs.hex }
 
-        let items = backups.map { backup in
+        let items = backups.map { filename, item in
             WalletItem(
-                name: withoutExtension(backup.key),
-                backup: backup.value,
-                imported: accountUniqueIds.contains(backup.value.id)
+                filename: filename,
+                name: item.name,
+                backup: item.backup,
+                imported: accountUniqueIds.contains(item.backup.id)
             )
         }
 
@@ -43,8 +44,8 @@ class CloudRestoreBackupService {
     }
 
     private func sync(fullBackupItems: [String: FullBackup]) {
-        let items = fullBackupItems.map { backup in
-            AppItem(name: withoutExtension(backup.key), backup: backup.value)
+        let items = fullBackupItems.map { filename, backup in
+            AppItem(filename: filename, name: withoutExtension(filename), backup: backup)
         }
 
         self.fullBackupItems = items.sorted()
@@ -56,9 +57,9 @@ class CloudRestoreBackupService {
 }
 
 extension CloudRestoreBackupService {
-    func remove(id: String) {
+    func remove(filename: String) {
         do {
-            try cloudAccountBackupManager.delete(uniqueId: id)
+            try cloudAccountBackupManager.delete(filename: filename)
             deleteItemCompletedSubject.send(true)
         } catch {
             deleteItemCompletedSubject.send(false)
@@ -72,20 +73,20 @@ extension CloudRestoreBackupService {
 
 extension CloudRestoreBackupService {
     class Item: Comparable, Equatable {
+        /// The file's actual name in the cloud directory: the item's identity.
+        let filename: String
         let name: String
-        var id: String {
-            fatalError()
-        } // Override in subclasses
         var timestamp: TimeInterval? {
             nil
         } // Override in subclasses
 
-        init(name: String) {
+        init(filename: String, name: String) {
+            self.filename = filename
             self.name = name
         }
 
         static func == (lhs: Item, rhs: Item) -> Bool {
-            lhs.id == rhs.id
+            lhs.filename == rhs.filename
         }
 
         static func < (lhs: Item, rhs: Item) -> Bool {
@@ -100,14 +101,10 @@ extension CloudRestoreBackupService {
         let backup: WalletBackup
         let imported: Bool
 
-        init(name: String, backup: WalletBackup, imported: Bool) {
+        init(filename: String, name: String, backup: WalletBackup, imported: Bool) {
             self.backup = backup
             self.imported = imported
-            super.init(name: name)
-        }
-
-        override var id: String {
-            backup.id
+            super.init(filename: filename, name: name)
         }
 
         override var timestamp: TimeInterval? {
@@ -118,13 +115,9 @@ extension CloudRestoreBackupService {
     class AppItem: Item {
         let backup: FullBackup
 
-        init(name: String, backup: FullBackup) {
+        init(filename: String, name: String, backup: FullBackup) {
             self.backup = backup
-            super.init(name: name)
-        }
-
-        override var id: String {
-            backup.id
+            super.init(filename: filename, name: name)
         }
 
         override var timestamp: TimeInterval? {

@@ -39,6 +39,29 @@ class FileStorage {
         logger?.debug("=> FDStorage =>: Finish saving file : \(fileUrl.path)")
     }
 
+    /// Writes a file that must not exist yet. Under the write coordination, `isTaken` sees every name in the directory
+    /// and may refuse; the write itself then fails rather than replace a file that appeared in the meantime.
+    func writeNew(directoryUrl: URL, filename: String, data: Data, isTaken: ([String]) -> Bool) throws {
+        let fileUrl = directoryUrl.appendingPathComponent(filename)
+
+        if !FileManager.default.fileExists(atPath: directoryUrl.path, isDirectory: nil) {
+            try FileManager.default.createDirectory(coordinatingAccessAt: directoryUrl, withIntermediateDirectories: false)
+        }
+
+        try FileManager.default.updateFile(coordinatingAccessTo: fileUrl) { url in
+            if try isTaken(fileList(url: directoryUrl)) {
+                throw StorageError.fileExists
+            }
+
+            do {
+                try data.write(to: url, options: .withoutOverwriting)
+            } catch let error as CocoaError where error.code == .fileWriteFileExists {
+                throw StorageError.fileExists
+            }
+        }
+        logger?.debug("=> FDStorage =>: Finish saving new file : \(fileUrl.path)")
+    }
+
     func deleteFile(url: URL?) throws {
         logger?.debug("=> FDStorage =>: Try to delete file")
         guard let url,
@@ -56,5 +79,6 @@ class FileStorage {
 extension FileStorage {
     enum StorageError: Error {
         case cantCreateFile
+        case fileExists
     }
 }

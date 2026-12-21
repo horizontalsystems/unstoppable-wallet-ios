@@ -28,7 +28,7 @@ class RestoreBackupListViewModel: ObservableObject {
 
     private func viewItem(item: CloudRestoreBackupService.Item, walletCount: Int?) -> BackupViewItem {
         let description = item.timestamp.map { DateHelper.instance.formatFullTime(from: Date(timeIntervalSince1970: $0)) } ?? "----"
-        return BackupViewItem(uniqueId: item.id, name: item.name, description: description, walletCount: walletCount, timestamp: item.timestamp)
+        return BackupViewItem(filename: item.filename, name: item.name, description: description, walletCount: walletCount, timestamp: item.timestamp)
     }
 }
 
@@ -41,16 +41,16 @@ extension RestoreBackupListViewModel {
         service.deleteItemCompletedPublisher
     }
 
-    func remove(id: String) {
-        service.remove(id: id)
+    func remove(filename: String) {
+        service.remove(filename: filename)
     }
 
-    func didTap(id: String) {
-        if let item = service.oneWalletItems.first(where: { item in item.id == id }) {
+    func didTap(filename: String) {
+        if let item = service.oneWalletItems.first(where: { item in item.filename == filename }) {
             restoreSubject.send(BackupModule.NamedSource(name: item.name, source: .wallet(item.backup), origin: .cloud))
         }
 
-        if let item = service.fullBackupItems.first(where: { item in item.id == id }) {
+        if let item = service.fullBackupItems.first(where: { item in item.filename == filename }) {
             restoreSubject.send(BackupModule.NamedSource(name: item.name, source: .full(item.backup), origin: .cloud))
         }
     }
@@ -58,7 +58,8 @@ extension RestoreBackupListViewModel {
 
 extension RestoreBackupListViewModel {
     struct BackupViewItem: Hashable {
-        let uniqueId: String
+        /// The file's actual name in the cloud directory
+        let filename: String
         let name: String
         let description: String
         let walletCount: Int?

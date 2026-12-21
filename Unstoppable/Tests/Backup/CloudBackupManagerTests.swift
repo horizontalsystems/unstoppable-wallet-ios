@@ -1,0 +1,179 @@
+import Foundation
+import Testing
+@testable import WalletCore
+
+/// A backup file's actual name is its identity: every file in the directory reserves its name, a save never replaces a file,
+/// and a delete removes only the file the item was read from.
+final class CloudBackupManagerTests {
+    private let directory: URL
+
+    init() throws {
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent("CloudBackupManagerTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    // MARK: name reservation
+
+    @Test func undecodableFileReservesItsName() throws {
+        try write("not a backup", to: "My Wallet.json")
+        try write("", to: ".Other.json.icloud")
+        try write("", to: "notes.txt")
+
+        let manager = makeManager()
+
+        #expect(manager.oneWalletItems.isEmpty)
+        #expect(manager.fullBackupItems.isEmpty)
+        #expect(Set(manager.existFilenames) == ["My Wallet", "Other"])
+        let filenames = try contents()
+        #expect(CloudBackupManager.isReserved(name: "my wallet", filenames: filenames))
+        #expect(CloudBackupManager.isReserved(name: "OTHER", filenames: filenames))
+        #expect(!CloudBackupManager.isReserved(name: "notes", filenames: filenames))
+    }
+
+    // MARK: write
+
+    @Test func writeIsRefusedAtCommitWhenTheNameIsTaken() throws {
+        let manager = makeManager()
+        #expect(manager.existFilenames.isEmpty)
+
+        // appears after the manager last read the directory, and does not decode
+        try write("original", to: "Wallet.json")
+
+        #expect(throws: BackupFilenameValidator.ValidationError.alreadyExists) {
+            try manager.save(encoded: Data("replacement".utf8), name: "wallet")
+        }
+        #expect(throws: BackupFilenameValidator.ValidationError.alreadyExists) {
+            try manager.save(encoded: Data("replacement".utf8), name: "Wallet")
+        }
+
+        #expect(try read("Wallet.json") == "original")
+        #expect(try contents() == ["Wallet.json"])
+    }
+
+    @Test func writeNeverReplacesAnExistingFile() throws {
+        try write("original", to: "Wallet.json")
+
+        #expect(throws: FileStorage.StorageError.fileExists) {
+            try FileStorage().writeNew(directoryUrl: directory, filename: "Wallet.json", data: Data("replacement".utf8)) { _ in false }
+        }
+
+        #expect(try read("Wallet.json") == "original")
+    }
+
+    @Test func writeOfAFreeNameSucceeds() throws {
+        try write("original", to: "Wallet.json")
+        let manager = makeManager()
+
+        try manager.save(encoded: Data("new".utf8), name: "Wallet 2")
+
+        #expect(try read("Wallet 2.json") == "new")
+        #expect(try read("Wallet.json") == "original")
+    }
+
+    // MARK: delete
+
+    @Test func storedNameOfAV2FileDoesNotSelectAnotherFile() throws {
+        try write(Self.walletBackup(id: "aa"), to: "Victim.json")
+        try write(#"{"name":"Victim.json","backup":\#(Self.walletBackup(id: "bb"))}"#, to: "Other.json")
+
+        let manager = makeManager()
+
+        try manager.delete(uniqueId: "bb")
+
+        #expect(try contents() == ["Victim.json"])
+        #expect(try read("Victim.json") == Self.walletBackup(id: "aa"))
+    }
+
+    @Test func storedNameOfAV2FileDoesNotHideAnotherBackup() throws {
+        try write(Self.walletBackup(id: "aa"), to: "Victim.json")
+        try write(#"{"name":"Victim.json","backup":\#(Self.walletBackup(id: "bb"))}"#, to: "Other.json")
+
+        let manager = makeManager()
+
+        #expect(Set(manager.oneWalletItems.keys) == ["Victim.json", "Other.json"])
+        #expect(manager.oneWalletItems["Victim.json"]?.backup.id == "aa")
+        #expect(manager.oneWalletItems["Victim.json"]?.name == "Victim")
+        #expect(manager.oneWalletItems["Other.json"]?.backup.id == "bb")
+        #expect(manager.oneWalletItems["Other.json"]?.name == "Victim.json")
+        #expect(manager.backedUp(uniqueId: Data([0xAA])))
+        #expect(manager.backedUp(uniqueId: Data([0xBB])))
+    }
+
+    @Test func deleteOfAFullBackupRemovesOnlyThatFile() throws {
+        try makeManager().save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
+        let fullBackupId = try #require(makeManager().fullBackupItems["Full.json"]?.id)
+
+        // a wallet backup that shares the full backup's ID
+        try write(Self.walletBackup(id: fullBackupId), to: "Wallet.json")
+        let manager = makeManager()
+        #expect(manager.oneWalletItems["Wallet.json"]?.backup.id == fullBackupId)
+
+        try manager.delete(filename: "Full.json")
+
+        #expect(try contents() == ["Wallet.json"])
+        #expect(manager.fullBackupItems.isEmpty)
+        #expect(Set(manager.oneWalletItems.keys) == ["Wallet.json"])
+    }
+
+    @Test func deleteByFilenameRemovesOnlyThatFile() throws {
+        try write(Self.walletBackup(id: "aa"), to: "Victim.json")
+        try write(#"{"name":"Victim.json","backup":\#(Self.walletBackup(id: "bb"))}"#, to: "Other.json")
+
+        let manager = makeManager()
+
+        #expect(throws: CloudBackupManager.BackupError.itemNotFound) {
+            try manager.delete(filename: "Victim")
+        }
+        try manager.delete(filename: "Other.json")
+
+        #expect(try contents() == ["Victim.json"])
+    }
+
+    @Test func deleteByAccountIsRefusedWhenTwoFilesHoldIt() throws {
+        try write(Self.walletBackup(id: "aa"), to: "First.json")
+        try write(#"{"name":"Second","backup":\#(Self.walletBackup(id: "aa"))}"#, to: "Second.json")
+
+        let manager = makeManager()
+
+        #expect(throws: CloudBackupManager.BackupError.ambiguousItem) {
+            try manager.delete(uniqueId: "aa")
+        }
+
+        #expect(try contents() == ["First.json", "Second.json"])
+    }
+
+    // MARK: helpers
+
+    private func makeManager() -> CloudBackupManager {
+        CloudBackupManager(
+            directoryUrl: { [directory] in directory },
+            appBackupProvider: Core.shared.appBackupProvider,
+            logger: nil,
+            monitorChanges: false
+        )
+    }
+
+    private func write(_ string: String, to filename: String) throws {
+        try Data(string.utf8).write(to: directory.appendingPathComponent(filename))
+    }
+
+    private func read(_ filename: String) throws -> String {
+        try String(decoding: Data(contentsOf: directory.appendingPathComponent(filename)), as: UTF8.self)
+    }
+
+    private func contents() throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+    }
+
+    private static func walletBackup(id: String) -> String {
+        """
+        {"crypto":{"cipher":"aes-128-ctr","cipherparams":{"iv":"00"},"ciphertext":"AA==","kdf":"scrypt",\
+        "kdfparams":{"dklen":32,"n":16384,"p":4,"r":8,"salt":"00"},"mac":"00"},\
+        "enabled_wallets":[],"id":"\(id)","type":"mnemonic","manual_backup":false,"file_backup":false,"version":2,"timestamp":1}
+        """
+    }
+}

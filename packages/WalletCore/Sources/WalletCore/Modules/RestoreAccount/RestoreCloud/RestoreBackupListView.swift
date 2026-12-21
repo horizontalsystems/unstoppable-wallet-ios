@@ -29,7 +29,7 @@ struct RestoreBackupListView: View {
                         .padding(.horizontal, .margin16)
 
                         ListSection {
-                            ForEach(viewModel.viewItems, id: \.uniqueId) { item in
+                            ForEach(viewModel.viewItems, id: \.filename) { item in
                                 row(item: item)
                             }
                         }
@@ -105,12 +105,12 @@ struct RestoreBackupListView: View {
                 }
             },
             action: {
-                viewModel.didTap(id: item.uniqueId)
+                viewModel.didTap(filename: item.filename)
             }
         )
         .contextMenu {
             Button {
-                viewModel.remove(id: item.uniqueId)
+                viewModel.remove(filename: item.filename)
             } label: {
                 Label("button.delete".localized, image: "trash")
             }
