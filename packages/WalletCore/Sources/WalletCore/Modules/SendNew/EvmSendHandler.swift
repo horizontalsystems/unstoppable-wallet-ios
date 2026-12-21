@@ -75,7 +75,8 @@ extension EvmSendHandler: ISendHandler {
 
                     evmFeeData = _evmFeeData
 
-                    if evmBalance < transactionData.value + totalFee {
+                    let currentBalance = evmKitWrapper.evmKit.accountState?.balance ?? 0
+                    if currentBalance < transactionData.value + totalFee {
                         throw AppError.ethereum(reason: .insufficientBalanceWithFee)
                     }
                 }

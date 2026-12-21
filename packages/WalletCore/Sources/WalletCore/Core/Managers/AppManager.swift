@@ -128,7 +128,9 @@ public extension AppManager {
 
     func willEnterForeground() {
         // Suspend wallets before recovery can publish newly readable accounts.
-        passcodeLockManager.handleForeground()
+        passcodeLockManager.handleForeground { [weak self] in
+            self?.startWalletsIfNeeded()
+        }
         secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait)
         startWalletsIfNeeded()
         willEnterForegroundSubject.send()

@@ -22,7 +22,9 @@ public class PasscodeLockManager {
         refresh()
     }
 
-    private func refresh() {
+    private var drainingAdapters = false
+
+    private func refresh(onRecovery: (() -> Void)? = nil) {
         let observed = resolveState()
         let pending = AccountStorage.withWrite {
             if observed == .passcodeNotSet, !Self.invalidationPending {
@@ -31,24 +33,34 @@ public class PasscodeLockManager {
             return Self.invalidationPending
         }
 
-        if pending {
-            walletManager.suspendWallets()
-            accountManager.syncDevicePasscodeState()
-            // No account writes are admitted during cleanup, including from
-            // synchronous account publisher callbacks.
-            do {
-                try accountManager.clear()
-                try walletManager.clearWallets()
-            } catch {
-                state = .unknown
-                return
-            }
-            AccountStorage.withWrite {
-                UserDefaultsStorage().set(value: false, for: Self.pendingKey)
-            }
-            accountManager.syncDevicePasscodeState()
+        guard pending else {
+            state = observed
+            return
         }
-        state = observed
+        guard !drainingAdapters else { return }
+        drainingAdapters = true
+        state = .unknown
+        accountManager.syncDevicePasscodeState()
+        walletManager.invalidateWallets(accountId: nil) { [weak self] in
+            self?.finishInvalidation(onRecovery: onRecovery)
+        }
+    }
+
+    private func finishInvalidation(onRecovery: (() -> Void)?) {
+        defer { drainingAdapters = false }
+        do {
+            try accountManager.clear()
+            try walletManager.clearWallets()
+        } catch {
+            // Keep the persisted gate closed and retry on the next foreground.
+            return
+        }
+        AccountStorage.withWrite {
+            UserDefaultsStorage().set(value: false, for: Self.pendingKey)
+        }
+        accountManager.syncDevicePasscodeState()
+        state = resolveState()
+        onRecovery?()
     }
 
     private func resolveState() -> PasscodeLockState {
@@ -70,7 +82,7 @@ public class PasscodeLockManager {
 }
 
 extension PasscodeLockManager {
-    func handleForeground() {
-        refresh()
+    func handleForeground(onRecovery: @escaping () -> Void) {
+        refresh(onRecovery: onRecovery)
     }
 }

@@ -16,7 +16,7 @@ public class AdapterManager {
     private var cancellables = Set<AnyCancellable>()
 
     private let queue = DispatchQueue(label: "\(AppConfig.label).adapter_manager", qos: .userInitiated)
-    private let initAdaptersQueue = DispatchQueue(label: "\(AppConfig.label).adapter_manager.init_adapters", qos: .userInitiated)
+    private let lifecycleQueue = DispatchQueue(label: "\(AppConfig.label).adapter_manager.lifecycle", qos: .userInitiated)
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
@@ -29,9 +29,12 @@ public class AdapterManager {
         self.tronKitManager = tronKitManager
         self.registry = registry
 
+        walletManager.adapterManager = self
         walletManager.activeWalletDataUpdatedObservable
-            .subscribe(onNext: { [weak self] _ in
-                self?.updateAdapters()
+            .subscribe(onNext: { [weak self] data in
+                if data.account != nil {
+                    self?.initMissingAdapters()
+                }
             })
             .disposed(by: disposeBag)
 
@@ -52,25 +55,28 @@ public class AdapterManager {
         }
     }
 
-    private func updateAdapters() {
-        guard walletManager.activeGeneration != nil else {
-            // Detach synchronously, including when account deletion fails.
-            let empty = AdapterData(adapterMap: [:], account: nil)
-            let previous = queue.sync {
-                let previous = _adapterData
-                _adapterData = empty
-                return previous
-            }
-            previous.adapterMap.values.forEach { $0.stop() }
-            adapterDataReadySubject.send(empty)
-            return
+    /// The state queue protects snapshots only. All adapter lifecycle calls,
+    /// including stops for discarded work, run on the same serial executor.
+    func detachAdapters(drained: (() -> Void)?) {
+        let empty = AdapterData(adapterMap: [:], account: nil)
+        let previous = queue.sync {
+            let previous = _adapterData
+            _adapterData = empty
+            return previous
         }
-        initMissingAdapters()
+        lifecycleQueue.async {
+            previous.adapterMap.values.forEach { $0.stop() }
+            if let drained {
+                DispatchQueue.main.async { drained() }
+            }
+        }
+        adapterDataReadySubject.send(empty)
     }
 
     private func initAdapters(generation: UUID) {
         guard walletManager.activeGeneration == generation else { return }
         let data = walletManager.activeWalletData
+        guard walletManager.isCurrent(account: data.account, generation: generation) else { return }
         var newAdapterMap = adapterData.adapterMap
         var created = [IAdapter]()
         var committed = false
@@ -100,7 +106,7 @@ public class AdapterManager {
         }
 
         committed = queue.sync {
-            guard walletManager.activeGeneration == generation else { return false }
+            guard walletManager.isCurrent(account: data.account, generation: generation) else { return false }
             _adapterData = AdapterData(adapterMap: newAdapterMap, account: data.account)
             return true
         }
@@ -112,7 +118,9 @@ public class AdapterManager {
     private func publishAdapterData(generation: UUID) {
         DispatchQueue.main.async { [weak self] in
             guard let self, walletManager.activeGeneration == generation else { return }
-            adapterDataReadySubject.send(adapterData)
+            let data = adapterData
+            guard walletManager.isCurrent(account: data.account, generation: generation) else { return }
+            adapterDataReadySubject.send(data)
         }
     }
 
@@ -131,7 +139,7 @@ public class AdapterManager {
 
     private func refreshAdapters(wallets: [Wallet]) {
         guard !wallets.isEmpty, let generation = walletManager.activeGeneration else { return }
-        initAdaptersQueue.async { [weak self] in
+        lifecycleQueue.async { [weak self] in
             guard let self, walletManager.activeGeneration == generation else { return }
             let removed = queue.sync {
                 wallets.compactMap { self._adapterData.adapterMap.removeValue(forKey: $0) }
@@ -144,8 +152,11 @@ public class AdapterManager {
 
 public extension AdapterManager {
     internal var adapterData: AdapterData {
-        guard !PasscodeLockManager.invalidationPending else { return AdapterData(adapterMap: [:], account: nil) }
-        return queue.sync { _adapterData }
+        let data = queue.sync { _adapterData }
+        guard let generation = walletManager.activeGeneration,
+              walletManager.isCurrent(account: data.account, generation: generation)
+        else { return AdapterData(adapterMap: [:], account: nil) }
+        return data
     }
 
     var adapterDataReadyPublisher: AnyPublisher<AdapterData, Never> {
@@ -181,18 +192,18 @@ public extension AdapterManager {
     /// (e.g. one a plugin deferred until its fastest node was resolved).
     func initMissingAdapters() {
         guard let generation = walletManager.activeGeneration else { return }
-        initAdaptersQueue.async { [weak self] in
+        lifecycleQueue.async { [weak self] in
             self?.initAdapters(generation: generation)
         }
     }
 
     func recreateAdapter(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
-        Task {
-            guard walletManager.activeGeneration == generation else { return }
-            self.registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
+        lifecycleQueue.async { [weak self] in
+            guard let self, walletManager.activeGeneration == generation else { return }
+            registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
-            let wallets = queue.sync { _adapterData.adapterMap.keys }
+            let wallets = adapterData.adapterMap.keys
 
             refreshAdapters(wallets: wallets.filter {
                 $0.token.blockchain.type == blockchainType
@@ -202,7 +213,7 @@ public extension AdapterManager {
 
     internal func refresh() {
         guard let generation = walletManager.activeGeneration else { return }
-        DispatchQueue.global(qos: .background).async {
+        lifecycleQueue.async {
             guard self.walletManager.activeGeneration == generation else { return }
             for blockchain in self.evmBlockchainManager.allBlockchains {
                 guard self.walletManager.activeGeneration == generation else { return }
@@ -226,8 +237,8 @@ public extension AdapterManager {
 
     internal func refresh(wallet: Wallet) {
         guard let generation = walletManager.activeGeneration else { return }
-        DispatchQueue.global(qos: .background).async {
-            guard self.walletManager.activeGeneration == generation else { return }
+        lifecycleQueue.async {
+            guard self.walletManager.activeGeneration == generation, self.walletManager.isCurrent(account: wallet.account, generation: generation) else { return }
             if let capability = self.registry.adapterCapability(for: wallet.token.blockchainType) {
                 capability.refresh(wallet: wallet, adapter: self.adapter(for: wallet))
             } else if let blockchainType = self.evmBlockchainManager.blockchain(token: wallet.token)?.type {

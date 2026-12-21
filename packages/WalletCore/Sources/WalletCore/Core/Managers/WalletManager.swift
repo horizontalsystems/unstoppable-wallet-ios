@@ -18,15 +18,18 @@ public class WalletManager {
     private let lock = NSLock()
     private var latestLoad = UUID()
     private var generation = UUID()
+    private var accountId: String?
+    weak var adapterManager: AdapterManager?
     private var cachedActiveWalletData = WalletData(wallets: [], account: nil)
 
     public init(accountManager: AccountManager, storage: WalletStorage) {
         self.accountManager = accountManager
         self.storage = storage
+        accountId = accountManager.activeAccount?.id
         queue.setSpecific(key: loadQueueKey, value: ())
 
         accountManager.activeAccountPublisher
-            .sink { [weak self] _ in self?.reloadWallets() }
+            .sink { [weak self] _ in self?.handleAccountChange() }
             .store(in: &cancellables)
 
         accountManager.accountDeletedPublisher
@@ -43,20 +46,47 @@ public class WalletManager {
         }
     }
 
-    /// Invalidation and publication run on the lifecycle thread. Never wait for
-    /// storage or invoke subscribers while holding the cache lock.
-    func suspendWallets() {
+    private func handleAccountChange() {
+        guard !PasscodeLockManager.invalidationPending else { return }
+        let id = accountManager.activeAccount?.id
+        if lock.withLock({ accountId != id }) {
+            invalidateWallets(accountId: id)
+        }
+        reloadWallets()
+    }
+
+    /// Detach immediately. Adapter teardown runs behind any outstanding lifecycle
+    /// calls and only then allows the device-passcode wipe to proceed.
+    func invalidateWallets(accountId: String?, drained: (() -> Void)? = nil) {
         let empty = WalletData(wallets: [], account: nil)
+        let current = UUID()
         lock.withLock {
-            generation = UUID()
+            self.accountId = accountId
+            generation = current
             cachedActiveWalletData = empty
         }
-        activeWalletDataRelay.accept(empty)
-        activeWalletDataSubject.send(empty)
+        let manager = adapterManager
+        manager?.detachAdapters(drained: drained)
+        if lock.withLock({ generation == current }) {
+            activeWalletDataRelay.accept(empty)
+        }
+        if lock.withLock({ generation == current }) {
+            activeWalletDataSubject.send(empty)
+        }
+        // Core checks the device passcode before constructing AdapterManager.
+        if manager == nil {
+            drained?()
+        }
     }
 
     var activeGeneration: UUID? {
-        PasscodeLockManager.invalidationPending ? nil : lock.withLock { generation }
+        guard !PasscodeLockManager.invalidationPending else { return nil }
+        let id = accountManager.activeAccount?.id
+        return lock.withLock { accountId == id ? generation : nil }
+    }
+
+    func isCurrent(account: Account?, generation: UUID) -> Bool {
+        account?.id == accountManager.activeAccount?.id && activeGeneration == generation
     }
 
     private func reloadWallets() {
@@ -68,14 +98,14 @@ public class WalletManager {
             let data = WalletData(wallets: wallets, account: account)
             let load = UUID()
             lock.withLock {
-                guard self.generation == current else { return }
+                guard self.generation == current, self.accountId == account?.id else { return }
                 self.cachedActiveWalletData = data
                 self.latestLoad = load
             }
             DispatchQueue.main.async { [weak self] in
-                guard let self, activeGeneration == current, lock.withLock({ self.latestLoad == load }) else { return }
+                guard let self, isCurrent(account: account, generation: current), lock.withLock({ self.latestLoad == load }) else { return }
                 activeWalletDataRelay.accept(data)
-                guard activeGeneration == current, lock.withLock({ self.latestLoad == load }) else { return }
+                guard isCurrent(account: account, generation: current), lock.withLock({ self.latestLoad == load }) else { return }
                 activeWalletDataSubject.send(data)
             }
         }
@@ -90,7 +120,9 @@ extension WalletManager {
         if DispatchQueue.getSpecific(key: loadQueueKey) == nil {
             queue.sync {}
         }
-        return lock.withLock { cachedActiveWalletData }
+        let data = lock.withLock { cachedActiveWalletData }
+        guard data.account?.id == accountManager.activeAccount?.id else { return WalletData(wallets: [], account: nil) }
+        return data
     }
 
     public var activeWallets: [Wallet] {
