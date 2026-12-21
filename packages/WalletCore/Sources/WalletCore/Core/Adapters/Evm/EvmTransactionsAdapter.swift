@@ -99,7 +99,7 @@ extension EvmTransactionsAdapter: ITransactionsAdapter {
     }
 
     var additionalTokenQueries: [TokenQuery] {
-        evmKit.tagTokens().compactMap { tagToken in
+        ((try? evmKit.tagTokens()) ?? []).compactMap { tagToken in
             var tokenType: TokenType?
 
             switch tagToken.protocol {
@@ -158,10 +158,15 @@ extension EvmTransactionsAdapter: ITransactionsAdapter {
 
     func allTransactionsAfter(paginationData: String?) -> Single<[TransactionRecord]> {
         let hash = paginationData?.hs.hexData
-        let transactions = evmKit.allTransactionsAfter(transactionHash: hash)
-        let records = transactions.compactMap { record(fromTransaction: $0, token: nil) }
 
-        return Single.just(records)
+        do {
+            let transactions = try evmKit.allTransactionsAfter(transactionHash: hash)
+            let records = transactions.compactMap { record(fromTransaction: $0, token: nil) }
+
+            return Single.just(records)
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func rawTransaction(hash _: String) -> String? {

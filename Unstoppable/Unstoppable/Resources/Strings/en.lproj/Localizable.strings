@@ -2408,6 +2408,7 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Turn on protection to secure your swap and avoid losing value to bots.";
+"mev_protection.unavailable" = "MEV protection is unavailable right now. Nothing was sent. Turn MEV protection off or try again later.";
 
 // Add Wallet
 

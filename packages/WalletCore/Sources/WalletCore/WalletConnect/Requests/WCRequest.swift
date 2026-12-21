@@ -6,12 +6,36 @@ public struct WCRequest {
     let dAppName: String
     var dAppUrl: String?
     var dAppIconUrl: String?
+    /// What every verifier returned; `verdict` is the worst of them.
+    var verdicts = [WCVerificationVerdict]()
 
     public var isBlocked: Bool {
         if case .block = verdict {
             return true
         }
         return false
+    }
+
+    /// A block is shown alone. Otherwise every caution is, so one of them does not hide another.
+    var cautionReasons: [WCVerdictReason] {
+        guard case let .caution(worstReason) = verdict else {
+            return []
+        }
+
+        return verdicts.reduce(into: [worstReason]) { reasons, verdict in
+            if case let .caution(reason) = verdict, !reasons.contains(reason) {
+                reasons.append(reason)
+            }
+        }
+    }
+
+    /// The warnings of the confirmation screens.
+    var verdictCautions: [CautionNew] {
+        switch verdict {
+        case .pass: return []
+        case .caution: return cautionReasons.map { CautionNew(text: $0.text, type: .warning) }
+        case let .block(reason): return [CautionNew(text: reason.text, type: .error)]
+        }
     }
 
     var isExpired: Bool {

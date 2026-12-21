@@ -31,14 +31,19 @@ public class WalletTokenViewModel: ObservableObject {
         walletService = WalletServiceFactory().walletService(account: wallet.account)
 
         balanceHidden = balanceHiddenManager.balanceHidden
-        isMainNet = walletService.isMainNet(wallet: wallet) ?? true
-        balanceData = walletService.balanceData(wallet: wallet) ?? BalanceData(balance: 0)
-        state = walletService.state(wallet: wallet) ?? .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
-        caution = walletService.caution(wallet: wallet)
+        isMainNet = true
+        balanceData = BalanceData(balance: 0)
+        state = .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
         priceItem = wallet.priceCoinUid.flatMap { coinPriceService.item(coinUid: $0) }
 
+        // Set before the first read, so adapters created in between are not missed.
         walletService.delegate = self
         coinPriceService.delegate = self
+
+        balanceData = walletService.balanceData(wallet: wallet)
+            ?? Core.shared.enabledWalletCacheManager.cacheContainer(accountId: wallet.account.id).balanceData(wallet: wallet)
+            ?? BalanceData(balance: 0)
+        syncAdapterValues()
 
         coinPriceService.set(coinUids: Set([wallet.priceCoinUid].compactMap { $0 }))
 
@@ -73,8 +78,27 @@ public class WalletTokenViewModel: ObservableObject {
     }
 }
 
+extension WalletTokenViewModel {
+    /// Reads what the adapter has now. Without an adapter the current or cached balance is kept. Called on the main thread:
+    /// the getters wait for the queue of `WalletAdapterService`, on which its callbacks run.
+    private func syncAdapterValues() {
+        isMainNet = walletService.isMainNet(wallet: wallet) ?? true
+        state = walletService.state(wallet: wallet) ?? .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
+        caution = walletService.caution(wallet: wallet)
+
+        if let balanceData = walletService.balanceData(wallet: wallet) {
+            self.balanceData = balanceData
+        }
+    }
+}
+
 extension WalletTokenViewModel: IWalletServiceDelegate {
-    func didUpdateWallets(walletService _: WalletService) {}
+    func didUpdateWallets(walletService _: WalletService) {
+        // Called on the queue of `WalletAdapterService` when its adapters change, also when one has been created after a failure.
+        DispatchQueue.main.async { [weak self] in
+            self?.syncAdapterValues()
+        }
+    }
 
     func didUpdate(wallets _: [Wallet], walletService _: WalletService) {
         // todo???

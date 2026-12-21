@@ -2408,6 +2408,7 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Swap işleminizi güvence altına almak ve botlara karşı değer kaybını önlemek için korumayı açın.";
+"mev_protection.unavailable" = "MEV koruması şu anda kullanılamıyor. Hiçbir şey gönderilmedi. MEV korumasını kapatın veya daha sonra tekrar deneyin.";
 
 // Add Wallet
 

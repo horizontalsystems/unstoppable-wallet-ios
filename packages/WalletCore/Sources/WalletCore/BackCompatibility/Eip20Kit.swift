@@ -10,7 +10,11 @@ public extension Eip20Kit.Kit {
     internal struct DisposedError: Error {}
 
     func transactionsSingle(from hash: Data?, limit: Int?) throws -> Single<[FullTransaction]> {
-        Single.just(transactions(from: hash, limit: limit))
+        do {
+            return try Single.just(transactions(from: hash, limit: limit))
+        } catch {
+            return Single.error(error)
+        }
     }
 
     var syncStateObservable: Observable<SyncState> {

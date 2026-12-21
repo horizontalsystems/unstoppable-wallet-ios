@@ -7,15 +7,17 @@ import SwiftUI
 class EvmTransactionService: TransactionService {
     override class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings: InitialTransactionSettings?) -> ITransactionService? {
         guard EvmBlockchainManager.blockchainTypes.contains(baseToken.blockchainType),
-              let evmKit = try? Core.shared.evmBlockchainManager.evmKitManager(blockchainType: baseToken.blockchainType).evmKitWrapper?.evmKit
+              let evmKitWrapper = try? Core.shared.evmBlockchainManager.evmKitManager(blockchainType: baseToken.blockchainType).evmKitWrapper
         else { return nil }
+
+        let evmKit = evmKitWrapper.evmKit
 
         if case let .evmResend(blockchainType, transaction, _) = sendData {
             guard blockchainType == baseToken.blockchainType, transaction.from == evmKit.receiveAddress, transaction.nonce != nil else { return nil }
-            return EvmTransactionService(blockchainType: blockchainType, evmKit: evmKit, initialTransactionSettings: initialTransactionSettings, previousTransaction: transaction)
+            return EvmTransactionService(blockchainType: blockchainType, evmKit: evmKit, evmKitWrapper: evmKitWrapper, initialTransactionSettings: initialTransactionSettings, previousTransaction: transaction)
         }
 
-        return EvmTransactionService(blockchainType: baseToken.blockchainType, evmKit: evmKit, initialTransactionSettings: initialTransactionSettings)
+        return EvmTransactionService(blockchainType: baseToken.blockchainType, evmKit: evmKit, evmKitWrapper: evmKitWrapper, initialTransactionSettings: initialTransactionSettings)
     }
 
     private static let tipsSafeRangeBounds = RangeBounds(lower: .factor(0.9), upper: .factor(1.5))
@@ -24,6 +26,8 @@ class EvmTransactionService: TransactionService {
     static let priorityLegacyGasPricePercent = 120
 
     private let evmKit: EvmKit.Kit
+    /// Not used, only kept: a released wrapper stops its kit, and a stopped kit can't send requests over a WebSocket.
+    private let evmKitWrapper: EvmKitWrapper?
     private let blockchainType: BlockchainType
     private let chain: Chain
     private let rpcSource: RpcSource
@@ -60,7 +64,7 @@ class EvmTransactionService: TransactionService {
     private var gasPriceWarnings: [GasDataWarning] = []
     private var nonceErrors: [NonceError] = []
 
-    init?(blockchainType: BlockchainType, evmKit: EvmKit.Kit, initialTransactionSettings: InitialTransactionSettings?, previousTransaction: EvmKit.Transaction? = nil) {
+    init?(blockchainType: BlockchainType, evmKit: EvmKit.Kit, evmKitWrapper: EvmKitWrapper? = nil, initialTransactionSettings: InitialTransactionSettings?, previousTransaction: EvmKit.Transaction? = nil) {
         guard let chain = try? Core.shared.evmBlockchainManager.chain(blockchainType: blockchainType),
               let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: blockchainType)
         else {
@@ -70,6 +74,7 @@ class EvmTransactionService: TransactionService {
         self.chain = chain
         self.blockchainType = blockchainType
         self.evmKit = evmKit
+        self.evmKitWrapper = evmKitWrapper
         self.rpcSource = rpcSource
         self.previousTransaction = previousTransaction
         nonce = previousTransaction?.nonce

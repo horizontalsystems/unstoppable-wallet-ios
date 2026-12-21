@@ -4,6 +4,9 @@ import MarketKit
 import RxSwift
 
 public class AdapterManager {
+    /// Delays before creating the missing adapters again after an EVM kit could not open its databases.
+    private static let evmKitRetryDelays: [TimeInterval] = [2, 5, 15]
+
     private let disposeBag = DisposeBag()
 
     private let adapterFactory: AdapterFactory
@@ -19,6 +22,12 @@ public class AdapterManager {
     private let lifecycleQueue = DispatchQueue(label: "\(AppConfig.label).adapter_manager.lifecycle", qos: .userInitiated)
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
+    // Used on `lifecycleQueue` only, like the methods below that start with an underscore.
+    private var evmKitRetryAttempt = 0
+    private var evmKitRetryWorkItem: DispatchWorkItem?
+    /// The chains whose kit could not be opened for the active account since the last reset.
+    private var failedEvmBlockchainTypes = Set<BlockchainType>()
+
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
          tronKitManager: TronKitManager, registry: BlockchainRegistry,
          btcBlockchainManager: BtcBlockchainManager)
@@ -30,19 +39,25 @@ public class AdapterManager {
         self.registry = registry
 
         walletManager.adapterManager = self
+
+        // Before the wallets are observed, so the failures of the first adapters are not missed.
+        for blockchain in evmBlockchainManager.allBlockchains {
+            if let manager = try? evmBlockchainManager.evmKitManager(blockchainType: blockchain.type) {
+                subscribe(disposeBag, manager.evmKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: blockchain.type) }
+                subscribe(ConcurrentDispatchQueueScheduler(qos: .userInitiated), disposeBag, manager.evmKitCreationFailedObservable) { [weak self] in
+                    self?.handleFailedEvmKit(blockchainType: blockchain.type, accountId: $0)
+                }
+            }
+        }
+
         walletManager.activeWalletDataUpdatedObservable
             .subscribe(onNext: { [weak self] data in
                 if data.account != nil {
-                    self?.initMissingAdapters()
+                    self?.handleUpdatedWalletData()
                 }
             })
             .disposed(by: disposeBag)
 
-        for blockchain in evmBlockchainManager.allBlockchains {
-            if let manager = try? evmBlockchainManager.evmKitManager(blockchainType: blockchain.type) {
-                subscribe(disposeBag, manager.evmKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: blockchain.type) }
-            }
-        }
         subscribe(disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] in self?.handleUpdatedRestoreMode(blockchainType: $0) }
         subscribe(disposeBag, tronKitManager.tronKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: .tron) }
         for capability in registry.adapterCapabilities {
@@ -64,7 +79,8 @@ public class AdapterManager {
             _adapterData = empty
             return previous
         }
-        lifecycleQueue.async {
+        lifecycleQueue.async { [weak self] in
+            self?._resetEvmKitRetry()
             previous.adapterMap.values.forEach { $0.stop() }
             if let drained {
                 DispatchQueue.main.async { drained() }
@@ -124,29 +140,129 @@ public class AdapterManager {
         }
     }
 
+    private func handleUpdatedWalletData() {
+        guard let generation = walletManager.activeGeneration else { return }
+        lifecycleQueue.async { [weak self] in
+            guard let self else { return }
+            _resetEvmKitRetry()
+            initAdapters(generation: generation)
+        }
+    }
+
+    private func _resetEvmKitRetry() {
+        evmKitRetryWorkItem?.cancel()
+        evmKitRetryWorkItem = nil
+        evmKitRetryAttempt = 0
+        failedEvmBlockchainTypes = []
+    }
+
+    private func handleFailedEvmKit(blockchainType: BlockchainType, accountId: String) {
+        guard let generation = walletManager.activeGeneration else { return }
+        lifecycleQueue.async { [weak self] in
+            guard let self, walletManager.activeGeneration == generation, walletManager.activeWalletData.account?.id == accountId else {
+                return
+            }
+
+            failedEvmBlockchainTypes.insert(blockchainType)
+            _scheduleEvmKitRetry(generation: generation)
+        }
+    }
+
+    /// The attempts are counted for all chains together and are not reset when a kit is created: a kit that is not kept by
+    /// any adapter is created again on each retry, which would make the retries of another chain endless.
+    private func _scheduleEvmKitRetry(generation: UUID) {
+        guard evmKitRetryWorkItem == nil, evmKitRetryAttempt < Self.evmKitRetryDelays.count else {
+            return
+        }
+
+        let delay = Self.evmKitRetryDelays[evmKitRetryAttempt]
+        evmKitRetryAttempt += 1
+
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self, walletManager.activeGeneration == generation else {
+                return
+            }
+
+            evmKitRetryWorkItem = nil
+
+            // The failure may have been caused by another caller, or the adapters may have been created since.
+            if _hasFailedEvmWallets(blockchainTypes: failedEvmBlockchainTypes) {
+                initAdapters(generation: generation)
+            }
+        }
+
+        evmKitRetryWorkItem = workItem
+        lifecycleQueue.asyncAfter(deadline: .now() + delay, execute: workItem)
+    }
+
+    /// Whether an active wallet has no adapter because the kit of its chain could not be opened. Wallets that have none for
+    /// another reason, such as an invalid private key, are not counted: creating their adapters again would not help.
+    private func _hasFailedEvmWallets(blockchainTypes: Set<BlockchainType>) -> Bool {
+        let failedBlockchainTypes = failedEvmBlockchainTypes.intersection(blockchainTypes)
+
+        guard !failedBlockchainTypes.isEmpty else {
+            return false
+        }
+
+        let adapterMap = adapterData.adapterMap
+        return walletManager.activeWallets.contains { failedBlockchainTypes.contains($0.token.blockchainType) && adapterMap[$0] == nil }
+    }
+
+    /// Called on pull-to-refresh and when the app becomes active, also after the automatic retries are used up.
+    private func _retryFailedEvmKits(generation: UUID) {
+        let blockchainTypes = failedEvmBlockchainTypes
+
+        guard _hasFailedEvmWallets(blockchainTypes: blockchainTypes) else {
+            return
+        }
+
+        for blockchainType in blockchainTypes {
+            try? evmBlockchainManager.evmKitManager(blockchainType: blockchainType).resetOpenFailure()
+        }
+
+        _resetEvmKitRetry()
+        initAdapters(generation: generation)
+    }
+
+    /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change.
     private func handleUpdatedEvmKit(blockchainType: BlockchainType) {
-        let wallets = queue.sync { _adapterData.adapterMap.keys }
-        refreshAdapters(wallets: wallets.filter { $0.token.blockchainType == blockchainType })
+        guard let generation = walletManager.activeGeneration else { return }
+        lifecycleQueue.async { [weak self] in
+            guard let self, walletManager.activeGeneration == generation else { return }
+            let hasRemoved = _removeAdapters { $0.token.blockchainType == blockchainType }
+
+            guard hasRemoved || _hasFailedEvmWallets(blockchainTypes: [blockchainType]) else {
+                return
+            }
+
+            _resetEvmKitRetry()
+            initAdapters(generation: generation)
+        }
     }
 
     private func handleUpdatedRestoreMode(blockchainType: BlockchainType) {
-        let wallets = queue.sync { _adapterData.adapterMap.keys }
-
-        refreshAdapters(wallets: wallets.filter {
+        refreshAdapters {
             $0.token.blockchain.type == blockchainType && $0.account.origin == .restored
-        })
+        }
     }
 
-    private func refreshAdapters(wallets: [Wallet]) {
-        guard !wallets.isEmpty, let generation = walletManager.activeGeneration else { return }
+    /// Removes and creates again in one block on `lifecycleQueue`. The wallets are chosen there, so adapters created by a
+    /// block queued before this one are refreshed as well.
+    private func refreshAdapters(where isIncluded: @escaping (Wallet) -> Bool) {
+        guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
-            guard let self, walletManager.activeGeneration == generation else { return }
-            let removed = queue.sync {
-                wallets.compactMap { self._adapterData.adapterMap.removeValue(forKey: $0) }
-            }
-            removed.forEach { $0.stop() }
+            guard let self, walletManager.activeGeneration == generation, _removeAdapters(where: isIncluded) else { return }
             initAdapters(generation: generation)
         }
+    }
+
+    /// Stops and removes the adapters. They are released on return, outside of `queue`, before new ones are created.
+    private func _removeAdapters(where isIncluded: (Wallet) -> Bool) -> Bool {
+        let removed = queue.sync {
+            _adapterData.adapterMap.keys.filter(isIncluded).compactMap { _adapterData.adapterMap.removeValue(forKey: $0) }
+        }
+        removed.forEach { $0.stop() }
+        return !removed.isEmpty
     }
 }
 
@@ -203,11 +319,9 @@ public extension AdapterManager {
             guard let self, walletManager.activeGeneration == generation else { return }
             registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
-            let wallets = adapterData.adapterMap.keys
-
-            refreshAdapters(wallets: wallets.filter {
+            refreshAdapters {
                 $0.token.blockchain.type == blockchainType
-            })
+            }
         }
     }
 
@@ -215,6 +329,8 @@ public extension AdapterManager {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async {
             guard self.walletManager.activeGeneration == generation else { return }
+            self._retryFailedEvmKits(generation: generation)
+
             for blockchain in self.evmBlockchainManager.allBlockchains {
                 guard self.walletManager.activeGeneration == generation else { return }
                 try? self.evmBlockchainManager.evmKitManager(blockchainType: blockchain.type).evmKitWrapper?.evmKit.refresh()

@@ -112,10 +112,11 @@ extension WCManager {
         verifiers.register(WCSessionScopeVerifier())
         verifiers.register(WCSignerBindingVerifier())
         verifiers.register(WCSwapNativeValueVerifier())
+        // before the domain verifier: of equal verdicts the first one is shown first, and an unlimited allowance is the more serious
+        verifiers.register(WCEvmPermitVerifier())
         verifiers.register(WCTypedDataDomainVerifier())
         verifiers.register(WCEvmOneInchRouterVerifier(routerProvider: WCEvmSwapRouterProvider(evmBlockchainManager: evmBlockchainManager)))
         verifiers.register(WCEvmEthSignVerifier())
-        verifiers.register(WCEvmPermitVerifier())
 
         let chainSupports = WCChainSupportRegistry()
         chainSupports.register(WCEvmChainSupport(evmBlockchainManager: evmBlockchainManager))

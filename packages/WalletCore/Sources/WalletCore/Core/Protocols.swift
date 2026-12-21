@@ -143,7 +143,7 @@ public protocol ISendTronAdapter {
 }
 
 protocol IAllowanceAdapter {
-    var pendingTransactions: [TransactionRecord] { get }
+    var pendingTransactions: [TransactionRecord] { get throws }
     func allowance(spenderAddress: Address, defaultBlockParameter: BlockParameter) async throws -> Decimal
 }
 

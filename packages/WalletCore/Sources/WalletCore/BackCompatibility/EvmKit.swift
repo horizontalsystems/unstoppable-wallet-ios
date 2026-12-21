@@ -51,7 +51,11 @@ public extension Kit {
     }
 
     func transactionsSingle(tagQueries: [TransactionTagQuery], fromHash: Data? = nil, limit: Int? = nil) -> Single<[FullTransaction]> {
-        Single.just(transactions(tagQueries: tagQueries, fromHash: fromHash, limit: limit))
+        do {
+            return try Single.just(transactions(tagQueries: tagQueries, fromHash: fromHash, limit: limit))
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func rawTransaction(transactionData: TransactionData, gasPrice: GasPrice, gasLimit: Int, nonce: Int? = nil) -> Single<RawTransaction> {

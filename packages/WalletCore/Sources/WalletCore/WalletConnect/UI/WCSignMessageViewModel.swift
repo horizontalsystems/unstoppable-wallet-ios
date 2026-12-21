@@ -44,7 +44,7 @@ class WCSignMessageViewModel: ObservableObject {
         var rows = [Row]()
         if let evm = payload as? WCEvmSignMessagePayload, let typedData = evm.typedData {
             rows.append(Row(title: "wallet_connect.sign.request_type".localized, value: typedData.primaryType, copyable: false))
-            if let name = typedData.domain.objectValue?["name"]?.stringValue {
+            if let name = typedData.sanitizedDomain.objectValue?["name"]?.stringValue {
                 rows.append(Row(title: "wallet_connect.sign.domain".localized, value: name, copyable: false))
             }
             if let contract = evm.typedDataDomain?.verifyingContract {
@@ -66,11 +66,7 @@ class WCSignMessageViewModel: ObservableObject {
 
         message = payload?.readableMessage ?? ""
 
-        switch request?.verdict {
-        case let .caution(reason): cautions = [CautionNew(text: reason.text, type: .warning)]
-        case let .block(reason): cautions = [CautionNew(text: reason.text, type: .error)]
-        case .pass, nil: cautions = []
-        }
+        cautions = request?.verdictCautions ?? []
     }
 
     var finishPublisher: AnyPublisher<Void, Never> {

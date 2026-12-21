@@ -26,9 +26,9 @@ class WCRequestService {
         }
 
         let verificationContext = WCVerificationContext(payload: payload, verifyContext: context, accountId: session.accountId, approvedAccounts: session.approvedAccounts)
-        let verdict = verifiers.verify(verificationContext)
+        let verdicts = verifiers.verdicts(verificationContext)
 
-        let wcnRequest = WCRequest(payload: payload, verdict: verdict, dAppName: session.dAppName, dAppUrl: session.peerUrl, dAppIconUrl: session.peerIconUrl)
+        let wcnRequest = WCRequest(payload: payload, verdict: .worst(verdicts), dAppName: session.dAppName, dAppUrl: session.peerUrl, dAppIconUrl: session.peerIconUrl, verdicts: verdicts)
 
         switch payload.kind {
         case .transaction:

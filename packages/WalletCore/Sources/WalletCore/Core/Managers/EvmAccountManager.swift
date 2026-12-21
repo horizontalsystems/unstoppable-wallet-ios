@@ -136,7 +136,7 @@ class EvmAccountManager {
             foundTokens: Array(foundTokens.filter { !isBlocked(tokenType: $0.tokenType) }),
             suspiciousTokenTypes: Array(suspiciousTokenTypes.subtracting(foundTokens.map(\.tokenType)).filter { !isBlocked(tokenType: $0) }),
             account: account,
-            evmKit: evmKitWrapper.evmKit
+            evmKitWrapper: evmKitWrapper
         )
     }
 
@@ -148,7 +148,7 @@ class EvmAccountManager {
         return blockchainType.isBlockedEip20(address: address)
     }
 
-    private func handle(foundTokens: [FoundToken], suspiciousTokenTypes: [TokenType], account: Account, evmKit: EvmKit.Kit) {
+    private func handle(foundTokens: [FoundToken], suspiciousTokenTypes: [TokenType], account: Account, evmKitWrapper: EvmKitWrapper) {
         guard !foundTokens.isEmpty || !suspiciousTokenTypes.isEmpty else {
             return
         }
@@ -197,13 +197,13 @@ class EvmAccountManager {
                 }
             }
 
-            handle(tokenInfos: tokenInfos, account: account, evmKit: evmKit)
+            handle(tokenInfos: tokenInfos, account: account, evmKitWrapper: evmKitWrapper)
         } catch {
             // do nothing
         }
     }
 
-    private func handle(tokenInfos: [TokenInfo], account: Account, evmKit: EvmKit.Kit) {
+    private func handle(tokenInfos: [TokenInfo], account: Account, evmKitWrapper: EvmKitWrapper) {
 //        print("Handle Tokens: \(tokenInfos.count)\n\(tokenInfos.map { $0.type.id }.joined(separator: " "))")
 
         let existingWallets = walletManager.activeWallets
@@ -219,8 +219,8 @@ class EvmAccountManager {
 //        handle(processedTokenInfos: newTokenInfos, account: account)
 //        return
 
-        let userAddress = evmKit.address
-        let dataProvider = DataProvider(evmKit: evmKit)
+        let userAddress = evmKitWrapper.evmKit.address
+        let dataProvider = DataProvider(evmKit: evmKitWrapper.evmKit)
 
         let task = Task(priority: .userInitiated) { [weak self] in
             let tokenInfos: [(tokenInfo: TokenInfo, balance: BigUInt)] = await withTaskGroup(of: (TokenInfo, BigUInt).self) { group in
@@ -242,6 +242,9 @@ class EvmAccountManager {
 
                 return results
             }
+
+            // A released wrapper stops its kit, which fails the requests above when they go over a WebSocket.
+            withExtendedLifetime(evmKitWrapper) {}
 
             let nonZeroBalanceTokens = tokenInfos.filter { $0.balance > 0 }.map(\.tokenInfo)
 

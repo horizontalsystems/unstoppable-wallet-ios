@@ -56,6 +56,7 @@ public class TronKitManager {
             }
             signer = try Signer.instance(seed: seed)
         case let .trcPrivateKey(data):
+            // Checked by `tronAddress` above, also for a saved account.
             signer = try Signer.instance(privateKey: data)
         case .tronAddress:
             ()

@@ -243,13 +243,14 @@ extension WalletListViewModel: IWalletServiceDelegate {
             for index in self.__items.indices {
                 let wallet = self.__items[index].wallet
 
-                let balanceData = walletService.balanceData(wallet: wallet) ?? self.fallbackBalanceData
-
                 self.__items[index].isMainNet = walletService.isMainNet(wallet: wallet) ?? self.fallbackIsMainNet
-                self.__items[index].balanceData = balanceData
                 self.__items[index].state = walletService.state(wallet: wallet) ?? self.fallbackAdapterState
 
-                balanceDataMap[wallet] = balanceData
+                // Without an adapter the item keeps its last balance, and the cached one is not overwritten.
+                if let balanceData = walletService.balanceData(wallet: wallet) {
+                    self.__items[index].balanceData = balanceData
+                    balanceDataMap[wallet] = balanceData
+                }
             }
 
             self._sortItems()

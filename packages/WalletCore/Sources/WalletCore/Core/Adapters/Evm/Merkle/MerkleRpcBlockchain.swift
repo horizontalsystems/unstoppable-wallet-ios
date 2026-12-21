@@ -42,12 +42,8 @@ extension MerkleRpcBlockchain: INonceProvider {
 
         let txHash = try await syncer.fetch(rpc: MerkleSendRawTransactionJsonRpc(signedTransaction: encoded, sourceTag: sourceTag))
 
-        // The transaction was sent, so a storage failure is only logged: it must not make the send look failed
-        do {
-            try manager.save(hash: MerkleTransactionHash(transactionHash: txHash))
-        } catch {
-            logger?.log(level: .error, message: "Can't save txHASH \(txHash.hs.hexString): \(error)")
-        }
+        // The transaction was sent, so a storage failure must not make the send look failed: the manager keeps the hash
+        manager.handleSent(hash: txHash)
 
         logger?.log(level: .debug, message: "Send with txHASH: \(txHash.hs.hexString)")
 

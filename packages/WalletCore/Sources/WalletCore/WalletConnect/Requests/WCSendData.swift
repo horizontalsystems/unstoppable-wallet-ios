@@ -45,13 +45,7 @@ public final class WCSendData: ISendData {
     }
 
     public func cautions(baseToken: Token, currency: Currency, rates: [String: Decimal]) -> [CautionNew] {
-        let innerCautions = inner.cautions(baseToken: baseToken, currency: currency, rates: rates)
-
-        switch request.verdict {
-        case .pass: return innerCautions
-        case let .caution(reason): return innerCautions + [CautionNew(text: reason.text, type: .warning)]
-        case let .block(reason): return innerCautions + [CautionNew(text: reason.text, type: .error)]
-        }
+        inner.cautions(baseToken: baseToken, currency: currency, rates: rates) + request.verdictCautions
     }
 
     /// header, then one card: the chain rows, network, wallet and fee, as Android WCSendEthScreen

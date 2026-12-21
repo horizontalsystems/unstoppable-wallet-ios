@@ -5,7 +5,7 @@ enum EvmResendModule {
     static func present(adapter: ITransactionsAdapter, type: ResendTransactionType, transactionHash: String) throws {
         guard let adapter = adapter as? EvmTransactionsAdapter,
               let hash = transactionHash.hs.hexData,
-              let fullTransaction = adapter.evmKit.transaction(hash: hash)
+              let fullTransaction = try adapter.evmKit.transaction(hash: hash)
         else { throw EvmReplacementData.ValidationError.wrongTransaction }
 
         _ = try EvmResendHandler.prepare(

@@ -1,5 +1,5 @@
 {
-  "originHash" : "afdc68e13020e7dccef66a95350aa9bc1329def13d4a8de71898b03e867176db",
+  "originHash" : "48b2d2ebd7e96020f41d504f4eb737ad261b5c976e5ce014334e285ec3fbd811",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/Eip20Kit.Swift",
       "state" : {
-        "revision" : "9dcf5c4bd6fd1cfebacfc99d3f9ca6d96b4db571",
-        "version" : "2.1.2"
+        "revision" : "a2170affa689543de3f51076d85c3ae549745679",
+        "version" : "3.0.0"
       }
     },
     {
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/EvmKit.Swift",
       "state" : {
-        "revision" : "846f59d8a1f4fadf58e65fdaaa9f7a93235b0503",
-        "version" : "2.10.2"
+        "revision" : "295dedba87f438f6c7e62cd02de2fddfbf002429",
+        "version" : "3.0.0"
       }
     },
     {
@@ -294,8 +294,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/OneInchKit.Swift",
       "state" : {
-        "revision" : "d3ee1a015b8a725e4a603bcd790d9fd250243a8e",
-        "version" : "3.1.0"
+        "revision" : "df8828f6e7ac3dbbe4cb5d4b35d2cf4fddd99107",
+        "version" : "4.0.0"
       }
     },
     {
@@ -636,8 +636,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/UniswapKit.Swift",
       "state" : {
-        "revision" : "e62b1ac37303c87a95f0e74dc721e895985fa2bc",
-        "version" : "3.3.0"
+        "revision" : "dc320ae1cf2670b96f9d648ebf3a4be910220a5c",
+        "version" : "4.0.0"
       }
     },
     {

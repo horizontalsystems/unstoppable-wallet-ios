@@ -13,7 +13,7 @@ class AccountAddressProvider: IAccountAddressProvider {
             return try EvmKit.Signer.address(seed: seed, chain: chain)
 
         case let .evmPrivateKey(data):
-            return EvmKit.Signer.address(privateKey: data)
+            return try EvmKit.Signer.address(privateKey: data)
 
         case let .evmAddress(address):
             return address
@@ -32,6 +32,11 @@ class AccountAddressProvider: IAccountAddressProvider {
             return try TronKit.Signer.address(seed: seed)
 
         case let .trcPrivateKey(data):
+            // TronKit does not check the key. Accounts saved earlier may contain an invalid one.
+            guard Secp256k1PrivateKey.isValid(data) else {
+                throw AddressError.invalidPrivateKey
+            }
+
             return try TronKit.Signer.address(privateKey: data)
 
         case let .tronAddress(address):
@@ -40,5 +45,11 @@ class AccountAddressProvider: IAccountAddressProvider {
         default:
             return nil
         }
+    }
+}
+
+extension AccountAddressProvider {
+    enum AddressError: Error {
+        case invalidPrivateKey
     }
 }

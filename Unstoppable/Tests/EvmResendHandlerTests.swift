@@ -39,7 +39,7 @@ struct EvmResendHandlerTests {
     @Test func speedUpPreviewKeepsGasValueAndNonceWithoutSendAll() async throws {
         let kit = try kit()
         let original = try transaction()
-        kit.transactionManager.handle(transactions: [original])
+        try kit.transactionManager.handle(transactions: [original])
         let wrapper = EvmKitWrapper(blockchainType: .ethereum, evmKit: kit, merkleTransactionAdapter: nil, signer: nil)
         let handler = EvmResendHandler(baseToken: baseToken, evmKitWrapper: wrapper, transaction: original, type: .speedUp)
         let prices = GasPriceData(recommended: .legacy(gasPrice: 10), userDefined: .legacy(gasPrice: 15))
@@ -60,7 +60,7 @@ struct EvmResendHandlerTests {
     @Test func sendRejectsTransactionConfirmedAfterPreview() async throws {
         let kit = try kit()
         let original = try transaction()
-        kit.transactionManager.handle(transactions: [original])
+        try kit.transactionManager.handle(transactions: [original])
         let wrapper = EvmKitWrapper(blockchainType: .ethereum, evmKit: kit, merkleTransactionAdapter: nil, signer: nil)
         let handler = EvmResendHandler(baseToken: baseToken, evmKitWrapper: wrapper, transaction: original, type: .speedUp)
         let replacement = try prepare(original)

@@ -31,7 +31,7 @@ class EvmResendHandler: SendHandler {
     }
 
     private func replacementData() throws -> EvmReplacementData {
-        guard let fullTransaction = evmKitWrapper.evmKit.transaction(hash: transaction.hash),
+        guard let fullTransaction = try evmKitWrapper.evmKit.transaction(hash: transaction.hash),
               fullTransaction.transaction.nonce == transaction.nonce
         else {
             throw EvmReplacementData.ValidationError.wrongTransaction

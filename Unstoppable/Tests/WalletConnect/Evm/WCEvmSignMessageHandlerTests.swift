@@ -11,7 +11,9 @@ struct WCEvmSignMessageHandlerTests {
     private static let chain = Chain(id: 1, coinType: 60, syncInterval: 15, isEIP1559Supported: true)
 
     private var signer: EvmKit.Signer {
-        EvmKit.Signer.instance(privateKey: Self.privateKey, chain: Self.chain)
+        get throws {
+            try EvmKit.Signer.instance(privateKey: Self.privateKey, chain: Self.chain)
+        }
     }
 
     private func handler(provider: IWCEvmSignerProvider) -> WCEvmSignMessageHandler {
@@ -45,7 +47,7 @@ struct WCEvmSignMessageHandlerTests {
     }
 
     @Test func typedDataUsesEip712Signing() async throws {
-        let address = EvmKit.Signer.address(privateKey: Self.privateKey).eip55
+        let address = try EvmKit.Signer.address(privateKey: Self.privateKey).eip55
         let typed = try request(method: "eth_signTypedData_v4", params: [address, WCEvmSignMessageParserTests.typedDataJson])
         let personal = try request(method: "personal_sign", params: [WCEvmSignMessageParserTests.typedDataJson, address])
 

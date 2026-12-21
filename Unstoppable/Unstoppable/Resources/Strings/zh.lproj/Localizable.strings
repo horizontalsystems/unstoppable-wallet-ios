@@ -2408,6 +2408,7 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "开启保护以确保您的兑换安全，避免被机器人套利造成损失。";
+"mev_protection.unavailable" = "MEV 保护暂时不可用。未发送任何内容。请关闭 MEV 保护或稍后重试。";
 
 // Add Wallet
 

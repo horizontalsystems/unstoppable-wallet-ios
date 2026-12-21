@@ -1,4 +1,3 @@
-import BigInt
 import EvmKit
 import Foundation
 import HdWalletKit
@@ -22,13 +21,10 @@ enum AccountTypeBackupCodec {
         }
     }
 
-    /// Android's BigInteger(1, data) accepts any length; a key must still be exactly 32 bytes here,
-    /// because secp256k1 reads 32 bytes whatever it is given and never reports a bad key
-    static let secp256k1Order = BigUInt("fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141", radix: 16)!
-
     /// Watch-account heights are bounded so a tampered plain-text value cannot send a wallet syncing into the future
     static let maxRestoreHeight = 100_000_000
 
+    /// Android's BigInteger(1, data) accepts any length; a key must still be exactly 32 bytes here
     static func normalizedPrivateKey(_ data: Data) -> Data? {
         let stripped = Data(data.drop { $0 == 0 })
 
@@ -37,13 +33,7 @@ enum AccountTypeBackupCodec {
         }
 
         let key = Data(repeating: 0, count: 32 - stripped.count) + stripped
-        let value = BigUInt(key)
-
-        guard value > 0, value < secp256k1Order else {
-            return nil
-        }
-
-        return key
+        return Secp256k1PrivateKey.isValid(key) ? key : nil
     }
 
     static func restoreHeight(_ string: String) -> Int? {

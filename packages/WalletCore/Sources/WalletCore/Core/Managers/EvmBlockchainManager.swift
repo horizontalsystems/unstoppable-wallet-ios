@@ -50,7 +50,7 @@ public class EvmBlockchainManager {
                 return (evmKitManager, evmAccountManager)
             }
 
-            let evmKitManager = try EvmKitManager(chain: chain(blockchainType: blockchainType), syncSourceManager: syncSourceManager)
+            let evmKitManager = try EvmKitManager(blockchainType: blockchainType, chain: chain(blockchainType: blockchainType), syncSourceManager: syncSourceManager)
             let evmAccountManager = accountManagerFactory.evmAccountManager(blockchainType: blockchainType, evmKitManager: evmKitManager)
 
             evmKitManagerMap[blockchainType] = evmKitManager

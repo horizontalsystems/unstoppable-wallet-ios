@@ -42,7 +42,7 @@ class MultiSwapAllowanceHelper {
         }
 
         do {
-            if let pendingAllowance = pendingAllowance(pendingTransactions: adapter.pendingTransactions, spenderAddress: spenderAddress) {
+            if let pendingAllowance = try pendingAllowance(pendingTransactions: adapter.pendingTransactions, spenderAddress: spenderAddress) {
                 if pendingAllowance == 0 {
                     return .pendingRevoke
                 } else {

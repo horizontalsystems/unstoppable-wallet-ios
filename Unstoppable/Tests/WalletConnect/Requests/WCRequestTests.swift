@@ -4,6 +4,22 @@ import WalletConnectSign
 @testable import WalletCore
 
 struct WCRequestTests {
+    @Test func everyCautionIsKeptAndABlockStaysAlone() throws {
+        let allowance = WCVerificationVerdict.caution(reason: .permitUnlimitedAllowance(spender: "0x1"))
+        let domain = WCVerificationVerdict.caution(reason: .typedDataDomainWithoutChain)
+        let block = WCVerificationVerdict.block(reason: .originScam)
+
+        func request(_ verdicts: [WCVerificationVerdict]) throws -> WCRequest {
+            try WCRequest(payload: WCStubRequestPayload.make(), verdict: .worst(verdicts), dAppName: "dApp", verdicts: verdicts)
+        }
+
+        #expect(try request([.pass, allowance, domain]).cautionReasons == [.permitUnlimitedAllowance(spender: "0x1"), .typedDataDomainWithoutChain])
+
+        let blocked = try request([allowance, block, domain])
+        #expect(blocked.isBlocked)
+        #expect(blocked.cautionReasons.isEmpty)
+    }
+
     @Test(arguments: ["eip155:1", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", "stellar:pubnet"])
     func payloadPreservesDeadlineAcrossChains(chainId: String) throws {
         var raw = try WCTestFixtures.request(chainId: chainId)

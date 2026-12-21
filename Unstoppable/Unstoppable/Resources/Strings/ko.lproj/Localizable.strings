@@ -2408,6 +2408,7 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "보호 기능을 켜서 스왑을 안전하게 보호하고 봇으로 인한 가치 손실을 방지하세요.";
+"mev_protection.unavailable" = "지금은 MEV 보호를 사용할 수 없습니다. 아무것도 전송되지 않았습니다. MEV 보호를 끄거나 나중에 다시 시도하세요.";
 
 // Add Wallet
 

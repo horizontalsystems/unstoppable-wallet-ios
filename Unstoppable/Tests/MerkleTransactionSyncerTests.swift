@@ -33,6 +33,14 @@ struct MerkleTransactionSyncerTests {
         #expect(result.removesHash)
     }
 
+    @Test func localReadErrorIsThrown() {
+        struct ReadError: Error {}
+
+        #expect(throws: ReadError.self) {
+            try MerkleTransactionSyncer.result(merkleTransaction: nil, localTransaction: { throw ReadError() })
+        }
+    }
+
     @Test func transactionReturnedByMerkleKeepsItsHashUntilMined() {
         let pending = MerkleTransactionSyncer.result(merkleTransaction: Self.transaction(), localTransaction: { nil })
         let mined = MerkleTransactionSyncer.result(merkleTransaction: Self.transaction(blockNumber: 100), localTransaction: { nil })
@@ -43,6 +51,14 @@ struct MerkleTransactionSyncerTests {
         }
         #expect(!pending.removesHash)
         #expect(mined.removesHash)
+    }
+
+    @Test func storedHashIsProtectedAndAnUnreadableStorageFailsClosed() {
+        struct ReadError: Error {}
+
+        #expect(MerkleTransactionSyncer.extra(isStored: { true }, logger: nil)[MerkleTransactionAdapter.protectedKey] as? Bool == true)
+        #expect(MerkleTransactionSyncer.extra(isStored: { false }, logger: nil).isEmpty)
+        #expect(MerkleTransactionSyncer.extra(isStored: { throw ReadError() }, logger: nil)[MerkleTransactionAdapter.protectedKey] as? Bool == true)
     }
 
     @Test func onlyTransportErrorsAreTransportFailures() {

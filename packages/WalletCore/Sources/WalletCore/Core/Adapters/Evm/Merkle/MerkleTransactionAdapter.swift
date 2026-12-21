@@ -21,7 +21,8 @@ class MerkleTransactionAdapter {
 
     let transactionManager: TransactionManager
 
-    init?(transactionManager: TransactionManager, address: EvmKit.Address, chain: Chain, walletId: String, logger: Logger?) {
+    /// Returns nil for a chain that Merkle does not support, and throws if the storage cannot be opened.
+    init?(transactionManager: TransactionManager, address: EvmKit.Address, chain: Chain, walletId: String, logger: Logger?) throws {
         guard let blockchainPath = Self.blockchainPath[chain] else {
             return nil
         }
@@ -43,39 +44,33 @@ class MerkleTransactionAdapter {
 
         let transactionBuilder = TransactionBuilder(chain: chain, address: address)
 
-        do {
-            let uniqueId = "\(walletId)-\(chain.id)"
-            let merkleTransactionHashStorage = try MerkleTransactionHashStorage(databaseDirectoryUrl: Self.dataDirectoryUrl(), databaseFileName: "hash-\(uniqueId)")
+        let storageName = "hash-\(walletId)-\(chain.id)"
+        let merkleTransactionHashStorage = try MerkleTransactionHashStorage(databaseDirectoryUrl: Self.dataDirectoryUrl(), databaseFileName: storageName)
 
-            merkleTransactionHashManager = MerkleTransactionHashManager(storage: merkleTransactionHashStorage, logger: logger)
+        merkleTransactionHashManager = MerkleTransactionHashManager(storage: merkleTransactionHashStorage, storageKey: storageName, logger: logger)
 
-            blockchain = MerkleRpcBlockchain(
-                address: address,
-                manager: merkleTransactionHashManager,
-                syncer: rpcSyncer,
-                transactionBuilder: transactionBuilder,
-                logger: logger
-            )
+        blockchain = MerkleRpcBlockchain(
+            address: address,
+            manager: merkleTransactionHashManager,
+            syncer: rpcSyncer,
+            transactionBuilder: transactionBuilder,
+            logger: logger
+        )
 
-            syncer = MerkleTransactionSyncer(
-                manager: merkleTransactionHashManager,
-                blockchain: blockchain,
-                logger: logger
-            )
+        syncer = MerkleTransactionSyncer(
+            manager: merkleTransactionHashManager,
+            blockchain: blockchain,
+            logger: logger
+        )
 
-            syncer.transactionFetcher = transactionManager
-        } catch {
-            logger?.log(level: .error, message: "Can't create Adapter because: \(error)")
-            return nil
-        }
+        syncer.transactionFetcher = transactionManager
     }
 }
 
 extension MerkleTransactionAdapter {
     func send(rawTransaction: RawTransaction, signature: Signature) async throws -> FullTransaction {
         let transaction = try await blockchain.send(rawTransaction: rawTransaction, signature: signature, sourceTag: Self.sourceTag)
-        let fullTransactions = transactionManager.handle(transactions: [transaction])
-        return fullTransactions[0]
+        return transactionManager.handleSent(transaction: transaction)
     }
 
     func cancel(hash: Data) async throws -> Bool {
@@ -110,7 +105,7 @@ extension MerkleTransactionAdapter {
 }
 
 protocol ITransactionFetcher: AnyObject {
-    func fullTransaction(hash: Data) -> FullTransaction?
+    func fullTransaction(hash: Data) throws -> FullTransaction?
 }
 
 extension TransactionManager: ITransactionFetcher {}

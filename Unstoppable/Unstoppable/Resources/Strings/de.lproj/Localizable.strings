@@ -2408,6 +2408,7 @@
 
 "mev_protection.title" = "MEV";
 "mev_protection.description" = "Aktiviere den Schutz, um deinen Swap abzusichern und Wertverluste durch Bots zu vermeiden.";
+"mev_protection.unavailable" = "Der MEV-Schutz ist gerade nicht verfügbar. Es wurde nichts gesendet. Schalte den MEV-Schutz aus oder versuche es später erneut.";
 
 // Add Wallet
 

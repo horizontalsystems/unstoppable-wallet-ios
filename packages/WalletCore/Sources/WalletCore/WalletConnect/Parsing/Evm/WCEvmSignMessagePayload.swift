@@ -20,8 +20,9 @@ class WCEvmSignMessagePayload: WCRequestPayload, IWCTypedDataRequest {
         messageData
     }
 
+    /// Built from the signed fields only: a dApp may add fields that its domain type does not declare.
     var typedDataDomain: WCTypedDataDomain? {
-        guard let domain = typedData?.domain.objectValue else {
+        guard let domain = typedData?.sanitizedDomain.objectValue else {
             return nil
         }
         return WCTypedDataDomain(chainId: Self.chainId(json: domain["chainId"]), verifyingContract: domain["verifyingContract"]?.stringValue)

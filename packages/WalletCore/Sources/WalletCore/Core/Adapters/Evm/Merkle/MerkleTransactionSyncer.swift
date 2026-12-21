@@ -64,9 +64,9 @@ class MerkleTransactionSyncer {
     private func handleTransaction(hash: MerkleTransactionHash) async throws -> HandleTransactionResult {
         let merkleTransaction = try await blockchain.transaction(transactionHash: hash.transactionHash).map { Self.convert(tx: $0) }
 
-        let result = Self.result(
+        let result = try Self.result(
             merkleTransaction: merkleTransaction,
-            localTransaction: { transactionFetcher?.fullTransaction(hash: hash.transactionHash)?.transaction }
+            localTransaction: { try transactionFetcher?.fullTransaction(hash: hash.transactionHash)?.transaction }
         )
 
         if case .fail = result {
@@ -95,14 +95,14 @@ class MerkleTransactionSyncer {
         return false
     }
 
-    static func result(merkleTransaction: Transaction?, localTransaction: () -> Transaction?) -> HandleTransactionResult {
+    static func result(merkleTransaction: Transaction?, localTransaction: () throws -> Transaction?) rethrows -> HandleTransactionResult {
         if let merkleTransaction {
             return .update(merkleTransaction)
         }
 
         // Merkle does not return the transaction: it was cancelled, unless it is already mined. EvmKit keeps a failed mark,
         // so a mined one is never marked failed on a lookup miss; only its hash is cleared
-        if let tx = localTransaction(), tx.blockNumber == nil {
+        if let tx = try localTransaction(), tx.blockNumber == nil {
             return .fail(fail(tx: tx))
         }
 
@@ -113,9 +113,18 @@ class MerkleTransactionSyncer {
 
 extension MerkleTransactionSyncer: ITransactionSyncer {
     func transactions() async throws -> ([Transaction], Bool) {
-        guard manager.hasMerkleTransactions(),
-              let hashes = try? manager.hashes()
-        else {
+        manager.saveUnsavedHashes()
+
+        let hashes: [MerkleTransactionHash]
+
+        do {
+            hashes = try manager.hashes()
+        } catch {
+            logger?.log(level: .error, message: "Can't read hashes: \(error.storageLogDescription)")
+            return ([], false)
+        }
+
+        guard !hashes.isEmpty else {
             return ([], false)
         }
 
@@ -171,21 +180,18 @@ extension MerkleTransactionSyncer: IExtraDecorator {
     func extra(hash: Data) -> [String: Any] {
         logger?.log(level: .debug, message: "Ask about MEV protection! \(hash.hs.hexString)")
 
-        guard manager.hasMerkleTransactions() else {
-            return [:]
-        }
+        return Self.extra(isStored: { try manager.contains(hash: hash) }, logger: logger)
+    }
 
-        // if db has one of internal tx hashes, it's protected transaction
+    /// A transaction whose hash is stored is protected. If the storage cannot be read, it is treated as protected: speed up and
+    /// cancel are not offered for a protected transaction, so a pending private one is never replaced through the public node.
+    /// The cost is that the transactions decorated meanwhile show the protected mark.
+    static func extra(isStored: () throws -> Bool, logger: Logger?) -> [String: Any] {
         do {
-            let hashes = try manager.hashes()
-
-            guard hashes.map(\.transactionHash).contains(hash) else {
-                return [:]
-            }
-            logger?.log(level: .debug, message: "Set -Protected- for tx with \(hash.hs.hexString)")
-            return [MerkleTransactionAdapter.protectedKey: true]
+            return try isStored() ? [MerkleTransactionAdapter.protectedKey: true] : [:]
         } catch {
-            return [:]
+            logger?.log(level: .error, message: "Can't check the Merkle hash, treated as protected: \(error.storageLogDescription)")
+            return [MerkleTransactionAdapter.protectedKey: true]
         }
     }
 }

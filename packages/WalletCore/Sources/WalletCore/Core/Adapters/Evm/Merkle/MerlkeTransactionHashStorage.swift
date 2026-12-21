@@ -7,7 +7,11 @@ class MerkleTransactionHashStorage {
     init(databaseDirectoryUrl: URL, databaseFileName: String) throws {
         let databaseURL = databaseDirectoryUrl.appendingPathComponent("\(databaseFileName).sqlite")
 
-        dbPool = try DatabasePool(path: databaseURL.path)
+        // Opened while the EVM kit is created, so a locked database must fail soon.
+        var configuration = Configuration()
+        configuration.busyMode = .timeout(1)
+
+        dbPool = try DatabasePool(path: databaseURL.path, configuration: configuration)
 
         try migrator.migrate(dbPool)
     }
@@ -26,9 +30,19 @@ class MerkleTransactionHashStorage {
 }
 
 extension MerkleTransactionHashStorage {
-    func hashes() throws -> [MerkleTransactionHash] {
+    /// The rows that can be read and the number of those that cannot: one that cannot must not hide the others.
+    func hashes() throws -> (hashes: [MerkleTransactionHash], skippedCount: Int) {
         try dbPool.read { db in
-            try MerkleTransactionHash.fetchAll(db)
+            let rows = try Row.fetchAll(db, MerkleTransactionHash.all())
+            let hashes = rows.compactMap { try? MerkleTransactionHash(row: $0) }
+            return (hashes: hashes, skippedCount: rows.count - hashes.count)
+        }
+    }
+
+    /// Checks one hash without reading the other rows.
+    func contains(hash: Data) throws -> Bool {
+        try dbPool.read { db in
+            try MerkleTransactionHash.filter(MerkleTransactionHash.Columns.transactionHash == hash).fetchCount(db) > 0
         }
     }
 

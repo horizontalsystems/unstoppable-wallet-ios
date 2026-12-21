@@ -80,7 +80,9 @@ extension Eip20Adapter: ISendEthereumAdapter {
 
 extension Eip20Adapter: IAllowanceAdapter {
     var pendingTransactions: [TransactionRecord] {
-        eip20Kit.pendingTransactions().compactMap { record(fromTransaction: $0, token: token) }
+        get throws {
+            try eip20Kit.pendingTransactions().compactMap { record(fromTransaction: $0, token: token) }
+        }
     }
 
     func allowance(spenderAddress: Address, defaultBlockParameter: BlockParameter) async throws -> Decimal {

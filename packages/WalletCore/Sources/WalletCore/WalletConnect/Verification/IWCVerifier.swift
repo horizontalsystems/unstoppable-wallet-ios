@@ -11,10 +11,13 @@ class WCVerifierRegistry {
     }
 
     func verify(_ context: WCVerificationContext) -> WCVerificationVerdict {
-        let verdicts = verifiers
+        WCVerificationVerdict.worst(verdicts(context))
+    }
+
+    /// The verdicts of all verifiers that handle the request, in the order of registration.
+    func verdicts(_ context: WCVerificationContext) -> [WCVerificationVerdict] {
+        verifiers
             .filter { $0.handles(context) }
             .map { $0.verify(context) }
-
-        return WCVerificationVerdict.worst(verdicts)
     }
 }

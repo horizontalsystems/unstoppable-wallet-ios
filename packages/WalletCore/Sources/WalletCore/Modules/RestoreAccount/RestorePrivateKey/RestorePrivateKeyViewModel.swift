@@ -72,6 +72,11 @@ class RestorePrivateKeyViewModel: ObservableObject {
 
         do {
             let privateKey = try TronKit.Signer.privateKey(string: text)
+
+            guard Secp256k1PrivateKey.isValid(privateKey) else {
+                throw RestoreError.noValidKey
+            }
+
             accountTypes.append(.trcPrivateKey(data: privateKey))
         } catch {}
 
