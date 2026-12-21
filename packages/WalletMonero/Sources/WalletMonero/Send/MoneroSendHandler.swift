@@ -10,7 +10,7 @@ class MoneroSendHandler: SendHandler {
     }
 
     private let token: Token
-    private let adapter: MoneroAdapter
+    private let initialAdapter: MoneroAdapter
     private let amount: MoneroSendAmount
     private let address: String
     private let memo: String?
@@ -18,11 +18,18 @@ class MoneroSendHandler: SendHandler {
 
     init(token: Token, adapter: MoneroAdapter, amount: MoneroSendAmount, address: String, memo: String?, selectedKeyImages: [String]?) {
         self.token = token
-        self.adapter = adapter
+        initialAdapter = adapter
         self.amount = amount
         self.address = address
         self.memo = memo
         self.selectedKeyImages = selectedKeyImages
+    }
+}
+
+extension MoneroSendHandler {
+    /// Looked up on every use: a node switch while the screen is open replaces the adapter it was opened with.
+    private var adapter: MoneroAdapter {
+        initialAdapter.current(adapterManager: MoneroPlugin.shared.adapterManager)
     }
 }
 
@@ -42,7 +49,9 @@ extension MoneroSendHandler: ISendHandler {
 
         if let priority {
             do {
-                fee = try adapter.estimateFee(amount: amount, address: address, priority: priority)
+                fee = try await MoneroWalletOpenWait.run {
+                    try adapter.estimateFee(amount: amount, address: address, priority: priority)
+                }
             } catch {
                 transactionError = error
             }

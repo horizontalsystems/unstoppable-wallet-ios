@@ -1,3 +1,4 @@
+import Foundation
 import MoneroKit
 import WalletCore
 
@@ -84,6 +85,108 @@ extension WalletStateError {
             }
         default:
             return convertedError.localizedDescription
+        }
+    }
+}
+
+/// Thrown by the adapter in place of the kit's `walletNotInitialized`, which the kit raises whenever it holds no open
+/// wallet: while it waits for a previous kit to close, while it reopens the wallet, after an open failed, and after it
+/// was stopped. The texts are the ones the send form shows for these states.
+enum MoneroWalletNotOpenError: UserFacingError, Equatable {
+    /// The wallet is being opened, or was just started again; it is expected to be there shortly.
+    case syncing
+    /// The wallet failed to open and was not started again, or there is no connection.
+    case notSynced
+    /// This adapter was stopped: another one replaces it after a node switch.
+    case replaced
+
+    /// Whether the same call can succeed within seconds. For `replaced` that holds only for a caller that looks the
+    /// adapter up again.
+    var isTransient: Bool {
+        switch self {
+        case .syncing, .replaced: return true
+        case .notSynced: return false
+        }
+    }
+
+    var errorDescription: String? {
+        switch self {
+        case .syncing: return "send.token_syncing".localized
+        case .notSynced, .replaced: return "send.token_not_synced".localized
+        }
+    }
+}
+
+/// What the adapter does and reports when the kit has no open wallet. The kit does not recover by itself in three
+/// cases, and each needs a different call:
+/// - an open that failed leaves it `notSynced`: `restart()`;
+/// - a restart can leave it stopped while it still reports its last state, `synced` included: `KitManager` never
+///   forgets a kit that once waited for another, and `Kit._restart()` does not start again while one is remembered.
+///   `start()` starts such a kit, and does nothing to a started one;
+/// - a start whose second try failed leaves it `connecting` for good: `restart()`, once that has lasted too long to
+///   be an open in progress.
+/// With no connection (`idle`) the kit ignores both calls, so nothing is done.
+enum MoneroWalletRecovery {
+    enum Action: Equatable {
+        case none
+        case start
+        case restart
+    }
+
+    /// The shortest time between two recovery calls, so that the screens' retries and refreshes do not pile up
+    /// restarts on the kit's queue.
+    static let interval: TimeInterval = 10
+    /// How long a started kit may stay without a wallet before it is restarted.
+    static let stuckInterval: TimeInterval = 30
+
+    /// - Parameters:
+    ///   - sinceRecovery: time since the last recovery call, nil if there was none.
+    ///   - notOpenFor: how long calls have been finding no wallet.
+    static func resolve(stopped: Bool, state: WalletState, sinceRecovery: TimeInterval?, notOpenFor: TimeInterval) -> (error: MoneroWalletNotOpenError, action: Action) {
+        if stopped {
+            return (.replaced, .none)
+        }
+
+        let canRecover = sinceRecovery.map { $0 >= interval } ?? true
+
+        switch state {
+        case .idle:
+            return (.notSynced, .none)
+        case .notSynced:
+            return canRecover ? (.syncing, .restart) : (.notSynced, .none)
+        case .connecting(waiting: true):
+            // waiting for the previous kit to close, which can take long; a restart would only queue behind it
+            return (.syncing, .none)
+        case .connecting, .syncing, .synced:
+            guard canRecover else {
+                return (.syncing, .none)
+            }
+            return (.syncing, notOpenFor >= stuckInterval ? .restart : .start)
+        }
+    }
+}
+
+/// Repeats a call that fails because the wallet is not open, for a short time: a kit that is waiting for the previous
+/// one to close, or reopening the wallet after a long background, has it open within seconds, and the screen that asked
+/// then gets its answer instead of an error. Any other error, a failure that is not transient, and a wallet still
+/// closed at the deadline, is thrown.
+enum MoneroWalletOpenWait {
+    static let timeout: TimeInterval = 5
+    static let interval: TimeInterval = 0.5
+
+    static func run<T>(timeout: TimeInterval = timeout, interval: TimeInterval = interval, attempt: () throws -> T) async throws -> T {
+        let deadline = Date().addingTimeInterval(timeout)
+
+        while true {
+            do {
+                return try attempt()
+            } catch let error as MoneroWalletNotOpenError {
+                guard error.isTransient, Date().addingTimeInterval(interval) <= deadline else {
+                    throw error
+                }
+
+                try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            }
         }
     }
 }

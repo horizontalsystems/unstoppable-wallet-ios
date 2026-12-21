@@ -38,15 +38,22 @@ final class USwapMoneroFinalQuoteBuilder: USwapFinalQuoteBuilder {
         var transactionError: Error?
 
         do {
-            let estimatedFee = try adapter.estimateFee(
-                amount: amount,
-                address: deposit.address,
-                priority: priority
-            )
+            // The adapter is looked up again on every try: a node switch replaces it, and the one taken above is
+            // then a stopped adapter whose wallet never opens.
+            let (estimatedFee, available) = try await MoneroWalletOpenWait.run {
+                let current = adapter.current(adapterManager: adapterManager)
+                let currentFee = try current.estimateFee(
+                    amount: amount,
+                    address: deposit.address,
+                    priority: priority
+                )
+
+                return (currentFee, current.balanceData.available)
+            }
 
             fee = estimatedFee
-            if input.amountIn + estimatedFee > adapter.balanceData.available {
-                throw MoneroKit.MoneroCoreError.insufficientFunds(adapter.balanceData.available.description)
+            if input.amountIn + estimatedFee > available {
+                throw MoneroKit.MoneroCoreError.insufficientFunds(available.description)
             }
         } catch {
             transactionError = error

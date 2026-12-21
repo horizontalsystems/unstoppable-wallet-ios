@@ -24,7 +24,7 @@ class MoneroTransactionService: TransactionService {
 
 extension MoneroTransactionService {
     func resolveFee(amount: MoneroSendAmount, address: String, priority: MoneroKit.SendPriority) throws -> Decimal {
-        try adapter.estimateFee(amount: amount, address: address, priority: priority)
+        try adapter.current(adapterManager: MoneroPlugin.shared.adapterManager).estimateFee(amount: amount, address: address, priority: priority)
     }
 
     func set(priority: MoneroKit.SendPriority) {

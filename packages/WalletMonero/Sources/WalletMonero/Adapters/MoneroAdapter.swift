@@ -44,6 +44,18 @@ class MoneroAdapter {
     private let activeAccountStorage: MoneroActiveAccountStorage
     private let accountsSubject = PublishSubject<[MoneroKit.AccountInfo]>()
 
+    // Guarded by walletOpenLock. `stopped` is set by stop(): the kit keeps its last sync state after it stops, so a
+    // replaced adapter would otherwise look like one whose wallet is about to open.
+    private let walletOpenLock = NSLock()
+    private var stopped = false
+    private var lastRecoveryAt: Date?
+    private var notOpenSince: Date?
+    private var lastNotOpenAt: Date?
+
+    // Two calls that found no wallet belong to one stretch when no more than this passed between them: the send
+    // screen asks for the fee once a minute.
+    private static let notOpenStreakGap: TimeInterval = 90
+
     init(
         wallet: Wallet, restoreSettings: RestoreSettings, node: Node, activeAccountStorage: MoneroActiveAccountStorage, logger: Logger,
         reachabilityManager: ReachabilityManager
@@ -198,6 +210,70 @@ class MoneroAdapter {
     func explorerUrl(address _: String) -> String? {
         ""
     }
+
+    /// The kit's wallet calls throw `walletNotInitialized` while it holds no open wallet. That is rethrown as an error
+    /// the screens can show, and a kit that will not open the wallet by itself is started again, as
+    /// `MoneroWalletRecovery` sets out.
+    private func withOpenWallet<T>(_ call: () throws -> T) throws -> T {
+        do {
+            let result = try call()
+            walletOpenLock.withLock {
+                notOpenSince = nil
+                lastNotOpenAt = nil
+            }
+            return result
+        } catch MoneroCoreError.walletNotInitialized {
+            let state = kit.walletState
+            let now = Date()
+
+            let (error, action) = walletOpenLock.withLock { () -> (error: MoneroWalletNotOpenError, action: MoneroWalletRecovery.Action) in
+                if let lastNotOpenAt, now.timeIntervalSince(lastNotOpenAt) > Self.notOpenStreakGap {
+                    notOpenSince = nil
+                }
+                lastNotOpenAt = now
+                let since = notOpenSince ?? now
+                notOpenSince = since
+
+                let resolved = MoneroWalletRecovery.resolve(
+                    stopped: stopped,
+                    state: state,
+                    sinceRecovery: lastRecoveryAt.map { now.timeIntervalSince($0) },
+                    notOpenFor: now.timeIntervalSince(since)
+                )
+
+                if resolved.action != .none {
+                    lastRecoveryAt = now
+                }
+
+                return resolved
+            }
+
+            switch action {
+            case .none: ()
+            case .start:
+                kit.start()
+            case .restart:
+                // start() after it: the restart alone can leave the kit stopped, see MoneroWalletRecovery
+                kit.restart()
+                kit.start()
+            }
+
+            throw error
+        }
+    }
+
+    var isStopped: Bool {
+        walletOpenLock.withLock { stopped }
+    }
+
+    /// The adapter that serves the token now: a node switch stops this one and puts another in its place.
+    func current(adapterManager: AdapterManager) -> MoneroAdapter {
+        guard isStopped, let adapter = adapterManager.adapter(for: token) as? MoneroAdapter else {
+            return self
+        }
+
+        return adapter
+    }
 }
 
 extension MoneroAdapter: IAdapter {
@@ -215,6 +291,7 @@ extension MoneroAdapter: IAdapter {
     }
 
     func stop() {
+        walletOpenLock.withLock { stopped = true }
         kit.stop()
     }
 
@@ -322,11 +399,11 @@ extension MoneroAdapter {
     }
 
     func createAccount(label: String?) throws -> MoneroKit.AccountInfo {
-        try kit.createAccount(label: label)
+        try withOpenWallet { try kit.createAccount(label: label) }
     }
 
     func setAccountLabel(index: UInt32, label: String) throws {
-        try kit.setAccountLabel(accountIndex: index, label: label)
+        try withOpenWallet { try kit.setAccountLabel(accountIndex: index, label: label) }
     }
 }
 
@@ -358,17 +435,21 @@ extension MoneroAdapter {
     }
 
     func estimateFee(amount: MoneroSendAmount, address: String, priority: MoneroKit.SendPriority) throws -> Decimal {
-        let fee = try kit.estimateFee(address: address, amount: convertToPiconero(amount: amount), priority: priority)
+        let fee = try withOpenWallet {
+            try kit.estimateFee(address: address, amount: convertToPiconero(amount: amount), priority: priority)
+        }
         return Decimal(fee) / coinRate
     }
 
     @discardableResult func send(to address: String, amount: MoneroSendAmount, priority: MoneroKit.SendPriority, memo: String?, selectedKeyImages: [String]? = nil) throws -> [String] {
-        try kit.send(to: address, amount: convertToPiconero(amount: amount), priority: priority, memo: memo, selectedKeyImages: selectedKeyImages)
+        try withOpenWallet {
+            try kit.send(to: address, amount: convertToPiconero(amount: amount), priority: priority, memo: memo, selectedKeyImages: selectedKeyImages)
+        }
     }
 
     /// Takes the wallet mutex - never call from the main thread.
     func unspentOutputs() throws -> [MoneroKit.UnspentOutput] {
-        try kit.unspentOutputs()
+        try withOpenWallet { try kit.unspentOutputs() }
     }
 
     /// Timestamps of known transactions by hash, for labeling outputs in the selection UI.
