@@ -267,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/MoneroKit.Swift",
       "state" : {
-        "revision" : "217193af3e96388da4f92d615aa38d9578738a60",
-        "version" : "0.2.13"
+        "revision" : "704f15ebc0e01fe4c57614c175d0ffc809e1ea03",
+        "version" : "0.2.14"
       }
     },
     {
