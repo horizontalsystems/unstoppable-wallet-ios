@@ -19,9 +19,9 @@ public class AdapterManager {
     private let lifecycleQueue = DispatchQueue(label: "\(AppConfig.label).adapter_manager.lifecycle", qos: .userInitiated)
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
-    /// Used on `lifecycleQueue` only. The methods below that start with an underscore run there too.
+    // Both used on `lifecycleQueue` only. The methods below that start with an underscore run there too.
+
     private var evmKitRetryState = EvmKitRetryState()
-    /// The scheduled retry of each chain.
     private var evmKitRetryWorkItems = [BlockchainType: DispatchWorkItem]()
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
@@ -174,7 +174,7 @@ public class AdapterManager {
     /// Each chain has its own attempts, see `EvmKitRetryState`. A chain with a scheduled retry or without attempts left is
     /// not scheduled again.
     private func _scheduleEvmKitRetry(blockchainType: BlockchainType, generation: UUID) {
-        guard evmKitRetryWorkItems[blockchainType] == nil, let delay = evmKitRetryState.nextDelay(blockchainType: blockchainType) else {
+        guard evmKitRetryWorkItems[blockchainType] == nil, let delay = evmKitRetryState.takeNextDelay(blockchainType: blockchainType) else {
             return
         }
 
@@ -205,6 +205,10 @@ public class AdapterManager {
     private func _initAdaptersForRetry(generation: UUID) {
         initAdapters(generation: generation)
 
+        guard walletManager.activeGeneration == generation else {
+            return
+        }
+
         // A chain whose active wallets all have adapters now gets its attempts back, see `EvmKitRetryState`.
         let recovered = evmKitRetryState.failedBlockchainTypes.filter { !_hasFailedEvmWallets(blockchainTypes: [$0]) }
         for blockchainType in recovered {
@@ -212,8 +216,9 @@ public class AdapterManager {
         }
     }
 
-    /// Whether an active wallet has no adapter because the kit of its chain could not be opened. Wallets that have none for
-    /// another reason, such as an invalid private key, are not counted: creating their adapters again would not help.
+    /// Whether an active wallet of one of the chains has no adapter while that chain is marked as failed. Any such wallet
+    /// counts, also one without an adapter for another reason, such as an invalid private key: its chain then never gets
+    /// its attempts back, and its retries stay bounded.
     private func _hasFailedEvmWallets(blockchainTypes: Set<BlockchainType>) -> Bool {
         let failedBlockchainTypes = evmKitRetryState.failedBlockchainTypes.intersection(blockchainTypes)
 
@@ -238,11 +243,12 @@ public class AdapterManager {
         }
 
         _resetEvmKitRetry()
-        _initAdaptersForRetry(generation: generation)
+        initAdapters(generation: generation)
     }
 
-    /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change. Used
-    /// for Tron as well, which never has EVM retry state, so its reset below does nothing.
+    /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change, and then
+    /// clears the other failed chains that have recovered as well. Used for Tron too, which never has EVM retry state, so
+    /// its reset below does nothing.
     private func handleUpdatedEvmKit(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
@@ -415,7 +421,7 @@ extension AdapterManager {
         }
 
         /// The delay of the next retry of the chain, counted as used, or nil when its retries are used up.
-        mutating func nextDelay(blockchainType: BlockchainType) -> TimeInterval? {
+        mutating func takeNextDelay(blockchainType: BlockchainType) -> TimeInterval? {
             let attempt = attempts[blockchainType, default: 0]
 
             guard attempt < Self.delays.count else {
