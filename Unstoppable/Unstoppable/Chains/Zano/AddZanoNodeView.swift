@@ -1,6 +1,6 @@
-import MarketKit
 import SwiftUI
 import WalletCore
+import WalletZano
 
 struct AddZanoNodeView: View {
     @StateObject private var viewModel: AddZanoNodeViewModel
@@ -8,8 +8,8 @@ struct AddZanoNodeView: View {
 
     @FocusState private var focused: Bool
 
-    init(blockchainType: BlockchainType, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: AddZanoNodeViewModel(blockchainType: blockchainType))
+    init(service: ZanoNodeSettingsService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: AddZanoNodeViewModel(service: service))
         _isPresented = isPresented
     }
 
@@ -19,7 +19,7 @@ struct AddZanoNodeView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ListSectionHeader(text: String(localized: "add_zano_node.node_url", bundle: .module))
+                            ListSectionHeader(text: "add_zano_node.node_url".localized)
 
                             ThemeInput(
                                 caution: viewModel.cautionState,
@@ -40,7 +40,7 @@ struct AddZanoNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: String(localized: "add_zano_node.node_url", bundle: .module),
+                                    placeholder: "add_zano_node.node_url".localized,
                                     text: $viewModel.url
                                 )
                                 .textInputAutocapitalization(.never)
@@ -59,7 +59,7 @@ struct AddZanoNodeView: View {
                     }
                 }
             }
-            .navigationTitle(String(localized: "add_zano_node.title", bundle: .module))
+            .navigationTitle("add_zano_node.title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

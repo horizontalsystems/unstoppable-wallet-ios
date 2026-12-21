@@ -85,7 +85,7 @@ public final class ZanoPlugin: BlockchainPlugin, SendCapability {
 }
 
 extension ZanoPlugin {
-    /// For the static handler factories and the views of this package, which run after launch.
+    /// For the static handler factories of this package, which run after launch.
     /// The one place of the Zano code that reads the shared `Core`: the static factories (`SendHandler.instance(sendData:)`
     /// and its siblings) are class methods with no injection point.
     static var shared: ZanoPlugin {

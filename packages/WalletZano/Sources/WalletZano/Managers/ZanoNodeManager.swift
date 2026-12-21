@@ -1,13 +1,12 @@
 import Combine
 import Foundation
 import MarketKit
-import RxRelay
-import RxSwift
 import WalletCore
 
-struct ZanoNode: Equatable {
-    let name: String
-    let url: URL
+/// A node a Zano wallet can sync with.
+public struct ZanoNode: Equatable, Sendable {
+    public let name: String
+    public let url: URL
 }
 
 class ZanoNodeManager {
@@ -18,7 +17,7 @@ class ZanoNodeManager {
     private let zanoNodeStorage: ZanoNodeStorage
 
     private let nodeSubject = PassthroughSubject<BlockchainType, Never>()
-    private let nodeUpdatedRelay = PublishRelay<BlockchainType>()
+    private let nodesUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
 
     init(blockchainSettingsStorage: BlockchainSettingsStorage, zanoNodeStorage: ZanoNodeStorage) {
         self.blockchainSettingsStorage = blockchainSettingsStorage
@@ -50,8 +49,9 @@ extension ZanoNodeManager {
         nodeSubject.eraseToAnyPublisher()
     }
 
-    var nodesUpdatedObservable: Observable<BlockchainType> {
-        nodeUpdatedRelay.asObservable()
+    /// Emits after a custom node is added or deleted, on the thread that did it.
+    var nodesUpdatedPublisher: AnyPublisher<BlockchainType, Never> {
+        nodesUpdatedSubject.eraseToAnyPublisher()
     }
 
     func customNodes(blockchainType: BlockchainType) -> [ZanoNode] {
@@ -102,7 +102,7 @@ extension ZanoNodeManager {
         let record = ZanoNodeRecord(blockchainTypeUid: blockchainType.uid, url: url.absoluteString)
         try? zanoNodeStorage.save(record: record)
 
-        nodeUpdatedRelay.accept(blockchainType)
+        nodesUpdatedSubject.send(blockchainType)
     }
 
     func delete(node: ZanoNode, blockchainType: BlockchainType) {
@@ -113,7 +113,7 @@ extension ZanoNodeManager {
             nodeSubject.send(blockchainType)
         }
 
-        nodeUpdatedRelay.accept(blockchainType)
+        nodesUpdatedSubject.send(blockchainType)
     }
 }
 

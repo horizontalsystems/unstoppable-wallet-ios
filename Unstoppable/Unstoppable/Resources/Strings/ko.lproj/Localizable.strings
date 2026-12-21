@@ -2185,6 +2185,15 @@
 // Add RPC Source
 
 
+"zano_network.added" = "추가됨";
+"zano_network.add_new" = "새로 추가";
+"zano_network.description" = "Unstoppable 앱이 지갑 동기화에 사용할 노드를 선택하세요.";
+
+"add_zano_node.title" = "노드 추가";
+"add_zano_node.node_url" = "노드 URL";
+"add_zano_node.warning.url_exists" = "이 URL을 가진 노드가 이미 존재합니다";
+"add_zano_node.error.invalid_url" = "입력한 URL이 유효하지 않습니다";
+
 "zcash_network.node" = "서버";
 "zcash_network.added" = "추가됨";
 "zcash_network.add_new" = "새로 추가";

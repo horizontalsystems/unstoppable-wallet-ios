@@ -1,14 +1,14 @@
-import Kingfisher
 import MarketKit
 import SwiftUI
 import WalletCore
+import WalletZano
 
 struct ZanoNetworkView: View {
     @StateObject private var viewModel: ZanoNetworkViewModel
     @Binding private var isPresented: Bool
 
-    init(blockchain: Blockchain, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: ZanoNetworkViewModel(blockchain: blockchain))
+    init(blockchain: Blockchain, service: ZanoNodeSettingsService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: ZanoNetworkViewModel(blockchain: blockchain, service: service))
         _isPresented = isPresented
     }
 
@@ -18,7 +18,7 @@ struct ZanoNetworkView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 32) {
-                            ThemeText(String(localized: "zano_network.description", bundle: .module), style: .subhead)
+                            ThemeText("zano_network.description".localized, style: .subhead)
                                 .padding(.horizontal, 16)
 
                             ListSection {
@@ -31,7 +31,7 @@ struct ZanoNetworkView: View {
 
                             if !viewModel.customItems.isEmpty {
                                 VStack(spacing: 0) {
-                                    ThemeText(String(localized: "zano_network.added", bundle: .module), style: .subheadSB, colorStyle: .secondary)
+                                    ThemeText("zano_network.added".localized, style: .subheadSB, colorStyle: .secondary)
                                         .padding(.horizontal, 16)
                                         .padding(.bottom, 12)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,13 +60,13 @@ struct ZanoNetworkView: View {
                                         ThemeImage("plus", size: 24)
                                     },
                                     middle: {
-                                        ThemeText(String(localized: "zano_network.add_new", bundle: .module), style: .body)
+                                        ThemeText("zano_network.add_new".localized, style: .body)
                                     },
                                     action: {
                                         Coordinator.shared.present { isPresented in
-                                            AddZanoNodeView(blockchainType: viewModel.blockchain.type, isPresented: isPresented)
+                                            AddZanoNodeView(service: viewModel.service, isPresented: isPresented)
                                         }
-                                        stat(page: .blockchainSettingsZano, event: .openBlockchainSettingsZanoAdd(chainUid: viewModel.blockchain.type.uid))
+                                        stat(page: .blockchainSettingsZano, event: .openBlockchainSettingsZanoAdd)
                                     }
                                 )
                             }

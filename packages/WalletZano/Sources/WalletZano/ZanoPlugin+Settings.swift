@@ -1,40 +1,14 @@
 import Combine
 import Foundation
-import MarketKit
-import SwiftUI
 import WalletCore
 
+/// The host supplies the Blockchain settings row and the node screen through `nodeSettings`; the plugin only announces
+/// a new node selection.
 extension ZanoPlugin: NetworkSettingsCapability {
-    public func networkSettingsItems() -> [NetworkSettingsItem] {
-        [
-            NetworkSettingsItem(
-                blockchainType: .zano,
-                title: nodeManager.node(blockchainType: .zano).name,
-                openStatEvent: .openBlockchainSettingsZano,
-                destination: { blockchain, isPresented in
-                    AnyView(ZanoNetworkView(blockchain: blockchain, isPresented: isPresented))
-                }
-            ),
-        ]
-    }
-
     public var networkSettingsUpdated: AnyPublisher<Void, Never> {
         nodeManager.nodePublisher
             .map { _ in () }
             .eraseToAnyPublisher()
-    }
-
-    /// A Zano wallet that does not sync offers the node selection.
-    public func changeSourceDestination(wallet: Wallet) -> ((Binding<Bool>) -> AnyView)? {
-        guard wallet.token.blockchainType == .zano else {
-            return nil
-        }
-
-        let blockchain = wallet.token.blockchain
-
-        return { isPresented in
-            AnyView(ZanoNetworkView(blockchain: blockchain, isPresented: isPresented))
-        }
     }
 }
 

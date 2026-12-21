@@ -81,14 +81,14 @@ extension AddZanoTokenBlockchainService: IAddTokenBlockchainService {
 }
 
 extension AddZanoTokenBlockchainService {
-    enum TokenError: LocalizedError {
+    enum TokenError: PluginDescribedError {
         case invalidAssetId
         case notFound(blockchainName: String)
 
-        var errorDescription: String? {
+        var pluginErrorDescription: PluginErrorDescription {
             switch self {
-            case .invalidAssetId: return String(localized: "add_token.invalid_asset_id", bundle: .module)
-            case let .notFound(blockchainName): return "add_token.contract_address_not_found".localized(blockchainName)
+            case .invalidAssetId: return .custom(String(localized: "add_token.invalid_asset_id", bundle: .module))
+            case let .notFound(blockchainName): return .contractAddressNotFound(blockchain: blockchainName)
             }
         }
     }

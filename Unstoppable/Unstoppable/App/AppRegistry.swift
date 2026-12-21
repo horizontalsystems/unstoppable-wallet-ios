@@ -22,12 +22,14 @@ enum AppRegistry {
     private static let stellar = StellarPlugin()
     /// The one NEAR plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
     private static let near = NearPlugin(fastNearApiKey: infoPlistString(key: "FastNearApiKey"))
+    /// The one Zano plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
+    private static let zano = ZanoPlugin()
 
     /// In the order of `BlockchainType.supported`; each extracted family replaces its built-in entry in place.
     static func plugins() -> [BlockchainPlugin] {
         let builtIn = Dictionary(uniqueKeysWithValues: BuiltInPlugins.all().map { ($0.id, $0) })
         let ordered: [BlockchainPlugin?] = [
-            builtIn["bitcoin"], ZcashPlugin(), MoneroPlugin(), ZanoPlugin(), builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
+            builtIn["bitcoin"], ZcashPlugin(), MoneroPlugin(), zano, builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
             thorChain,
             TonPlugin(),
             stellar,
@@ -127,6 +129,7 @@ enum AppRegistry {
             XrpUI(plugin: xrp),
             StellarUI(plugin: stellar),
             NearUI(plugin: near),
+            ZanoUI(plugin: zano),
         ]
     }
 

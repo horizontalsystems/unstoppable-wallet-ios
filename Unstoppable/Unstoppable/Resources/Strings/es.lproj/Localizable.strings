@@ -2185,6 +2185,15 @@
 // Add RPC Source
 
 
+"zano_network.added" = "Añadido";
+"zano_network.add_new" = "Añadir nuevo";
+"zano_network.description" = "Elija el nodo que la app Unstoppable debe usar para sincronizar la(s) wallet(s).";
+
+"add_zano_node.title" = "Añadir nodo";
+"add_zano_node.node_url" = "URL del nodo";
+"add_zano_node.warning.url_exists" = "Ya existe un nodo con esta URL";
+"add_zano_node.error.invalid_url" = "La URL introducida no es válida";
+
 "zcash_network.node" = "Servidor";
 "zcash_network.added" = "Añadido";
 "zcash_network.add_new" = "Añadir nuevo";

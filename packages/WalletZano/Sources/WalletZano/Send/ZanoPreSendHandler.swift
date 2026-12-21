@@ -2,7 +2,6 @@ import Combine
 import Foundation
 import MarketKit
 import RxSwift
-import SwiftUI
 import WalletCore
 import ZanoKit
 
@@ -69,7 +68,7 @@ extension ZanoPreSendHandler: IPreSendHandler {
 
     func sendData(amount: Decimal, address: String, memo: String?) -> SendDataResult {
         if !ZanoAdapter.isValidAddress(address) {
-            return .invalid(cautions: [CautionNew(text: "send.address.invalid_address".localized, type: .error)])
+            return .invalid(cautions: [CautionNew(.invalidAddress)])
         }
 
         let zanoAmount: ZanoSendAmount

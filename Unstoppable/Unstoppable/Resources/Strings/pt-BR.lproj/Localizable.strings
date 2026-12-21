@@ -2185,6 +2185,15 @@
 // Add RPC Source
 
 
+"zano_network.added" = "Adicionado";
+"zano_network.add_new" = "Adicionar novo";
+"zano_network.description" = "Escolha o node que o app Unstoppable deve usar para sincronizar a(s) carteira(s).";
+
+"add_zano_node.title" = "Adicionar node";
+"add_zano_node.node_url" = "URL do node";
+"add_zano_node.warning.url_exists" = "Já existe um node com esta URL";
+"add_zano_node.error.invalid_url" = "A URL inserida é inválida";
+
 "zcash_network.node" = "Servidor";
 "zcash_network.added" = "Adicionado";
 "zcash_network.add_new" = "Adicionar novo";

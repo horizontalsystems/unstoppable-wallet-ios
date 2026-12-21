@@ -2185,6 +2185,15 @@
 // Add RPC Source
 
 
+"zano_network.added" = "Добавлено";
+"zano_network.add_new" = "Добавить новый";
+"zano_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
+
+"add_zano_node.title" = "Добавить ноду";
+"add_zano_node.node_url" = "URL ноды";
+"add_zano_node.warning.url_exists" = "Нода с таким URL уже существует";
+"add_zano_node.error.invalid_url" = "Введённый URL недействителен";
+
 "zcash_network.node" = "Сервер";
 "zcash_network.added" = "Добавлен";
 "zcash_network.add_new" = "Добавить новый";

@@ -5,36 +5,23 @@ import ZanoKit
 
 class ZanoSendHelper {
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-        let title: String
-        let text: String
-
         if let handlerError = transactionError as? ZanoSendHandler.TransactionError {
             switch handlerError {
             case let .insufficientZanoBalance(balance):
                 let appValue = AppValue(token: feeToken, value: balance)
-                let balanceString = appValue.formattedShort()
-
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                return CautionNew(.insufficientFeeBalance(appValue.formattedShort() ?? ""))
             }
         } else if let zanoError = transactionError as? ZanoCoreError {
             switch zanoError {
             case let .insufficientFunds(balance):
                 let appValue = AppValue(token: feeToken, value: Decimal(string: balance) ?? 0)
-                let balanceString = appValue.formattedShort()
-
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                return CautionNew(.insufficientFeeBalance(appValue.formattedShort() ?? ""))
             default:
-                title = "ethereum_transaction.error.title".localized
-                text = transactionError.convertedError.smartDescription
+                return CautionNew(.error(transactionError.convertedError.smartDescription))
             }
         } else {
-            title = "ethereum_transaction.error.title".localized
-            text = transactionError.convertedError.smartDescription
+            return CautionNew(.error(transactionError.convertedError.smartDescription))
         }
-
-        return CautionNew(title: title, text: text, type: .error)
     }
 
     static func feeFields(
@@ -51,7 +38,7 @@ class ZanoSendHelper {
 
         return [
             .fee(
-                title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                title: .networkFee,
                 amountData: .init(appValue: appValue, currencyValue: currencyValue),
                 identifier: identifier
             ),

@@ -5,13 +5,13 @@ extension StatPage {
     static let blockchainSettingsZanoAdd = StatPage(rawValue: "blockchain_settings_zano_add")
 }
 
-/// The events the core cases sent, with the same names and parameters.
+/// The events the core cases sent, with the same names and wire parameters.
 extension StatEvent {
-    static func addZanoNode(chainUid _: String) -> StatEvent {
+    static var addZanoNode: StatEvent {
         .custom(name: "add_zano_node", params: nil)
     }
 
-    static func deleteCustomZanoNode(chainUid _: String) -> StatEvent {
+    static var deleteCustomZanoNode: StatEvent {
         .custom(name: "delete_custom_zano_node", params: nil)
     }
 
@@ -19,11 +19,12 @@ extension StatEvent {
         .custom(name: "open_page", params: [.page: StatPage.blockchainSettingsZano.rawValue])
     }
 
-    static func openBlockchainSettingsZanoAdd(chainUid _: String) -> StatEvent {
+    /// Sent without a page, as the core case was.
+    static var openBlockchainSettingsZanoAdd: StatEvent {
         .custom(name: "open_page", params: nil)
     }
 
-    static func switchZanoNode(chainUid _: String, name _: String) -> StatEvent {
+    static var switchZanoNode: StatEvent {
         .custom(name: "switch_zano_node", params: nil)
     }
 }

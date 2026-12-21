@@ -1,18 +1,24 @@
 import SwiftUI
 import WalletCore
+import WalletZano
 
 /// The token page of a Zano wallet: the common top, then the birthday height the wallet scans from, which the user
 /// changes to rescan.
 struct ZanoWalletTokenView: View {
     @StateObject var viewModel: ZanoWalletTokenViewModel
 
-    init(wallet: Wallet, restoreSettingsManager: RestoreSettingsManager, adapterManager: AdapterManager) {
-        _viewModel = StateObject(wrappedValue: ZanoWalletTokenViewModel(wallet: wallet, restoreSettingsManager: restoreSettingsManager, adapterManager: adapterManager))
+    private let wallet: Wallet
+    private let birthdayInputProvider: IBirthdayInputProvider
+
+    init(wallet: Wallet, service: ZanoTokenPageService, birthdayInputProvider: IBirthdayInputProvider) {
+        _viewModel = StateObject(wrappedValue: ZanoWalletTokenViewModel(service: service))
+        self.wallet = wallet
+        self.birthdayInputProvider = birthdayInputProvider
     }
 
     var body: some View {
         // a Zano wallet is never a watch account, so the toolbar stays empty
-        ToolbarWalletTokenView(wallet: viewModel.wallet) { walletTokenViewModel, transactionsViewModel in
+        ToolbarWalletTokenView(wallet: wallet) { walletTokenViewModel, transactionsViewModel in
             ViewWithTransactionList(
                 transactionListStatus: transactionsViewModel.transactionListStatus,
                 content: {
@@ -47,10 +53,10 @@ struct ZanoWalletTokenView: View {
                 }
             },
             action: {
-                let blockchain = viewModel.wallet.token.blockchain
+                let blockchain = wallet.token.blockchain
 
                 Coordinator.shared.present { _ in
-                    BirthdayInputView(blockchain: blockchain, initialHeight: birthdayHeight, provider: ZanoBirthdayInputProvider()) { birthdayHeight in
+                    BirthdayInputView(blockchain: blockchain, initialHeight: birthdayHeight, provider: birthdayInputProvider) { birthdayHeight in
                         viewModel.onChange(birthdayHeight: birthdayHeight)
                     }
                 }
