@@ -140,7 +140,8 @@ extension ZanoPlugin: AdapterCapability {
         } catch AdapterError.unsupportedAccount {
             return nil
         } catch ZanoKitManager.KitManagerError.nodeChanged {
-            // Not a failure: the node change queued its own pass, which creates the adapter.
+            // Not a failure: the node change queued a recreation in AdapterManager, which always ends in an adapter
+            // pass that creates this one.
             logger.log(level: .debug, message: "Zano adapter: kit not created, the node changed", context: ["Zano"], save: false)
             return nil
         } catch {

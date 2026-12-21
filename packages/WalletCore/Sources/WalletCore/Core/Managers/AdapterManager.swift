@@ -138,6 +138,23 @@ public class AdapterManager {
         }
     }
 
+    /// Runs on `lifecycleQueue`.
+    private func _recreateAdapters(blockchainType: BlockchainType, generation: UUID) {
+        // First, as before: a kit shared by the adapters is rebuilt for the adapters created below.
+        registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
+
+        let removedAdapters: [IAdapter] = queue.sync {
+            let wallets = _adapterData.adapterMap.keys.filter { $0.token.blockchain.type == blockchainType }
+            return wallets.compactMap { _adapterData.adapterMap.removeValue(forKey: $0) }
+        }
+
+        for adapter in removedAdapters {
+            adapter.stop()
+        }
+
+        initAdapters(generation: generation)
+    }
+
     /// New wallet data starts the EVM retries afresh, unlike `initMissingAdapters`, which a plugin (Monero) calls while
     /// failed EVM chains may still be waiting for their next attempt.
     private func handleUpdatedWalletData() {
@@ -341,15 +358,15 @@ public extension AdapterManager {
         }
     }
 
+    /// Recreates every adapter of `blockchainType`. One block on `lifecycleQueue`, the queue adapters are created
+    /// on: it runs after a pass in flight has committed its map (so that pass cannot put back an adapter stopped
+    /// here, nor finish over a kit rebuilt here), and it always ends in a pass, even when no adapter of the
+    /// blockchain is in the map yet (one still being created, or removed by a refresh).
     func recreateAdapter(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
             guard let self, walletManager.activeGeneration == generation else { return }
-            registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
-
-            refreshAdapters {
-                $0.token.blockchain.type == blockchainType
-            }
+            _recreateAdapters(blockchainType: blockchainType, generation: generation)
         }
     }
 

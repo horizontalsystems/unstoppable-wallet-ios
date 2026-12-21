@@ -21,8 +21,9 @@ class ZanoKitManager {
     private let creationLock = NSLock()
     private weak var _kit: ZanoKit.Kit?
     private var _currentAccount: Account?
-    /// Incremented by `recreateKit()`. A kit whose build overlapped a change was built for the previous node: it is
-    /// dropped without being started, and a kit is built again for the node selected now.
+    /// Incremented by `recreateKit()`. `AdapterManager` calls it, then creates the adapters again, in one block on the
+    /// queue adapters are created on, so a build normally never overlaps it. If one does (a kit asked for off that
+    /// queue), the kit was built for the previous node: it is dropped without being started, and built again.
     private var generation = 0
     /// Builds tried in one `_kit(account:)` call before giving up while the node keeps changing.
     private static let maxKitBuildAttempts = 3
@@ -89,14 +90,14 @@ class ZanoKitManager {
                 continue
             }
 
-            // A node change landing between the store above and this start finds the kit current when it was
-            // stored: it is started and handed out, and that change's own pass replaces it, as any current kit.
+            // A recreation landing between the store above and this start finds the kit current when it was stored:
+            // it is started and handed out, and the recreation's own pass, queued behind, replaces it.
             kit.start()
 
             return kit
         }
 
-        // The node kept changing: no adapter now. The pass the last node change queued builds it.
+        // The node kept changing: no kit now. Each change queued a recreation, which always ends in an adapter pass.
         throw KitManagerError.nodeChanged
     }
 
@@ -159,7 +160,7 @@ class ZanoKitManager {
 }
 
 extension ZanoKitManager {
-    /// Not a failure: the pass the node change queued creates the adapter.
+    /// Not a failure: `AdapterManager` queued a recreation for the node change, which ends in an adapter pass.
     enum KitManagerError: Error {
         case nodeChanged
     }
