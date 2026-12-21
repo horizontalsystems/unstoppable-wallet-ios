@@ -64,14 +64,32 @@ class FileStorage {
 
     func deleteFile(url: URL?) throws {
         logger?.debug("=> FDStorage =>: Try to delete file")
-        guard let url,
-              (try? FileManager.default.fileExists(coordinatingAccessAt: url).exists) ?? false
-        else {
+        // only a confirmed absence counts as already deleted: a failed check is an error, not a success
+        guard let url, try FileManager.default.fileExists(coordinatingAccessAt: url).exists else {
             logger?.debug("=> FDStorage =>: Can't find file! no need to remove")
             return
         }
 
         try FileManager.default.removeItem(coordinatingAccessAt: url)
+        logger?.debug("=> FDStorage =>: File deleted!")
+    }
+
+    /// Deletes the file only if its current contents still pass `matches`, read under the same coordinated write as the removal.
+    /// A confirmed absence counts as deleted; a file that can't be read, or whose contents changed, is refused.
+    func deleteFile(url: URL, ifContents matches: (Data) -> Bool) throws {
+        logger?.debug("=> FDStorage =>: Try to delete file if unchanged")
+        try FileManager.default.removeItem(coordinatingAccessAt: url) { url in
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                logger?.debug("=> FDStorage =>: Can't find file! no need to remove")
+                return false
+            }
+
+            guard try matches(Data(contentsOf: url)) else {
+                throw StorageError.fileChanged
+            }
+
+            return true
+        }
         logger?.debug("=> FDStorage =>: File deleted!")
     }
 }
@@ -80,5 +98,6 @@ extension FileStorage {
     enum StorageError: Error {
         case cantCreateFile
         case fileExists
+        case fileChanged
     }
 }

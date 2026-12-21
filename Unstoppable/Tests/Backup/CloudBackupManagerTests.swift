@@ -146,6 +146,67 @@ final class CloudBackupManagerTests {
         #expect(try contents() == ["First.json", "Second.json"])
     }
 
+    @Test func deleteFreesTheName() throws {
+        try write(Self.walletBackup(id: "aa"), to: "Wallet.json")
+        let manager = makeManager()
+        #expect(manager.existFilenames == ["Wallet"])
+
+        try manager.delete(filename: "Wallet.json")
+
+        #expect(try contents().isEmpty)
+        #expect(manager.existFilenames.isEmpty)
+    }
+
+    @Test func deleteIsRefusedWhenTheFileChangedSinceItWasListed() throws {
+        try write(Self.walletBackup(id: "aa", timestamp: 1), to: "Wallet.json")
+        let manager = makeManager()
+
+        // another device replaced the backup at the same name before the list refreshed
+        try write(Self.walletBackup(id: "aa", timestamp: 2), to: "Wallet.json")
+
+        #expect(throws: FileStorage.StorageError.fileChanged) {
+            try manager.delete(filename: "Wallet.json")
+        }
+
+        #expect(try read("Wallet.json") == Self.walletBackup(id: "aa", timestamp: 2))
+        #expect(manager.oneWalletItems["Wallet.json"] != nil)
+    }
+
+    @Test func deleteIsRefusedWhenTheFileCannotBeRead() throws {
+        try write(Self.walletBackup(id: "aa"), to: "Wallet.json")
+        let manager = makeManager()
+
+        try FileManager.default.removeItem(at: directory.appendingPathComponent("Wallet.json"))
+        try FileManager.default.createDirectory(at: directory.appendingPathComponent("Wallet.json"), withIntermediateDirectories: false)
+
+        #expect(throws: (any Error).self) {
+            try manager.delete(filename: "Wallet.json")
+        }
+
+        #expect(try contents() == ["Wallet.json"])
+        #expect(manager.oneWalletItems["Wallet.json"] != nil)
+    }
+
+    // MARK: format
+
+    @Test func fileThatDecodesAsWalletAndFullBackupIsListedOnce() throws {
+        try makeManager().save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
+        let full = try read("Full.json")
+        #expect(full.hasPrefix("{"))
+
+        // a full backup that also carries the fields of a V2 wallet backup
+        let combined = #"{"name":"Combined","backup":\#(Self.walletBackup(id: "aa")),"# + full.dropFirst()
+        #expect((try? JSONDecoder().decode(FullBackup.self, from: Data(combined.utf8))) != nil)
+        #expect((try? JSONDecoder().decode(CloudRestoreBackupListModule.RestoredBackup.self, from: Data(combined.utf8))) != nil)
+        try write(combined, to: "Combined.json")
+
+        let manager = makeManager()
+
+        #expect(manager.oneWalletItems["Combined.json"]?.backup.id == "aa")
+        #expect(manager.fullBackupItems["Combined.json"] == nil)
+        #expect(manager.fullBackupItems["Full.json"] != nil)
+    }
+
     // MARK: helpers
 
     private func makeManager() -> CloudBackupManager {
@@ -169,11 +230,11 @@ final class CloudBackupManagerTests {
         try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
     }
 
-    private static func walletBackup(id: String) -> String {
+    private static func walletBackup(id: String, timestamp: Int = 1) -> String {
         """
         {"crypto":{"cipher":"aes-128-ctr","cipherparams":{"iv":"00"},"ciphertext":"AA==","kdf":"scrypt",\
         "kdfparams":{"dklen":32,"n":16384,"p":4,"r":8,"salt":"00"},"mac":"00"},\
-        "enabled_wallets":[],"id":"\(id)","type":"mnemonic","manual_backup":false,"file_backup":false,"version":2,"timestamp":1}
+        "enabled_wallets":[],"id":"\(id)","type":"mnemonic","manual_backup":false,"file_backup":false,"version":2,"timestamp":\(timestamp)}
         """
     }
 }

@@ -22,6 +22,15 @@ extension FileManager {
         }
     }
 
+    /// Removes the item only if `shouldRemove` returns true, checked under the same coordinated write as the removal.
+    func removeItem(coordinatingAccessAt url: URL, if shouldRemove: (URL) throws -> Bool) throws {
+        try coordinate(writingItemAt: url, options: .forDeleting) { url in
+            if try shouldRemove(url) {
+                try removeItem(at: url)
+            }
+        }
+    }
+
     func copyItem(coordinatingAccessFrom fromURL: URL, to toURL: URL) throws {
         try coordinate(readingItemAt: fromURL, readOptions: [], writingItemAt: toURL, writeOptions: .forReplacing) { readURL, writeURL in
             try copyItem(at: readURL, to: writeURL)

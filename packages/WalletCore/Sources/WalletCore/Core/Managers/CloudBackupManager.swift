@@ -1,4 +1,5 @@
 import Combine
+import CryptoKit
 import Foundation
 import HsExtensions
 import HsToolKit
@@ -29,6 +30,8 @@ class CloudBackupManager {
 
     /// Backup names taken by a file in the directory, whether or not the file decodes or is downloaded yet.
     private var reservedNames = [String]()
+    /// A digest of each listed file's bytes as read, so a delete removes only the file the item was built from.
+    private var fileDigests = [String: Data]()
 
     convenience init(ubiquityContainerIdentifier: String?, appBackupProvider: AppBackupProvider, logger: Logger?) {
         self.init(
@@ -99,6 +102,7 @@ class CloudBackupManager {
             logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
 
             reservedNames = Self.reservedNames(filenames: filenames)
+            fileDigests = items.digests
             oneWalletItems = items.wallets
             fullBackupItems = items.fulls
         } catch {
@@ -124,33 +128,43 @@ class CloudBackupManager {
         }
     }
 
-    private static func downloadItems(url: URL, filenames: [String], fileStorage: FileStorage, logger: Logger? = nil) -> (wallets: [String: WalletItem], fulls: [String: FullBackup]) {
+    private static func downloadItems(url: URL, filenames: [String], fileStorage: FileStorage, logger: Logger? = nil) -> (wallets: [String: WalletItem], fulls: [String: FullBackup], digests: [String: Data]) {
         var wallets = [String: WalletItem]()
         var fulls = [String: FullBackup]()
+        var digests = [String: Data]()
 
         for file in filenames where file.contains(Self.fileExtension) {
+            let raw: Data
             let data: JsonObjectKeyCheck.Repair
             do {
-                data = try JsonObjectKeyCheck.repair(fileStorage.read(directoryUrl: url, filename: file))
+                raw = try fileStorage.read(directoryUrl: url, filename: file)
+                data = try JsonObjectKeyCheck.repair(raw)
             } catch {
                 logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, can't read \(file). Because: \(error)")
                 continue
             }
 
-            // the file's own name stays the key: a name stored inside a V2 file is only shown, never used to find the file
+            // the file's own name stays the key: a name stored inside a V2 file is only shown, never used to find the file.
+            // One type per file, in the order RestoreFileHelper.parse uses
             if let backup = try? data.decode(WalletBackup.self) {
                 wallets[file] = WalletItem(name: (file as NSString).deletingPathExtension, backup: backup)
             } else if let backup = try? data.decode(CloudRestoreBackupListModule.RestoredBackup.self) {
                 wallets[file] = WalletItem(name: backup.name, backup: backup.walletBackup)
+            } else if let backup = try? data.decode(FullBackup.self) {
+                fulls[file] = backup
+            } else {
+                continue
             }
 
-            if let backup = try? data.decode(FullBackup.self) {
-                fulls[file] = backup
-            }
+            digests[file] = digest(raw)
         }
 
         logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, read \(wallets.count + fulls.count) files")
-        return (wallets, fulls)
+        return (wallets, fulls, digests)
+    }
+
+    private static func digest(_ data: Data) -> Data {
+        Data(SHA256.hash(data: data))
     }
 
     /// The backup name each file takes, compared case-insensitively: `<name>.json`, or its not yet downloaded placeholder `.<name>.json.icloud`.
@@ -283,13 +297,16 @@ extension CloudBackupManager {
             throw BackupError.urlNotAvailable
         }
 
-        guard oneWalletItems[filename] != nil || fullBackupItems[filename] != nil else {
+        guard oneWalletItems[filename] != nil || fullBackupItems[filename] != nil, let digest = fileDigests[filename] else {
             throw BackupError.itemNotFound
         }
 
         let fileUrl = iCloudUrl.appendingPathComponent(filename)
         do {
-            try fileStorage.deleteFile(url: fileUrl)
+            // refuses if the file at this name is no longer the one the item was read from
+            try fileStorage.deleteFile(url: fileUrl) { data in
+                Self.digest(data) == digest
+            }
 
             // system will automatically updates items but after 1-2 seconds. So we need force update
             if oneWalletItems[filename] != nil {
@@ -297,6 +314,12 @@ extension CloudBackupManager {
             }
             if fullBackupItems[filename] != nil {
                 fullBackupItems[filename] = nil
+            }
+            fileDigests[filename] = nil
+
+            // free the name now: the folder monitor may not report the deletion of the last file
+            if let filenames = try? fileStorage.fileList(url: iCloudUrl) {
+                reservedNames = Self.reservedNames(filenames: filenames)
             }
             logger?.log(level: .debug, message: "CloudAccountManager.delete \(filename) successful")
         } catch {
