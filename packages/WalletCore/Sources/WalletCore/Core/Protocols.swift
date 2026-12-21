@@ -69,6 +69,8 @@ public enum BalanceAdapterSpendMode {
 
 public protocol IDepositAdapter: IBaseAdapter {
     var receiveAddress: DepositAddress { get }
+    /// The current status. It must match the latest value `receiveAddressPublisher` emitted: the receive screen
+    /// re-reads it on every emission instead of using the emitted value.
     var receiveAddressStatus: DataStatus<DepositAddress> { get }
     var receiveAddressPublisher: AnyPublisher<DataStatus<DepositAddress>, Never> { get }
 }

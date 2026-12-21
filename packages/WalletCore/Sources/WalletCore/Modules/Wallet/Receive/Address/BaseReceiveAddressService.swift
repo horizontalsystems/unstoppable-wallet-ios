@@ -9,8 +9,12 @@ open class BaseReceiveAddressService {
 
     private var cancellables = Set<AnyCancellable>()
     private var adapterDataCancellable: AnyCancellable?
-    /// Serial, so address updates are handled one at a time and in order
-    private let receiveAddressQueue = DispatchQueue(label: "io.horizontalsystems.receive-address-service", qos: .userInitiated)
+    /// Serial, so the adapter's address updates are handled one at a time and in order
+    private let receiveAddressQueue = DispatchQueue(label: "\(AppConfig.label).receive-address-service", qos: .userInitiated)
+    /// Guards `state` writes and `stateVersion`. Every write claims the next version; an update queued on
+    /// `receiveAddressQueue` is applied only if no write was claimed after it, so a later write always wins.
+    private let stateLock = NSLock()
+    private var stateVersion = 0
 
     public private(set) var state: DataStatus<ReceiveAddress> = .loading {
         didSet {
@@ -46,9 +50,9 @@ open class BaseReceiveAddressService {
         guard let adapter = adapterData.adapterMap[wallet] as? IDepositAdapter else {
             if adapter != nil {
                 adapterRemoved()
-                state = .failed(ReceiveAddressModule.ErrorItem(icon: "not_available", text: AdapterError.noAdapter.localizedDescription))
+                setState(.failed(ReceiveAddressModule.ErrorItem(icon: "not_available", text: AdapterError.noAdapter.localizedDescription)))
             } else {
-                state = .loading
+                setState(.loading)
             }
             return
         }
@@ -68,23 +72,52 @@ open class BaseReceiveAddressService {
         clearCancellables()
 
         let isMainNet = adapter.isMainNet
-        // Each update re-reads the adapter's current status rather than the emitted one: an update handled late then
-        // still shows the latest address, never an older one over it.
+        // Each update re-reads the adapter's current status rather than the emitted one, on one serial queue, and
+        // only for the current adapter: an update handled late still shows the latest address, never an older one.
         adapter.receiveAddressPublisher
-            .receive(on: receiveAddressQueue)
             .sink { [weak self, weak adapter] _ in
-                guard let adapter else {
+                guard let self else {
                     return
                 }
-                self?.handleStatus(status: adapter.receiveAddressStatus, isMainNet: isMainNet)
+
+                let version = claimStateVersion()
+                receiveAddressQueue.async { [weak self, weak adapter] in
+                    guard let self, let adapter, self.adapter === adapter else {
+                        return
+                    }
+                    setState(dataStatus(adapter.receiveAddressStatus, isMainNet: isMainNet), ifLatest: version)
+                }
             }
             .store(in: &cancellables)
 
+        // Read at once, so the screen opening now has the address; queued updates claimed after it still win.
         handleStatus(status: adapter.receiveAddressStatus, isMainNet: isMainNet)
     }
 
     public func handleStatus(status: DataStatus<DepositAddress>, isMainNet: Bool) {
-        state = dataStatus(status, isMainNet: isMainNet)
+        setState(dataStatus(status, isMainNet: isMainNet))
+    }
+
+    private func claimStateVersion() -> Int {
+        stateLock.withLock {
+            stateVersion += 1
+            return stateVersion
+        }
+    }
+
+    /// Writes `newState` at once (claiming the next version), or, with `version`, only if no write was claimed since.
+    private func setState(_ newState: DataStatus<ReceiveAddress>, ifLatest version: Int? = nil) {
+        stateLock.withLock {
+            if let version {
+                guard version == stateVersion else {
+                    return
+                }
+            } else {
+                stateVersion += 1
+            }
+
+            state = newState
+        }
     }
 
     open func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
