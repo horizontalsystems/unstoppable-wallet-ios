@@ -44,6 +44,7 @@ let package = Package(
                 "WalletZano",
                 .product(name: "WalletCore", package: "WalletCore"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
+                .product(name: "ZanoKit", package: "MoneroKit.Swift"),
             ]
         ),
     ]
