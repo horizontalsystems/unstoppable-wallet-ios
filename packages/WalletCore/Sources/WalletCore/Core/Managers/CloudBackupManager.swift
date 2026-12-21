@@ -31,7 +31,9 @@ class CloudBackupManager {
     /// Backup names taken by a file in the directory, whether or not the file decodes or is downloaded yet.
     private var reservedNames = [String]()
     /// A digest of each listed file's bytes as read, so a delete removes only the file the item was built from.
-    private var fileDigests = [String: Data]()
+    private(set) var fileDigests = [String: Data]()
+    /// Files listed as a wallet backup that also decode as a full backup: an account-level delete must not remove them.
+    private var walletFilesWithFullBackup = Set<String>()
 
     convenience init(ubiquityContainerIdentifier: String?, appBackupProvider: AppBackupProvider, logger: Logger?) {
         self.init(
@@ -103,6 +105,7 @@ class CloudBackupManager {
 
             reservedNames = Self.reservedNames(filenames: filenames)
             fileDigests = items.digests
+            walletFilesWithFullBackup = items.walletsWithFull
             oneWalletItems = items.wallets
             fullBackupItems = items.fulls
         } catch {
@@ -128,8 +131,9 @@ class CloudBackupManager {
         }
     }
 
-    private static func downloadItems(url: URL, filenames: [String], fileStorage: FileStorage, logger: Logger? = nil) -> (wallets: [String: WalletItem], fulls: [String: FullBackup], digests: [String: Data]) {
+    private static func downloadItems(url: URL, filenames: [String], fileStorage: FileStorage, logger: Logger? = nil) -> (wallets: [String: WalletItem], fulls: [String: FullBackup], digests: [String: Data], walletsWithFull: Set<String>) {
         var wallets = [String: WalletItem]()
+        var walletsWithFull = Set<String>()
         var fulls = [String: FullBackup]()
         var digests = [String: Data]()
 
@@ -156,11 +160,15 @@ class CloudBackupManager {
                 continue
             }
 
+            if wallets[file] != nil, (try? data.decode(FullBackup.self)) != nil {
+                walletsWithFull.insert(file)
+            }
+
             digests[file] = digest(raw)
         }
 
         logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, read \(wallets.count + fulls.count) files")
-        return (wallets, fulls, digests)
+        return (wallets, fulls, digests, walletsWithFull)
     }
 
     private static func digest(_ data: Data) -> Data {
@@ -291,13 +299,14 @@ extension CloudBackupManager {
         try delete(uniqueId: hex)
     }
 
-    /// Deletes exactly the listed backup file, wallet or full, with this name.
-    func delete(filename: String) throws {
+    /// Deletes exactly the listed backup file, wallet or full, with this name, and only while its bytes still have `digest`:
+    /// the digest of the contents the user saw, or else of the contents last read.
+    func delete(filename: String, digest expectedDigest: Data? = nil) throws {
         guard let iCloudUrl else {
             throw BackupError.urlNotAvailable
         }
 
-        guard oneWalletItems[filename] != nil || fullBackupItems[filename] != nil, let digest = fileDigests[filename] else {
+        guard oneWalletItems[filename] != nil || fullBackupItems[filename] != nil, let digest = expectedDigest ?? fileDigests[filename] else {
             throw BackupError.itemNotFound
         }
 
@@ -316,10 +325,14 @@ extension CloudBackupManager {
                 fullBackupItems[filename] = nil
             }
             fileDigests[filename] = nil
+            walletFilesWithFullBackup.remove(filename)
 
             // free the name now: the folder monitor may not report the deletion of the last file
             if let filenames = try? fileStorage.fileList(url: iCloudUrl) {
                 reservedNames = Self.reservedNames(filenames: filenames)
+            } else if let name = Self.reservedNames(filenames: [filename]).first, let index = reservedNames.firstIndex(of: name) {
+                // only this file's entry: another file or placeholder with the same name keeps its own
+                reservedNames.remove(at: index)
             }
             logger?.log(level: .debug, message: "CloudAccountManager.delete \(filename) successful")
         } catch {
@@ -340,6 +353,10 @@ extension CloudBackupManager {
             throw BackupError.ambiguousItem
         }
 
+        guard !walletFilesWithFullBackup.contains(match.key) else {
+            throw BackupError.containsFullBackup
+        }
+
         try delete(filename: match.key)
     }
 }
@@ -349,6 +366,7 @@ extension CloudBackupManager {
         case urlNotAvailable
         case itemNotFound
         case ambiguousItem
+        case containsFullBackup
     }
 
     struct WalletItem {

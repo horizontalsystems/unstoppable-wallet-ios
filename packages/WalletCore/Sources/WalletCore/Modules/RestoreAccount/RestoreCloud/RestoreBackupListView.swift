@@ -110,7 +110,7 @@ struct RestoreBackupListView: View {
         )
         .contextMenu {
             Button {
-                viewModel.remove(filename: item.filename)
+                viewModel.remove(filename: item.filename, digest: item.digest)
             } label: {
                 Label("button.delete".localized, image: "trash")
             }

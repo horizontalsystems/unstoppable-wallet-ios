@@ -64,8 +64,9 @@ class FileStorage {
 
     func deleteFile(url: URL?) throws {
         logger?.debug("=> FDStorage =>: Try to delete file")
-        // only a confirmed absence counts as already deleted: a failed check is an error, not a success
-        guard let url, try FileManager.default.fileExists(coordinatingAccessAt: url).exists else {
+        guard let url,
+              (try? FileManager.default.fileExists(coordinatingAccessAt: url).exists) ?? false
+        else {
             logger?.debug("=> FDStorage =>: Can't find file! no need to remove")
             return
         }
@@ -79,12 +80,16 @@ class FileStorage {
     func deleteFile(url: URL, ifContents matches: (Data) -> Bool) throws {
         logger?.debug("=> FDStorage =>: Try to delete file if unchanged")
         try FileManager.default.removeItem(coordinatingAccessAt: url) { url in
-            guard FileManager.default.fileExists(atPath: url.path) else {
+            // only a confirmed absence counts as already deleted: any other read error refuses the delete
+            let data: Data
+            do {
+                data = try Data(contentsOf: url)
+            } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
                 logger?.debug("=> FDStorage =>: Can't find file! no need to remove")
                 return false
             }
 
-            guard try matches(Data(contentsOf: url)) else {
+            guard matches(data) else {
                 throw StorageError.fileChanged
             }
 

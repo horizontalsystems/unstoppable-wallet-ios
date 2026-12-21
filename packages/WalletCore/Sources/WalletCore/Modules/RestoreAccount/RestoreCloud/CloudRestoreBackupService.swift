@@ -34,6 +34,7 @@ class CloudRestoreBackupService {
         let items = backups.map { filename, item in
             WalletItem(
                 filename: filename,
+                digest: cloudAccountBackupManager.fileDigests[filename],
                 name: item.name,
                 backup: item.backup,
                 imported: accountUniqueIds.contains(item.backup.id)
@@ -45,7 +46,7 @@ class CloudRestoreBackupService {
 
     private func sync(fullBackupItems: [String: FullBackup]) {
         let items = fullBackupItems.map { filename, backup in
-            AppItem(filename: filename, name: withoutExtension(filename), backup: backup)
+            AppItem(filename: filename, digest: cloudAccountBackupManager.fileDigests[filename], name: withoutExtension(filename), backup: backup)
         }
 
         self.fullBackupItems = items.sorted()
@@ -57,9 +58,9 @@ class CloudRestoreBackupService {
 }
 
 extension CloudRestoreBackupService {
-    func remove(filename: String) {
+    func remove(filename: String, digest: Data?) {
         do {
-            try cloudAccountBackupManager.delete(filename: filename)
+            try cloudAccountBackupManager.delete(filename: filename, digest: digest)
             deleteItemCompletedSubject.send(true)
         } catch {
             deleteItemCompletedSubject.send(false)
@@ -75,13 +76,16 @@ extension CloudRestoreBackupService {
     class Item: Comparable, Equatable {
         /// The file's actual name in the cloud directory: the item's identity.
         let filename: String
+        /// The digest of the file's bytes this item was read from
+        let digest: Data?
         let name: String
         var timestamp: TimeInterval? {
             nil
         } // Override in subclasses
 
-        init(filename: String, name: String) {
+        init(filename: String, digest: Data?, name: String) {
             self.filename = filename
+            self.digest = digest
             self.name = name
         }
 
@@ -101,10 +105,10 @@ extension CloudRestoreBackupService {
         let backup: WalletBackup
         let imported: Bool
 
-        init(filename: String, name: String, backup: WalletBackup, imported: Bool) {
+        init(filename: String, digest: Data?, name: String, backup: WalletBackup, imported: Bool) {
             self.backup = backup
             self.imported = imported
-            super.init(filename: filename, name: name)
+            super.init(filename: filename, digest: digest, name: name)
         }
 
         override var timestamp: TimeInterval? {
@@ -115,9 +119,9 @@ extension CloudRestoreBackupService {
     class AppItem: Item {
         let backup: FullBackup
 
-        init(filename: String, name: String, backup: FullBackup) {
+        init(filename: String, digest: Data?, name: String, backup: FullBackup) {
             self.backup = backup
-            super.init(filename: filename, name: name)
+            super.init(filename: filename, digest: digest, name: name)
         }
 
         override var timestamp: TimeInterval? {
