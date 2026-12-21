@@ -89,20 +89,22 @@ open class BaseReceiveAddressService {
         clearCancellables()
 
         let isMainNet = adapter.isMainNet
-        // Each update re-reads the adapter's current status rather than the emitted one, on one serial queue, and
-        // only for the current adapter: an update handled late still shows the latest address, never an older one.
+        // Each update re-reads the current adapter's status rather than using the emitted one, on one serial queue: an
+        // update handled late still shows the latest address, never an older one. If the adapter was replaced
+        // meanwhile, the update still writes, with the replacement's status, since its version may have superseded
+        // the replacement's own first read. A removed adapter (no current one) leaves the error in place.
         adapter.receiveAddressPublisher
-            .sink { [weak self, weak adapter] _ in
+            .sink { [weak self] _ in
                 guard let self else {
                     return
                 }
 
                 let version = claimStateVersion()
-                receiveAddressQueue.async { [weak self, weak adapter] in
-                    guard let self, let adapter, self.adapter === adapter else {
+                receiveAddressQueue.async { [weak self] in
+                    guard let self, let current = self.adapter else {
                         return
                     }
-                    setState(dataStatus(adapter.receiveAddressStatus, isMainNet: isMainNet), ifLatest: version)
+                    setState(dataStatus(current.receiveAddressStatus, isMainNet: current.isMainNet), ifLatest: version)
                 }
             }
             .store(in: &cancellables)
