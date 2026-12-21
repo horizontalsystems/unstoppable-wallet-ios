@@ -797,6 +797,7 @@
 "swap.confirmation.recipient_not_accepted" = "此路由不接受该接收方地址类型。请更改接收方后重试。";
 "swap.confirmation.destination_not_deliverable" = "此路由无法从此链交付到隐匿 Zcash 地址。请选择其他路由或输入透明地址作为接收方。";
 "swap.confirmation.wallet_not_ready" = "钱包仍在打开中。请稍后再试。";
+"swap.confirmation.wallet_unavailable" = "%@ 钱包不可用。请下拉刷新钱包列表后重试。";
 "swap.confirmation.impact_high" = "在此次兑换交易中，您将损失您资金中的很大一部分（%@）。";
 "swap.confirmation.impact_too_high" = "由于流动性极低，此兑换将造成重大损失（%@）。";
 "swap.confirmation.impact_warning" = "重要提示！您正在以极其不利的价格进行交易。这是因为流动性非常低。";

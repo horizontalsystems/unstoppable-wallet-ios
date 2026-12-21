@@ -26,9 +26,14 @@ extension MoneroPlugin: SwapCapability {
         return address.isEmpty ? .notReady : .address(address)
     }
 
-    /// An enabled wallet whose adapter is still being created has no address yet, for the same reason.
+    /// An enabled wallet without an adapter has no address yet either: still being created (the fastest node being
+    /// resolved, a retry pending), or, once every retry failed, not available until a refresh. Never the derived one.
     public func swapDestinationWithoutAdapter(token: Token) -> SwapExistingDestination? {
-        token.blockchainType == .monero ? .notReady : nil
+        guard token.blockchainType == .monero else {
+            return nil
+        }
+
+        return hasGivenUpAdapterCreation ? .walletUnavailable : .notReady
     }
 }
 

@@ -797,6 +797,7 @@
 "swap.confirmation.recipient_not_accepted" = "Cette route n’accepte pas le type d’adresse du destinataire. Modifiez le destinataire et réessayez.";
 "swap.confirmation.destination_not_deliverable" = "Cette route ne peut pas livrer vers une adresse Zcash protégée depuis cette chaîne. Choisissez une autre route ou saisissez un destinataire transparent.";
 "swap.confirmation.wallet_not_ready" = "Le portefeuille est encore en cours d'ouverture. Réessayez dans un instant.";
+"swap.confirmation.wallet_unavailable" = "Le portefeuille %@ n'est pas disponible. Tirez la liste des portefeuilles vers le bas pour l'actualiser, puis réessayez.";
 "swap.confirmation.impact_high" = "Vous perdrez une grande partie (%@) de vos fonds sur ce swap.";
 "swap.confirmation.impact_too_high" = "Cet échange entraînerait une perte importante (%@) en raison d'une liquidité très faible.";
 "swap.confirmation.impact_warning" = "Important ! Vous avez reçu un prix extrêmement défavorable en raison d'une liquidité extrêmement faible.";

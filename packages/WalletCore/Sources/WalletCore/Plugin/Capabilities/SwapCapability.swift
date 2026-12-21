@@ -23,6 +23,9 @@ public enum SwapExistingDestination {
     /// The wallet's address is not known yet (the wallet has not opened), and no other address may stand in for it:
     /// the swap cannot name a destination until it is.
     case notReady
+    /// The wallet could not be opened and is not being opened again until the user refreshes; no other address may
+    /// stand in for it.
+    case walletUnavailable
 }
 
 /// The kind of account address `SwapCapability.swapDestinationAddress(token:account:kind:)` derives, for a chain

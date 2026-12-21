@@ -185,6 +185,11 @@ extension MoneroPlugin: AdapterCapability {
     }
 
     /// A failed kit creation is retried with the refresh of all wallets; the existing adapters refresh themselves.
+    /// The adapter could not be created and no retry is left: only a refresh creates it again.
+    var hasGivenUpAdapterCreation: Bool {
+        adapterInitRetry.hasGivenUp
+    }
+
     public func refreshAll() {
         if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()

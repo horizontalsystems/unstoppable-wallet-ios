@@ -797,6 +797,7 @@
 "swap.confirmation.recipient_not_accepted" = "This route does not accept the recipient address type. Change the recipient and try again.";
 "swap.confirmation.destination_not_deliverable" = "This route cannot deliver to a shielded Zcash address from this chain. Pick another route or enter a transparent recipient.";
 "swap.confirmation.wallet_not_ready" = "The wallet is still opening. Try again in a moment.";
+"swap.confirmation.wallet_unavailable" = "The %@ wallet is not available. Pull to refresh the wallet list and try again.";
 "swap.confirmation.impact_high" = "You'll lose a big part (%@) of your funds on this swap.";
 "swap.confirmation.impact_too_high" = "This swap would result in a major loss (%@) due to very low liquidity.";
 "swap.confirmation.impact_warning" = "Important! You're getting an extremely unfavorable price. This is due to extremely low liquidity.";

@@ -82,6 +82,8 @@ public enum DestinationHelper {
         case .unavailable?: ()
         case .notReady?:
             throw WalletNotReadyError()
+        case .walletUnavailable?:
+            throw WalletUnavailableError(coinCode: token.coin.code)
         case nil:
             // An empty address (a wallet that has not opened yet) is treated as unavailable: it is derived from the account
             if let adapter = adapter as? IDepositAdapter, !adapter.receiveAddress.address.isEmpty {
@@ -198,6 +200,15 @@ extension DestinationHelper {
     struct WalletNotReadyError: UserFacingError {
         var errorDescription: String? {
             "swap.confirmation.wallet_not_ready".localized
+        }
+    }
+
+    /// The wallet of the token is enabled but could not be opened, and is opened again only by a refresh.
+    struct WalletUnavailableError: UserFacingError {
+        let coinCode: String
+
+        var errorDescription: String? {
+            "swap.confirmation.wallet_unavailable".localized(coinCode)
         }
     }
 

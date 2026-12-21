@@ -797,6 +797,7 @@
 "swap.confirmation.recipient_not_accepted" = "이 경로는 해당 수신자 주소 유형을 지원하지 않습니다. 수신자를 변경한 후 다시 시도하세요.";
 "swap.confirmation.destination_not_deliverable" = "이 경로는 이 체인에서 보호된 Zcash 주소로 전송할 수 없습니다. 다른 경로를 선택하거나 투명 주소를 수신자로 입력하세요.";
 "swap.confirmation.wallet_not_ready" = "지갑을 여는 중입니다. 잠시 후 다시 시도하세요.";
+"swap.confirmation.wallet_unavailable" = "%@ 지갑을 사용할 수 없습니다. 지갑 목록을 당겨서 새로고침한 후 다시 시도하세요.";
 "swap.confirmation.impact_high" = "이 스왑으로 인해 자금의 상당 부분(%@)을 잃게 됩니다.";
 "swap.confirmation.impact_too_high" = "유동성이 매우 낮아 이 스왑은 큰 손실(%@)을 초래합니다.";
 "swap.confirmation.impact_warning" = "중요한 사항입니다! 매우 불리한 가격을 받고 있습니다. 이는 유동성이 극도로 낮기 때문입니다.";

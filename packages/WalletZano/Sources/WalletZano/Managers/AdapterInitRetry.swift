@@ -21,6 +21,13 @@ final class AdapterInitRetry {
         }
     }
 
+    /// Every retry was used and the last one failed: the adapter is created again only by a refresh.
+    var hasGivenUp: Bool {
+        lock.withLock {
+            failed && !pending && attempt >= Self.delays.count
+        }
+    }
+
     func didSucceed(accountId: String) {
         lock.withLock {
             self.accountId = accountId

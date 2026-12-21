@@ -797,6 +797,7 @@
 "swap.confirmation.recipient_not_accepted" = "Bu rota, alıcının adres türünü kabul etmiyor. Alıcıyı değiştirip tekrar deneyin.";
 "swap.confirmation.destination_not_deliverable" = "Bu rota, bu zincirden korumalı bir Zcash adresine teslimat yapamaz. Başka bir rota seçin veya şeffaf bir alıcı adresi girin.";
 "swap.confirmation.wallet_not_ready" = "Cüzdan hâlâ açılıyor. Birazdan tekrar deneyin.";
+"swap.confirmation.wallet_unavailable" = "%@ cüzdanı kullanılamıyor. Cüzdan listesini yenilemek için aşağı çekin ve tekrar deneyin.";
 "swap.confirmation.impact_high" = "Bu swap işleminde fonlarınızın büyük bir kısmını (%@) kaybedeceksiniz.";
 "swap.confirmation.impact_too_high" = "Bu takas, çok düşük likidite nedeniyle büyük bir kayba (%@) yol açar.";
 "swap.confirmation.impact_warning" = "Önemli! Son derece olumsuz bir fiyat alıyorsunuz. Bunun nedeni son derece düşük likiditedir.";
