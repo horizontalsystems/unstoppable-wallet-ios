@@ -951,55 +951,114 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ungültiger Betrag"
+            "value" : "Der Betrag ist ungültig oder zu groß. Um ein großes Guthaben zu senden, verwenden Sie „Max.“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invalid amount"
+            "value" : "The amount is invalid or too large. To send a large balance, use Max."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importe no válido"
+            "value" : "El importe no es válido o es demasiado grande. Para enviar un saldo grande, usa «Máx.»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montant non valide"
+            "value" : "Le montant est invalide ou trop élevé. Pour envoyer un solde important, utilisez « Max »."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잘못된 금액"
+            "value" : "금액이 올바르지 않거나 너무 큽니다. 큰 잔액을 보내려면 '최대'를 사용하세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valor inválido"
+            "value" : "O valor é inválido ou grande demais. Para enviar um saldo grande, use \"Máximo\"."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неверная сумма"
+            "value" : "Сумма неверна или слишком велика. Чтобы отправить крупный баланс, используйте «Макс.»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geçersiz tutar"
+            "value" : "Tutar geçersiz veya çok büyük. Büyük bir bakiyeyi göndermek için \"Azami\"yi kullanın."
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金额无效"
+            "value" : "金额无效或过大。要发送大额余额，请使用“最多”。"
+          }
+        }
+      }
+    },
+    "monero.error.invalid_seed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wiederherstellungsphrase der Wallet ist ungültig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wallet recovery phrase is not valid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frase de recuperación de la billetera no es válida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La phrase de récupération du portefeuille n'est pas valide."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지갑 복구 문구가 올바르지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frase de recuperação da carteira não é válida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фраза восстановления кошелька недействительна."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cüzdan kurtarma ifadesi geçerli değil."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "钱包助记词无效。"
           }
         }
       }

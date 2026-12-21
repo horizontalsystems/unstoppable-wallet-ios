@@ -198,7 +198,7 @@ class ZanoAdapter {
         case let .syncing(progress, remainingBlockCount):
             return .syncing(progress: min(99, progress), remaining: max(1, remainingBlockCount), lastBlockDate: nil)
         case let .notSynced(error):
-            return .notSynced(error: error.localizedDescription)
+            return .notSynced(error: error.zanoMessage)
         case .idle:
             return .notSynced(error: AppError.noConnection.localizedDescription)
         }
