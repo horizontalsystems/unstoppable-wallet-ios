@@ -65,6 +65,22 @@ public class AppManager {
     }
 
     private var walletStartupPending = true
+    private var walletForegroundDeferred = false
+    private var inBackground = false
+
+    private func resumeWalletForegroundIfNeeded(activation: Bool = false) {
+        guard !inBackground, !PasscodeLockManager.invalidationPending else { return }
+        guard walletForegroundDeferred else {
+            if activation {
+                startWalletsIfNeeded()
+            }
+            return
+        }
+        walletForegroundDeferred = false
+        startWalletsIfNeeded()
+        adapterManager.refresh()
+        registry.lifecycleCapabilities.forEach { $0.willEnterForeground() }
+    }
 
     private func startWalletsIfNeeded() {
         guard walletStartupPending, !PasscodeLockManager.invalidationPending else { return }
@@ -105,6 +121,9 @@ public extension AppManager {
     }
 
     func didBecomeActive() {
+        passcodeLockManager.handleActivation { [weak self] in
+            self?.resumeWalletForegroundIfNeeded(activation: true)
+        }
         secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: 0)
 
         didBecomeActiveSubject.send()
@@ -117,6 +136,8 @@ public extension AppManager {
     }
 
     func didEnterBackground() {
+        inBackground = true
+        walletForegroundDeferred = false
         secureStorageRecoveryManager.resetWaitBudget()
         didEnterBackgroundSubject.send()
 
@@ -127,10 +148,15 @@ public extension AppManager {
     }
 
     func willEnterForeground() {
+        inBackground = false
         // Suspend wallets before recovery can publish newly readable accounts.
+        // A drain can span multiple foreground visits. Only defer work still
+        // pending after handleForeground returns so inline recovery runs once.
+        walletForegroundDeferred = false
         passcodeLockManager.handleForeground { [weak self] in
-            self?.startWalletsIfNeeded()
+            self?.resumeWalletForegroundIfNeeded()
         }
+        walletForegroundDeferred = PasscodeLockManager.invalidationPending
         secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait)
         startWalletsIfNeeded()
         willEnterForegroundSubject.send()
@@ -138,13 +164,13 @@ public extension AppManager {
 
         coverManager.willEnterForeground()
         lockManager.willEnterForeground()
-        if !PasscodeLockManager.invalidationPending {
+        if !walletForegroundDeferred {
             adapterManager.refresh()
         }
 
         statManager.sendStats()
 
-        if !PasscodeLockManager.invalidationPending {
+        if !walletForegroundDeferred {
             registry.lifecycleCapabilities.forEach { $0.willEnterForeground() }
         }
 

@@ -1,6 +1,7 @@
 import Foundation
 import HsToolKit
 import KeychainAccess
+import Security
 import Testing
 @testable import WalletCore
 
@@ -8,6 +9,25 @@ import Testing
 /// keeps returning `nil` for all three.
 @MainActor
 struct KeychainStorageReadTests {
+    #if targetEnvironment(simulator)
+        @Test func legacyItemProtectionChangesWithoutReplacingData() throws {
+            let service = "legacy-item-test-" + UUID().uuidString
+            let legacy = Keychain(service: service)
+            let key = "synthetic"
+            let data = Data("nonsecret fixture".utf8)
+            try legacy.set(data, key: key)
+            defer { try? legacy.remove(key) }
+            let before = try #require(try legacy.get(key) { $0 })
+            #expect(before.accessible == kSecAttrAccessibleAfterFirstUnlock as String)
+            let storage = KeychainStorage(service: service, logger: Logger(minLogLevel: .error))
+            try storage.protectExisting(key, data: data)
+            let after = try #require(try legacy.get(key) { $0 })
+            #expect(after.accessible == kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly as String)
+            #expect(after.data == data)
+            #expect(after.persistentRef == before.persistentRef)
+        }
+    #endif
+
     @Test func missingItemReadsAsNil() throws {
         let storage = KeychainStorage(backend: FakeKeychainBackend(), logger: Logger(minLogLevel: .error))
 
@@ -77,6 +97,7 @@ final class FakeKeychainBackend: IKeychainBackend {
     private var _keyWriteErrors = [String: Error]()
     private var _removeAllError: Error?
     private var _writtenKeys = [String]()
+    private var protectedKeys = Set<String>()
     private var _removeAllCount = 0
     private var readCounts = [String: Int]()
 
@@ -161,6 +182,20 @@ final class FakeKeychainBackend: IKeychainBackend {
             items[key] = value
             _writtenKeys.append(key)
         }
+    }
+
+    func protectExisting(_ key: String, data: Data) throws {
+        try lock.withLock {
+            if let error = _keyWriteErrors[key] {
+                throw error
+            }
+            guard items[key] == data else { throw CocoaError(.fileReadCorruptFile) }
+            protectedKeys.insert(key)
+        }
+    }
+
+    func isProtected(_ key: String) -> Bool {
+        lock.withLock { protectedKeys.contains(key) }
     }
 
     func remove(_ key: String) throws {

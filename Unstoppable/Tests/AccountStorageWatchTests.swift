@@ -7,6 +7,31 @@ import Testing
 /// THORChain and Maya watch accounts survive a restart: saved by one AccountStorage, read back by a new one on the
 /// same database. They keep the address in the record itself, so the keychain is never touched.
 struct AccountStorageWatchTests {
+    @Test func migratedStellarProtectionSurvivesFailedSave() throws {
+        let backend = FakeKeychainBackend()
+        let keychain = KeychainStorage(backend: backend, logger: Logger(minLogLevel: .error))
+        let database = try Self.dbPool()
+        let storage = AccountStorage(keychainStorage: keychain, storage: AccountRecordStorage(dbPool: database))
+        let account = Self.account(id: "legacy", type: .stellarSecretKey(secretSeed: "fixture"))
+        let key = "stellarSecretKey_legacy_data"
+        try backend.set("fixture", key: key)
+        backend.clearWrites()
+        backend.keyWriteErrors = [key: CocoaError(.fileWriteNoPermission)]
+        #expect(throws: Error.self) { try storage.save(account: account) }
+        #expect(!backend.isProtected(key))
+        #expect(backend.storedString(key) == "fixture")
+
+        backend.keyWriteErrors = [:]
+        let other = Self.account(id: "second", type: .stellarSecretKey(secretSeed: "second-fixture"))
+        backend.keyWriteErrors = ["stellarSecretKey_second_data": CocoaError(.fileWriteNoPermission)]
+        #expect(throws: Error.self) { try storage.save(accounts: [account, other]) }
+        #expect(backend.isProtected(key))
+        #expect(backend.storedString(key) == "fixture")
+        #expect(backend.writtenKeys.isEmpty)
+        try storage.save(account: account)
+        #expect(backend.writtenKeys.isEmpty)
+    }
+
     @Test func thorChainAndMayaWatchAccountsSurviveRestart() throws {
         let dbPool = try Self.dbPool()
         let thor = Self.account(id: "thor-watch", type: .thorChainAddress(address: "thor1le9eykyndunax8k24w8fykd8ndx35w2h27c008"))

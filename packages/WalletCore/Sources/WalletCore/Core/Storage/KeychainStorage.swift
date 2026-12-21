@@ -1,6 +1,7 @@
 import Foundation
 import HsToolKit
 import KeychainAccess
+import Security
 
 public enum KeychainReadError: Error {
     case unavailable(underlying: Error) // errSecInteractionNotAllowed (-25308): device locked
@@ -27,6 +28,7 @@ protocol IKeychainBackend {
     func getData(_ key: String) throws -> Data?
     func set(_ value: String, key: String) throws
     func set(_ value: Data, key: String) throws
+    func protectExisting(_ key: String, data: Data) throws
     func remove(_ key: String) throws
     func removeAll() throws
 }
@@ -50,6 +52,22 @@ struct KeychainAccessBackend: IKeychainBackend {
 
     func set(_ value: Data, key: String) throws {
         try keychain.set(value, key: key, ignoringAttributeSynchronizable: true)
+    }
+
+    func protectExisting(_ key: String, data: Data) throws {
+        let item = try keychain.get(key, ignoringAttributeSynchronizable: false) { $0 }
+        guard let item, item.data == data else { throw CocoaError(.fileReadCorruptFile) }
+        if item.accessible == kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly as String {
+            return
+        }
+
+        // KeychainAccess.set also replaces the data. Update only the protection
+        // of the exact local item that was checked, without removing it.
+        guard let reference = item.persistentRef else { throw CocoaError(.fileReadUnknown) }
+        let query = [kSecValuePersistentRef as String: reference]
+        let attributes = [kSecAttrAccessible as String: kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly]
+        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
     }
 
     func remove(_ key: String) throws {
@@ -89,6 +107,10 @@ public class KeychainStorage {
         }
 
         return .failed(underlying: error)
+    }
+
+    func protectExisting(_ key: String, data: Data) throws {
+        try keychain.protectExisting(key, data: data)
     }
 
     private func handleRead(error: Error, key: String) -> KeychainReadError {

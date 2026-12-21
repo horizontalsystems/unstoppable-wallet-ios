@@ -315,6 +315,7 @@ public class AccountStorage {
         // or include it in the rollback of a failed batch.
         if let existing = try keychainStorage.readData(for: key) {
             guard existing == data else { throw CocoaError(.fileWriteFileExists) }
+            try keychainStorage.protectExisting(key, data: data)
             return key
         }
         try keychainStorage.set(value: data, for: key)

@@ -872,7 +872,7 @@ public enum StorageMigrator {
         }
 
         migrator.registerMigration("Migrate Stellar secret key to keychain") { db in
-            let keychain = Keychain(service: "io.horizontalsystems.bank.dev")
+            let keychain = Keychain(service: "io.horizontalsystems.bank.dev").accessibility(.whenPasscodeSetThisDeviceOnly)
             let records = try AccountRecord.fetchAll(db)
 
             for record in records {
