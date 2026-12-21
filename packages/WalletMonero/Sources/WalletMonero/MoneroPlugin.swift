@@ -67,6 +67,10 @@ public final class MoneroPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.restoreSettingsManager
     }
 
+    var accountManager: AccountManager {
+        bootstrapped.context.accountManager
+    }
+
     var currencyManager: CurrencyManager {
         bootstrapped.context.currencyManager
     }
@@ -184,12 +188,12 @@ extension MoneroPlugin: AdapterCapability {
         }
     }
 
-    /// A failed kit creation is retried with the refresh of all wallets; the existing adapters refresh themselves.
-    /// The adapter could not be created and no retry is left: only a refresh creates it again.
-    var hasGivenUpAdapterCreation: Bool {
-        adapterInitRetry.hasGivenUp
+    /// The adapter of `accountId` could not be created and no retry is left: only a refresh creates it again.
+    func hasGivenUpAdapterCreation(accountId: String) -> Bool {
+        adapterInitRetry.hasGivenUp(accountId: accountId)
     }
 
+    /// A failed kit creation is retried with the refresh of all wallets; the existing adapters refresh themselves.
     public func refreshAll() {
         if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()

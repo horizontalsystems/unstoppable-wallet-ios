@@ -33,7 +33,12 @@ extension MoneroPlugin: SwapCapability {
             return nil
         }
 
-        return hasGivenUpAdapterCreation ? .walletUnavailable : .notReady
+        // Only for the active account: after a switch its own creation is still pending.
+        guard let accountId = accountManager.activeAccount?.id else {
+            return .notReady
+        }
+
+        return hasGivenUpAdapterCreation(accountId: accountId) ? .walletUnavailable : .notReady
     }
 }
 

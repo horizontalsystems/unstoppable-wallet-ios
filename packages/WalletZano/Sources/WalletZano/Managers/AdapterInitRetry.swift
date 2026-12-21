@@ -3,6 +3,7 @@ import GRDB
 
 /// Retries the creation of an adapter whose kit failed to open: after 2, 5 and 15 seconds, one retry pending at a
 /// time. The count starts again after a success or for another account.
+/// WalletMonero and WalletZano each keep an identical copy of this file on purpose: keep them in step.
 final class AdapterInitRetry {
     private static let delays: [TimeInterval] = [2, 5, 15]
 
@@ -11,20 +12,23 @@ final class AdapterInitRetry {
     private var attempt = 0
     private var pending = false
     private var failed = false
+    /// The last retry was used and failed again: nothing is scheduled until a refresh or a success.
+    private var exhausted = false
 
     /// An explicit refresh: the retries count again from the first delay, and reports whether the adapter must be
     /// created again now.
     func restartForRefresh() -> Bool {
         lock.withLock {
             attempt = 0
+            exhausted = false
             return failed
         }
     }
 
-    /// Every retry was used and the last one failed: the adapter is created again only by a refresh.
-    var hasGivenUp: Bool {
+    /// Every retry was used for `accountId` and the last one failed: the adapter is created again only by a refresh.
+    func hasGivenUp(accountId: String) -> Bool {
         lock.withLock {
-            failed && !pending && attempt >= Self.delays.count
+            exhausted && self.accountId == accountId
         }
     }
 
@@ -33,6 +37,7 @@ final class AdapterInitRetry {
             self.accountId = accountId
             attempt = 0
             failed = false
+            exhausted = false
         }
     }
 
@@ -42,11 +47,17 @@ final class AdapterInitRetry {
             if self.accountId != accountId {
                 self.accountId = accountId
                 attempt = 0
+                exhausted = false
             }
 
             failed = true
 
-            guard !pending, attempt < Self.delays.count else {
+            guard !pending else {
+                return nil
+            }
+
+            guard attempt < Self.delays.count else {
+                exhausted = true
                 return nil
             }
 
