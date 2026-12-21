@@ -64,14 +64,16 @@ extension AccountTypeBackupCodec {
     }
 
     /// nil for data that does not parse, and for a phrase that fails BIP39 validation. A phrase the backup marks as not
-    /// BIP39 compliant is not validated: it was a valid non-standard account of the app.
+    /// BIP39 compliant is not validated: it was a valid non-standard account of the app. It still needs at least one
+    /// word that is not only whitespace.
     static func decode(data: Data, type: AccountType.Abstract) -> Decoded? {
         try? validatedDecode(data: data, type: type)
     }
 
     /// As `decode`, but a phrase that fails BIP39 validation throws the error the restore screen shows for it:
     /// `AppError.invalidWords` for a wrong word count, `AppError.wordsChecksum` otherwise. A phrase the backup marks as
-    /// not BIP39 compliant decodes unvalidated.
+    /// not BIP39 compliant decodes unvalidated, unless it has no words other than whitespace, which throws
+    /// `AppError.invalidWords(count: 0)`.
     static func validatedDecode(data: Data, type: AccountType.Abstract) throws -> Decoded? {
         let string = String(decoding: data, as: UTF8.self)
 
@@ -85,6 +87,9 @@ extension AccountTypeBackupCodec {
 
             if bip39Compliant {
                 try validate(words: words)
+            } else if words.allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+                // the seed of a phrase with no words, or only whitespace, is guessable, so its keys are known to everyone
+                throw AppError.invalidWords(count: 0)
             }
 
             return Decoded(.mnemonic(words: words, salt: salt, bip39Compliant: bip39Compliant))
