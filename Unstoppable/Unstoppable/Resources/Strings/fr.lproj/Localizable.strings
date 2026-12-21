@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "Votre type de portefeuille actuel %@ ne prend pas en charge WalletConnect";
 "wallet_connect.non_supported_account.switch" = "Basculer";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "Statut de l'appli";

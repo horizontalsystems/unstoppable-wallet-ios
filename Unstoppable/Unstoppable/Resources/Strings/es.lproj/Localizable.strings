@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "El tipo de cartera actual %@ no es compatible con WalletConnect";
 "wallet_connect.non_supported_account.switch" = "Cambiar";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "Estado de la aplicación";

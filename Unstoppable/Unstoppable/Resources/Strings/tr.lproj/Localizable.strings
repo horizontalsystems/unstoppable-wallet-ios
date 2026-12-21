@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "Mevcut cüzdan türünüz %@ WalletConnect'i desteklemiyor";
 "wallet_connect.non_supported_account.switch" = "Değiştir";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "Uygulama Durumu";

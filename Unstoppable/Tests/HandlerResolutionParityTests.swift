@@ -19,11 +19,6 @@ struct HandlerResolutionParityTests {
         "SplitSwapSendHandler",
     ]
 
-    /// Send handlers that are not chain handlers and are not pinned relative to the swap handlers.
-    private static let unanchoredSendHandlers = [
-        "TonConnectSendHandler",
-    ]
-
     private static let builtInSendHandlers = [
         "PrivateSendHandlerProvider",
         "CrossPayHandlerProvider",
@@ -45,7 +40,6 @@ struct HandlerResolutionParityTests {
         "ZanoSendHandler",
         "MultiSwapSendHandler",
         "SplitSwapSendHandler",
-        "TonConnectSendHandler",
     ]
 
     private static let builtInPreSendHandlers = [
@@ -141,7 +135,7 @@ struct HandlerResolutionParityTests {
 
     @Test func swapSendHandlersFollowEveryChainSendHandler() throws {
         let sendNames = names(registrations.sendHandlers)
-        let generic = Set(Self.leadingSendProviders + Self.swapSendHandlers + Self.unanchoredSendHandlers)
+        let generic = Set(Self.leadingSendProviders + Self.swapSendHandlers)
         let chainIndices = sendNames.indices.filter { !generic.contains(sendNames[$0]) }
         let lastChainIndex = try #require(chainIndices.last)
 

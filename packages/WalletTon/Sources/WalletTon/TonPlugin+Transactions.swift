@@ -17,7 +17,7 @@ extension TonPlugin: TransactionPresentationCapability {
             return nil
         }
         let chainRow = TransactionSummary.Kind.unsupported(
-            type: "transactions.completed".localized, chainTitle: String(localized: "transactions.ton_transaction.title", bundle: .module), memo: nil
+            typeValue: .completed, chainTitle: String(localized: "transactions.ton_transaction.title", bundle: .module), memo: nil
         )
 
         return TransactionSummary(

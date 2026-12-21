@@ -146,24 +146,15 @@ extension TonSendHandler {
         }
 
         private func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-            let title: String
-            let text: String
-
             if let tonError = transactionError as? TonSendHandler.TransactionError {
                 switch tonError {
                 case let .insufficientTonBalance(balance):
                     let appValue = AppValue(token: feeToken, value: balance)
-                    let balanceString = appValue.formattedShort()
-
-                    title = "fee_settings.errors.insufficient_balance".localized
-                    text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                    return CautionNew(.insufficientFeeBalance(appValue.formattedShort() ?? ""))
                 }
-            } else {
-                title = "ethereum_transaction.error.title".localized
-                text = transactionError.convertedError.smartDescription
             }
 
-            return CautionNew(title: title, text: text, type: .error)
+            return CautionNew(.error(transactionError.convertedError.smartDescription))
         }
 
         func cautions(baseToken: Token, currency _: Currency, rates _: [String: Decimal]) -> [CautionNew] {
@@ -196,7 +187,7 @@ extension TonSendHandler {
             var fields = [SendField]()
 
             if let memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             return [
@@ -214,7 +205,7 @@ extension TonSendHandler {
 
                 viewItems.append(
                     .fee(
-                        title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                        title: .networkFee,
                         amountData: .init(appValue: appValue, currencyValue: currencyValue),
                         identifier: TestTags.confirmNetworkFee
                     )

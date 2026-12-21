@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "您当前的钱包类型 %@ 不支持 WalletConnect";
 "wallet_connect.non_supported_account.switch" = "切换";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "应用状态";

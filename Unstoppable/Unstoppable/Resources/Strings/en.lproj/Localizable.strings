@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "Your current wallet type %@ does not support WalletConnect";
 "wallet_connect.non_supported_account.switch" = "Switch";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "App Status";

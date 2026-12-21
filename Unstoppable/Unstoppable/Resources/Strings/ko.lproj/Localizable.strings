@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "현재 지갑 유형 %@은(는) WalletConnect를 지원하지 않습니다.";
 "wallet_connect.non_supported_account.switch" = "전환";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "앱 상태";

@@ -1,5 +1,5 @@
 {
-  "originHash" : "3aac78e53d750c6e1351585f27685554aa5640a0924d17f78be23b3cfd8a06bc",
+  "originHash" : "afdc68e13020e7dccef66a95350aa9bc1329def13d4a8de71898b03e867176db",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -593,15 +593,6 @@
       "state" : {
         "revision" : "aacae64c40f40500a9485b6b2d8d060a4777cf72",
         "version" : "1.0.36"
-      }
-    },
-    {
-      "identity" : "tonconnectapi",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/horizontalsystems/TonConnectAPI",
-      "state" : {
-        "revision" : "cd24362ffaa4bcf58aa2718d37f05215227b0b57",
-        "version" : "1.0.0"
       }
     },
     {

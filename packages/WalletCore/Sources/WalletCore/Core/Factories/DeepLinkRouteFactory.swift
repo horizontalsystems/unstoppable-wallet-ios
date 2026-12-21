@@ -41,7 +41,6 @@ public enum DeepLinkRouteFactory {
 
     /// Routes and handler kinds are registered independently, but a route without its consuming
     /// handler is a dead parse (the link only dies in the handler chain). Catch the mismatch in debug.
-    /// DeepLinkRoute.tonConnect has no entry: no matcher or handler consumes it, so the route must not be registered.
     static func assertCoherence(handlerKinds: Set<AppEventHandlerKind>) {
         let consumers: [DeepLinkRoute: [AppEventHandlerKind]] = [
             .walletConnect: [.walletConnect],

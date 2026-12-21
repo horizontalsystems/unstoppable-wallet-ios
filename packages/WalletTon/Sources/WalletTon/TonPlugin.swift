@@ -2,12 +2,11 @@ import Combine
 import MarketKit
 import WalletCore
 
-/// TON and its jettons, with TonConnect.
+/// TON and its jettons.
 public final class TonPlugin: BlockchainPlugin, SendCapability {
     private struct State {
         let context: PluginContext
         let kitManager: TonKitManager
-        let tonConnectManager: TonConnectManager
     }
 
     public let id = "ton"
@@ -27,7 +26,7 @@ public final class TonPlugin: BlockchainPlugin, SendCapability {
     ]
 
     // Handler lists are constants, independent of `bootstrap` (tests read them unbootstrapped); `Core.init` reads them after it.
-    public let sendHandlers: [SendHandler.Type] = [TonSendHandler.self, TonConnectSendHandler.self]
+    public let sendHandlers: [SendHandler.Type] = [TonSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [TonPreSendHandler.self]
     public let swapBroadcasters: [ISwapBroadcasterType.Type] = [TonSwapBroadcaster.self]
 
@@ -44,10 +43,6 @@ public final class TonPlugin: BlockchainPlugin, SendCapability {
 
     var kitManager: TonKitManager {
         bootstrapped.kitManager
-    }
-
-    var tonConnectManager: TonConnectManager {
-        bootstrapped.tonConnectManager
     }
 
     var adapterManager: AdapterManager {
@@ -68,17 +63,12 @@ public final class TonPlugin: BlockchainPlugin, SendCapability {
             appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
         )
 
-        // the stored TonConnect sessions and their bridge, as before the plugin; nothing opens them while TonConnect
-        // has no entry point
-        let tonConnectStorage = try TonConnectStorage(dbPool: context.dbPool)
-        let tonConnectManager = TonConnectManager(storage: tonConnectStorage, accountManager: context.accountManager)
-
-        state = State(context: context, kitManager: kitManager, tonConnectManager: tonConnectManager)
+        state = State(context: context, kitManager: kitManager)
     }
 }
 
 extension TonPlugin {
-    /// For the static handler factories and the views of this package, which run after launch.
+    /// For the static handler factories of this package, which run after launch.
     /// The one place of the TON code that reads the shared `Core`: the static factories (`SendHandler.instance(sendData:)`
     /// and its siblings) are class methods with no injection point.
     static var shared: TonPlugin {

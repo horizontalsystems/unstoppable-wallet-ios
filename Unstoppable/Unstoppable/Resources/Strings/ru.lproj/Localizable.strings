@@ -2070,9 +2070,6 @@
 "wallet_connect.non_supported_account.description" = "Ваш текущий тип кошелька %@ не поддерживает WalletConnect";
 "wallet_connect.non_supported_account.switch" = "Перекл.";
 
-// Ton Connect
-
-
 // App Status
 
 "app_status.title" = "Статус приложения";
