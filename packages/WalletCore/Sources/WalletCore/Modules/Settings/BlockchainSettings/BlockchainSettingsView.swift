@@ -15,13 +15,7 @@ struct BlockchainSettingsView: View {
                 }
 
                 ListSection {
-                    ForEach(viewModel.evmItems, id: \.blockchain.uid) { item in
-                        ItemView(item: item)
-                    }
-                    if let tronItem = viewModel.tronItem {
-                        ItemView(item: tronItem)
-                    }
-                    ForEach(viewModel.afterSyncSourcesItems, id: \.blockchain.uid) { item in
+                    ForEach(viewModel.otherItems, id: \.blockchain.uid) { item in
                         ItemView(item: item)
                     }
                 }
