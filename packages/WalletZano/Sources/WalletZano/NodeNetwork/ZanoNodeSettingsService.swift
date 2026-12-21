@@ -5,7 +5,8 @@ import WalletCore
 
 /// The outcome of adding a node by its URL.
 public enum ZanoNodeAddResult: Sendable {
-    /// The node is stored and listed with the user's own nodes.
+    /// The URL passed the checks and was handed to storage; a storage failure is not reported, and the node then does
+    /// not appear in `nodes()`.
     case added
     /// The text is not an http or https URL with a host.
     case invalidUrl
@@ -60,7 +61,8 @@ public final class ZanoNodeSettingsService {
         nodeManager.delete(node: node, blockchainType: .zano)
     }
 
-    /// Adds an own node by its URL; surrounding whitespace is ignored. A storage failure is not reported.
+    /// Adds an own node by its URL; surrounding whitespace is ignored. A storage failure is not reported: the result is
+    /// still `.added`, and the node does not appear in `nodes()`.
     public func add(urlString: String) -> ZanoNodeAddResult {
         let url: URL
 
