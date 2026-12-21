@@ -11,8 +11,8 @@ import Foundation
 /// `unrepresentableNumber`, so it costs only that value and not the section around it. A string or an object key that
 /// does not decode, such as one with an invalid escape, still fails the decode of the whole value, and so costs the
 /// section. `JSONDecoder` on iOS 18 traps on such a key instead of throwing, so `init(data:)` checks the keys first with
-/// `JsonObjectKeyCheck.validate`, and a backup file is read through `JsonObjectKeyCheck.repaired`, which puts a placeholder
-/// key in its place; an object with a placeholder key fails the decode in the same way.
+/// `JsonObjectKeyCheck.validate`, and a backup file is read through `JsonObjectKeyCheck.repair`, which puts a placeholder
+/// key in its place; an object with a placeholder key of that repair fails the decode in the same way.
 /// A malformed number token, which is not valid JSON but which the scanner of `JSONDecoder` takes in as a number and then
 /// cannot convert (such as `01`, `-`, `1.`, `1e`, `--1` or `1.5.5`), also becomes `unrepresentableNumber`; it does not
 /// fail the decode.
@@ -52,7 +52,7 @@ enum BackupJsonValue: Codable, Equatable {
         } else {
             let object = try container.decode([String: BackupJsonValue].self)
 
-            if object.keys.contains(where: JsonObjectKeyCheck.isPlaceholder) {
+            if object.keys.contains(where: { JsonObjectKeyCheck.isPlaceholder($0, in: decoder) }) {
                 throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "An object key is not a valid string."))
             }
 

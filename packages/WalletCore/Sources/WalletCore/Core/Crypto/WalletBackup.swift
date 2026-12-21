@@ -105,7 +105,7 @@ extension WalletBackup {
             // Android leaves both out when it has no coin data; the model already treats them as optional
             let coinCode = try? container.decode(String.self, forKey: .coinCode)
             let tokenDecimals = try? container.decode(Int.self, forKey: .tokenDecimals)
-            let settings = try? container.decode([String: String].self, forKey: .settings).filter { !JsonObjectKeyCheck.isPlaceholder($0.key) }
+            let settings = try? Self.settings(container: container, decoder: decoder)
 
             self.init(tokenQueryId: tokenQueryId, coinName: coinName, coinCode: coinCode, tokenDecimals: tokenDecimals, settings: settings ?? [:])
         }
@@ -118,6 +118,34 @@ extension WalletBackup {
             try container.encode(tokenDecimals, forKey: .tokenDecimals)
             if !settings.isEmpty {
                 try container.encode(settings, forKey: .settings)
+            }
+        }
+
+        /// The settings, read key by key so that a placeholder key of `JsonObjectKeyCheck.repair` is skipped before its
+        /// value is read. Any other value that is not a string fails them all, as before.
+        private static func settings(container: KeyedDecodingContainer<CodingKeys>, decoder: Decoder) throws -> [String: String] {
+            let settings = try container.nestedContainer(keyedBy: SettingKey.self, forKey: .settings)
+            var result = [String: String]()
+
+            for key in settings.allKeys where !JsonObjectKeyCheck.isPlaceholder(key.stringValue, in: decoder) {
+                result[key.stringValue] = try settings.decode(String.self, forKey: key)
+            }
+
+            return result
+        }
+
+        private struct SettingKey: CodingKey {
+            let stringValue: String
+            var intValue: Int? {
+                nil
+            }
+
+            init?(stringValue: String) {
+                self.stringValue = stringValue
+            }
+
+            init?(intValue _: Int) {
+                nil
             }
         }
     }

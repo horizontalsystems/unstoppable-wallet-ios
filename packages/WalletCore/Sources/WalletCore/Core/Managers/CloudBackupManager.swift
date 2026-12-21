@@ -113,8 +113,7 @@ class CloudBackupManager {
 
         for file in files {
             do {
-                let data = try JsonObjectKeyCheck.repaired(fileStorage.read(directoryUrl: url, filename: file))
-                let backup = try JSONDecoder().decode(T.self, from: data)
+                let backup = try JsonObjectKeyCheck.repair(fileStorage.read(directoryUrl: url, filename: file)).decode(T.self)
                 items[file] = backup
             } catch {
                 logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, can't read \(file). Because: \(error)")

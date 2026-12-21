@@ -30,31 +30,53 @@ struct JsonObjectKeyCheckTests {
             let data = try Self.encoded(#"{"a":"a∺","∺":1}"#, encoding, byteOrderMark: byteOrderMark)
             try JsonObjectKeyCheck.validate(data)
 
-            let repaired = try JsonObjectKeyCheck.repaired(data)
-            #expect(try BackupJsonValue(data: repaired) == .object(["a": .string("a∺"), "∺": .int(1)]))
+            let repair = try JsonObjectKeyCheck.repair(data)
+            #expect(repair.placeholders.isEmpty)
+            #expect(try repair.decode(BackupJsonValue.self) == .object(["a": .string("a∺"), "∺": .int(1)]))
         }
     }
 
-    @Test func repairedLeavesValidUtf8AsItIs() throws {
+    @Test func repairLeavesValidUtf8AsItIs() throws {
         let data = Data(#"{"a":"\ud800","b":[1e400],"\ud83d\ude00":{"c":"\x"}}"#.utf8)
-        #expect(try JsonObjectKeyCheck.repaired(data) == data)
+
+        let repair = try JsonObjectKeyCheck.repair(data)
+
+        #expect(repair.data == data)
+        #expect(repair.placeholders.isEmpty)
     }
 
-    @Test func repairedReplacesEachInvalidKeyWithItsOwnPlaceholder() throws {
+    @Test func repairReplacesEachInvalidKeyWithItsOwnPlaceholder() throws {
         let data = Data(#"{"a":1,"\ud800":2,"b":{"\x":3,"\udc00" : 4,"c":5}}"#.utf8)
 
-        let repaired = try JsonObjectKeyCheck.repaired(data)
+        let repair = try JsonObjectKeyCheck.repair(data)
 
-        try JsonObjectKeyCheck.validate(repaired)
-        let object = try #require(JSONSerialization.jsonObject(with: repaired) as? [String: Any])
+        try JsonObjectKeyCheck.validate(repair.data)
+        #expect(repair.placeholders.count == 3)
+        let object = try #require(JSONSerialization.jsonObject(with: repair.data) as? [String: Any])
         let inner = try #require(object["b"] as? [String: Any])
         #expect(object["a"] as? Int == 1)
-        #expect(object[JsonObjectKeyCheck.placeholderPrefix + "0"] as? Int == 2)
-        #expect(inner[JsonObjectKeyCheck.placeholderPrefix + "1"] as? Int == 3)
-        #expect(inner[JsonObjectKeyCheck.placeholderPrefix + "2"] as? Int == 4)
         #expect(inner["c"] as? Int == 5)
+        #expect(object.keys.filter(repair.placeholders.contains).compactMap { object[$0] as? Int } == [2])
+        #expect(Set(inner.keys.filter(repair.placeholders.contains).compactMap { inner[$0] as? Int }) == [3, 4])
 
-        #expect(throws: DecodingError.self) { try JSONDecoder().decode(BackupJsonValue.self, from: repaired) }
+        #expect(throws: DecodingError.self) { try repair.decode(BackupJsonValue.self) }
+    }
+
+    /// A valid key with the text of a placeholder is a key: only the placeholders a repair put in count.
+    @Test func validKeyThatLooksLikeAPlaceholderIsKept() throws {
+        let key = "\u{FFFF}invalid-key-0"
+        let section = Data(#"{"\uffffinvalid-key-0":1}"#.utf8)
+
+        #expect(try BackupJsonValue(data: section) == .object([key: .int(1)]))
+        #expect(try JsonObjectKeyCheck.repair(section).decode(BackupJsonValue.self) == .object([key: .int(1)]))
+
+        let json = #"{"\ud800":{"x":1},"plugin":{"\uffffinvalid-key-0":1},"\uffffinvalid-key-1":{"y":2}}"#
+        let settings = try JsonObjectKeyCheck.repair(Data(json.utf8)).decode(SettingsBackup.self)
+        #expect(settings.pluginSections == ["plugin": .object([key: .int(1)]), "\u{FFFF}invalid-key-1": .object(["y": .int(2)])])
+
+        let token = try JsonObjectKeyCheck.repair(Data(#"{"token_query_id":"bitcoin","settings":{"\uffffinvalid-key-0":"x","\ud800":"y"}}"#.utf8))
+            .decode(WalletBackup.EnabledWallet.self)
+        #expect(token.settings == [key: "x"])
     }
 
     /// An invalid key costs the plugin section around it, as on an iOS version where `JSONDecoder` throws, and a typed
@@ -62,17 +84,23 @@ struct JsonObjectKeyCheckTests {
     @Test func invalidKeyInSettingsCostsOnlyItsPluginSection() throws {
         let json = #"{"language":"de","\ud800":{"x":1},"broken":{"a":{"\x":1}},"kept":{"a":[1,"b"]}}"#
 
-        let settings = try JSONDecoder().decode(SettingsBackup.self, from: JsonObjectKeyCheck.repaired(Data(json.utf8)))
+        let settings = try JsonObjectKeyCheck.repair(Data(json.utf8)).decode(SettingsBackup.self)
 
         #expect(settings.currentLanguage == "de")
         #expect(settings.pluginSections == ["kept": .object(["a": .array([.int(1), .string("b")])])])
     }
 
-    @Test func invalidKeyInTokenSettingsIsDropped() throws {
-        let json = #"{"token_query_id":"bitcoin","settings":{"derivation":"bip84","\ud800":"x"}}"#
+    @Test func invalidKeyInTokenSettingsIsSkippedBeforeItsValueIsRead() throws {
+        for json in [
+            #"{"token_query_id":"bitcoin","settings":{"derivation":"bip84","\ud800":"x"}}"#,
+            #"{"token_query_id":"bitcoin","settings":{"derivation":"bip84","\ud800":42}}"#,
+        ] {
+            let token = try JsonObjectKeyCheck.repair(Data(json.utf8)).decode(WalletBackup.EnabledWallet.self)
+            #expect(token.settings == ["derivation": "bip84"])
+        }
 
-        let token = try JSONDecoder().decode(WalletBackup.EnabledWallet.self, from: JsonObjectKeyCheck.repaired(Data(json.utf8)))
-
-        #expect(token.settings == ["derivation": "bip84"])
+        let other = try JsonObjectKeyCheck.repair(Data(#"{"token_query_id":"bitcoin","settings":{"derivation":"bip84","other":42}}"#.utf8))
+            .decode(WalletBackup.EnabledWallet.self)
+        #expect(other.settings.isEmpty)
     }
 }

@@ -5,19 +5,19 @@ enum RestoreFileHelper {
         let file = try FileManager.default.contentsOfFile(coordinatingAccessAt: url)
         let filename = NSString(string: url.lastPathComponent).deletingPathExtension
 
-        guard let data = try? JsonObjectKeyCheck.repaired(file) else {
+        guard let repair = try? JsonObjectKeyCheck.repair(file) else {
             throw ParseError.wrongFile
         }
 
-        if let oneWallet = try? JSONDecoder().decode(WalletBackup.self, from: data) {
+        if let oneWallet = try? repair.decode(WalletBackup.self) {
             return .init(name: filename, source: .wallet(oneWallet), origin: destination)
         }
 
-        if let oneWalletV2 = try? JSONDecoder().decode(CloudRestoreBackupListModule.RestoredBackup.self, from: data) {
+        if let oneWalletV2 = try? repair.decode(CloudRestoreBackupListModule.RestoredBackup.self) {
             return .init(name: oneWalletV2.name, source: .wallet(oneWalletV2.walletBackup), origin: destination)
         }
 
-        if let fullBackup = try? JSONDecoder().decode(FullBackup.self, from: data) {
+        if let fullBackup = try? repair.decode(FullBackup.self) {
             return .init(name: filename, source: .full(fullBackup), origin: destination)
         }
 

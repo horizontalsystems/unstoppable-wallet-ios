@@ -10,12 +10,25 @@ import Foundation
 /// `JSONDecoder` also reads UTF-16 and UTF-32, which it tells from a byte order mark or from the zero bytes among the first
 /// four, and traps on such a key in them too; the check reads the text the same way, through UTF-8.
 enum JsonObjectKeyCheck {
-    /// The start of the key that `repaired(_:)` puts in place of an invalid one, followed by a number so that two such
-    /// keys of one object stay apart. It starts with the noncharacter U+FFFF, which no backup writes.
-    static let placeholderPrefix = "\u{FFFF}invalid-key-"
+    /// JSON in which each object key that does not decode has been replaced by a placeholder key, and the placeholders.
+    struct Repair {
+        let data: Data
+        let placeholders: Set<String>
 
-    static func isPlaceholder(_ key: String) -> Bool {
-        key.hasPrefix(placeholderPrefix)
+        /// Decodes with a `JSONDecoder` that carries the placeholders, for `isPlaceholder(_:in:)`.
+        func decode<T: Decodable>(_ type: T.Type) throws -> T {
+            let decoder = JSONDecoder()
+            decoder.userInfo[JsonObjectKeyCheck.placeholdersKey] = placeholders
+            return try decoder.decode(type, from: data)
+        }
+    }
+
+    private static let placeholdersKey = CodingUserInfoKey(rawValue: "JsonObjectKeyCheck.placeholders")!
+
+    /// Whether `key` is a placeholder that `repair(_:)` put in place of an invalid key, for the data `decoder` reads. Only
+    /// the placeholders of that repair count, so a valid key with the same text as a placeholder stays a key.
+    static func isPlaceholder(_ key: String, in decoder: Decoder) -> Bool {
+        (decoder.userInfo[placeholdersKey] as? Set<String>)?.contains(key) ?? false
     }
 
     /// Throws `DecodingError.dataCorrupted` when an object key does not decode, or when the text is not valid in the
@@ -27,32 +40,37 @@ enum JsonObjectKeyCheck {
         }
     }
 
-    /// The JSON as UTF-8, with each object key that does not decode replaced by a placeholder key (`placeholderPrefix`
-    /// and a number). Throws `DecodingError.dataCorrupted` only when the text is not valid in its encoding. For a backup
-    /// file read through typed decoders, so a broken key costs what it costs on an iOS version that throws, not the whole
-    /// file: a typed decoder ignores the placeholder as a key it does not declare, `BackupJsonValue` fails on it, and so
-    /// costs only the plugin section around it, and the code that reads keys as data skips it.
+    /// The JSON as UTF-8, with each object key that does not decode replaced by a placeholder key: U+FFFF,
+    /// `invalid-key-`, an identifier new to this repair and a number, so that two such keys of one object stay apart and
+    /// none matches a key of the data. Throws `DecodingError.dataCorrupted` only when the text is not valid in its
+    /// encoding. For a backup file read through typed decoders, so a broken key costs what it costs on an iOS version that
+    /// throws, not the whole file: a typed decoder ignores the placeholder as a key it does not declare, `BackupJsonValue`
+    /// fails on it, and so costs only the plugin section around it, and the code that reads keys as data skips it; each
+    /// of these tells a placeholder through `isPlaceholder(_:in:)`, so the data must be read with `Repair.decode(_:)`.
     /// Data that is UTF-8 and has no such key comes back as it is.
-    static func repaired(_ data: Data) throws -> Data {
+    static func repair(_ data: Data) throws -> Repair {
         let text = try utf8(data)
         let ranges = invalidKeyRanges(in: text)
 
         guard !ranges.isEmpty else {
-            return text
+            return Repair(data: text, placeholders: [])
         }
 
+        let stem = "invalid-key-\(UUID().uuidString)-"
         var result = Data()
-        result.reserveCapacity(text.count + ranges.count * 32)
+        result.reserveCapacity(text.count + ranges.count * 64)
+        var placeholders = Set<String>()
         var copied = text.startIndex
 
         for (number, range) in ranges.enumerated() {
             result.append(text[copied ..< range.lowerBound])
-            result.append(contentsOf: "\\uffffinvalid-key-\(number)".utf8)
+            result.append(contentsOf: "\\uffff\(stem)\(number)".utf8)
+            placeholders.insert("\u{FFFF}\(stem)\(number)")
             copied = range.upperBound
         }
 
         result.append(text[copied...])
-        return result
+        return Repair(data: result, placeholders: placeholders)
     }
 
     private static let invalidKeyError = DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "The given data was not valid JSON: an object key is not a valid string."))
