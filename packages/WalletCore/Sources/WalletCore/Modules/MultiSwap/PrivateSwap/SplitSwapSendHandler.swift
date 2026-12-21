@@ -129,6 +129,7 @@ extension SplitSwapSendHandler: ISendHandler {
             // after a broadcast. No re-preview; SendViewModel blocks any further send from this screen.
             if error.isMaybeSent {
                 saveSwap(commitment: commitment, txHash: nil, trackingHandle: nil)
+                enableTokenOutWallet()
                 throw error
             }
 
@@ -151,16 +152,23 @@ extension SplitSwapSendHandler: ISendHandler {
             }
         }
 
-        // externally-delivered swaps must not auto-enable a wallet the account can't hold
-        if !walletManager.activeWallets.contains(where: { $0.token == tokenOut }),
-           let activeAccount = accountManager.activeAccount,
-           activeAccount.type.supports(token: tokenOut)
-        {
-            restoreSettingsManager.saveDefaultSettingsIfNeeded(account: activeAccount, blockchainType: tokenOut.blockchainType)
+        enableTokenOutWallet()
+    }
 
-            let wallet = Wallet(token: tokenOut, account: activeAccount)
-            walletManager.save(wallets: [wallet])
+    /// The received token's wallet, so the swap shows up when it lands. Externally-delivered swaps must not auto-enable a
+    /// wallet the account can't hold.
+    private func enableTokenOutWallet() {
+        guard !walletManager.activeWallets.contains(where: { $0.token == tokenOut }),
+              let activeAccount = accountManager.activeAccount,
+              activeAccount.type.supports(token: tokenOut)
+        else {
+            return
         }
+
+        restoreSettingsManager.saveDefaultSettingsIfNeeded(account: activeAccount, blockchainType: tokenOut.blockchainType)
+
+        let wallet = Wallet(token: tokenOut, account: activeAccount)
+        walletManager.save(wallets: [wallet])
     }
 
     /// One record for the whole split, tracked by its `splitUuid`. The record names no single recipient;
