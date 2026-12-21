@@ -21,9 +21,11 @@ class ZanoKitManager {
     private let creationLock = NSLock()
     private weak var _kit: ZanoKit.Kit?
     private var _currentAccount: Account?
-    /// Incremented by `recreateKit()`. A kit created while it changed was built for the previous node: it is returned
-    /// to its caller but not kept, so the next adapter gets a kit for the node selected now.
+    /// Incremented by `recreateKit()`. A kit created while it changed was built for the previous node: it is dropped
+    /// without being started, and a kit is built again for the node selected now.
     private var generation = 0
+    /// Builds tried in one `_kit(account:)` call before giving up while the node keeps changing.
+    private static let maxKitBuildAttempts = 3
 
     var currentAccount: Account? {
         stateLock.withLock { _currentAccount }
@@ -54,17 +56,48 @@ class ZanoKitManager {
         creationLock.lock()
         defer { creationLock.unlock() }
 
-        let (existing, startGeneration): (ZanoKit.Kit?, Int) = stateLock.withLock {
+        let existing: ZanoKit.Kit? = stateLock.withLock {
             guard let _kit, let _currentAccount, _currentAccount == account else {
-                return (nil, generation)
+                return nil
             }
-            return (_kit, generation)
+            return _kit
         }
 
         if let existing {
             return existing
         }
 
+        for _ in 0 ..< Self.maxKitBuildAttempts {
+            let startGeneration = stateLock.withLock { generation }
+            let kit = try buildKit(account: account)
+
+            let stored = stateLock.withLock {
+                guard generation == startGeneration else {
+                    return false
+                }
+
+                _kit = kit
+                _currentAccount = account
+                return true
+            }
+
+            // Built for a node that is no longer selected: never started or handed out. It goes away at the end of
+            // this pass, before the next build opens the same wallet.
+            guard stored else {
+                continue
+            }
+
+            kit.delegate = self
+            kit.start()
+
+            return kit
+        }
+
+        // The node kept changing: no adapter now. The plugin's retry, or the pass the node change queued, builds it.
+        throw KitManagerError.nodeChanged
+    }
+
+    private func buildKit(account: Account) throws -> ZanoKit.Kit {
         let restoreSettings = restoreSettingsManager.settings(accountId: account.id, blockchainType: .zano)
 
         switch account.type {
@@ -75,7 +108,7 @@ class ZanoKitManager {
             let creationTimestamp = seconds.isFinite ? UInt64(min(max(0, seconds), Double(UInt32.max))) : 0
             let kitLogger = logger.scoped(with: "ZanoKit")
 
-            let kit = try ZanoKit.Kit(
+            return try ZanoKit.Kit(
                 wallet: .bip39(seed: words, passphrase: passphrase, creationTimestamp: creationTimestamp),
                 walletId: account.id,
                 daemonAddress: zanoNodeManager.node(blockchainType: .zano).url.absoluteString,
@@ -84,20 +117,6 @@ class ZanoKitManager {
                 logger: kitLogger,
                 zanoCoreLogLevel: -1
             )
-            kit.delegate = self
-
-            stateLock.withLock {
-                guard generation == startGeneration else {
-                    return
-                }
-
-                _kit = kit
-                _currentAccount = account
-            }
-
-            kit.start()
-
-            return kit
 
         default:
             throw AdapterError.unsupportedAccount
@@ -137,6 +156,11 @@ class ZanoKitManager {
 }
 
 extension ZanoKitManager {
+    /// Retryable: the adapter is created on a later pass.
+    enum KitManagerError: Error {
+        case nodeChanged
+    }
+
     var kit: ZanoKit.Kit? {
         stateLock.withLock { _kit }
     }
