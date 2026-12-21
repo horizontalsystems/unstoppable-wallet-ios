@@ -18,6 +18,7 @@ public class AccountManager {
 
     private var batchDepth = 0
     private var hasBatchedEmission = false
+    private var pendingDuressLevel: Int?
 
     /// Compatibility entry point for clients that cannot throw at initialization.
     /// Keep the load error and block writes until storage can be reopened.
@@ -40,7 +41,9 @@ public class AccountManager {
 
         passcodeManager.$isDuressPasscodeSet
             .sink { [weak self] isSet in
-                if !isSet {
+                if isSet {
+                    self?.pendingDuressLevel = nil
+                } else {
                     self?.handleDisableDuress()
                 }
             }
@@ -76,22 +79,19 @@ public class AccountManager {
     }
 
     private func handleDisableDuress() {
-        // an unreadable PIN reports no duress passcode: that must not move duress accounts to the current level
-        guard !passcodeManager.isPasscodeUnreadable else {
+        guard !passcodeManager.isPasscodeUnreadable, !passcodeManager.isDuressPasscodeSet else { return }
+        let level = passcodeManager.currentPasscodeLevel
+        guard level == storage.level, storage.hasAccounts(above: level) else {
+            pendingDuressLevel = nil
             return
         }
-
-        let currentLevel = passcodeManager.currentPasscodeLevel
-
-        guard storage.hasAccounts(above: currentLevel) else { return }
         do {
-            try storage.reconcileDuress(level: currentLevel, selected: [])
+            try storage.reconcileDuress(level: level, selected: [])
+            pendingDuressLevel = nil
+            emitAccounts()
         } catch {
-            // The higher PIN is already gone. Any subsequent creation must
-            // reconcile every assignment again before it can install a PIN.
-            return
+            pendingDuressLevel = level
         }
-        accountsSubject.send(storage.accounts)
     }
 }
 
@@ -231,13 +231,22 @@ public extension AccountManager {
         storage.allRecordIds
     }
 
+    internal var hasPendingMaintenance: Bool {
+        pendingDuressLevel != nil || storage.hasPendingCleanup
+    }
+
     /// Re-reads accounts whose secrets were unavailable. Returns whether anything changed
     @discardableResult
     internal func reloadIfNeeded() -> Bool {
-        guard let newlyLost = storage.reloadUnavailable() else {
-            return false
+        storage.retryCleanup()
+        let recoveringDatabase = storage.loadError != nil
+        let result = storage.reloadUnavailable()
+        if recoveringDatabase && result != nil || pendingDuressLevel == passcodeManager.currentPasscodeLevel {
+            handleDisableDuress()
+        } else if !passcodeManager.isPasscodeUnreadable {
+            pendingDuressLevel = nil
         }
-
+        guard let newlyLost = result else { return false }
         emitAccounts()
 
         if !newlyLost.isEmpty {
@@ -297,7 +306,7 @@ public extension AccountManager {
             handleDisableDuress()
             throw error
         }
-        accountsSubject.send(storage.accounts)
+        emitAccounts()
     }
 }
 
@@ -320,7 +329,18 @@ class AccountCachedStorage {
     private var _accounts = [String: Account]()
     private var _activeAccount: Account?
 
-    let loadError: Error?
+    private var _loadError: Error?
+    var loadError: Error? {
+        lock.withLock { _loadError }
+    }
+
+    var hasPendingCleanup: Bool {
+        accountStorage.hasPendingCleanup
+    }
+
+    func retryCleanup() {
+        accountStorage.retryCleanup()
+    }
 
     init(level: Int, accountStorage: AccountStorage, activeAccountStorage: ActiveAccountStorage, initial: Result<AccountStorage.LoadResult, Error>) {
         _level = level
@@ -329,13 +349,13 @@ class AccountCachedStorage {
 
         switch initial {
         case let .failure(error):
-            loadError = error
+            _loadError = error
             _allAccounts = [:]
             _lostAccountRecords = []
             _unavailableRecords = []
             return
         case let .success(result):
-            loadError = nil
+            _loadError = nil
 
             _allAccounts = result.accounts.reduce(into: [String: Account]()) { $0[$1.id] = $1 }
             _lostAccountRecords = result.lostRecords
@@ -388,6 +408,20 @@ class AccountCachedStorage {
     /// the records newly found lost
     func reloadUnavailable() -> [AccountRecord]? {
         AccountStorage.withWrite {
+            if loadError != nil {
+                guard let result = try? accountStorage.loadAccounts() else { return nil }
+                let storedId = activeAccountId(level: level)
+                lock.withLock {
+                    _allAccounts = result.accounts.reduce(into: [:]) { $0[$1.id] = $1 }
+                    _accounts = _allAccounts.filter { $0.value.level >= _level }
+                    _activeAccount = storedId.flatMap { _accounts[$0] } ?? _accounts.first?.value
+                    _lostAccountRecords = result.lostRecords
+                    _unavailableRecords = result.unavailableRecords
+                    _loadError = nil
+                }
+                return result.lostRecords
+            }
+
             let records = unavailableRecords
 
             guard !records.isEmpty else {
@@ -480,8 +514,9 @@ class AccountCachedStorage {
                 }
                 _unavailableRecords = _unavailableRecords.compactMap { byId[$0.id] }
                 _lostAccountRecords = _lostAccountRecords.compactMap { byId[$0.id] }
+                _accounts = _allAccounts.filter { $0.value.level >= _level }
+                _activeAccount = _activeAccount.flatMap { _accounts[$0.id] }
             }
-            syncAccounts()
         }
     }
 

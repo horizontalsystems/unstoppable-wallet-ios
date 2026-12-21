@@ -5,25 +5,47 @@ public class PasscodeLockManager {
     private let accountManager: AccountManager
     private let walletManager: WalletManager
 
-    @DistinctPublished private(set) var state: PasscodeLockState = .passcodeSet {
-        didSet {
-            switch state {
-            case .passcodeNotSet: onSecureStorageInvalidation()
-            default: ()
-            }
-        }
+    private static let pendingKey = "pending_device_passcode_invalidation"
+
+    /// Accessed under the account write lock. A new device PIN cannot cancel a
+    /// pending wipe. Keep account and wallet creation closed until both stores clear.
+    static var invalidationPending: Bool {
+        UserDefaults.standard.bool(forKey: pendingKey)
     }
+
+    @DistinctPublished private(set) var state: PasscodeLockState = .unknown
 
     public init(accountManager: AccountManager, walletManager: WalletManager) {
         self.accountManager = accountManager
         self.walletManager = walletManager
 
-        state = resolveState()
+        refresh()
     }
 
-    private func onSecureStorageInvalidation() {
-        guard (try? accountManager.clear()) != nil else { return }
-        walletManager.clearWallets()
+    private func refresh() {
+        let observed = resolveState()
+        let pending = AccountStorage.withWrite {
+            if observed == .passcodeNotSet, !Self.invalidationPending {
+                UserDefaultsStorage().set(value: true, for: Self.pendingKey)
+            }
+            return Self.invalidationPending
+        }
+
+        if pending {
+            // No account writes are admitted during cleanup, including from
+            // synchronous account publisher callbacks.
+            do {
+                try accountManager.clear()
+                try walletManager.clearWallets()
+            } catch {
+                state = .unknown
+                return
+            }
+            AccountStorage.withWrite {
+                UserDefaultsStorage().set(value: false, for: Self.pendingKey)
+            }
+        }
+        state = observed
     }
 
     private func resolveState() -> PasscodeLockState {
@@ -46,6 +68,6 @@ public class PasscodeLockManager {
 
 extension PasscodeLockManager {
     func handleForeground() {
-        state = resolveState()
+        refresh()
     }
 }

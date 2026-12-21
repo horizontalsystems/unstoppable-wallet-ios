@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Cüzdanınıza ekstra koruma sağlar. Erişimi geri yüklemek için kurtarma ifadenizle birlikte gereklidir.";
 "create_wallet.error.empty_passphrase" = "Parola boş olamaz";
 "create_wallet.error.forbidden_symbols" = "Lütfen yalnızca desteklenen sembolleri kullanın:  A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "Cüzdan kaydedilmedi. Yeni oluşturduğunuz geçiş anahtarıyla cüzdanı içe aktarın.";
 "create_wallet.error.invalid_confirmation" = "Parola eşleşmiyor";
 
 // Restore Select

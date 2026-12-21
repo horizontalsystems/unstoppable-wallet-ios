@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Adds extra protection to your wallet. Required with your recovery phrase to restore access.";
 "create_wallet.error.empty_passphrase" = "Passphrase cannot be empty";
 "create_wallet.error.forbidden_symbols" = "Please use only supported symbols: A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "The wallet wasn’t saved. Import it using the passkey you just created.";
 "create_wallet.error.invalid_confirmation" = "Passphrase doesn't match";
 
 // Restore Select

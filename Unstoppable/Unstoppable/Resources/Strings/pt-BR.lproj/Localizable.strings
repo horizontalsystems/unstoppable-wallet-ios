@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Adiciona proteção extra à sua wallet. Necessária junto com a frase de recuperação para restaurar o acesso.";
 "create_wallet.error.empty_passphrase" = "A senha não pode estar vazia";
 "create_wallet.error.forbidden_symbols" = "Por favor, use apenas símbolos suportados: A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "A carteira não foi salva. Importe-a usando a chave de acesso que você acabou de criar.";
 "create_wallet.error.invalid_confirmation" = "A frase secreta não corresponde";
 
 // Restore Select

@@ -223,42 +223,44 @@ extension AppBackupProvider {
 
         var walletGroups = [[EnabledWallet]]()
 
-        for raw in updated {
-            let wallets = try raw.enabledWallets.compactMap { (wallet: WalletBackup.EnabledWallet) -> EnabledWallet? in
-                guard let tokenQuery = TokenQuery(id: wallet.tokenQueryId),
-                      BlockchainType.supported.contains(tokenQuery.blockchainType)
-                else {
-                    return nil
-                }
-
-                if !wallet.settings.isEmpty {
-                    var restoreSettings = [RestoreSettingType: String]()
-                    for (key, value) in wallet.settings {
-                        if let key = RestoreSettingType(rawValue: key) {
-                            restoreSettings[key] = value
-                        }
+        try restoreSettingsManager.stagingSettings(for: updated.map(\.account)) {
+            for raw in updated {
+                let wallets = try raw.enabledWallets.compactMap { (wallet: WalletBackup.EnabledWallet) -> EnabledWallet? in
+                    guard let tokenQuery = TokenQuery(id: wallet.tokenQueryId),
+                          BlockchainType.supported.contains(tokenQuery.blockchainType)
+                    else {
+                        return nil
                     }
-                    try restoreSettingsManager.persist(settings: restoreSettings, account: raw.account, blockchainType: tokenQuery.blockchainType)
+
+                    if !wallet.settings.isEmpty {
+                        var restoreSettings = [RestoreSettingType: String]()
+                        for (key, value) in wallet.settings {
+                            if let key = RestoreSettingType(rawValue: key) {
+                                restoreSettings[key] = value
+                            }
+                        }
+                        try restoreSettingsManager.persist(settings: restoreSettings, account: raw.account, blockchainType: tokenQuery.blockchainType)
+                    }
+
+                    return EnabledWallet(
+                        tokenQueryId: wallet.tokenQueryId,
+                        accountId: raw.account.id,
+                        coinName: wallet.coinName,
+                        coinCode: wallet.coinCode,
+                        tokenDecimals: wallet.tokenDecimals
+                    )
+                }
+                // written after the per-wallet loop so the value from the account data wins over the
+                // plain-text one in `enabled_wallets`, and lands even when that wallet is not enabled
+                for (blockchainType, settings) in raw.restoreSettings {
+                    try restoreSettingsManager.persist(settings: settings, account: raw.account, blockchainType: blockchainType)
                 }
 
-                return EnabledWallet(
-                    tokenQueryId: wallet.tokenQueryId,
-                    accountId: raw.account.id,
-                    coinName: wallet.coinName,
-                    coinCode: wallet.coinCode,
-                    tokenDecimals: wallet.tokenDecimals
-                )
+                // saving wallets starts their adapters, which read the birthday height saved above
+                walletGroups.append(wallets)
             }
-            // written after the per-wallet loop so the value from the account data wins over the
-            // plain-text one in `enabled_wallets`, and lands even when that wallet is not enabled
-            for (blockchainType, settings) in raw.restoreSettings {
-                try restoreSettingsManager.persist(settings: settings, account: raw.account, blockchainType: blockchainType)
-            }
-
-            // saving wallets starts their adapters, which read the birthday height saved above
-            walletGroups.append(wallets)
+            try accountManager.save(accounts: updated.map(\.account))
         }
-        try accountManager.save(accounts: updated.map(\.account))
         for wallets in walletGroups {
             walletManager.save(enabledWallets: wallets)
         }

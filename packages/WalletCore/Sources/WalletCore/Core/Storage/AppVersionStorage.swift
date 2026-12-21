@@ -9,16 +9,16 @@ class AppVersionStorage {
 }
 
 extension AppVersionStorage {
-    var appVersions: [AppVersion] {
-        storage.appVersionRecords.compactMap {
+    func appVersions() throws -> [AppVersion] {
+        try storage.appVersionRecords().compactMap {
             AppVersion(version: $0.version, build: $0.build, date: $0.date)
         }
     }
 
-    func save(appVersions: [AppVersion]) {
+    func save(appVersions: [AppVersion]) throws {
         let records = appVersions.map {
             AppVersionRecord(version: $0.version, build: $0.build, date: $0.date)
         }
-        storage.save(appVersionRecords: records)
+        try storage.save(appVersionRecords: records)
     }
 }

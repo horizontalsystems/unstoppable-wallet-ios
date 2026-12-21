@@ -14,6 +14,18 @@ extension RestoreSettingsManager {
         (try? readSettings(accountId: accountId, blockchainType: blockchainType)) ?? [:]
     }
 
+    /// Only used for freshly generated IDs before the accounts have been committed.
+    func stagingSettings(for accounts: [Account], commit: () throws -> Void) rethrows {
+        do {
+            try commit()
+        } catch {
+            for account in accounts {
+                try? storage.deleteAllRestoreSettings(accountId: account.id)
+            }
+            throw error
+        }
+    }
+
     func readSettings(accountId: String, blockchainType: BlockchainType) throws -> RestoreSettings {
         let records = try storage.restoreSettings(accountId: accountId, blockchainUid: blockchainType.uid)
 

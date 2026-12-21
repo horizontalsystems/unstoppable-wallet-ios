@@ -1,3 +1,4 @@
+import CryptoKit
 import EvmKit
 import Foundation
 import HdWalletKit
@@ -16,6 +17,8 @@ public class AccountStorage {
 
     private let keychainStorage: KeychainStorage
     private let storage: AccountRecordStorage
+    /// Only locally created keys are eligible. No deletion requests are read from disk.
+    private var pendingRemovals = [String: SHA256.Digest]()
 
     public init(keychainStorage: KeychainStorage, storage: AccountRecordStorage) {
         self.keychainStorage = keychainStorage
@@ -169,7 +172,7 @@ public class AccountStorage {
         )
     }
 
-    private func createRecord(account: Account, createdKeys: inout [String]) throws -> AccountRecord {
+    private func createRecord(account: Account, createdKeys: inout [String: SHA256.Digest]) throws -> AccountRecord {
         let id = account.id
 
         let typeName: TypeName
@@ -298,15 +301,15 @@ public class AccountStorage {
         "\(typeName.rawValue)_\(id)_\(keyName.rawValue)"
     }
 
-    private func store(stringArray: [String], id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String]) throws -> String {
+    private func store(stringArray: [String], id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String: SHA256.Digest]) throws -> String {
         try store(stringArray.joined(separator: ","), id: id, typeName: typeName, keyName: keyName, createdKeys: &createdKeys)
     }
 
-    private func store(_ value: String, id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String]) throws -> String {
+    private func store(_ value: String, id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String: SHA256.Digest]) throws -> String {
         try store(data: Data(value.utf8), id: id, typeName: typeName, keyName: keyName, createdKeys: &createdKeys)
     }
 
-    private func store(data: Data, id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String]) throws -> String {
+    private func store(data: Data, id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String: SHA256.Digest]) throws -> String {
         let key = secureKey(id: id, typeName: typeName, keyName: keyName)
         // An account's secret is immutable. A metadata update must never overwrite it
         // or include it in the rollback of a failed batch.
@@ -315,7 +318,7 @@ public class AccountStorage {
             return key
         }
         try keychainStorage.set(value: data, for: key)
-        createdKeys.append(key)
+        createdKeys[key] = SHA256.hash(data: data)
         return key
     }
 
@@ -397,16 +400,46 @@ extension AccountStorage {
         try save(accounts: [account])
     }
 
+    var hasPendingCleanup: Bool {
+        Self.withWrite { !pendingRemovals.isEmpty }
+    }
+
+    func retryCleanup() {
+        Self.withWrite {
+            guard !pendingRemovals.isEmpty, let records = try? storage.all() else { return }
+            let owned = Set(records.flatMap { [$0.wordsKey, $0.saltKey, $0.dataKey].compactMap { $0 } })
+            for (key, digest) in pendingRemovals {
+                do {
+                    if !owned.contains(key), let data = try keychainStorage.readData(for: key),
+                       SHA256.hash(data: data) == digest
+                    {
+                        try keychainStorage.removeValue(for: key)
+                    }
+                    pendingRemovals.removeValue(forKey: key)
+                } catch {
+                    // Keep the entry for a later recovery pass.
+                    continue
+                }
+            }
+        }
+    }
+
     func save(accounts: [Account]) throws {
         try Self.withWrite {
-            var createdKeys = [String]()
+            guard !PasscodeLockManager.invalidationPending else { throw CocoaError(.fileWriteNoPermission) }
+            var createdKeys = [String: SHA256.Digest]()
             do {
                 let records = try accounts.map { try createRecord(account: $0, createdKeys: &createdKeys) }
                 try storage.save(records: records)
-            } catch {
-                for key in createdKeys.reversed() {
-                    try? keychainStorage.removeValue(for: key)
+                for record in records {
+                    for key in [record.wordsKey, record.saltKey, record.dataKey].compactMap({ $0 }) {
+                        pendingRemovals.removeValue(forKey: key)
+                    }
                 }
+                retryCleanup()
+            } catch {
+                pendingRemovals.merge(createdKeys) { _, latest in latest }
+                retryCleanup()
                 throw error
             }
         }

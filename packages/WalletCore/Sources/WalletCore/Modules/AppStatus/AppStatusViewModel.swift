@@ -44,7 +44,7 @@ class AppStatusViewModel: ObservableObject {
             )
         )
 
-        let appVersions = appVersionStorage.appVersions
+        let appVersions = (try? appVersionStorage.appVersions()) ?? []
 
         if !appVersions.isEmpty {
             sections.append(

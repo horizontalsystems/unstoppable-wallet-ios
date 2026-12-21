@@ -99,6 +99,7 @@ extension SecureStorageRecoveryManager {
             || passcodeManager.isPasscodeUnreadable
             || lockoutManager.isLockoutUnreadable
             || accountManager.hasUnavailableAccounts
+            || accountManager.hasPendingMaintenance
     }
 
     /// Repeats a recovery attempt every 100 ms until nothing is pending, nothing pending is worth waiting for,

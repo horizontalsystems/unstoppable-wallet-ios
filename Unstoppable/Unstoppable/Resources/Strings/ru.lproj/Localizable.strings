@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Добавляет дополнительную защиту вашему кошельку. Требуется вместе с фразой восстановления для восстановления доступа.";
 "create_wallet.error.empty_passphrase" = "Поле для кодовой фразы не может быть пустым";
 "create_wallet.error.forbidden_symbols" = "Hold on there, cowboy! Let's stick to the symbols we know and love::A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "Кошелёк не сохранён. Импортируйте его с помощью только что созданного ключа доступа.";
 "create_wallet.error.invalid_confirmation" = "Пароль-фраза не совпадает";
 
 // Restore Select

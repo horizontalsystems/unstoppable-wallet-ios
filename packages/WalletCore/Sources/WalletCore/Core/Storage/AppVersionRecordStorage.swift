@@ -9,14 +9,14 @@ class AppVersionRecordStorage {
 }
 
 extension AppVersionRecordStorage {
-    var appVersionRecords: [AppVersionRecord] {
-        (try? dbPool.read { db in
+    func appVersionRecords() throws -> [AppVersionRecord] {
+        try dbPool.read { db in
             try AppVersionRecord.fetchAll(db)
-        }) ?? []
+        }
     }
 
-    func save(appVersionRecords: [AppVersionRecord]) {
-        _ = try? dbPool.write { db in
+    func save(appVersionRecords: [AppVersionRecord]) throws {
+        try dbPool.write { db in
             for record in appVersionRecords {
                 try record.insert(db)
             }

@@ -9,21 +9,26 @@ class AppVersionManager {
     func checkVersionUpdate() -> AppVersion? {
         let currentVersion = systemInfoManager.appVersion
 
-        // first start
-        guard let lastVersion = storage.appVersions.last else {
-            storage.save(appVersions: [currentVersion])
-            return nil
-        }
+        do {
+            // first start
+            guard let lastVersion = try storage.appVersions().last else {
+                try storage.save(appVersions: [currentVersion])
+                return nil
+            }
 
-        switch currentVersion.change(lastVersion) {
-        // show release
-        case .version:
-            storage.save(appVersions: [currentVersion])
-            return currentVersion
-        // just update db
-        case .build, .downgrade:
-            storage.save(appVersions: [currentVersion])
-        case .none: ()
+            switch currentVersion.change(lastVersion) {
+            // show release
+            case .version:
+                try storage.save(appVersions: [currentVersion])
+                return currentVersion
+            // just update db
+            case .build, .downgrade:
+                try storage.save(appVersions: [currentVersion])
+            case .none: ()
+            }
+        } catch {
+            // Retry on the next check without presenting an unrecorded update.
+            return nil
         }
 
         return nil

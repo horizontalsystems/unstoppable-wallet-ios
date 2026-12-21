@@ -119,7 +119,7 @@ extension CreateAccountViewModel {
         let credentialID = try await passkeyManager.create(name: name)
         let passkey = try await passkeyManager.loginWith(credentialID: credentialID)
 
-        guard accountManager.currentLevel == level else { throw CancellationError() }
+        guard accountManager.currentLevel == level else { throw CreateError.levelChanged }
         return try createAccount(words: passkey.mnemonic, salt: "", name: name, isPasskey: true, statPage: .newWalletPasskey)
     }
 }
@@ -131,6 +131,7 @@ extension CreateAccountViewModel {
     }
 
     enum CreateError: Error {
+        case levelChanged
         case emptyPassphrase
         case invalidConfirmation
     }

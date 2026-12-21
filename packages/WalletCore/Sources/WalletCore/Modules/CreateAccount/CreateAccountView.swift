@@ -195,6 +195,8 @@ struct CreateAccountView: View {
             passphraseCaution = .caution(Caution(text: "create_wallet.error.empty_passphrase".localized, type: .error))
         } else if case CreateAccountViewModel.CreateError.invalidConfirmation = error {
             passphraseConfirmationCaution = .caution(Caution(text: "create_wallet.error.invalid_confirmation".localized, type: .error))
+        } else if case CreateAccountViewModel.CreateError.levelChanged = error {
+            HudHelper.instance.show(banner: .error(string: "create_wallet.error.level_changed".localized))
         } else if case PasskeyManager.PasskeyError.userCanceled = error {
             return
         } else {

@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Ajoute une protection supplémentaire à votre wallet. Requise avec votre phrase de récupération pour restaurer l'accès.";
 "create_wallet.error.empty_passphrase" = "La phrase d'authentification ne peut pas être laissée en blanc";
 "create_wallet.error.forbidden_symbols" = "Veuillez utiliser uniquement les symboles pris en charge : A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "Le portefeuille n’a pas été enregistré. Importez-le avec la clé d’accès que vous venez de créer.";
 "create_wallet.error.invalid_confirmation" = "La phrase secrète ne correspond pas";
 
 // Restore Select

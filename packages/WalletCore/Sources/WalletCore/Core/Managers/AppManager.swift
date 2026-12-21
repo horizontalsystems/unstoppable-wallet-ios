@@ -124,11 +124,11 @@ public extension AppManager {
         // first: re-read keychain state missed while the device was locked, before any lock decision
         secureStorageRecoveryManager.recoverIfNeeded(waitUpTo: SecureStorageRecoveryManager.foregroundWait)
 
+        passcodeLockManager.handleForeground()
         willEnterForegroundSubject.send()
         willEnterForegroundSubjectOld.onNext(())
 
         coverManager.willEnterForeground()
-        passcodeLockManager.handleForeground()
         lockManager.willEnterForeground()
         adapterManager.refresh()
 

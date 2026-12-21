@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Añade protección extra a tu wallet. Se requiere junto con tu frase de recuperación para restaurar el acceso.";
 "create_wallet.error.empty_passphrase" = "La frase de contraseña no puede estar vacía";
 "create_wallet.error.forbidden_symbols" = "Utilice solo símbolos admitidos: A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "La billetera no se guardó. Impórtala con la llave de acceso que acabas de crear.";
 "create_wallet.error.invalid_confirmation" = "La frase de contraseña no coincide";
 
 // Restore Select

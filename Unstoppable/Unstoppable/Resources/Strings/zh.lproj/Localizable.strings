@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "为您的钱包增加额外保护。恢复访问时需要与助记词一起使用。";
 "create_wallet.error.empty_passphrase" = "密码不能为空";
 "create_wallet.error.forbidden_symbols" = "请只使用支持的符号：A-Z a-z 0-9 ' \" & / ? , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "钱包未保存。请使用刚刚创建的通行密钥导入钱包。";
 "create_wallet.error.invalid_confirmation" = "密码短语不匹配";
 
 // Restore Select

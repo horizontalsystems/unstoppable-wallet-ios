@@ -382,11 +382,13 @@ extension WatchViewModel {
         let account = accountFactory.watchAccount(type: accountType, name: resolvedName)
 
         do {
-            if let birthdayHeight, let blockchainType = accountType.watchBirthdayBlockchainType {
-                try restoreSettingsManager.persist(settings: [.birthdayHeight: String(birthdayHeight)], account: account, blockchainType: blockchainType)
-            }
+            try restoreSettingsManager.stagingSettings(for: [account]) {
+                if let birthdayHeight, let blockchainType = accountType.watchBirthdayBlockchainType {
+                    try restoreSettingsManager.persist(settings: [.birthdayHeight: String(birthdayHeight)], account: account, blockchainType: blockchainType)
+                }
 
-            try accountManager.persist(account: account)
+                try accountManager.persist(account: account)
+            }
 
         } catch {
             HudHelper.instance.show(banner: .error(string: "alert.error".localized))

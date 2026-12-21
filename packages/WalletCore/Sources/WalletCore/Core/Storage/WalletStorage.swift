@@ -77,14 +77,20 @@ extension WalletStorage {
     func handle(newWallets: [Wallet], deletedWallets: [Wallet]) {
         let newEnabledWallets = newWallets.map { enabledWallet(wallet: $0) }
         let deletedEnabledWallets = deletedWallets.map { enabledWallet(wallet: $0) }
-        try? storage.handle(newEnabledWallets: newEnabledWallets, deletedEnabledWallets: deletedEnabledWallets)
+        AccountStorage.withWrite {
+            guard !PasscodeLockManager.invalidationPending else { return }
+            try? storage.handle(newEnabledWallets: newEnabledWallets, deletedEnabledWallets: deletedEnabledWallets)
+        }
     }
 
     func handle(newEnabledWallets: [EnabledWallet]) {
-        try? storage.handle(newEnabledWallets: newEnabledWallets, deletedEnabledWallets: [])
+        AccountStorage.withWrite {
+            guard !PasscodeLockManager.invalidationPending else { return }
+            try? storage.handle(newEnabledWallets: newEnabledWallets, deletedEnabledWallets: [])
+        }
     }
 
-    func clearWallets() {
-        try? storage.clear()
+    func clearWallets() throws {
+        try storage.clear()
     }
 }

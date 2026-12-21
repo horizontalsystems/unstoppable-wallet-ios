@@ -126,11 +126,13 @@ extension RestoreCoinsViewModel {
             name: accountName
         )
 
-        for (token, settings) in restoreSettingsMap {
-            try restoreSettingsManager.persist(settings: settings, account: account, blockchainType: token.blockchainType)
-        }
+        try restoreSettingsManager.stagingSettings(for: [account]) {
+            for (token, settings) in restoreSettingsMap {
+                try restoreSettingsManager.persist(settings: settings, account: account, blockchainType: token.blockchainType)
+            }
 
-        try accountManager.persist(account: account)
+            try accountManager.persist(account: account)
+        }
         for blockchainType in Set(enabledTokens.map(\.blockchainType)) {
             restoreStateManager.setShouldRestore(account: account, blockchainType: blockchainType)
         }

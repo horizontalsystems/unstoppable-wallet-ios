@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "지갑에 추가 보호를 제공합니다. 접근 복원 시 복구 문구와 함께 필요합니다.";
 "create_wallet.error.empty_passphrase" = "암호 문구는 필수 입력 사항입니다";
 "create_wallet.error.forbidden_symbols" = "지원되는 기호만 사용하세요: A-Z a-z 0-9 ' \" ` & / ? ! : ; . , ~ * $ = + - [ ] ( ) { } < > \\ _ # @ | %";
+"create_wallet.error.level_changed" = "지갑을 저장하지 못했습니다. 방금 만든 패스키로 지갑을 가져오세요.";
 "create_wallet.error.invalid_confirmation" = "패스프레이즈가 일치하지 않습니다";
 
 // Restore Select

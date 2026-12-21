@@ -1924,6 +1924,7 @@
 "create_wallet.passphrase_description" = "Fügt Ihrem Wallet zusätzlichen Schutz hinzu. Wird zusammen mit Ihrer Wiederherstellungsphrase benötigt, um den Zugang wiederherzustellen.";
 "create_wallet.error.empty_passphrase" = "Passphrase darf nicht leer sein";
 "create_wallet.error.forbidden_symbols" = "Bitte verwenden Sie nur unterstützte Symbole: A-Z a-z 0-9 '  \"  ` &  /  ?  !  :  ;  .  , ~  *  $  =  +  -  [ ]  ( )  { }  < >  \\  _  #  @  |  %";
+"create_wallet.error.level_changed" = "Die Wallet wurde nicht gespeichert. Importiere sie mit dem gerade erstellten Passkey.";
 "create_wallet.error.invalid_confirmation" = "Passphrase stimmt nicht überein";
 
 // Restore Select

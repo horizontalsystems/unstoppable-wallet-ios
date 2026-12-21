@@ -107,8 +107,9 @@ extension WalletManager {
         handle(newWallets: [], deletedWallets: wallets)
     }
 
-    func clearWallets() {
-        storage.clearWallets()
+    func clearWallets() throws {
+        try storage.clearWallets()
+        reloadWallets()
     }
 }
 
