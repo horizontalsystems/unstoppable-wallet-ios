@@ -266,17 +266,8 @@ extension AppBackupProvider {
             }
             try accountManager.save(accounts: updated.map(\.account))
         }
-        // the accounts are committed: every group is attempted, and a failed one fails the restore
-        var walletsError: Error?
         for wallets in walletGroups {
-            do {
-                try walletManager.persist(enabledWallets: wallets)
-            } catch {
-                walletsError = walletsError ?? error
-            }
-        }
-        if let walletsError {
-            throw walletsError
+            walletManager.save(enabledWallets: wallets)
         }
     }
 

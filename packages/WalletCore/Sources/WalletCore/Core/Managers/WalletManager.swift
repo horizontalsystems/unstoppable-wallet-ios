@@ -94,7 +94,19 @@ public class WalletManager {
         queue.async { [weak self] in
             guard let self, activeGeneration == current else { return }
             let account = accountManager.activeAccount
-            let wallets = account.flatMap { try? self.storage.wallets(account: $0) } ?? []
+            let wallets: [Wallet]
+            if let account {
+                if let stored = try? storage.wallets(account: account) {
+                    wallets = stored
+                } else if lock.withLock({ self.cachedActiveWalletData.account?.id == account.id }) {
+                    // a failed read keeps the wallets this account already shows
+                    return
+                } else {
+                    wallets = []
+                }
+            } else {
+                wallets = []
+            }
             let data = WalletData(wallets: wallets, account: account)
             let load = UUID()
             lock.withLock {
@@ -166,11 +178,6 @@ extension WalletManager {
 
     public func save(enabledWallets: [EnabledWallet]) {
         storage.handle(newEnabledWallets: enabledWallets)
-        reloadWallets()
-    }
-
-    func persist(enabledWallets: [EnabledWallet]) throws {
-        try storage.persist(newEnabledWallets: enabledWallets)
         reloadWallets()
     }
 
