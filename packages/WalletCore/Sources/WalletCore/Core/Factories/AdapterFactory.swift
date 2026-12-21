@@ -45,6 +45,8 @@ public class AdapterFactory {
             return nil
         }
 
+        // The Eip20 storage is opened with the EVM kit, whose open failure is reported by `EvmKitManager` and retried by
+        // `AdapterManager`. Here only an invalid contract address fails, which a retry would not fix.
         return try? Eip20Adapter(
             evmKitWrapper: evmKitWrapper,
             contractAddress: address,

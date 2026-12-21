@@ -85,7 +85,9 @@ public class AdapterManager {
         adapterDataReadySubject.send(empty)
     }
 
-    private func initAdapters(generation: UUID) {
+    /// Creates the missing adapters of the active wallets that `isIncluded` accepts, and removes the adapters of wallets that
+    /// are no longer active, whatever the filter.
+    private func initAdapters(generation: UUID, creating isIncluded: (Wallet) -> Bool = { _ in true }) {
         guard walletManager.activeGeneration == generation else { return }
         let data = walletManager.activeWalletData
         guard walletManager.isCurrent(account: data.account, generation: generation) else { return }
@@ -98,7 +100,7 @@ public class AdapterManager {
             }
         }
 
-        for wallet in data.wallets where newAdapterMap[wallet] == nil {
+        for wallet in data.wallets where newAdapterMap[wallet] == nil && isIncluded(wallet) {
             guard walletManager.activeGeneration == generation else { return }
             if let adapter = adapterFactory.adapter(wallet: wallet) {
                 created.append(adapter)
@@ -193,7 +195,7 @@ public class AdapterManager {
 
             // The failure may have been caused by another caller, or the adapters may have been created since.
             if _hasFailedEvmWallets(blockchainTypes: [blockchainType]) {
-                _initAdaptersForRetry(generation: generation)
+                _initAdaptersForRetry(blockchainType: blockchainType, generation: generation)
             }
         }
 
@@ -201,9 +203,10 @@ public class AdapterManager {
         lifecycleQueue.asyncAfter(deadline: .now() + delay, execute: workItem)
     }
 
-    /// Creates the missing adapters, then forgets the chains that have recovered.
-    private func _initAdaptersForRetry(generation: UUID) {
-        initAdapters(generation: generation)
+    /// Creates the missing adapters of one chain only, so the retry of a chain does not open the kits of the others outside of
+    /// their own delays and attempts. Then forgets the chains that have recovered.
+    private func _initAdaptersForRetry(blockchainType: BlockchainType, generation: UUID) {
+        initAdapters(generation: generation, creating: { $0.token.blockchainType == blockchainType })
 
         guard walletManager.activeGeneration == generation else {
             return
@@ -211,8 +214,8 @@ public class AdapterManager {
 
         // A chain whose active wallets all have adapters now gets its attempts back, see `EvmKitRetryState`.
         let recovered = evmKitRetryState.failedBlockchainTypes.filter { !_hasFailedEvmWallets(blockchainTypes: [$0]) }
-        for blockchainType in recovered {
-            _resetEvmKitRetry(blockchainType: blockchainType)
+        for recoveredType in recovered {
+            _resetEvmKitRetry(blockchainType: recoveredType)
         }
     }
 
@@ -247,8 +250,8 @@ public class AdapterManager {
     }
 
     /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change, and then
-    /// clears the other failed chains that have recovered as well. Used for Tron too, which never has EVM retry state, so
-    /// its reset below does nothing.
+    /// clears the other failed chains that have recovered as well. Creates the adapters of this chain only: the other failed
+    /// chains wait for their own retries. Used for Tron too, which never has EVM retry state, so its reset below does nothing.
     private func handleUpdatedEvmKit(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
@@ -261,7 +264,7 @@ public class AdapterManager {
 
             // A new kit for the chain: its failures start afresh.
             _resetEvmKitRetry(blockchainType: blockchainType)
-            _initAdaptersForRetry(generation: generation)
+            _initAdaptersForRetry(blockchainType: blockchainType, generation: generation)
         }
     }
 
