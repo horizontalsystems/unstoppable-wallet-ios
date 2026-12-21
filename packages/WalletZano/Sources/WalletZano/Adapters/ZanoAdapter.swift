@@ -286,11 +286,16 @@ extension ZanoAdapter: ITransactionsAdapter {
         default: return Single.just([])
         }
 
-        let transactions = kit.transactions(assetId: assetId, fromHash: paginationData, descending: true, type: zanoFilter, limit: limit).map {
-            transactionRecord(fromTransaction: $0)
-        }
+        // A failed read is an error, not an empty page: the transaction list keeps the rows it has.
+        do {
+            let transactions = try kit.fetchTransactions(assetId: assetId, fromHash: paginationData, descending: true, type: zanoFilter, limit: limit).map {
+                transactionRecord(fromTransaction: $0)
+            }
 
-        return Single.just(transactions)
+            return Single.just(transactions)
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func allTransactionsAfter(paginationData _: String?) -> Single<[TransactionRecord]> {
@@ -332,14 +337,26 @@ extension ZanoAdapter {
         try kit.send(to: address, assetId: assetId, amount: convertToAtomic(amount: amount), priority: .default, memo: memo)
     }
 
-    func convertToAtomic(amount: ZanoSendAmount) -> SendAmount {
+    func convertToAtomic(amount: ZanoSendAmount) throws -> SendAmount {
+        try Self.convertToAtomic(amount: amount, coinRate: coinRate)
+    }
+
+    /// Throws `ZanoWalletError.invalidAmount` unless the rounded value is in `1...Int.max`: a wrapped or zero value
+    /// would reach the kit as another amount, or as a sweep.
+    static func convertToAtomic(amount: ZanoSendAmount, coinRate: Decimal) throws -> SendAmount {
         switch amount {
         case .all:
             return .all
         case let .value(value):
             let coinValue: Decimal = value * coinRate
             let handler = NSDecimalNumberHandler(roundingMode: .plain, scale: Int16(truncatingIfNeeded: 0), raiseOnExactness: false, raiseOnOverflow: false, raiseOnUnderflow: false, raiseOnDivideByZero: false)
-            let atomicValue = NSDecimalNumber(decimal: coinValue).rounding(accordingToBehavior: handler).intValue
+            let rounded = NSDecimalNumber(decimal: coinValue).rounding(accordingToBehavior: handler)
+
+            // The digits of an integral value; Int(_:) is nil above Int.max, where `intValue` wraps.
+            guard let atomicValue = Int(rounded.stringValue), atomicValue >= 1 else {
+                throw ZanoWalletError.invalidAmount
+            }
+
             return .value(atomicValue)
         }
     }

@@ -14,8 +14,16 @@ class ZanoKitManager {
     private let reachabilityManager: ReachabilityManager
     let appLabel: String
 
+    // `_kit` and `_currentAccount` are read from the adapters, the delegate queue and the plugin; `stateLock` guards
+    // them. `creationLock` keeps two kits from opening the same wallet at once; it is never taken under `stateLock`.
+    private let stateLock = NSLock()
+    private let creationLock = NSLock()
     private weak var _kit: ZanoKit.Kit?
-    private(set) var currentAccount: Account?
+    private var _currentAccount: Account?
+
+    var currentAccount: Account? {
+        stateLock.withLock { _currentAccount }
+    }
 
     let balancesSubject = PublishSubject<[BalanceInfo]>()
     let transactionsSubject = PublishSubject<[TransactionInfo]>()
@@ -39,8 +47,18 @@ class ZanoKitManager {
     }
 
     private func _kit(account: Account) throws -> ZanoKit.Kit {
-        if let _kit, let currentAccount, currentAccount == account {
+        creationLock.lock()
+        defer { creationLock.unlock() }
+
+        let existing: ZanoKit.Kit? = stateLock.withLock {
+            guard let _kit, let _currentAccount, _currentAccount == account else {
+                return nil
+            }
             return _kit
+        }
+
+        if let existing {
+            return existing
         }
 
         let restoreSettings = restoreSettingsManager.settings(accountId: account.id, blockchainType: .zano)
@@ -48,7 +66,9 @@ class ZanoKitManager {
         switch account.type {
         case let .mnemonic(words, passphrase, _):
             let creationDate = RestoreHeight.getDate(height: Int64(restoreSettings.birthdayHeight ?? 0))
-            let creationTimestamp = UInt64(creationDate.timeIntervalSince1970)
+            // A date before 1970 (a calendar the kit did not expect) or not finite would trap the conversion.
+            let seconds = creationDate.timeIntervalSince1970
+            let creationTimestamp = seconds.isFinite ? UInt64(min(max(0, seconds), Double(UInt32.max))) : 0
             let kitLogger = logger.scoped(with: "ZanoKit")
 
             let kit = try ZanoKit.Kit(
@@ -62,8 +82,10 @@ class ZanoKitManager {
             )
             kit.delegate = self
 
-            _kit = kit
-            currentAccount = account
+            stateLock.withLock {
+                _kit = kit
+                _currentAccount = account
+            }
 
             kit.start()
 
@@ -75,12 +97,13 @@ class ZanoKitManager {
     }
 
     private func handle(assets: [AssetInfo]) {
+        let (kit, currentAccount) = stateLock.withLock { (_kit, _currentAccount) }
         guard autoEnableTokensOnReceive, let currentAccount else { return }
 
         // Whitelisted assets all report through getbalance, including ones the wallet never
         // held - mirror EVM token auto-detection and only enable assets with a balance.
         let nonNativeAssets = assets.filter { asset in
-            guard !asset.isNative, let balance = _kit?.balance(forAssetId: asset.assetId) else { return false }
+            guard !asset.isNative, let balance = kit?.balance(forAssetId: asset.assetId) else { return false }
             return balance.total > 0 || balance.awaitingIn > 0
         }
         guard !nonNativeAssets.isEmpty else { return }
@@ -107,7 +130,7 @@ class ZanoKitManager {
 
 extension ZanoKitManager {
     var kit: ZanoKit.Kit? {
-        _kit
+        stateLock.withLock { _kit }
     }
 
     func kit(account: Account) throws -> ZanoKit.Kit {
@@ -115,7 +138,7 @@ extension ZanoKitManager {
     }
 
     func recreateKit() {
-        _kit = nil
+        stateLock.withLock { _kit = nil }
     }
 }
 
@@ -131,7 +154,7 @@ extension ZanoKitManager: ZanoKitDelegate {
         queue.async {
             self.balancesSubject.onNext(balances)
             // Balances can arrive after the asset list; re-run auto-enable with them in place
-            self.handle(assets: self._kit?.assets ?? [])
+            self.handle(assets: self.kit?.assets ?? [])
         }
     }
 

@@ -81,8 +81,13 @@ class MoneroPreSendHandler: PreSendHandler {
     }
 
     /// Runs on syncQueue only: output enumeration takes the wallet mutex.
+    /// A failed read keeps the last outputs and the user's selection: an empty list would prune the selection.
     private func syncOutputs() {
-        let outputs = (try? adapter.unspentOutputs())?.filter(\.spendable) ?? []
+        guard let unspentOutputs = try? adapter.unspentOutputs() else {
+            return
+        }
+
+        let outputs = unspentOutputs.filter(\.spendable)
         let timestamps = adapter.transactionTimestamps()
 
         var prunedSelection = false

@@ -21,14 +21,21 @@ class MoneroAdapter {
     let transactionRecordsSubject = PublishSubject<[MoneroTransactionRecord]>()
     private let depositAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
 
-    private(set) var balanceState: AdapterState {
-        didSet {
-            balanceStateSubject.onNext(balanceState)
-            syncing = balanceState.syncing
-        }
+    // Written from the adapter manager's queue (start) and the kit's event queue, read from any thread.
+    private let stateLock = NSLock()
+    private var _balanceState: AdapterState
+    private var _syncing = true
+
+    var balanceState: AdapterState {
+        stateLock.withLock { _balanceState }
     }
 
-    private(set) var syncing: Bool = true
+    var syncing: Bool {
+        stateLock.withLock { _syncing }
+    }
+
+    /// Serialises `setActiveAccount`: a user's pick and the fallback of `accountsUpdated` run on different queues.
+    private let accountLock = NSLock()
 
     let token: Token
     let birthdayHeight: Int
@@ -43,7 +50,7 @@ class MoneroAdapter {
     ) throws {
         let logger = logger.scoped(with: "MoneroKit")
         let activeAccount = UInt32(exactly: activeAccountStorage.activeAccount(accountId: wallet.account.id)) ?? 0
-        birthdayHeight = restoreSettings.birthdayHeight ?? 0
+        birthdayHeight = max(0, restoreSettings.birthdayHeight ?? 0)
 
         switch wallet.account.type {
         case let .mnemonic(words, passphrase, _):
@@ -91,7 +98,7 @@ class MoneroAdapter {
         accountId = wallet.account.id
         self.activeAccountStorage = activeAccountStorage
 
-        balanceState = .notSynced(error: AppError.unknownError.localizedDescription)
+        _balanceState = .notSynced(error: AppError.unknownError.localizedDescription)
         kit.delegate = self
     }
 
@@ -144,6 +151,21 @@ class MoneroAdapter {
         )
     }
 
+    private func setBalanceState(_ state: AdapterState) {
+        stateLock.withLock {
+            _balanceState = state
+            _syncing = state.syncing
+        }
+
+        balanceStateSubject.onNext(state)
+    }
+
+    /// Before the wallet opens, and right after an account switch until its address is derived, the kit has no
+    /// receive address yet: that is loading, not an empty address.
+    private static func depositAddressStatus(address: String) -> DataStatus<DepositAddress> {
+        address.isEmpty ? .loading : .completed(DepositAddress(address))
+    }
+
     private func adapterStateFromKit() -> AdapterState {
         let state = kit.walletState
 
@@ -189,7 +211,7 @@ extension MoneroAdapter: IAdapter {
 
     func start() {
         kit.start()
-        balanceState = adapterStateFromKit()
+        setBalanceState(adapterStateFromKit())
     }
 
     func stop() {
@@ -211,7 +233,7 @@ extension MoneroAdapter: IAdapter {
 
 extension MoneroAdapter: MoneroKitDelegate {
     func subAddressesUpdated(subaddresses _: [MoneroKit.SubAddress]) {
-        depositAddressSubject.send(.completed(receiveAddress))
+        depositAddressSubject.send(receiveAddressStatus)
     }
 
     func accountsUpdated(accounts: [MoneroKit.AccountInfo]) {
@@ -229,7 +251,7 @@ extension MoneroAdapter: MoneroKitDelegate {
     }
 
     func walletStateDidChange(state _: MoneroKit.WalletState) {
-        balanceState = adapterStateFromKit()
+        setBalanceState(adapterStateFromKit())
         lastBlockUpdatedSubject.onNext(())
     }
 
@@ -265,13 +287,17 @@ extension MoneroAdapter {
     /// Balance, accounts and transactions re-emit through the kit's delegate callbacks on its
     /// serial event queue - emitting into the Rx subjects directly from this thread would
     /// overlap those emissions (RxSwift subjects must not receive concurrent events).
+    /// The check, the saved selection and the kit switch are one step under `accountLock`, so the saved account is
+    /// always the one the kit shows.
     func setActiveAccount(index: UInt32) {
-        guard index != kit.activeAccount else { return }
+        accountLock.withLock {
+            guard index != kit.activeAccount else { return }
 
-        activeAccountStorage.setActiveAccount(accountId: accountId, index: Int(index))
-        // The deposit address re-emits through the kit's subAddressesUpdated callback on its
-        // serial event queue - nothing may be sent into the subjects from this thread.
-        kit.setActiveAccount(index)
+            activeAccountStorage.setActiveAccount(accountId: accountId, index: Int(index))
+            // The deposit address re-emits through the kit's subAddressesUpdated callback on its
+            // serial event queue - nothing may be sent into the subjects from this thread.
+            kit.setActiveAccount(index)
+        }
     }
 
     func createAccount(label: String?) throws -> MoneroKit.AccountInfo {
@@ -333,14 +359,26 @@ extension MoneroAdapter {
         kit.usedAddresses.first { $0.index == index }?.address
     }
 
-    func convertToPiconero(amount: MoneroSendAmount) -> SendAmount {
+    func convertToPiconero(amount: MoneroSendAmount) throws -> SendAmount {
+        try Self.convertToPiconero(amount: amount, coinRate: coinRate)
+    }
+
+    /// Throws `MoneroWalletError.invalidAmount` unless the rounded value is in `1...Int.max`: a wrapped or zero value
+    /// would reach the kit as another amount, or as a sweep.
+    static func convertToPiconero(amount: MoneroSendAmount, coinRate: Decimal) throws -> SendAmount {
         switch amount {
         case .all:
             return .all
         case let .value(value):
             let coinValue: Decimal = value * coinRate
             let handler = NSDecimalNumberHandler(roundingMode: .plain, scale: Int16(truncatingIfNeeded: 0), raiseOnExactness: false, raiseOnOverflow: false, raiseOnUnderflow: false, raiseOnDivideByZero: false)
-            let piconeroValue = NSDecimalNumber(decimal: coinValue).rounding(accordingToBehavior: handler).intValue
+            let rounded = NSDecimalNumber(decimal: coinValue).rounding(accordingToBehavior: handler)
+
+            // The digits of an integral value; Int(_:) is nil above Int.max, where `intValue` wraps.
+            guard let piconeroValue = Int(rounded.stringValue), piconeroValue >= 1 else {
+                throw MoneroWalletError.invalidAmount
+            }
+
             return .value(piconeroValue)
         }
     }
@@ -392,11 +430,16 @@ extension MoneroAdapter: ITransactionsAdapter {
         default: return Single.just([])
         }
 
-        let transactions = kit.transactions(fromHash: paginationData, descending: true, type: moneroFilter, limit: limit).map {
-            transactionRecord(fromTransaction: $0)
-        }
+        // A failed read is an error, not an empty page: the transaction list keeps the rows it has.
+        do {
+            let transactions = try kit.fetchTransactions(fromHash: paginationData, descending: true, type: moneroFilter, limit: limit).map {
+                transactionRecord(fromTransaction: $0)
+            }
 
-        return Single.just(transactions)
+            return Single.just(transactions)
+        } catch {
+            return Single.error(error)
+        }
     }
 
     func allTransactionsAfter(paginationData _: String?) -> Single<[TransactionRecord]> {
@@ -407,6 +450,10 @@ extension MoneroAdapter: ITransactionsAdapter {
 extension MoneroAdapter: IDepositAdapter {
     var receiveAddress: DepositAddress {
         DepositAddress(kit.receiveAddress)
+    }
+
+    var receiveAddressStatus: DataStatus<DepositAddress> {
+        Self.depositAddressStatus(address: kit.receiveAddress)
     }
 
     var receiveAddressPublisher: AnyPublisher<DataStatus<DepositAddress>, Never> {
