@@ -72,6 +72,8 @@ public enum DestinationHelper {
         case let .address(address)?:
             return .init(address: address, type: .existing)
         case .unavailable?: ()
+        case .notReady?:
+            throw SwapError.noDestinationAddress
         case nil:
             // An empty address (a wallet that has not opened yet) is treated as unavailable: it is derived from the account
             if let adapter = adapter as? IDepositAdapter, !adapter.receiveAddress.address.isEmpty {

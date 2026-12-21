@@ -20,6 +20,9 @@ public enum SwapExistingDestination {
     /// The plugin owns the wallet but has no address of it to name: the account's derived address applies,
     /// not the wallet's receive address.
     case unavailable
+    /// The wallet's address is not known yet (the wallet has not opened), and no other address may stand in for it:
+    /// the swap cannot name a destination until it is.
+    case notReady
 }
 
 /// The kind of account address `SwapCapability.swapDestinationAddress(token:account:kind:)` derives, for a chain

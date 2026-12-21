@@ -14,6 +14,17 @@ extension MoneroPlugin: SwapCapability {
 
         return MoneroAdapter.address(accountType: account.type)
     }
+
+    /// The running wallet's receive address. Until the wallet has opened it is empty, and the account's derived
+    /// address does not stand in for it: that is account 0's, while the wallet may use another account.
+    public func swapExistingDestinationAddress(token _: Token, adapter: IAdapter) -> SwapExistingDestination? {
+        guard let adapter = adapter as? MoneroAdapter else {
+            return nil
+        }
+
+        let address = adapter.receiveAddress.address
+        return address.isEmpty ? .notReady : .address(address)
+    }
 }
 
 extension MoneroPlugin: PaymentCapability {}
