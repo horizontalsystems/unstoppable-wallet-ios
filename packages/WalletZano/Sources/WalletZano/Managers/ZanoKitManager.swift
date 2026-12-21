@@ -21,8 +21,8 @@ class ZanoKitManager {
     private let creationLock = NSLock()
     private weak var _kit: ZanoKit.Kit?
     private var _currentAccount: Account?
-    /// Incremented by `recreateKit()`. A kit created while it changed was built for the previous node: it is dropped
-    /// without being started, and a kit is built again for the node selected now.
+    /// Incremented by `recreateKit()`. A kit whose build overlapped a change was built for the previous node: it is
+    /// dropped without being started, and a kit is built again for the node selected now.
     private var generation = 0
     /// Builds tried in one `_kit(account:)` call before giving up while the node keeps changing.
     private static let maxKitBuildAttempts = 3
@@ -70,6 +70,8 @@ class ZanoKitManager {
         for _ in 0 ..< Self.maxKitBuildAttempts {
             let startGeneration = stateLock.withLock { generation }
             let kit = try buildKit(account: account)
+            // Set before the kit can be stored: a kit dropped below is never started, so it never calls back.
+            kit.delegate = self
 
             let stored = stateLock.withLock {
                 guard generation == startGeneration else {
@@ -87,13 +89,14 @@ class ZanoKitManager {
                 continue
             }
 
-            kit.delegate = self
+            // A node change landing between the store above and this start finds the kit current when it was
+            // stored: it is started and handed out, and that change's own pass replaces it, as any current kit.
             kit.start()
 
             return kit
         }
 
-        // The node kept changing: no adapter now. The plugin's retry, or the pass the node change queued, builds it.
+        // The node kept changing: no adapter now. The pass the last node change queued builds it.
         throw KitManagerError.nodeChanged
     }
 
@@ -156,7 +159,7 @@ class ZanoKitManager {
 }
 
 extension ZanoKitManager {
-    /// Retryable: the adapter is created on a later pass.
+    /// Not a failure: the pass the node change queued creates the adapter.
     enum KitManagerError: Error {
         case nodeChanged
     }

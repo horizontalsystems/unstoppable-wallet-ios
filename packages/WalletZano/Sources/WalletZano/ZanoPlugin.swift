@@ -139,6 +139,10 @@ extension ZanoPlugin: AdapterCapability {
             return kit
         } catch AdapterError.unsupportedAccount {
             return nil
+        } catch ZanoKitManager.KitManagerError.nodeChanged {
+            // Not a failure: the node change queued its own pass, which creates the adapter.
+            logger.log(level: .debug, message: "Zano adapter: kit not created, the node changed", context: ["Zano"], save: false)
+            return nil
         } catch {
             logger.log(level: .error, message: "Zano adapter: kit not created: \(SanitizedErrorDescription.description(of: error))", context: ["Zano"], save: true)
             adapterInitRetry.didFail(accountId: wallet.account.id) { [adapterManager] in
