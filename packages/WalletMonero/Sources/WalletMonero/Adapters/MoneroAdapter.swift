@@ -238,8 +238,10 @@ extension MoneroAdapter: MoneroKitDelegate {
 
     func accountsUpdated(accounts: [MoneroKit.AccountInfo]) {
         // A persisted selection can point past the wallet's account list (e.g. after a fresh
-        // restore on a new device) - fall back to the first account.
-        if !accounts.isEmpty, !accounts.contains(where: { $0.index == kit.activeAccount }) {
+        // restore on a new device) - fall back to the first account. Only when the kit does not know the account
+        // either: a report can be older than an account the user just created.
+        let activeAccount = kit.activeAccount
+        if !accounts.isEmpty, !accounts.contains(where: { $0.index == activeAccount }), !kit.accounts.contains(where: { $0.index == activeAccount }) {
             setActiveAccount(index: 0)
         }
 

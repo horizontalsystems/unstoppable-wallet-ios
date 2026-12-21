@@ -162,7 +162,7 @@ extension ZanoPlugin: AdapterCapability {
     public func refreshAll() {
         if let kit = kitManager.kit {
             kit.refresh()
-        } else if adapterInitRetry.needsRecovery {
+        } else if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()
         }
     }
@@ -172,7 +172,7 @@ extension ZanoPlugin: AdapterCapability {
     public func refresh(wallet _: Wallet, adapter _: IAdapter?) {
         if let kit = kitManager.kit {
             kit.restart()
-        } else if adapterInitRetry.needsRecovery {
+        } else if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()
         }
     }

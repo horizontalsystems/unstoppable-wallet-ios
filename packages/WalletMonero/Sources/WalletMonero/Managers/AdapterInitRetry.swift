@@ -12,9 +12,13 @@ final class AdapterInitRetry {
     private var pending = false
     private var failed = false
 
-    /// True while the last creation for the current account failed: a refresh then creates the adapter again.
-    var needsRecovery: Bool {
-        lock.withLock { failed }
+    /// An explicit refresh: the retries count again from the first delay, and reports whether the adapter must be
+    /// created again now.
+    func restartForRefresh() -> Bool {
+        lock.withLock {
+            attempt = 0
+            return failed
+        }
     }
 
     func didSucceed(accountId: String) {
@@ -54,9 +58,13 @@ final class AdapterInitRetry {
                 return
             }
 
-            lock.withLock { self.pending = false }
+            retryFired()
             retry()
         }
+    }
+
+    private func retryFired() {
+        lock.withLock { pending = false }
     }
 }
 

@@ -179,14 +179,14 @@ extension MoneroPlugin: AdapterCapability {
     public func refresh(wallet _: Wallet, adapter: IAdapter?) {
         if let adapter = adapter as? MoneroAdapter {
             adapter.restart()
-        } else if adapterInitRetry.needsRecovery {
+        } else if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()
         }
     }
 
     /// A failed kit creation is retried with the refresh of all wallets; the existing adapters refresh themselves.
     public func refreshAll() {
-        if adapterInitRetry.needsRecovery {
+        if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()
         }
     }
