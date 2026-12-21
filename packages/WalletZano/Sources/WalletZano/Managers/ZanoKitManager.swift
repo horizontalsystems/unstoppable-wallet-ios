@@ -82,6 +82,9 @@ class ZanoKitManager {
 
                 _kit = kit
                 _currentAccount = account
+                // Under the lock, as the kit's other lifecycle calls (see `restartKit()`): the start is queued on the
+                // kit's lifecycle queue before any stop a later `recreateKit()` queues. `start()` only queues it.
+                kit.start()
                 return true
             }
 
@@ -90,10 +93,6 @@ class ZanoKitManager {
             guard stored else {
                 continue
             }
-
-            // A recreation landing between the store above and this start finds the kit current when it was stored:
-            // it is started and handed out, and the recreation's own pass, queued behind, replaces it.
-            kit.start()
 
             return kit
         }
@@ -172,6 +171,32 @@ extension ZanoKitManager {
 
     func kit(account: Account) throws -> ZanoKit.Kit {
         try _kit(account: account)
+    }
+
+    /// Refreshes the current kit; false when there is none. Under `stateLock`, so a recreation's stop of this kit is
+    /// always queued after it, never before. `refresh()` only queues on the kit's own lifecycle queue.
+    func refreshKit() -> Bool {
+        stateLock.withLock {
+            guard let _kit else {
+                return false
+            }
+
+            _kit.refresh()
+            return true
+        }
+    }
+
+    /// Restarts the current kit; false when there is none. Under `stateLock` for the same reason: a restart queued
+    /// after a recreation's stop would open the replaced kit again. `restart()` only queues, too.
+    func restartKit() -> Bool {
+        stateLock.withLock {
+            guard let _kit else {
+                return false
+            }
+
+            _kit.restart()
+            return true
+        }
     }
 
     /// The old kit is stopped, not only dropped: its adapters may still hold it, and it would keep the library's

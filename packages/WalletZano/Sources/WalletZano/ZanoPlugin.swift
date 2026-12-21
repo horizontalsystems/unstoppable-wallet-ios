@@ -165,9 +165,11 @@ extension ZanoPlugin: AdapterCapability {
 
     /// With no kit after a failed creation, the adapters are created again.
     public func refreshAll() {
-        if let kit = kitManager.kit {
-            kit.refresh()
-        } else if adapterInitRetry.restartForRefresh() {
+        if kitManager.refreshKit() {
+            return
+        }
+
+        if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()
         }
     }
@@ -175,9 +177,11 @@ extension ZanoPlugin: AdapterCapability {
     /// The adapters share one kit, which restarts. With no kit after a failed creation, the adapters are created
     /// again.
     public func refresh(wallet _: Wallet, adapter _: IAdapter?) {
-        if let kit = kitManager.kit {
-            kit.restart()
-        } else if adapterInitRetry.restartForRefresh() {
+        if kitManager.restartKit() {
+            return
+        }
+
+        if adapterInitRetry.restartForRefresh() {
             adapterManager.initMissingAdapters()
         }
     }
