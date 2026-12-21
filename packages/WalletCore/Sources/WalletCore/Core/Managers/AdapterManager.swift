@@ -143,13 +143,25 @@ public class AdapterManager {
         // First, as before: a kit shared by the adapters is rebuilt for the adapters created below.
         registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
-        let removedAdapters: [IAdapter] = queue.sync {
-            let wallets = _adapterData.adapterMap.keys.filter { $0.token.blockchain.type == blockchainType }
-            return wallets.compactMap { _adapterData.adapterMap.removeValue(forKey: $0) }
-        }
+        // Stopped before the new adapters are built (a Monero kit must close its wallet first), and released here,
+        // so the map is the only holder left of them once the new ones are created.
+        let removedCount: Int = {
+            let removedAdapters: [IAdapter] = queue.sync {
+                let wallets = _adapterData.adapterMap.keys.filter { $0.token.blockchain.type == blockchainType }
+                return wallets.compactMap { _adapterData.adapterMap.removeValue(forKey: $0) }
+            }
 
-        for adapter in removedAdapters {
-            adapter.stop()
+            for adapter in removedAdapters {
+                adapter.stop()
+            }
+
+            return removedAdapters.count
+        }()
+
+        // A pass whenever a wallet of the blockchain is enabled, even without an adapter yet; none when the
+        // blockchain has nothing to remove or create.
+        guard removedCount > 0 || walletManager.activeWalletData.wallets.contains(where: { $0.token.blockchain.type == blockchainType }) else {
+            return
         }
 
         initAdapters(generation: generation)

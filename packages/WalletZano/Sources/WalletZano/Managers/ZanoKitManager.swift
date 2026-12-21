@@ -15,8 +15,9 @@ class ZanoKitManager {
     let appLabel: String
 
     // `stateLock` guards `_kit`, `_currentAccount` and `generation`: the adapters, the delegate queue and the plugin
-    // read them from different threads. `creationLock` serialises `_kit(account:)`, so two kits never open the same
-    // wallet at once. It is taken before `stateLock`, never while `stateLock` is held.
+    // read them from different threads. `creationLock` serialises `_kit(account:)`, so two builds never run at once;
+    // `recreateKit()` stops the kit it replaces, and the library runs one kit at a time (a new kit's start waits until
+    // the old one has stopped). It is taken before `stateLock`, never while `stateLock` is held.
     private let stateLock = NSLock()
     private let creationLock = NSLock()
     private weak var _kit: ZanoKit.Kit?
@@ -173,11 +174,19 @@ extension ZanoKitManager {
         try _kit(account: account)
     }
 
+    /// The old kit is stopped, not only dropped: its adapters may still hold it, and it would keep the library's
+    /// single running slot, so the new kit's start would wait behind it. `stop()` only queues the stop on the kit's
+    /// own lifecycle queue, and is a no-op for a kit not started or already stopped.
     func recreateKit() {
-        stateLock.withLock {
+        let oldKit: ZanoKit.Kit? = stateLock.withLock {
             generation += 1
+            let kit = _kit
+            kit?.delegate = nil
             _kit = nil
+            return kit
         }
+
+        oldKit?.stop()
     }
 }
 
