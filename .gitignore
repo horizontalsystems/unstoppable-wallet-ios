@@ -45,6 +45,11 @@ Package.resolved
 buildServer.json
 .sourcekit-lsp/
 
+# Codex
+
+/.codex/plans/
+/.codex/temp/
+
 # Claude
 
 .claude
