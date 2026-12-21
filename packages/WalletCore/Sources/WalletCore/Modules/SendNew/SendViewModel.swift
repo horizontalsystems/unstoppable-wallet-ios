@@ -56,6 +56,9 @@ public class SendViewModel: ObservableObject {
     /// Set when a send failed with an error after which the transaction may still have reached the network
     /// (`Error.isMaybeSent`). From then on the screen shows it and nothing else: no send reaches the handler and no
     /// re-quote runs, so the same payment cannot be sent twice from this screen.
+    ///
+    /// A screen built on this view model must hide its Refresh or retry action while this is set (as `RegularSendView`
+    /// and `MultiSwapSendView` do): `sync()` does nothing then, so the action would do nothing either.
     @Published public private(set) var maybeSentError: Error?
 
     /// Set when a non-auto-refreshing quote (a swap) reaches its expiration. The UI swaps the
