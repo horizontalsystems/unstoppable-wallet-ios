@@ -28,7 +28,7 @@ struct MoneroFeeSettingsView: View {
                             ListSection {
                                 helper.row(
                                     title: "fee_settings.network_fee".localized,
-                                    feeValue: helper.feeAmount(
+                                    feeValue: viewModel.feeLoading ? .spinner : helper.feeAmount(
                                         fee: viewModel.fee,
                                         feeToken: feeToken,
                                         currency: currency,
