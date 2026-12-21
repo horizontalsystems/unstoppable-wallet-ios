@@ -22,4 +22,4 @@ jobs:
             ${{ github.event.pull_request.html_url }}
 
             Title: ${{ github.event.pull_request.title }}
-            Author: ${{ github.actor }}
+            Author: ${{ github.event.pull_request.user.login }}
