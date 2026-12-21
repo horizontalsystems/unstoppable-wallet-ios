@@ -40,6 +40,7 @@ public final class MoneroPlugin: BlockchainPlugin, SendCapability {
     public let nodeNetworkHandlers: [NodeNetworkHandlerProvider.Type] = []
 
     private var state: State?
+    private let adapterInitRetry = AdapterInitRetry()
 
     public init() {}
 
@@ -144,10 +145,24 @@ extension MoneroPlugin: AdapterCapability {
         let restoreSettings = restoreSettingsManager.settings(accountId: wallet.account.id, blockchainType: .monero)
         let moneroNode = nodeManager.node(blockchainType: .monero)
 
-        return try? MoneroAdapter(
-            wallet: wallet, restoreSettings: restoreSettings, node: moneroNode.node, activeAccountStorage: activeAccountStorage, logger: logger,
-            reachabilityManager: reachabilityManager
-        )
+        do {
+            let adapter = try MoneroAdapter(
+                wallet: wallet, restoreSettings: restoreSettings, node: moneroNode.node, activeAccountStorage: activeAccountStorage, logger: logger,
+                reachabilityManager: reachabilityManager
+            )
+            adapterInitRetry.didSucceed(accountId: wallet.account.id)
+            return adapter
+        } catch AdapterError.unsupportedAccount {
+            return nil
+        } catch {
+            // The wallet keeps its cached balance and shows syncing; the adapter is created again after a delay,
+            // or on refresh.
+            logger.log(level: .error, message: "Monero adapter: kit not created: \(SanitizedErrorDescription.description(of: error))", context: ["Monero"], save: true)
+            adapterInitRetry.didFail(accountId: wallet.account.id) { [adapterManager] in
+                adapterManager.initMissingAdapters()
+            }
+            return nil
+        }
     }
 
     /// The Monero adapter serves its own transactions.
@@ -160,9 +175,20 @@ extension MoneroPlugin: AdapterCapability {
         nodeManager.nodePublisher
     }
 
-    /// The adapter's kit restarts.
+    /// The adapter's kit restarts. With no adapter after a failed kit creation, the adapter is created again.
     public func refresh(wallet _: Wallet, adapter: IAdapter?) {
-        (adapter as? MoneroAdapter)?.restart()
+        if let adapter = adapter as? MoneroAdapter {
+            adapter.restart()
+        } else if adapterInitRetry.needsRecovery {
+            adapterManager.initMissingAdapters()
+        }
+    }
+
+    /// A failed kit creation is retried with the refresh of all wallets; the existing adapters refresh themselves.
+    public func refreshAll() {
+        if adapterInitRetry.needsRecovery {
+            adapterManager.initMissingAdapters()
+        }
     }
 }
 

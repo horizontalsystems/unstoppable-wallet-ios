@@ -2,6 +2,7 @@ import Combine
 import HsToolKit
 import MarketKit
 import WalletCore
+import ZanoKit
 
 /// Zano and its confidential assets.
 public final class ZanoPlugin: BlockchainPlugin, SendCapability {
@@ -37,6 +38,7 @@ public final class ZanoPlugin: BlockchainPlugin, SendCapability {
     public let nodeNetworkHandlers: [NodeNetworkHandlerProvider.Type] = []
 
     private var state: State?
+    private let adapterInitRetry = AdapterInitRetry()
 
     public init() {}
 
@@ -71,6 +73,10 @@ public final class ZanoPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.restoreSettingsManager
     }
 
+    var logger: Logger {
+        bootstrapped.context.logger
+    }
+
     public func bootstrap(context: PluginContext) throws {
         let nodeStorage = ZanoNodeStorage(dbPool: context.dbPool)
         let nodeManager = ZanoNodeManager(blockchainSettingsStorage: context.blockchainSettingsStorage, zanoNodeStorage: nodeStorage)
@@ -98,16 +104,14 @@ extension ZanoPlugin {
 
 extension ZanoPlugin: AdapterCapability {
     public func adapter(wallet: Wallet) -> IAdapter? {
-        let kitManager = kitManager
-
         switch wallet.token.type {
         case .native:
-            if let kit = try? kitManager.kit(account: wallet.account) {
+            if let kit = kit(wallet: wallet) {
                 return ZanoAdapter(kit: kit, wallet: wallet, zanoKitManager: kitManager)
             }
 
         case let .zanoAsset(assetId):
-            if let kit = try? kitManager.kit(account: wallet.account),
+            if let kit = kit(wallet: wallet),
                let baseToken = try? coinManager.token(query: .init(blockchainType: .zano, tokenType: .native))
             {
                 return ZanoAdapter(
@@ -126,6 +130,24 @@ extension ZanoPlugin: AdapterCapability {
         return nil
     }
 
+    /// The shared kit of the wallet's account. When it cannot be created the wallet keeps its cached balance and
+    /// shows syncing; its adapters are created again after a delay, or on refresh.
+    private func kit(wallet: Wallet) -> ZanoKit.Kit? {
+        do {
+            let kit = try kitManager.kit(account: wallet.account)
+            adapterInitRetry.didSucceed(accountId: wallet.account.id)
+            return kit
+        } catch AdapterError.unsupportedAccount {
+            return nil
+        } catch {
+            logger.log(level: .error, message: "Zano adapter: kit not created: \(SanitizedErrorDescription.description(of: error))", context: ["Zano"], save: true)
+            adapterInitRetry.didFail(accountId: wallet.account.id) { [adapterManager] in
+                adapterManager.initMissingAdapters()
+            }
+            return nil
+        }
+    }
+
     /// Each Zano adapter serves its own transactions.
     public func transactionsAdapter(source _: TransactionSource, walletAdapter: IAdapter) -> ITransactionsAdapter? {
         walletAdapter as? ITransactionsAdapter
@@ -136,13 +158,23 @@ extension ZanoPlugin: AdapterCapability {
         nodeManager.nodePublisher
     }
 
+    /// With no kit after a failed creation, the adapters are created again.
     public func refreshAll() {
-        kitManager.kit?.refresh()
+        if let kit = kitManager.kit {
+            kit.refresh()
+        } else if adapterInitRetry.needsRecovery {
+            adapterManager.initMissingAdapters()
+        }
     }
 
-    /// The adapters share one kit, which restarts.
+    /// The adapters share one kit, which restarts. With no kit after a failed creation, the adapters are created
+    /// again.
     public func refresh(wallet _: Wallet, adapter _: IAdapter?) {
-        kitManager.kit?.restart()
+        if let kit = kitManager.kit {
+            kit.restart()
+        } else if adapterInitRetry.needsRecovery {
+            adapterManager.initMissingAdapters()
+        }
     }
 
     /// The adapters are recreated over a new kit, built for the node selected now.
