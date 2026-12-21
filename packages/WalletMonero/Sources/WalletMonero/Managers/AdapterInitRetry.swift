@@ -2,7 +2,8 @@ import Foundation
 import GRDB
 
 /// Retries the creation of an adapter whose kit failed to open: after 2, 5 and 15 seconds, one retry pending at a
-/// time. The count starts again after a success or for another account.
+/// time. The count starts again after a success, a refresh or for another account; a refresh or another account also
+/// drops the pending retry, so the next failure is retried after the first delay again.
 /// WalletMonero and WalletZano each keep an identical copy of this file on purpose: keep them in step.
 final class AdapterInitRetry {
     private static let delays: [TimeInterval] = [2, 5, 15]
@@ -11,6 +12,8 @@ final class AdapterInitRetry {
     private var accountId: String?
     private var attempt = 0
     private var pending = false
+    /// Bumped when the pending retry is dropped: a timer scheduled under an older generation does nothing.
+    private var generation = 0
     private var failed = false
     /// The last retry was used and failed again: nothing is scheduled until a refresh or a success.
     private var exhausted = false
@@ -21,6 +24,7 @@ final class AdapterInitRetry {
         lock.withLock {
             attempt = 0
             exhausted = false
+            dropPending()
             return failed
         }
     }
@@ -43,11 +47,12 @@ final class AdapterInitRetry {
 
     /// Schedules `retry` unless one is pending or every delay was used for this account.
     func didFail(accountId: String, retry: @escaping () -> Void) {
-        let delay: TimeInterval? = lock.withLock {
+        let scheduled: (delay: TimeInterval, generation: Int)? = lock.withLock {
             if self.accountId != accountId {
                 self.accountId = accountId
                 attempt = 0
                 exhausted = false
+                dropPending()
             }
 
             failed = true
@@ -64,25 +69,38 @@ final class AdapterInitRetry {
             let delay = Self.delays[attempt]
             attempt += 1
             pending = true
-            return delay
+            return (delay, generation)
         }
 
-        guard let delay else {
+        guard let scheduled else {
             return
         }
 
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self else {
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + scheduled.delay) { [weak self] in
+            guard let self, retryFired(generation: scheduled.generation) else {
                 return
             }
 
-            retryFired()
             retry()
         }
     }
 
-    private func retryFired() {
-        lock.withLock { pending = false }
+    /// Called under the lock.
+    private func dropPending() {
+        generation += 1
+        pending = false
+    }
+
+    /// Clears `pending` and reports whether the retry is still due; false for a retry dropped since it was scheduled.
+    private func retryFired(generation: Int) -> Bool {
+        lock.withLock {
+            guard generation == self.generation else {
+                return false
+            }
+
+            pending = false
+            return true
+        }
     }
 }
 
