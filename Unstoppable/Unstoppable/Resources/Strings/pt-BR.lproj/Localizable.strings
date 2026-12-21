@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "Preferências";
 "backup_content.data.preferences.subtitle" = "Idioma, Moeda, Aparência...";
+"backup_content.caution.invalid_phrase" = "Carteiras não restauradas porque a frase de recuperação é inválida: %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "Backup para o iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud é um serviço de armazenamento na nuvem fornecido pela Apple. É importante saber que seus dados de backup serão armazenados nos servidores da Apple.";

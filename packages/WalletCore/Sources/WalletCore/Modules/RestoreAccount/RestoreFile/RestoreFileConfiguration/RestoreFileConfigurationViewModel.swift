@@ -14,6 +14,8 @@ class RestoreFileConfigurationViewModel: ObservableObject {
     let statPage: StatPage
     let walletItems: [BackupModule.WalletItem]
     let dataItems: [BackupModule.DataItem]
+    /// Says how many wallets of the file were not restored because their recovery phrase is invalid.
+    let caution: CautionNew?
 
     @Published var selectedWalletIds: Set<String>
     @Published var selectedDataSections: Set<BackupSection>
@@ -28,6 +30,9 @@ class RestoreFileConfigurationViewModel: ObservableObject {
 
         walletItems = Self.buildWalletItems(rawBackup: rawBackup)
         dataItems = Self.buildDataItems(rawBackup: rawBackup, appBackupProvider: appBackupProvider)
+        caution = rawBackup.invalidPhraseCount > 0
+            ? CautionNew(text: "backup_content.caution.invalid_phrase".localized(rawBackup.invalidPhraseCount), type: .warning)
+            : nil
 
         selectedWalletIds = Set(walletItems.map(\.accountId))
         selectedDataSections = Set(dataItems.map(\.section))

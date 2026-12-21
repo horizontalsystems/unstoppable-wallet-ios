@@ -4,6 +4,7 @@ struct BackupContentListView: View {
     let description: String
     let walletItems: [BackupModule.WalletItem]
     let dataItems: [BackupModule.DataItem]
+    var caution: CautionNew?
     @Binding var selectedWalletIds: Set<String>
     @Binding var selectedDataSections: Set<BackupSection>
     let buttonTitle: String
@@ -20,6 +21,10 @@ struct BackupContentListView: View {
                         }
                         .padding(.horizontal, .margin16)
                         .padding(.bottom, .margin12)
+
+                        if let caution {
+                            AlertCardView(caution: caution)
+                        }
 
                         if !walletItems.isEmpty {
                             ListSection(header: "backup_content.header.wallets".localized, uppercased: false) {

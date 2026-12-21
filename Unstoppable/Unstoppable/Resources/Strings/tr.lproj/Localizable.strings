@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "Tercihler";
 "backup_content.data.preferences.subtitle" = "Dil, Para Birimi, Görünüm...";
+"backup_content.caution.invalid_phrase" = "Kurtarma ifadesi geçersiz olduğu için geri yüklenmeyen cüzdanlar: %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "iCloud'a yedekle";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud, Apple tarafından sağlanan bir bulut depolama hizmetidir. Yedek verilerinizin Apple'ın sunucularında saklanacağını bilmek önemlidir.";

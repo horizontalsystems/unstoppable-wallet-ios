@@ -21,6 +21,7 @@ struct RestoreFileConfigurationView: View {
             description: "backup_content.description.restore".localized,
             walletItems: viewModel.walletItems,
             dataItems: viewModel.dataItems,
+            caution: viewModel.caution,
             selectedWalletIds: $viewModel.selectedWalletIds,
             selectedDataSections: $viewModel.selectedDataSections,
             buttonTitle: "button.restore".localized,

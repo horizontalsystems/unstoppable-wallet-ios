@@ -10,6 +10,8 @@ struct RawFullBackup {
     /// The plugins' settings sections in their plain form, by key: one per registered `SettingsBackupCapability`
     let pluginSettingsSections: [String: Data]
     let sections: Set<BackupSection>?
+    /// Accounts of the file skipped on import because their recovery phrase failed validation; 0 for a backup made here.
+    var invalidPhraseCount = 0
 }
 
 struct RawWalletBackup {

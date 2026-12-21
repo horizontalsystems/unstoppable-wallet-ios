@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "Настройки";
 "backup_content.data.preferences.subtitle" = "Язык, Валюта, Оформление...";
+"backup_content.caution.invalid_phrase" = "Кошельки, не восстановленные из-за неверной фразы восстановления: %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "Резерв. копирование в iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud - это облачный сервис для хранения данных, предоставляемый компанией Apple. Важно знать, что ваши данные резервной копии будут сохранены на серверах Apple.";

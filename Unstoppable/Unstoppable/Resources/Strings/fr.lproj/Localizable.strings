@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "Préférences";
 "backup_content.data.preferences.subtitle" = "Langue, Devise, Apparence...";
+"backup_content.caution.invalid_phrase" = "Portefeuilles non restaurés car leur phrase de récupération n'est pas valide : %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "Sauvegarder sur iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud est un service de stockage cloud fourni par Apple. Il est important de savoir que vos données de sauvegarde seront stockées sur les serveurs d'Apple.";

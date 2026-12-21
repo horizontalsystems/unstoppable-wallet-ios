@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "偏好设置";
 "backup_content.data.preferences.subtitle" = "语言、货币、外观...";
+"backup_content.caution.invalid_phrase" = "因助记词无效而未恢复的钱包：%d";
 
 "backup_app.backup.disclaimer.cloud.title" = "备份到iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud 是苹果提供的云存储服务。知道您的备份数据将保存在苹果服务器上是很重要的。";

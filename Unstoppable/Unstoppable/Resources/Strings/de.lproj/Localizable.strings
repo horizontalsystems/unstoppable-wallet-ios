@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "Einstellungen";
 "backup_content.data.preferences.subtitle" = "Sprache, Währung, Erscheinungsbild...";
+"backup_content.caution.invalid_phrase" = "Wallets, die wegen einer ungültigen Wiederherstellungsphrase nicht wiederhergestellt wurden: %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "Sicherung in iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud ist ein von Apple bereitgestellter Cloud-Speicherdienst. Es ist wichtig zu wissen, dass Ihre Backup-Daten auf Apples Servern gespeichert werden.";

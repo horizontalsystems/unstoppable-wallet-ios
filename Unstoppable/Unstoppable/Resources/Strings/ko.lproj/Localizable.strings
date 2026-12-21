@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "환경설정";
 "backup_content.data.preferences.subtitle" = "언어, 통화, 외관...";
+"backup_content.caution.invalid_phrase" = "복구 문구가 올바르지 않아 복원되지 않은 지갑: %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "iCloud에 백업";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud는 Apple에서 제공하는 클라우드 저장소 서비스입니다. 귀하의 백";

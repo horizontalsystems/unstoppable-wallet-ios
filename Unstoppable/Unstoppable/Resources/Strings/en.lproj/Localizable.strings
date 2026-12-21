@@ -1591,6 +1591,7 @@
 
 "backup_content.data.preferences.title" = "Preferences";
 "backup_content.data.preferences.subtitle" = "Language, Currency, Appearance…";
+"backup_content.caution.invalid_phrase" = "Wallets not restored because their recovery phrase is invalid: %d";
 
 "backup_app.backup.disclaimer.cloud.title" = "Backup to iCloud";
 "backup_app.backup.disclaimer.cloud.description" = "iCloud is a cloud storage service provided by Apple. It's important to know that your backup data will be stored on Apple's servers.";

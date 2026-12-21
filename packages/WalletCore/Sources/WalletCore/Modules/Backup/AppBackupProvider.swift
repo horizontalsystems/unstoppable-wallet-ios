@@ -352,11 +352,23 @@ extension AppBackupProvider {
 
     func decrypt(fullBackup: FullBackup, passphrase: String, level: Int = 0) throws -> RawFullBackup {
         // decryption failures (wrong passphrase, tampered file) fail the whole restore; an account whose
-        // data does not parse is skipped so the rest of the file still comes back
+        // data does not parse, or whose recovery phrase is invalid, is skipped so the rest of the file still comes back
+        var invalidPhraseCount = 0
+
         let wallets = try fullBackup.wallets.compactMap { restored -> RawWalletBackup? in
             let data = try restored.walletBackup.crypto.decrypt(passphrase: passphrase)
 
-            guard let decoded = AccountTypeBackupCodec.decode(data: data, type: restored.walletBackup.type) else {
+            let decoded: AccountTypeBackupCodec.Decoded?
+            do {
+                decoded = try AccountTypeBackupCodec.validatedDecode(data: data, type: restored.walletBackup.type)
+            } catch {
+                // only a recovery phrase that fails validation throws: the restore screen says how many were skipped
+                invalidPhraseCount += 1
+                Core.shared.logger.log(level: .error, message: "Backup: skipped account with an invalid recovery phrase \(restored.walletBackup.type.rawValue)")
+                return nil
+            }
+
+            guard let decoded else {
                 Core.shared.logger.log(level: .error, message: "Backup: skipped unreadable account \(restored.walletBackup.type.rawValue)")
                 return nil
             }
@@ -364,7 +376,9 @@ extension AppBackupProvider {
             return rawWalletBackup(decoded: decoded, walletBackup: restored.walletBackup, name: restored.name, level: level)
         }
 
-        guard fullBackup.rawWalletCount == 0 || !wallets.isEmpty else {
+        // A file whose accounts are all unreadable is corrupted. One whose accounts were skipped for an invalid phrase
+        // still opens the restore screen: it says so, and its other sections can be restored.
+        guard fullBackup.rawWalletCount == 0 || !wallets.isEmpty || invalidPhraseCount > 0 else {
             throw CloudRestoreBackupListModule.RestoreError.invalidBackup
         }
 
@@ -388,7 +402,8 @@ extension AppBackupProvider {
             settings: fullBackup.settings,
             customSyncSources: customSources,
             pluginSettingsSections: pluginSettingsSections,
-            sections: fullBackup.sections
+            sections: fullBackup.sections,
+            invalidPhraseCount: invalidPhraseCount
         )
     }
 
