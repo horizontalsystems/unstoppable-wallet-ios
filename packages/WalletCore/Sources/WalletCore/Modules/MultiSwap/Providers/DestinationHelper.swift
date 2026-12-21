@@ -68,12 +68,20 @@ public enum DestinationHelper {
         let capability = Core.shared.registry.swapCapability(for: blockchainType)
         let adapter = Core.shared.adapterManager.adapter(for: token)
 
-        switch adapter.flatMap({ capability?.swapExistingDestinationAddress(token: token, adapter: $0) }) {
+        let existing: SwapExistingDestination? = if let adapter {
+            capability?.swapExistingDestinationAddress(token: token, adapter: adapter)
+        } else if Core.shared.walletManager.activeWallets.contains(where: { $0.token == token }) {
+            capability?.swapDestinationWithoutAdapter(token: token)
+        } else {
+            nil
+        }
+
+        switch existing {
         case let .address(address)?:
             return .init(address: address, type: .existing)
         case .unavailable?: ()
         case .notReady?:
-            throw SwapError.noDestinationAddress
+            throw WalletNotReadyError()
         case nil:
             // An empty address (a wallet that has not opened yet) is treated as unavailable: it is derived from the account
             if let adapter = adapter as? IDepositAdapter, !adapter.receiveAddress.address.isEmpty {
@@ -184,6 +192,13 @@ extension DestinationHelper {
     enum SwapError: Error {
         case noActiveAccount
         case noDestinationAddress
+    }
+
+    /// The wallet of the token is enabled but has not opened yet, so its address cannot be named.
+    struct WalletNotReadyError: UserFacingError {
+        var errorDescription: String? {
+            "swap.confirmation.wallet_not_ready".localized
+        }
     }
 
     /// The kind of Zcash address `resolveDestination(token:account:zcash:)` derives: the plugin contract's kind

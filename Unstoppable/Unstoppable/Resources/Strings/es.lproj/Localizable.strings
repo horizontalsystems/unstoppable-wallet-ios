@@ -796,6 +796,7 @@
 "swap.confirmation.unsupported_instruction" = "Esta ruta usa un tipo de transacción que la app no puede construir. Elige otra ruta.";
 "swap.confirmation.recipient_not_accepted" = "Esta ruta no acepta el tipo de dirección del destinatario. Cambia el destinatario e inténtalo de nuevo.";
 "swap.confirmation.destination_not_deliverable" = "Esta ruta no puede entregar a una dirección de Zcash protegida desde esta cadena. Elige otra ruta o introduce un destinatario transparente.";
+"swap.confirmation.wallet_not_ready" = "La billetera todavía se está abriendo. Inténtalo de nuevo en un momento.";
 "swap.confirmation.impact_high" = "Perderás una gran parte (%@) de tus fondos en este swap.";
 "swap.confirmation.impact_too_high" = "Este intercambio supondría una gran pérdida (%@) debido a una liquidez muy baja.";
 "swap.confirmation.impact_warning" = "¡Importante! Has obtenido un precio extremadamente desfavorable debido a la baja liquidez del mercado.";

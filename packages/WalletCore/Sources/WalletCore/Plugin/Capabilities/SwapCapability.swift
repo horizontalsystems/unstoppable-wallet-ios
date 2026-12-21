@@ -99,6 +99,10 @@ public protocol SwapCapability: BlockchainPlugin {
     /// adapter. nil when the plugin has no rule of its own for this adapter, so the generic resolution applies.
     func swapExistingDestinationAddress(token: Token, adapter: IAdapter) -> SwapExistingDestination?
 
+    /// The same answer for a wallet of `token` that is enabled but has no adapter yet (still being created). nil when
+    /// the plugin has no rule of its own, so the account's derived address applies.
+    func swapDestinationWithoutAdapter(token: Token) -> SwapExistingDestination?
+
     /// The account's address for `token` built from `receivers` (as the swap server names them). With
     /// `allowGenerated` false only the running wallet's address is returned; with it true an address derived from
     /// the account alone is returned when the wallet does not run. nil when the plugin builds no such address.
@@ -137,6 +141,10 @@ public extension SwapCapability {
     }
 
     func swapExistingDestinationAddress(token _: Token, adapter _: IAdapter) -> SwapExistingDestination? {
+        nil
+    }
+
+    func swapDestinationWithoutAdapter(token _: Token) -> SwapExistingDestination? {
         nil
     }
 
