@@ -88,13 +88,16 @@ class MoneroPreSendHandler: PreSendHandler {
         }
 
         let outputs = unspentOutputs.filter(\.spendable)
-        let timestamps = adapter.transactionTimestamps()
+        // A failed read keeps the dates the outputs were labelled with.
+        let timestamps = try? adapter.transactionTimestamps()
 
         var prunedSelection = false
 
         stateLock.lock()
         _allOutputs = outputs
-        _transactionTimestamps = timestamps
+        if let timestamps {
+            _transactionTimestamps = timestamps
+        }
 
         // Prune selections referencing outputs that disappeared during sync
         if let custom = _customOutputs {

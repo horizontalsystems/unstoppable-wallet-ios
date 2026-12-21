@@ -351,8 +351,10 @@ extension MoneroAdapter {
     }
 
     /// Timestamps of known transactions by hash, for labeling outputs in the selection UI.
-    func transactionTimestamps() -> [String: Int] {
-        Dictionary(kit.transactions(descending: true, type: nil, limit: nil).map { ($0.hash, $0.timestamp) }, uniquingKeysWith: { first, _ in first })
+    /// Throws when the transactions cannot be read, so the caller keeps the timestamps it has.
+    func transactionTimestamps() throws -> [String: Int] {
+        let transactions = try kit.fetchTransactions(descending: true, type: nil, limit: nil)
+        return Dictionary(transactions.map { ($0.hash, $0.timestamp) }, uniquingKeysWith: { first, _ in first })
     }
 
     func subaddress(index: Int) -> String? {
