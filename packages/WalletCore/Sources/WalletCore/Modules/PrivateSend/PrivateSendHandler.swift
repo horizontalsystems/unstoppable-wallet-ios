@@ -36,6 +36,9 @@ final class PrivateSendHandler {
     /// Re-entrancy guard: rejects a second concurrent broadcast (double-tap / overlapping send) so
     /// the same deposit is never sent twice.
     private var isSending = false
+    /// Set when the inner send may have reached the network: the record stays pending, and every later send ends with
+    /// the same error instead of funding the order, or a new one, again.
+    private var maybeSentError: Error?
 
     private let refreshSubject = PassthroughSubject<Void, Never>()
 
@@ -167,6 +170,10 @@ extension PrivateSendHandler: ISendHandler {
         guard let data = data as? PrivateSendData else { throw PrivateSendError.invalidData }
         guard let account = accountManager.activeAccount else { throw PrivateSendError.notQuoted }
 
+        if let maybeSentError = withLock({ self.maybeSentError }) {
+            throw maybeSentError
+        }
+
         // Read off the confirmed data, never off `self`: the preview the user saw is the one to commit.
         let preview = data.preview
 
@@ -258,6 +265,14 @@ extension PrivateSendHandler: ISendHandler {
                 ref = nil
             }
         } catch {
+            // The transaction may be on the network: the record goes to provider tracking as after a send without a
+            // ref, and no re-preview is requested. Tracking marks it failed if the provider never receives the deposit.
+            if error.isMaybeSent {
+                withLock { self.maybeSentError = error }
+                swapHistoryManager.beginProviderTracking(trackingHandle: uid)
+                throw error
+            }
+
             swapHistoryManager.markFailed(trackingHandle: uid)
             // The order is consumed: re-preview so a retry never reuses it (it expires unfunded).
             refreshSubject.send()
