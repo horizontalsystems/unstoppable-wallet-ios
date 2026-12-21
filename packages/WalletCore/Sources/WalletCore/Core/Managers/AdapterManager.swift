@@ -22,7 +22,7 @@ public class AdapterManager {
     private let lifecycleQueue = DispatchQueue(label: "\(AppConfig.label).adapter_manager.lifecycle", qos: .userInitiated)
     private var _adapterData = AdapterData(adapterMap: [:], account: nil)
 
-    // Used on `lifecycleQueue` only, like the methods below that start with an underscore.
+    // Used on `lifecycleQueue` only. The methods below that start with an underscore run there too.
     private var evmKitRetryAttempt = 0
     private var evmKitRetryWorkItem: DispatchWorkItem?
     /// The chains whose kit could not be opened for the active account since the last reset.
@@ -140,10 +140,12 @@ public class AdapterManager {
         }
     }
 
+    /// New wallet data starts the EVM retries afresh, unlike `initMissingAdapters`, which a plugin (Monero) calls while
+    /// failed EVM chains may still be waiting for their next attempt.
     private func handleUpdatedWalletData() {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
-            guard let self else { return }
+            guard let self, walletManager.activeGeneration == generation else { return }
             _resetEvmKitRetry()
             initAdapters(generation: generation)
         }
@@ -154,6 +156,15 @@ public class AdapterManager {
         evmKitRetryWorkItem = nil
         evmKitRetryAttempt = 0
         failedEvmBlockchainTypes = []
+    }
+
+    /// Forgets the failure of one chain. The scheduled retry and the attempt count are reset only when no chain is left.
+    private func _resetEvmKitRetry(blockchainType: BlockchainType) {
+        failedEvmBlockchainTypes.remove(blockchainType)
+
+        if failedEvmBlockchainTypes.isEmpty {
+            _resetEvmKitRetry()
+        }
     }
 
     private func handleFailedEvmKit(blockchainType: BlockchainType, accountId: String) {
@@ -179,11 +190,17 @@ public class AdapterManager {
         evmKitRetryAttempt += 1
 
         let workItem = DispatchWorkItem { [weak self] in
-            guard let self, walletManager.activeGeneration == generation else {
+            guard let self else {
                 return
             }
 
+            // First, so a skipped item does not block the next schedule. Runs on `lifecycleQueue`, where a replaced item is
+            // cancelled before it can start, so the field still holds this item.
             evmKitRetryWorkItem = nil
+
+            guard walletManager.activeGeneration == generation else {
+                return
+            }
 
             // The failure may have been caused by another caller, or the adapters may have been created since.
             if _hasFailedEvmWallets(blockchainTypes: failedEvmBlockchainTypes) {
@@ -204,7 +221,7 @@ public class AdapterManager {
             return false
         }
 
-        let adapterMap = adapterData.adapterMap
+        let adapterMap = queue.sync { _adapterData.adapterMap }
         return walletManager.activeWallets.contains { failedBlockchainTypes.contains($0.token.blockchainType) && adapterMap[$0] == nil }
     }
 
@@ -224,18 +241,24 @@ public class AdapterManager {
         initAdapters(generation: generation)
     }
 
-    /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change.
+    /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change. Used
+    /// for Tron as well, which has no EVM retry state.
     private func handleUpdatedEvmKit(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
             guard let self, walletManager.activeGeneration == generation else { return }
+            let isEvm = blockchainType != .tron
             let hasRemoved = _removeAdapters { $0.token.blockchainType == blockchainType }
+            let hasFailed = isEvm && _hasFailedEvmWallets(blockchainTypes: [blockchainType])
 
-            guard hasRemoved || _hasFailedEvmWallets(blockchainTypes: [blockchainType]) else {
+            guard hasRemoved || hasFailed else {
                 return
             }
 
-            _resetEvmKitRetry()
+            if isEvm {
+                _resetEvmKitRetry(blockchainType: blockchainType)
+            }
+
             initAdapters(generation: generation)
         }
     }

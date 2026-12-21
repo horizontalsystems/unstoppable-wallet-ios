@@ -218,7 +218,7 @@ public class EvmKitWrapper {
     }
 
     func sendSingle(transactionData: TransactionData, gasPrice: GasPrice, gasLimit: Int, privateSend: Bool, nonce: Int? = nil) -> Single<FullTransaction> {
-        guard !privateSend else { return Single.error(MerkleAdapterError.MerkleAdapterNotSupported) }
+        guard !privateSend else { return Single.error(MevProtectionError.unavailable) }
         guard let signer else {
             return Single.error(SignerError.signerNotSupported)
         }
@@ -254,16 +254,19 @@ public class EvmKitWrapper {
         // Private sending is requested only for the chains that Merkle supports, see `MerkleTransactionAdapter.allowProtection`,
         // where the kit is not created without the adapter. A guard, checked before the raw transaction is fetched: never
         // sent to the public node instead.
-        if privateSend, merkleTransactionAdapter == nil {
-            throw MevProtectionError.unavailable
+        let privateSendAdapter: MerkleTransactionAdapter?
+        if privateSend {
+            guard let merkleTransactionAdapter else { throw MevProtectionError.unavailable }
+            privateSendAdapter = merkleTransactionAdapter
+        } else {
+            privateSendAdapter = nil
         }
 
         let rawTransaction = try await evmKit.fetchRawTransaction(transactionData: transactionData, gasPrice: gasPrice, gasLimit: gasLimit, nonce: nonce)
         let signature = try signer.signature(rawTransaction: rawTransaction)
 
-        if privateSend {
-            guard let merkleTransactionAdapter else { throw MevProtectionError.unavailable }
-            return try await merkleTransactionAdapter.send(rawTransaction: rawTransaction, signature: signature)
+        if let privateSendAdapter {
+            return try await privateSendAdapter.send(rawTransaction: rawTransaction, signature: signature)
         }
 
         return try await evmKit.send(rawTransaction: rawTransaction, signature: signature)
