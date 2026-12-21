@@ -16,10 +16,6 @@ class SplitSwapSendHandler: SendHandler {
     private let restoreSettingsManager = Core.shared.restoreSettingsManager
     private let swapHistoryManager = Core.shared.swapHistoryManager
 
-    /// Set when a broadcast may have reached the network: the split is kept as pending, and every later send ends with
-    /// the same error instead of funding it, or a new one, again. `SendViewModel` never runs two sends at once.
-    private var maybeSentError: Error?
-
     let baseToken: Token
     let tokenIn: Token
     let tokenOut: Token
@@ -111,10 +107,6 @@ extension SplitSwapSendHandler: ISendHandler {
             throw MultiSwapSendHandler.SendError.invalidData
         }
 
-        if let maybeSentError {
-            throw maybeSentError
-        }
-
         // Creates the order. On failure the token is never reused: the reason is toasted and a fresh
         // preview is requested.
         let commitment: SplitSwapCommitment
@@ -134,9 +126,8 @@ extension SplitSwapSendHandler: ISendHandler {
             result = try await data.broadcaster.submit(prepared)
         } catch {
             // The transaction may be on the network: the split is saved as pending and tracked by its splitUuid, as
-            // after a broadcast. No re-preview, so the screen offers no quote to send again.
+            // after a broadcast. No re-preview; SendViewModel blocks any further send from this screen.
             if error.isMaybeSent {
-                maybeSentError = error
                 saveSwap(commitment: commitment, txHash: nil, trackingHandle: nil)
                 throw error
             }

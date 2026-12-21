@@ -53,6 +53,11 @@ public class SendViewModel: ObservableObject {
 
     @Published var transactionSettingsModified = false
 
+    /// Set when a send failed with an error after which the transaction may still have reached the network
+    /// (`Error.isMaybeSent`). From then on the screen shows it and nothing else: no send reaches the handler and no
+    /// re-quote runs, so the same payment cannot be sent twice from this screen.
+    @Published public private(set) var maybeSentError: Error?
+
     /// Set when a non-auto-refreshing quote (a swap) reaches its expiration. The UI swaps the
     /// send action for a "Refresh" button; cleared on every state change (a fresh sync clears it).
     @Published public var expired = false
@@ -181,7 +186,7 @@ public extension SendViewModel {
     }
 
     internal func autoQuoteIfRequired() {
-        guard !sending, !state.isSyncing, let nextRefreshTime else {
+        guard !sending, maybeSentError == nil, !state.isSyncing, let nextRefreshTime else {
             return
         }
 
@@ -203,7 +208,7 @@ public extension SendViewModel {
     internal func onExpiration() {
         // Never expire under a live send — an already-armed timer can still fire after
         // `sending` flipped true (the didSet only stops FUTURE firings).
-        guard !sending else {
+        guard !sending, maybeSentError == nil else {
             return
         }
 
@@ -215,7 +220,7 @@ public extension SendViewModel {
     }
 
     func sync(silent: Bool = false, interactive: Bool = false) {
-        guard let handler else {
+        guard let handler, maybeSentError == nil else {
             return
         }
         if handler.showsRefreshProgress, sending { return }
@@ -256,7 +261,7 @@ public extension SendViewModel {
                     // A send that started while this sync was in flight owns the screen: landing now
                     // would swap the quote under it and re-arm the expiry timer. Mark the drop so the
                     // send's end can re-sync instead of leaving `state` at .syncing with nothing in flight.
-                    guard !sending else {
+                    guard !sending, maybeSentError == nil else {
                         syncTask = nil
                         return
                     }
@@ -278,6 +283,11 @@ public extension SendViewModel {
         // Throws (handled, so not reported) rather than returns: callers treat a normal return as a
         // successful send. Kept outside the `do` so the in-flight send's `sending` flag is not reset.
         guard !sending else { throw AlreadySendingError() }
+        // After a send that may have reached the network, every later send ends with the same error.
+        if let maybeSentError {
+            throw maybeSentError
+        }
+
         if handler?.showsRefreshProgress == true, !canSend { throw SendError.noSendData }
 
         do {
@@ -299,6 +309,18 @@ public extension SendViewModel {
                 recentAddressManager.saveInBackground(address: recentAddress.address, blockchainType: recentAddress.blockchainType)
             }
         } catch {
+            if error.isMaybeSent {
+                // Set before `sending` turns false, whose didSet would otherwise re-quote. The screen body shows the
+                // error in place of the quote, so it is not reported again as an unexpected error.
+                let shown = error.convertedError
+                maybeSentError = shown
+                stopAutoQuoting()
+                syncTask = nil
+                sending = false
+                state = .failed(error: shown)
+                throw error
+            }
+
             sending = false
             if !(error is IHandledSendError) {
                 report(error: error)

@@ -40,7 +40,7 @@ enum MoneroWalletError: PluginDescribedError {
 }
 
 /// The kit could not confirm the broadcast: the transaction may have been sent.
-struct MoneroTransactionMaybeSentError: PluginDescribedError, MaybeSentError {
+struct MoneroTransactionMaybeSentError: PluginDescribedError, MaybeSentError, UserFacingError {
     var pluginErrorDescription: PluginErrorDescription {
         .custom(String(localized: "monero.error.transaction_commit_failed", bundle: .module))
     }

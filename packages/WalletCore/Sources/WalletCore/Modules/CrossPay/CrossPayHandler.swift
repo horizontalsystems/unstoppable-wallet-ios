@@ -37,9 +37,6 @@ final class CrossPayHandler {
     /// Re-entrancy guard: rejects a second concurrent broadcast (double-tap / overlapping send) so
     /// the same deposit is never sent twice.
     private var isSending = false
-    /// Set when the inner send may have reached the network: the record stays pending, and every later send ends with
-    /// the same error instead of funding the order, or a new one, again.
-    private var maybeSentError: Error?
     /// The AML prechecks passed during this confirmation: its silent re-previews do not repeat them.
     private let amlPasses = CrossPayService.AmlPasses()
 
@@ -170,10 +167,6 @@ extension CrossPayHandler: ISendHandler {
 
         guard let data = data as? CrossPayData, let account = accountManager.activeAccount else { throw CrossPayError.commitFailed }
 
-        if let maybeSentError = withLock({ self.maybeSentError }) {
-            throw maybeSentError
-        }
-
         // Read off the confirmed data, never off `self`: the preview the user saw is the one to commit.
         let preview = data.preview
 
@@ -266,9 +259,9 @@ extension CrossPayHandler: ISendHandler {
             }
         } catch {
             // The transaction may be on the network: the record goes to provider tracking as after a send without a
-            // ref, and no re-preview is requested. Tracking marks it failed if the provider never receives the deposit.
+            // ref, and no re-preview is requested; SendViewModel blocks any further send from this screen. Tracking
+            // marks it failed if the provider never receives the deposit.
             if error.isMaybeSent {
-                withLock { self.maybeSentError = error }
                 swapHistoryManager.beginProviderTracking(trackingHandle: uid)
                 throw error
             }

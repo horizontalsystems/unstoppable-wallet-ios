@@ -40,7 +40,7 @@ enum ZanoWalletError: PluginDescribedError {
 }
 
 /// The kit could not confirm the broadcast: the transaction may have been sent.
-struct ZanoTransactionMaybeSentError: PluginDescribedError, MaybeSentError {
+struct ZanoTransactionMaybeSentError: PluginDescribedError, MaybeSentError, UserFacingError {
     var pluginErrorDescription: PluginErrorDescription {
         .custom(String(localized: "zano.error.transaction_commit_failed", bundle: .module))
     }

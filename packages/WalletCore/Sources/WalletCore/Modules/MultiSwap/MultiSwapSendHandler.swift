@@ -26,10 +26,6 @@ class MultiSwapSendHandler: SendHandler {
     let multiSwapQuote: MultiSwapQuote
 
     private var slippage = MultiSwapSlippage.default
-    /// Set when a broadcast may have reached the network: the order is kept as pending, and every later send ends
-    /// with the same error instead of funding the order, or a new one, again. `SendViewModel` never runs two sends
-    /// at once.
-    private var maybeSentError: Error?
 
     // Shared with the swap screen: an edit here must be visible to the pre-confirmation
     // recipient page, which pre-fills from the same box when the user returns to it.
@@ -178,10 +174,6 @@ extension MultiSwapSendHandler: ISendHandler {
             throw SendError.invalidData
         }
 
-        if let maybeSentError {
-            throw maybeSentError
-        }
-
         // Creates the order. On failure the token is never reused: the reason is toasted and a fresh
         // preview is requested, so the screen simply shows the new quote (no error sheet).
         let commitment: SwapCommitment
@@ -201,9 +193,8 @@ extension MultiSwapSendHandler: ISendHandler {
             result = try await data.broadcaster.submit(prepared)
         } catch {
             // The transaction may be on the network: the swap is saved as pending and its provider order tracked, as
-            // after a broadcast. No re-preview, so the screen offers no quote to send again.
+            // after a broadcast. No re-preview; SendViewModel blocks any further send from this screen.
             if error.isMaybeSent {
-                maybeSentError = error
                 saveSwap(commitment: commitment, txHash: nil, trackingHandle: nil)
                 throw error
             }

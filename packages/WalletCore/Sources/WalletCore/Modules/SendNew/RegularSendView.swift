@@ -60,8 +60,11 @@ public struct RegularSendView: View {
                             }
                         }
                     case .failed:
-                        ThemeButton(text: "send.confirmation.refresh".localized, style: .secondary) {
-                            sendViewModel.sync()
+                        // After a send that may have reached the network the screen only shows why: no new quote
+                        if sendViewModel.maybeSentError == nil {
+                            ThemeButton(text: "send.confirmation.refresh".localized, style: .secondary) {
+                                sendViewModel.sync()
+                            }
                         }
                     }
                 }
