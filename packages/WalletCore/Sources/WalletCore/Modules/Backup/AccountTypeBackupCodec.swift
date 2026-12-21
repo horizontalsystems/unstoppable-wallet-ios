@@ -63,13 +63,15 @@ extension AccountTypeBackupCodec {
         }
     }
 
-    /// nil for data that does not parse, and for a phrase that fails BIP39 validation.
+    /// nil for data that does not parse, and for a phrase that fails BIP39 validation. A phrase the backup marks as not
+    /// BIP39 compliant is not validated: it was a valid non-standard account of the app.
     static func decode(data: Data, type: AccountType.Abstract) -> Decoded? {
         try? validatedDecode(data: data, type: type)
     }
 
     /// As `decode`, but a phrase that fails BIP39 validation throws the error the restore screen shows for it:
-    /// `AppError.invalidWords` for a wrong word count, `AppError.wordsChecksum` otherwise.
+    /// `AppError.invalidWords` for a wrong word count, `AppError.wordsChecksum` otherwise. A phrase the backup marks as
+    /// not BIP39 compliant decodes unvalidated.
     static func validatedDecode(data: Data, type: AccountType.Abstract) throws -> Decoded? {
         let string = String(decoding: data, as: UTF8.self)
 
@@ -79,9 +81,13 @@ extension AccountTypeBackupCodec {
             let (wordList, bip39CompliantString) = split(wordsWithCompliant, separator: "&")
             let words = wordList.split(separator: " ").map(String.init)
 
-            try validate(words: words)
+            let bip39Compliant = bip39CompliantString.isEmpty
 
-            return Decoded(.mnemonic(words: words, salt: salt, bip39Compliant: bip39CompliantString.isEmpty))
+            if bip39Compliant {
+                try validate(words: words)
+            }
+
+            return Decoded(.mnemonic(words: words, salt: salt, bip39Compliant: bip39Compliant))
         case .evmPrivateKey:
             return normalizedPrivateKey(data).map { Decoded(.evmPrivateKey(data: $0)) }
         case .trcPrivateKey:
