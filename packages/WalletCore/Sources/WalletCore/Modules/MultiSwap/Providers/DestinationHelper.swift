@@ -73,7 +73,8 @@ public enum DestinationHelper {
             return .init(address: address, type: .existing)
         case .unavailable?: ()
         case nil:
-            if let adapter = adapter as? IDepositAdapter {
+            // An empty address (a wallet that has not opened yet) is treated as unavailable: it is derived from the account
+            if let adapter = adapter as? IDepositAdapter, !adapter.receiveAddress.address.isEmpty {
                 return .init(address: adapter.receiveAddress.address, type: .existing)
             }
         }
@@ -149,8 +150,10 @@ public enum DestinationHelper {
         }
 
         // Non-UTXO chains: return the single deposit/receive address
+        // An empty address (a wallet that has not opened yet) leaves the sender undeterminable
         if let adapter = adapterManager.adapter(for: token) as? IDepositAdapter {
-            return [adapter.receiveAddress.address]
+            let address = adapter.receiveAddress.address
+            return address.isEmpty ? [] : [address]
         }
 
         return []

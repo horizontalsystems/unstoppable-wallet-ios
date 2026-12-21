@@ -22,6 +22,8 @@ class ZanoAdapter {
     private let balanceDataSubject = PublishSubject<BalanceData>()
     let transactionRecordsSubject = PublishSubject<[ZanoTransactionRecord]>()
     private let depositAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
+    /// Whether the receive address was known, read and written on `queue` only: it is reported once it appears.
+    private var receiveAddressKnown: Bool
 
     var balanceState: AdapterState {
         balanceStateRelay.value
@@ -55,6 +57,7 @@ class ZanoAdapter {
         }
 
         balanceStateRelay = BehaviorRelay(value: Self.adapterState(kitState: kit.walletState))
+        receiveAddressKnown = !kit.receiveAddress.isEmpty
 
         let scheduler = SerialDispatchQueueScheduler(queue: queue, internalSerialQueueName: "\(zanoKitManager.appLabel).zano-adapter")
 
@@ -62,6 +65,7 @@ class ZanoAdapter {
             .observeOn(scheduler)
             .subscribe(onNext: { [weak self] state in
                 self?.balanceStateRelay.accept(Self.adapterState(kitState: state))
+                self?.reportReceiveAddressIfAppeared()
             })
             .disposed(by: disposeBag)
 
@@ -112,6 +116,16 @@ class ZanoAdapter {
     }
 
     // MARK: – Private helpers
+
+    /// Runs on `queue`. The address appears once the wallet opens, which a state change follows.
+    private func reportReceiveAddressIfAppeared() {
+        guard !receiveAddressKnown, case .completed = receiveAddressStatus else {
+            return
+        }
+
+        receiveAddressKnown = true
+        depositAddressSubject.send(receiveAddressStatus)
+    }
 
     private func balanceData(from info: BalanceInfo) -> BalanceData {
         BalanceData(
@@ -306,6 +320,12 @@ extension ZanoAdapter: ITransactionsAdapter {
 extension ZanoAdapter: IDepositAdapter {
     var receiveAddress: DepositAddress {
         DepositAddress(kit.receiveAddress)
+    }
+
+    /// Before the wallet opens the kit has no receive address yet: that is loading, not an empty address.
+    var receiveAddressStatus: DataStatus<DepositAddress> {
+        let address = kit.receiveAddress
+        return address.isEmpty ? .loading : .completed(DepositAddress(address))
     }
 
     var receiveAddressPublisher: AnyPublisher<DataStatus<DepositAddress>, Never> {
