@@ -3,11 +3,13 @@ name: Notify PR to Telegram
 on:
   pull_request:
     branches: [ develop ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
 
 permissions: {}
 
 jobs:
   notify:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
 
     steps:

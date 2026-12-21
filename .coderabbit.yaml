@@ -6,7 +6,7 @@ reviews:
 
   auto_review:
     enabled: true
-    drafts: false
+    drafts: true
     base_branches:
       - "^develop$"
     ignore_title_keywords:
