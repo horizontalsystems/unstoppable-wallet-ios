@@ -237,14 +237,7 @@ extension MoneroAdapter: MoneroKitDelegate {
     }
 
     func accountsUpdated(accounts: [MoneroKit.AccountInfo]) {
-        // A persisted selection can point past the wallet's account list (e.g. after a fresh
-        // restore on a new device) - fall back to the first account. Only when the kit does not know the account
-        // either: a report can be older than an account the user just created.
-        let activeAccount = kit.activeAccount
-        if !accounts.isEmpty, !accounts.contains(where: { $0.index == activeAccount }), !kit.accounts.contains(where: { $0.index == activeAccount }) {
-            setActiveAccount(index: 0)
-        }
-
+        resetActiveAccountIfUnknown(reported: accounts)
         accountsSubject.onNext(accounts)
     }
 
@@ -293,13 +286,39 @@ extension MoneroAdapter {
     /// always the one the kit shows.
     func setActiveAccount(index: UInt32) {
         accountLock.withLock {
-            guard index != kit.activeAccount else { return }
-
-            activeAccountStorage.setActiveAccount(accountId: accountId, index: Int(index))
-            // The deposit address re-emits through the kit's subAddressesUpdated callback on its
-            // serial event queue - nothing may be sent into the subjects from this thread.
-            kit.setActiveAccount(index)
+            _setActiveAccount(index: index)
         }
+    }
+
+    /// A persisted selection can point past the wallet's account list (e.g. after a fresh restore on a new device):
+    /// fall back to the first account. Only when the kit does not know the account either, since a report can be
+    /// older than an account the user just created. Checked under `accountLock`, so a pick made meanwhile is seen.
+    private func resetActiveAccountIfUnknown(reported accounts: [MoneroKit.AccountInfo]) {
+        guard !accounts.isEmpty else {
+            return
+        }
+
+        accountLock.withLock {
+            let activeAccount = kit.activeAccount
+
+            guard !accounts.contains(where: { $0.index == activeAccount }),
+                  !kit.accounts.contains(where: { $0.index == activeAccount })
+            else {
+                return
+            }
+
+            _setActiveAccount(index: 0)
+        }
+    }
+
+    /// Called with `accountLock` held.
+    private func _setActiveAccount(index: UInt32) {
+        guard index != kit.activeAccount else { return }
+
+        activeAccountStorage.setActiveAccount(accountId: accountId, index: Int(index))
+        // The deposit address re-emits through the kit's subAddressesUpdated callback on its
+        // serial event queue - nothing may be sent into the subjects from this thread.
+        kit.setActiveAccount(index)
     }
 
     func createAccount(label: String?) throws -> MoneroKit.AccountInfo {
