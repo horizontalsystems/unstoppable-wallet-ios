@@ -11,15 +11,15 @@ permissions:
 jobs:
   build_and_deploy:
     name: Build and Deploy to TestFlight
-    runs-on: macos-26
+    runs-on: xcode-27
     outputs:
       version: ${{ steps.version.outputs.version }}
 
     steps:
-      - name: Setup Xcode to 26.4
+      - name: Setup Xcode to 27.2
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
-          xcode-version: '26.4'
+          xcode-version: '27.2'
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
