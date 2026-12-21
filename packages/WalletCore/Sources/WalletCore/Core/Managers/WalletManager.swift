@@ -150,6 +150,11 @@ extension WalletManager {
         }
     }
 
+    /// Unlike `wallets(account:)`, a failed read is an error and not an account without wallets
+    func readWallets(account: Account) throws -> [Wallet] {
+        try storage.wallets(account: account)
+    }
+
     public func handle(newWallets: [Wallet], deletedWallets: [Wallet]) {
         storage.handle(newWallets: newWallets, deletedWallets: deletedWallets)
         reloadWallets()
@@ -161,6 +166,11 @@ extension WalletManager {
 
     public func save(enabledWallets: [EnabledWallet]) {
         storage.handle(newEnabledWallets: enabledWallets)
+        reloadWallets()
+    }
+
+    func persist(enabledWallets: [EnabledWallet]) throws {
+        try storage.persist(newEnabledWallets: enabledWallets)
         reloadWallets()
     }
 

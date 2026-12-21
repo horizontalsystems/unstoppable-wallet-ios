@@ -875,11 +875,17 @@ public enum StorageMigrator {
         migrator.registerMigration("Migrate Stellar secret key to keychain") { db in
             // An item of this accessibility cannot be written without a device passcode, and a failure here
             // fails the launch. Without a passcode `PasscodeLockManager` deletes the account records right
-            // after the migration, so the records are left to it.
+            // after the migration. The seed is removed here, with the migration, so it cannot stay in the
+            // database if the launch stops before that cleanup is recorded.
             var passcodeError: NSError?
             if !LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &passcodeError),
                (passcodeError as? LAError)?.code == .passcodeNotSet
             {
+                for record in try AccountRecord.fetchAll(db) where record.type == "stellarSecretKey" && record.dataKey != nil {
+                    record.dataKey = nil
+                    try record.insert(db)
+                }
+
                 return
             }
 

@@ -1,3 +1,4 @@
+import Foundation
 import MarketKit
 import RxSwift
 
@@ -87,6 +88,13 @@ extension WalletStorage {
         AccountStorage.withWrite {
             guard !PasscodeLockManager.invalidationPending else { return }
             try? storage.handle(newEnabledWallets: newEnabledWallets, deletedEnabledWallets: [])
+        }
+    }
+
+    func persist(newEnabledWallets: [EnabledWallet]) throws {
+        try AccountStorage.withWrite {
+            guard !PasscodeLockManager.invalidationPending else { throw CocoaError(.fileWriteNoPermission) }
+            try storage.handle(newEnabledWallets: newEnabledWallets, deletedEnabledWallets: [])
         }
     }
 

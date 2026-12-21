@@ -76,7 +76,7 @@ class AppBackupProvider {
     /// Parts of backups
     func enabledWallets(account: Account) throws -> [WalletBackup.EnabledWallet] {
         try walletManager
-            .wallets(account: account).map {
+            .readWallets(account: account).map {
                 let settings = try restoreSettingsManager
                     .readSettings(accountId: account.id, blockchainType: $0.token.blockchainType)
                     .reduce(into: [:]) { $0[$1.0.rawValue] = $1.1 }
@@ -266,8 +266,17 @@ extension AppBackupProvider {
             }
             try accountManager.save(accounts: updated.map(\.account))
         }
+        // the accounts are committed: every group is attempted, and a failed one fails the restore
+        var walletsError: Error?
         for wallets in walletGroups {
-            walletManager.save(enabledWallets: wallets)
+            do {
+                try walletManager.persist(enabledWallets: wallets)
+            } catch {
+                walletsError = walletsError ?? error
+            }
+        }
+        if let walletsError {
+            throw walletsError
         }
     }
 
