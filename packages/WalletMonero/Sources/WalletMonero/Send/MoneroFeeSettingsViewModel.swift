@@ -3,10 +3,12 @@ import MarketKit
 import MoneroKit
 import WalletCore
 
+@MainActor
 class MoneroFeeSettingsViewModel: ObservableObject {
     private let service: MoneroTransactionService
     private let amount: MoneroSendAmount
     private let address: String
+    private var feeTask: Task<Void, Never>?
 
     @Published var priorityCautionState: FieldCautionState = .none
     @Published var resetEnabled = false
@@ -29,11 +31,30 @@ class MoneroFeeSettingsViewModel: ObservableObject {
         sync()
     }
 
+    /// The estimate waits on the wallet queue, which a sync or a send can hold for seconds: it runs off the main
+    /// thread, and a change of priority cancels the estimate of the previous one.
     private func sync() {
-        fee = try? service.resolveFee(amount: amount, address: address, priority: priority)
-
         applyEnabled = service.priority != priority
         resetEnabled = priority != .default
+
+        feeTask?.cancel()
+
+        let service = service
+        let amount = amount
+        let address = address
+        let priority = priority
+
+        feeTask = Task { [weak self] in
+            let fee = await Task.detached(priority: .userInitiated) {
+                try? service.resolveFee(amount: amount, address: address, priority: priority)
+            }.value
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            self?.fee = fee
+        }
     }
 }
 
