@@ -9,6 +9,8 @@ open class BaseReceiveAddressService {
 
     private var cancellables = Set<AnyCancellable>()
     private var adapterDataCancellable: AnyCancellable?
+    /// Serial, so address updates are handled one at a time and in order
+    private let receiveAddressQueue = DispatchQueue(label: "io.horizontalsystems.receive-address-service", qos: .userInitiated)
 
     public private(set) var state: DataStatus<ReceiveAddress> = .loading {
         didSet {
@@ -66,9 +68,15 @@ open class BaseReceiveAddressService {
         clearCancellables()
 
         let isMainNet = adapter.isMainNet
+        // Each update re-reads the adapter's current status rather than the emitted one: an update handled late then
+        // still shows the latest address, never an older one over it.
         adapter.receiveAddressPublisher
-            .sink { [weak self] status in
-                self?.handleStatus(status: status, isMainNet: isMainNet)
+            .receive(on: receiveAddressQueue)
+            .sink { [weak self, weak adapter] _ in
+                guard let adapter else {
+                    return
+                }
+                self?.handleStatus(status: adapter.receiveAddressStatus, isMainNet: isMainNet)
             }
             .store(in: &cancellables)
 
