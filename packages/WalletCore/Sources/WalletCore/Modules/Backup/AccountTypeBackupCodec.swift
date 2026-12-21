@@ -63,7 +63,14 @@ extension AccountTypeBackupCodec {
         }
     }
 
+    /// nil for data that does not parse, and for a phrase that fails BIP39 validation.
     static func decode(data: Data, type: AccountType.Abstract) -> Decoded? {
+        try? validatedDecode(data: data, type: type)
+    }
+
+    /// As `decode`, but a phrase that fails BIP39 validation throws the error the restore screen shows for it:
+    /// `AppError.invalidWords` for a wrong word count, `AppError.wordsChecksum` otherwise.
+    static func validatedDecode(data: Data, type: AccountType.Abstract) throws -> Decoded? {
         let string = String(decoding: data, as: UTF8.self)
 
         switch type {
@@ -71,6 +78,8 @@ extension AccountTypeBackupCodec {
             let (wordsWithCompliant, salt) = split(string, separator: "@")
             let (wordList, bip39CompliantString) = split(wordsWithCompliant, separator: "&")
             let words = wordList.split(separator: " ").map(String.init)
+
+            try validate(words: words)
 
             return Decoded(.mnemonic(words: words, salt: salt, bip39Compliant: bip39CompliantString.isEmpty))
         case .evmPrivateKey:
@@ -121,6 +130,17 @@ extension AccountTypeBackupCodec {
             }
 
             return Decoded(.moneroMnemonic(words: words, passphrase: passphrase))
+        }
+    }
+
+    /// The check the restore screen runs on typed words, so a backup cannot create an account the screen would reject.
+    private static func validate(words: [String]) throws {
+        do {
+            try Mnemonic.validate(words: words)
+        } catch let Mnemonic.ValidationError.invalidWords(count) {
+            throw AppError.invalidWords(count: count)
+        } catch {
+            throw AppError.wordsChecksum
         }
     }
 
@@ -239,7 +259,7 @@ extension AccountTypeBackupCodec {
     static func decrypt(crypto: BackupCrypto, type: AccountType.Abstract, passphrase: String) throws -> Decoded {
         let data = try crypto.decrypt(passphrase: passphrase)
 
-        guard let decoded = decode(data: data, type: type) else {
+        guard let decoded = try validatedDecode(data: data, type: type) else {
             throw CloudRestoreBackupListModule.RestoreError.invalidBackup
         }
 

@@ -280,6 +280,41 @@ struct AccountTypeBackupCodecTests {
         #expect(String(decoding: AccountTypeBackupCodec.data(accountType: stellar, watchHeight: 0), as: UTF8.self) == "GTEST")
     }
 
+    // MARK: mnemonic validation
+
+    @Test func readsValidMnemonic() throws {
+        let words = Array(repeating: "abandon", count: 11) + ["about"]
+        let data = "\(words.joined(separator: " "))@salt".hs.data
+
+        #expect(try decoded(data, .mnemonic).accountType == .mnemonic(words: words, salt: "salt", bip39Compliant: true))
+    }
+
+    @Test func rejectsMnemonicWithBadChecksum() {
+        let data = (Array(repeating: "abandon", count: 12).joined(separator: " ") + "@").hs.data
+
+        #expect(AccountTypeBackupCodec.decode(data: data, type: .mnemonic) == nil)
+        let error = #expect(throws: AppError.self) {
+            try AccountTypeBackupCodec.validatedDecode(data: data, type: .mnemonic)
+        }
+        guard case .wordsChecksum? = error else {
+            Issue.record("not the checksum error")
+            return
+        }
+    }
+
+    @Test func rejectsMnemonicWithWrongWordCount() {
+        let data = (Array(repeating: "abandon", count: 11).joined(separator: " ") + "@").hs.data
+
+        #expect(AccountTypeBackupCodec.decode(data: data, type: .mnemonic) == nil)
+        let error = #expect(throws: AppError.self) {
+            try AccountTypeBackupCodec.validatedDecode(data: data, type: .mnemonic)
+        }
+        guard case .invalidWords(count: 11)? = error else {
+            Issue.record("not the word count error")
+            return
+        }
+    }
+
     @Test func skipsPasskey() {
         #expect(AccountTypeBackupCodec.decode(data: Data(repeating: 1, count: 16), type: .passkeyOwned) == nil)
     }
