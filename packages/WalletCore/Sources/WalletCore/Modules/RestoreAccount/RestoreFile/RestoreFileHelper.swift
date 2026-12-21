@@ -2,10 +2,10 @@ import Foundation
 
 enum RestoreFileHelper {
     static func parse(url: URL, destination: BackupModule.Destination) throws -> BackupModule.NamedSource {
-        let data = try FileManager.default.contentsOfFile(coordinatingAccessAt: url)
+        let file = try FileManager.default.contentsOfFile(coordinatingAccessAt: url)
         let filename = NSString(string: url.lastPathComponent).deletingPathExtension
 
-        guard (try? JsonObjectKeyCheck.validate(data)) != nil else {
+        guard let data = try? JsonObjectKeyCheck.repaired(file) else {
             throw ParseError.wrongFile
         }
 

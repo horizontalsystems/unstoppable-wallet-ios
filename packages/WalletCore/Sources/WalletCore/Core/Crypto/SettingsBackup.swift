@@ -112,7 +112,7 @@ class SettingsBackup: Codable {
 
         let sectionContainer = try decoder.container(keyedBy: SectionKey.self)
         var pluginSections = [String: BackupJsonValue]()
-        for key in sectionContainer.allKeys where CodingKeys(stringValue: key.stringValue) == nil {
+        for key in sectionContainer.allKeys where CodingKeys(stringValue: key.stringValue) == nil && !JsonObjectKeyCheck.isPlaceholder(key.stringValue) {
             pluginSections[key.stringValue] = try? sectionContainer.decode(BackupJsonValue.self, forKey: key)
         }
         self.pluginSections = pluginSections

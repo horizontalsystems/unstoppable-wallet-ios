@@ -113,8 +113,7 @@ class CloudBackupManager {
 
         for file in files {
             do {
-                let data = try fileStorage.read(directoryUrl: url, filename: file)
-                try JsonObjectKeyCheck.validate(data)
+                let data = try JsonObjectKeyCheck.repaired(fileStorage.read(directoryUrl: url, filename: file))
                 let backup = try JSONDecoder().decode(T.self, from: data)
                 items[file] = backup
             } catch {

@@ -105,7 +105,7 @@ extension WalletBackup {
             // Android leaves both out when it has no coin data; the model already treats them as optional
             let coinCode = try? container.decode(String.self, forKey: .coinCode)
             let tokenDecimals = try? container.decode(Int.self, forKey: .tokenDecimals)
-            let settings = try? container.decode([String: String].self, forKey: .settings)
+            let settings = try? container.decode([String: String].self, forKey: .settings).filter { !JsonObjectKeyCheck.isPlaceholder($0.key) }
 
             self.init(tokenQueryId: tokenQueryId, coinName: coinName, coinCode: coinCode, tokenDecimals: tokenDecimals, settings: settings ?? [:])
         }
