@@ -9,25 +9,27 @@ open class BaseReceiveAddressService {
 
     private var cancellables = Set<AnyCancellable>()
     private var adapterDataCancellable: AnyCancellable?
-    /// Serial, so the adapter's address updates are handled one at a time and in order
+    /// Serial. Unless a subclass picks another `adapterUpdateQueue`, everything the base class does with the adapter
+    /// runs here: the adapter changes, `adapter`, the subscriptions, and the handling of the address updates.
     private let receiveAddressQueue = DispatchQueue(label: "\(AppConfig.label).receive-address-service", qos: .userInitiated)
-    /// Guards `state` writes and `stateVersion`. Every write claims the next version; an update queued on
-    /// `receiveAddressQueue` is applied only if no write was claimed after it, so a later write always wins.
+    /// Guards `_state` and `stateVersion`; the adapter is never read while it is held. Every write claims a version
+    /// before it reads the adapter, and is applied only if no write was claimed after it, so the latest read wins.
     private let stateLock = NSLock()
     private var stateVersion = 0
+    private var _state: DataStatus<ReceiveAddress> = .loading
+    /// Set when the adapter went away, so later adapter data without it keeps the error rather than `.loading`.
+    private var adapterWasRemoved = false
 
-    public private(set) var state: DataStatus<ReceiveAddress> = .loading {
-        didSet {
-            stateUpdatedSubject.send(state)
-        }
+    public var state: DataStatus<ReceiveAddress> {
+        stateLock.withLock { _state }
     }
 
     private let stateUpdatedSubject = PassthroughSubject<DataStatus<ReceiveAddress>, Never>()
 
     public var adapter: IDepositAdapter?
-    /// The queue adapter changes arrive on; read once, when the service is created
+    /// The queue adapter changes arrive on; read once, when the service is created. Serial by default.
     open var adapterUpdateQueue: DispatchQueue {
-        .global(qos: .userInitiated)
+        receiveAddressQueue
     }
 
     /// The wallet's adapter is gone: a subclass drops what it holds of it
@@ -37,26 +39,41 @@ open class BaseReceiveAddressService {
         self.wallet = wallet
 
         // permanent, unlike `cancellables` which prepare() clears per adapter
+        let updateQueue = adapterUpdateQueue
         adapterDataCancellable = adapterManager.adapterDataReadyPublisher
-            .receive(on: adapterUpdateQueue)
+            .receive(on: updateQueue)
             .sink { [weak self] adapterData in
                 self?.sync(adapterData: adapterData)
             }
 
-        sync(adapterData: adapterManager.adapterData)
+        // Synchronous, so the view model built next reads the address at once, not `.loading`. On the base's own
+        // queue it runs there: the service was just created, so that queue cannot be the caller's.
+        if updateQueue === receiveAddressQueue {
+            receiveAddressQueue.sync {
+                sync(adapterData: adapterManager.adapterData)
+            }
+        } else {
+            sync(adapterData: adapterManager.adapterData)
+        }
     }
 
+    /// Runs on `adapterUpdateQueue`.
     private func sync(adapterData: AdapterManager.AdapterData) {
         guard let adapter = adapterData.adapterMap[wallet] as? IDepositAdapter else {
             if adapter != nil {
+                // Dropped before the error is written, so a late update of the removed adapter cannot replace it.
+                clearCancellables()
                 adapterRemoved()
+                adapter = nil
+                adapterWasRemoved = true
                 setState(.failed(ReceiveAddressModule.ErrorItem(icon: "not_available", text: AdapterError.noAdapter.localizedDescription)))
-            } else {
+            } else if !adapterWasRemoved {
                 setState(.loading)
             }
             return
         }
 
+        adapterWasRemoved = false
         self.adapter = adapter
         prepare(adapter: adapter)
     }
@@ -90,10 +107,14 @@ open class BaseReceiveAddressService {
             }
             .store(in: &cancellables)
 
-        // Read at once, so the screen opening now has the address; queued updates claimed after it still win.
-        handleStatus(status: adapter.receiveAddressStatus, isMainNet: isMainNet)
+        // Read at once, so the screen opening now has the address. The version is claimed before the read, so an
+        // update read after it wins over it.
+        let version = claimStateVersion()
+        let status = adapter.receiveAddressStatus
+        setState(dataStatus(status, isMainNet: isMainNet), ifLatest: version)
     }
 
+    /// Writes `status` as the latest state (a subclass reads the status itself, as ZCash does).
     public func handleStatus(status: DataStatus<DepositAddress>, isMainNet: Bool) {
         setState(dataStatus(status, isMainNet: isMainNet))
     }
@@ -116,7 +137,8 @@ open class BaseReceiveAddressService {
                 stateVersion += 1
             }
 
-            state = newState
+            _state = newState
+            stateUpdatedSubject.send(newState)
         }
     }
 
@@ -147,6 +169,8 @@ extension BaseReceiveAddressService: IReceiveAddressService {
         wallet.token.blockchainType
     }
 
+    /// Sends while the state lock is held: a subscriber must hop to its own queue (`.receive(on:)`) before it reads
+    /// the service again.
     public var statusUpdatedPublisher: AnyPublisher<DataStatus<ReceiveAddress>, Never> {
         stateUpdatedSubject.eraseToAnyPublisher()
     }
