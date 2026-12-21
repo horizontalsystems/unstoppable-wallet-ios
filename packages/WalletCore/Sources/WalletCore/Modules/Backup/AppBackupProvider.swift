@@ -164,9 +164,14 @@ class AppBackupProvider {
     }
 
     func fullBackup(accountIds: [String], sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> RawFullBackup {
-        let accounts = try accountIds
-            .compactMap { accountManager.account(id: $0) }
-            .compactMap { try RawWalletBackup(account: $0, enabledWallets: enabledWallets(account: $0)) }
+        // a selected account that is no longer available fails the backup instead of being left out of it
+        let accounts = try accountIds.map { id in
+            guard let account = accountManager.account(id: id) else {
+                throw BackupModule.BackupError.accountNotFound
+            }
+
+            return try RawWalletBackup(account: account, enabledWallets: enabledWallets(account: account))
+        }
 
         let includeCustomRpc = sections.contains(.customRpc)
         let includePreferences = sections.contains(.preferences)

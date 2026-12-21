@@ -37,7 +37,9 @@ public class PasscodeLockManager {
                 onRecovery?()
             }
         case .suspend, .clear:
-            state = .unknown
+            // a missing passcode stays reported as such while the stores are cleared: every foreground
+            // without a passcode clears them again, and the screen must not change in between
+            state = observed == .passcodeNotSet ? .passcodeNotSet : .unknown
             accountManager.syncDevicePasscodeState()
             walletManager.invalidateWallets(accountId: nil) { [weak self] in
                 guard let self else { return }

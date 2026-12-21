@@ -2,6 +2,7 @@ import Foundation
 import GRDB
 import HsToolKit
 import KeychainAccess
+import LocalAuthentication
 import MarketKit
 import RxCocoa
 import RxSwift
@@ -872,6 +873,16 @@ public enum StorageMigrator {
         }
 
         migrator.registerMigration("Migrate Stellar secret key to keychain") { db in
+            // An item of this accessibility cannot be written without a device passcode, and a failure here
+            // fails the launch. Without a passcode `PasscodeLockManager` deletes the account records right
+            // after the migration, so the records are left to it.
+            var passcodeError: NSError?
+            if !LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &passcodeError),
+               (passcodeError as? LAError)?.code == .passcodeNotSet
+            {
+                return
+            }
+
             let keychain = Keychain(service: "io.horizontalsystems.bank.dev").accessibility(.whenPasscodeSetThisDeviceOnly)
             let records = try AccountRecord.fetchAll(db)
 
