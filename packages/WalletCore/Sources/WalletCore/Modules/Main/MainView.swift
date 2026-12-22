@@ -112,6 +112,7 @@ struct MainView: View {
                 }) {
                     Image("search")
                 }
+                .accessibilityIdentifier(TestTags.marketSearch)
             }
         case .wallet:
             if let account = walletViewModel.account {

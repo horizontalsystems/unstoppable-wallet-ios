@@ -304,6 +304,8 @@ public enum TestTags {
         "market_tab_\(tab)"
     }
 
+    static let marketSearch = "market_search"
+
     static let swapInfoMore = "swap_info_more"
     static let swapInfoCopyRawData = "swap_info_copy_raw_data"
 
