@@ -1,5 +1,5 @@
 {
-  "originHash" : "6f7b4cfee08ed3f1dd581546f558dfb0de0587137180c67c863e86fdbe92e2dc",
+  "originHash" : "0d0af875b75f82ed4ed4c3d32f3fc2b69846ae7a977b342ce3e8379d5ac866b1",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -573,7 +573,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/ThorChainKit.Swift",
       "state" : {
-        "revision" : "fb85e7a139e37d1bf4f0322a905d1cdbfeaa627f"
+        "revision" : "fb85e7a139e37d1bf4f0322a905d1cdbfeaa627f",
+        "version" : "1.3.0"
       }
     },
     {
