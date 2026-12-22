@@ -13,7 +13,10 @@ struct WCFeeField: SendFieldContent {
         Cell(
             style: .secondary,
             middle: {
-                MiddleTextIcon(text: title).styled(title)
+                MiddleTextIcon(text: title)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(TestTags.wcRequestFeeInfo)
+                    .styled(title)
             },
             right: {
                 if loading {

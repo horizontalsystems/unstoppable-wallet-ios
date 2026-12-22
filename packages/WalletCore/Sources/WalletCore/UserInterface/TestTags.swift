@@ -364,6 +364,7 @@ public enum TestTags {
     static let settingsAbout = "settings_about"
     static let settingsDappConnection = "settings_dapp_connection"
     static let dappConnectionDisconnect = "dapp_connection_disconnect"
+    static let wcRequestFeeInfo = "wc_request_fee_info"
     static let settingsSubscription = "settings_subscription"
     static let settingsPrioritySupport = "settings_priority_support"
     static let settingsRateUs = "settings_rate_us"
