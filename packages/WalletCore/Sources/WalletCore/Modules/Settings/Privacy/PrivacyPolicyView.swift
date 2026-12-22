@@ -49,7 +49,7 @@ struct PrivacyPolicyView: View {
         Cell(
             left: { ThemeImage("share", size: .iconSize24) },
             middle: { ThemeText("settings.privacy.allow".localized, style: .headline2) },
-            right: { ThemeToggle(isOn: Binding(get: { viewModel.statsEnabled }, set: { viewModel.set(allowed: $0) })) }
+            right: { ThemeToggle(isOn: Binding(get: { viewModel.statsEnabled }, set: { viewModel.set(allowed: $0) })).accessibilityIdentifier(TestTags.privacyShareUiData) }
         )
     }
 }

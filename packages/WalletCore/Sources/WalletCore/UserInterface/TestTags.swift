@@ -350,6 +350,7 @@ public enum TestTags {
     static let settingsBlockchain = "settings_blockchain"
     static let settingsSecurity = "settings_security"
     static let settingsPrivacy = "settings_privacy"
+    static let privacyShareUiData = "privacy_share_ui_data"
     static let settingsContacts = "settings_contacts"
     static let settingsAppSettings = "settings_app_settings"
     static let settingsBackupManager = "settings_backup_manager"
