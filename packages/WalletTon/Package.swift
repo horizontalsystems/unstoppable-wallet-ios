@@ -22,7 +22,7 @@ let package = Package(
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
         .package(url: "https://github.com/tonkeeper/ton-api-swift.git", exact: "0.5.0"),
         .package(url: "https://github.com/tonkeeper/ton-swift.git", exact: "1.0.36"),
-        .package(url: "https://github.com/horizontalsystems/TonKit.Swift", exact: "1.2.1"),
+        .package(url: "https://github.com/horizontalsystems/TonKit.Swift", exact: "1.2.2"),
         .package(url: "https://github.com/bitmark-inc/tweetnacl-swiftwrap", exact: "1.1.0"),
     ],
     targets: [
