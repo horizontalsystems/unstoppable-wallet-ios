@@ -28,7 +28,8 @@ public final class ThorChainEndpointSelection {
         ((try? endpointManager.endpointFamilies()) ?? []).map(Self.info)
     }
 
-    /// The id of the family in use; nil when the families cannot be read.
+    /// The id of the saved family, or of the first one when none is saved; nil when the families cannot be read. It is
+    /// the family in use only with Auto-Select off: with it on the network may be served by any of its families.
     public func currentFamilyId() -> String? {
         try? endpointManager.endpointFamily().id
     }
