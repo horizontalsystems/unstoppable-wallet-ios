@@ -5,6 +5,7 @@ class WCSessionsViewModel: ObservableObject {
     struct Item: Identifiable {
         let session: WCSessionItem
         let host: String
+        let dappHost: String?
         let iconUrl: URL?
         let requests: [RequestItem]
         var id: String {
@@ -54,6 +55,7 @@ class WCSessionsViewModel: ObservableObject {
             Item(
                 session: session,
                 host: session.peer.flatMap { URLComponents(string: $0.url)?.host } ?? session.dAppName,
+                dappHost: session.peer.flatMap { Self.dappHost(url: $0.url) },
                 iconUrl: session.peer?.icons.first.flatMap { URL(string: $0) },
                 requests: kit.pendingRequests(topic: session.topic).map { RequestItem(pending: $0, label: Self.label(method: $0.method)) }
             )
@@ -94,7 +96,8 @@ class WCSessionsViewModel: ObservableObject {
         return "wallet_connect.list.request.confirm".localized
     }
 
-    static func dappHost(url _: String) -> String? {
-        nil
+    static func dappHost(url: String) -> String? {
+        guard let host = URLComponents(string: url)?.host?.lowercased(), !host.isEmpty else { return nil }
+        return host
     }
 }

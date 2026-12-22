@@ -25,10 +25,7 @@ struct WCSessionsView: View {
                                         },
                                         middle: { MultiText(title: item.session.dAppName, subtitle: item.host) },
                                         right: {
-                                            IconButton(icon: "trash", style: .secondary, mode: .transparent, size: .small) {
-                                                disconnect(item: item)
-                                            }
-                                            .accessibilityIdentifier(TestTags.dappConnectionDisconnect)
+                                            disconnectButton(item: item)
                                         }
                                     )
 
@@ -57,6 +54,19 @@ struct WCSessionsView: View {
         .onAppear { viewModel.refresh() }
         .navigationTitle("settings.dapp_connection".localized)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// a row without a dApp host carries no identifier at all
+    @ViewBuilder private func disconnectButton(item: WCSessionsViewModel.Item) -> some View {
+        let button = IconButton(icon: "trash", style: .secondary, mode: .transparent, size: .small) {
+            disconnect(item: item)
+        }
+
+        if let dappHost = item.dappHost {
+            button.accessibilityIdentifier(TestTags.dappConnectionDisconnect(dappHost))
+        } else {
+            button
+        }
     }
 
     private func scan() {

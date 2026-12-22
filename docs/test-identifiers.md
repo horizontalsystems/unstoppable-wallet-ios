@@ -9,6 +9,7 @@ UI tests select controls by name, and both apps use the same names. A developer,
 - `TestTags` is a name's one declared home in each app. No app is the source of truth: a name belongs to whichever app declares it first, and both use the same string.
 - A name is declared with the change that writes its control, never later.
 - A declared name is kept: a control that replaces another takes its name.
+- A declared name that cannot pick one item among several on a screen gives way, on both apps, to a family of names keyed by what tells the items apart. The family replaces the bare name, and the bare name is no longer declared.
 
 ## Looking for a name
 

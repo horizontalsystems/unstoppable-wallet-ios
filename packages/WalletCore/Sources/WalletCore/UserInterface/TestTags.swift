@@ -363,7 +363,11 @@ public enum TestTags {
     static let settingsBackupManager = "settings_backup_manager"
     static let settingsAbout = "settings_about"
     static let settingsDappConnection = "settings_dapp_connection"
-    static let dappConnectionDisconnect = "dapp_connection_disconnect"
+
+    static func dappConnectionDisconnect(_ host: String) -> String {
+        "dapp_connection_disconnect_\(host)"
+    }
+
     static let wcRequestFeeInfo = "wc_request_fee_info"
     static let settingsSubscription = "settings_subscription"
     static let settingsPrioritySupport = "settings_priority_support"
