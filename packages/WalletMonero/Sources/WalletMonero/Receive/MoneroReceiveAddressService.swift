@@ -1,11 +1,12 @@
 import WalletCore
 
-class MoneroReceiveAddressService: BaseReceiveAddressService {
-    var moneroAdapter: MoneroAdapter? {
+/// Receive state for a Monero wallet: the address, with the subaddresses the wallet has used.
+public final class MoneroReceiveAddressService: BaseReceiveAddressService {
+    private var moneroAdapter: MoneroAdapter? {
         super.adapter as? MoneroAdapter
     }
 
-    override func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
+    override public func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
         let assetReceiveAddress = super.dataStatus(dataStatus, isMainNet: isMainNet)
 
         return assetReceiveAddress.map {
@@ -18,9 +19,11 @@ class MoneroReceiveAddressService: BaseReceiveAddressService {
     }
 }
 
-extension MoneroReceiveAddressService {
-    class MoneroAssetReceiveAddress: AssetReceiveAddress {
-        let subAddresses: [UsedAddress]?
+public extension MoneroReceiveAddressService {
+    /// The receive address of a Monero wallet. `watchAccount` and `coinCode` are inherited.
+    final class MoneroAssetReceiveAddress: AssetReceiveAddress {
+        /// The wallet's used subaddresses; nil when the adapter is not Monero's.
+        public let subAddresses: [UsedAddress]?
 
         init(subAddresses: [UsedAddress]?, _ receive: AssetReceiveAddress) {
             self.subAddresses = subAddresses

@@ -1,5 +1,6 @@
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroReceiveAddressView: View {
     @StateObject var viewModel: MoneroReceiveAddressViewModel
@@ -29,15 +30,15 @@ struct MoneroReceiveAddressView: View {
                 NavigationLink(destination: {
                     UsedAddressesView(
                         coinName: viewModel.coinName,
-                        title: String(localized: "deposit.subaddresses.title", bundle: .module),
-                        description: String(localized: "deposit.subaddresses.description", bundle: .module),
+                        title: "deposit.subaddresses.title".localized,
+                        description: "deposit.subaddresses.description".localized,
                         hasChangeAddresses: false,
                         usedAddresses: [.external: subAddresses],
                         onDismiss: onDismiss ?? { presentationMode.wrappedValue.dismiss() }
                     )
                 }) {
                     Cell(
-                        middle: { ThemeText(String(localized: "deposit.subaddresses.title", bundle: .module), style: .subhead) },
+                        middle: { ThemeText("deposit.subaddresses.title".localized, style: .subhead) },
                         right: { Image.disclosureIcon }
                     )
                 }

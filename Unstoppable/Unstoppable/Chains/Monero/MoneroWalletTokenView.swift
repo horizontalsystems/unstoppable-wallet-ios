@@ -1,30 +1,36 @@
 import SwiftUI
 import WalletCore
+import WalletMonero
 
+/// The token page of a Monero wallet: the common top (with a warning on a watch wallet), the active account, then the
+/// birthday height the wallet scans from, which the user changes to rescan.
 struct MoneroWalletTokenView: View {
     @StateObject var viewModel: MoneroWalletTokenViewModel
 
-    init(wallet: Wallet) {
-        _viewModel = StateObject(wrappedValue: MoneroWalletTokenViewModel(wallet: wallet))
+    private let wallet: Wallet
+    private let birthdayInputProvider: IBirthdayInputProvider
+
+    init(wallet: Wallet, service: MoneroTokenPageService, birthdayInputProvider: IBirthdayInputProvider) {
+        _viewModel = StateObject(wrappedValue: MoneroWalletTokenViewModel(service: service))
+        self.wallet = wallet
+        self.birthdayInputProvider = birthdayInputProvider
     }
 
     var body: some View {
-        BaseWalletTokenView(wallet: viewModel.wallet) { walletTokenViewModel, transactionsViewModel in
+        BaseWalletTokenView(wallet: wallet) { walletTokenViewModel, transactionsViewModel in
             ViewWithTransactionList(
                 transactionListStatus: transactionsViewModel.transactionListStatus,
                 content: {
                     VStack(spacing: 0) {
                         WalletTokenTopView(viewModel: walletTokenViewModel) {
-                            if case .moneroWatchAccount = viewModel.wallet.account.type {
-                                AlertCardView(.init(text: String(localized: "watch_address.monero_warning.description", bundle: .module)))
+                            if case .moneroWatchAccount = wallet.account.type {
+                                AlertCardView(.init(text: "watch_address.monero_warning.description".localized))
                                     .padding(16)
                             }
                         }
 
-                        if viewModel.adapter != nil {
-                            accountView()
-                            HorizontalDivider()
-                        }
+                        accountView()
+                        HorizontalDivider()
 
                         view(birthdayHeight: viewModel.birthdayHeight)
                         HorizontalDivider()
@@ -43,16 +49,16 @@ struct MoneroWalletTokenView: View {
     private func accountView() -> some View {
         Cell(
             middle: {
-                MiddleTextIcon(text: String(localized: "monero.account", bundle: .module))
+                MiddleTextIcon(text: "monero.account".localized)
             },
             right: {
                 RightTextIcon(text: viewModel.activeAccountTitle, icon: "arrow_b_right")
             },
             action: {
-                guard let adapter = viewModel.adapter else { return }
+                let service = viewModel.service
 
                 Coordinator.shared.present { isPresented in
-                    MoneroAccountsView(wallet: viewModel.wallet, adapter: adapter, isPresented: isPresented)
+                    MoneroAccountsView(wallet: wallet, service: service, isPresented: isPresented)
                 }
             }
         )
@@ -67,12 +73,10 @@ struct MoneroWalletTokenView: View {
                 RightTextIcon(text: String(birthdayHeight), icon: "arrow_b_right")
             },
             action: {
-                let blockchain = viewModel.wallet.token.blockchain
-
-                let provider = MoneroBirthdayInputProvider()
+                let blockchain = wallet.token.blockchain
 
                 Coordinator.shared.present { _ in
-                    BirthdayInputView(blockchain: blockchain, initialHeight: birthdayHeight, provider: provider) { birthdayHeight in
+                    BirthdayInputView(blockchain: blockchain, initialHeight: birthdayHeight, provider: birthdayInputProvider) { birthdayHeight in
                         viewModel.onChange(birthdayHeight: birthdayHeight)
                     }
                 }

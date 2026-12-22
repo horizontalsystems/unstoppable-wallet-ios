@@ -1,40 +1,14 @@
 import Combine
 import Foundation
-import MarketKit
-import SwiftUI
 import WalletCore
 
+/// The host supplies the Blockchain settings row and the node screen through `nodeSettings`; the plugin only announces
+/// a new node selection.
 extension MoneroPlugin: NetworkSettingsCapability {
-    public func networkSettingsItems() -> [NetworkSettingsItem] {
-        [
-            NetworkSettingsItem(
-                blockchainType: .monero,
-                title: nodeManager.node(blockchainType: .monero).name,
-                openStatEvent: .openBlockchainSettingsMonero,
-                destination: { blockchain, isPresented in
-                    AnyView(MoneroNetworkView(blockchain: blockchain, isPresented: isPresented))
-                }
-            ),
-        ]
-    }
-
     public var networkSettingsUpdated: AnyPublisher<Void, Never> {
         nodeManager.nodePublisher
             .map { _ in () }
             .eraseToAnyPublisher()
-    }
-
-    /// A Monero wallet that does not sync offers the node selection.
-    public func changeSourceDestination(wallet: Wallet) -> ((Binding<Bool>) -> AnyView)? {
-        guard wallet.token.blockchainType == .monero else {
-            return nil
-        }
-
-        let blockchain = wallet.token.blockchain
-
-        return { isPresented in
-            AnyView(MoneroNetworkView(blockchain: blockchain, isPresented: isPresented))
-        }
     }
 }
 

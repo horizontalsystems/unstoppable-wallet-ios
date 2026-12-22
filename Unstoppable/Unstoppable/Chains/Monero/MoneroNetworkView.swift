@@ -1,13 +1,14 @@
 import MarketKit
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroNetworkView: View {
     @StateObject private var viewModel: MoneroNetworkViewModel
     @Binding private var isPresented: Bool
 
-    init(blockchain: Blockchain, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: MoneroNetworkViewModel(blockchain: blockchain))
+    init(blockchain: Blockchain, service: MoneroNodeSettingsService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: MoneroNetworkViewModel(blockchain: blockchain, service: service))
         _isPresented = isPresented
     }
 
@@ -17,13 +18,13 @@ struct MoneroNetworkView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 32) {
-                            ThemeText(String(localized: "monero_network.description", bundle: .module), style: .subhead)
+                            ThemeText("monero_network.description".localized, style: .subhead)
                                 .padding(.horizontal, 16)
 
                             ListSection {
                                 Cell(
                                     middle: {
-                                        MultiText(title: String(localized: "monero_network.auto_select", bundle: .module), subtitle: String(localized: "monero_network.auto_select.description", bundle: .module))
+                                        MultiText(title: "monero_network.auto_select".localized, subtitle: "monero_network.auto_select.description".localized)
                                     },
                                     right: {
                                         ThemeToggle(isOn: $viewModel.autoSelectEnabled)
@@ -39,7 +40,7 @@ struct MoneroNetworkView: View {
 
                             if !viewModel.customItems.isEmpty {
                                 VStack(spacing: 0) {
-                                    ThemeText(String(localized: "monero_network.added", bundle: .module), style: .subheadSB, colorStyle: .secondary)
+                                    ThemeText("monero_network.added".localized, style: .subheadSB, colorStyle: .secondary)
                                         .padding(.horizontal, 16)
                                         .padding(.bottom, 12)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,13 +67,15 @@ struct MoneroNetworkView: View {
                                         ThemeImage("plus", size: 24)
                                     },
                                     middle: {
-                                        ThemeText(String(localized: "monero_network.add_new", bundle: .module), style: .body)
+                                        ThemeText("monero_network.add_new".localized, style: .body)
                                     },
                                     action: {
+                                        let service = viewModel.service
+
                                         Coordinator.shared.present { isPresented in
-                                            AddMoneroNodeView(blockchainType: viewModel.blockchain.type, isPresented: isPresented)
+                                            AddMoneroNodeView(service: service, isPresented: isPresented)
                                         }
-                                        stat(page: .blockchainSettingsMonero, event: .openBlockchainSettingsMoneroAdd(chainUid: viewModel.blockchain.type.uid))
+                                        stat(page: .blockchainSettingsMonero, event: .openBlockchainSettingsMoneroAdd)
                                     }
                                 )
                             }
@@ -126,7 +129,7 @@ struct MoneroNetworkView: View {
             // While auto-select is on, the fastest node wins - manual choice is disabled
             action: viewModel.autoSelectEnabled ? nil : {
                 Coordinator.shared.present(type: .bottomSheet) { isPresented in
-                    let initialTrusted = item.node.node.url == viewModel.selectedNode.node.url ? viewModel.selectedNode.node.isTrusted : item.isTrusted
+                    let initialTrusted = item.node.url == viewModel.selectedNode.url ? viewModel.selectedIsTrusted : item.isTrusted
                     MoneroNetworkNodeSettingsView(name: item.name, isTrusted: initialTrusted, isPresented: isPresented) { isTrusted in
                         viewModel.selectNode(item, isTrusted: isTrusted)
                     }
@@ -136,18 +139,16 @@ struct MoneroNetworkView: View {
     }
 
     @ViewBuilder private func pingBadge(state: MoneroNetworkViewModel.PingState?) -> some View {
-        // Plain font/color instead of themeSubhead2, which expands to full width and would
-        // float the badge mid-cell instead of keeping it at the trailing edge
         switch state {
         case .loading:
             LoaderIcon(size: .iconSize20)
         case .unreachable:
-            Text(String(localized: "monero_network.unreachable", bundle: .module)).font(.themeSubhead2).foregroundColor(.themeLucian)
+            ThemeText("monero_network.unreachable".localized, style: .subheadR, colorStyle: .red)
         case let .reachable(text, level):
             switch level {
-            case .good: Text(text).font(.themeSubhead2).foregroundColor(.themeRemus)
-            case .medium: Text(text).font(.themeSubhead2).foregroundColor(.themeJacob)
-            case .slow: Text(text).font(.themeSubhead2).foregroundColor(.themeGray)
+            case .good: ThemeText(text, style: .subheadR, colorStyle: .green)
+            case .medium: ThemeText(text, style: .subheadR, colorStyle: .warning)
+            case .slow: ThemeText(text, style: .subheadR, colorStyle: .secondary)
             }
         case nil:
             EmptyView()
@@ -166,14 +167,14 @@ struct MoneroNetworkNodeSettingsView: View {
     var body: some View {
         ThemeView(style: .list) {
             VStack(spacing: 0) {
-                BSModule.view(for: .title(title: String(localized: "monero_network.settings.title", bundle: .module)))
+                BSModule.view(for: .title(title: "monero_network.settings.title".localized))
 
-                BSModule.view(for: .text(text: String(localized: "monero_network.settings.description", bundle: .module)))
+                BSModule.view(for: .text(text: "monero_network.settings.description".localized))
 
                 ListSection {
                     Cell(
                         middle: {
-                            MultiText(title: String(localized: "monero_network.settings.trust", bundle: .module), subtitle: name)
+                            MultiText(title: "monero_network.settings.trust".localized, subtitle: name)
                         },
                         right: {
                             ThemeToggle(isOn: $isTrusted)

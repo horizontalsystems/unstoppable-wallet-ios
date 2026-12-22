@@ -1,7 +1,7 @@
 import Combine
+import Foundation
 import MarketKit
 import MoneroKit
-import SwiftUI
 import WalletCore
 
 class MoneroTransactionService: TransactionService {

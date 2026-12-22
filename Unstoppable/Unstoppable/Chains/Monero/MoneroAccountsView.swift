@@ -1,16 +1,16 @@
+import Combine
 import Foundation
 import MarketKit
-import MoneroKit
-import RxSwift
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroAccountsView: View {
     @StateObject private var viewModel: MoneroAccountsViewModel
     @Binding private var isPresented: Bool
 
-    init(wallet: Wallet, adapter: MoneroAdapter, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: MoneroAccountsViewModel(wallet: wallet, adapter: adapter))
+    init(wallet: Wallet, service: MoneroTokenPageService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: MoneroAccountsViewModel(token: wallet.token, service: service))
         _isPresented = isPresented
     }
 
@@ -25,19 +25,19 @@ struct MoneroAccountsView: View {
                             }
                         }
 
-                        ThemeText(String(localized: "monero.accounts.description", bundle: .module), style: .subhead)
+                        ThemeText("monero.accounts.description".localized, style: .subhead)
                             .padding(.horizontal, 16)
                             .padding(.top, 12)
                     }
                     .padding(EdgeInsets(top: 12, leading: 16, bottom: 32, trailing: 16))
                 }
             }
-            .navigationTitle(String(localized: "monero.accounts.title", bundle: .module))
+            .navigationTitle("monero.accounts.title".localized)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: {
                         presentNameSheet(
-                            title: String(localized: "monero.accounts.new", bundle: .module),
+                            title: "monero.accounts.new".localized,
                             buttonTitle: "button.create".localized,
                             initialName: "",
                             requireName: false
@@ -94,7 +94,7 @@ struct MoneroAccountsView: View {
 
             IconButton(icon: "pen", style: .secondary, size: .small) {
                 presentNameSheet(
-                    title: String(localized: "monero.accounts.rename", bundle: .module),
+                    title: "monero.accounts.rename".localized,
                     buttonTitle: "button.save".localized,
                     initialName: item.label ?? "",
                     requireName: true
@@ -133,7 +133,7 @@ struct MoneroAccountNameSheet: View {
                 BSModule.view(for: .title(title: title))
 
                 ThemeInput {
-                    InputTextView(placeholder: String(localized: "monero.accounts.name_placeholder", bundle: .module), text: $name)
+                    InputTextView(placeholder: "monero.accounts.name_placeholder".localized, text: $name)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier(TestTags.moneroAccountNameInput)
                         .onChange(of: name) { _, newValue in
@@ -155,42 +155,42 @@ struct MoneroAccountNameSheet: View {
     }
 }
 
-class MoneroAccountsViewModel: ObservableObject {
-    private let adapter: MoneroAdapter
+@MainActor
+final class MoneroAccountsViewModel: ObservableObject {
+    private let service: MoneroTokenPageService
     private let token: Token
-    private let disposeBag = DisposeBag()
+    private var cancellables = Set<AnyCancellable>()
 
-    @Published var items: [Item] = []
-    @Published var activeIndex: UInt32
+    @Published private(set) var items: [Item] = []
+    @Published private(set) var activeIndex: UInt32
 
-    init(wallet: Wallet, adapter: MoneroAdapter) {
-        self.adapter = adapter
-        token = wallet.token
-        activeIndex = adapter.activeAccountIndex
+    init(token: Token, service: MoneroTokenPageService) {
+        self.service = service
+        self.token = token
+        activeIndex = service.activeAccountIndex
 
-        sync(accounts: adapter.accounts)
+        sync(accounts: service.accounts)
 
-        adapter.accountsObservable
-            .observeOn(MainScheduler.instance)
-            .subscribe(onNext: { [weak self] accounts in
+        service.accountsPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] accounts in
                 self?.sync(accounts: accounts)
-            })
-            .disposed(by: disposeBag)
+            }
+            .store(in: &cancellables)
     }
 
-    private func sync(accounts: [MoneroKit.AccountInfo]) {
-        activeIndex = adapter.activeAccountIndex
+    private func sync(accounts: [MoneroAccountItem]) {
+        activeIndex = service.activeAccountIndex
 
         items = accounts.map { account in
             let title: String
             if let label = account.label, !label.isEmpty {
                 title = "\(account.index). \(label)"
             } else {
-                title = "\(account.index). " + String(localized: "monero.account", bundle: .module)
+                title = "\(account.index). " + "monero.account".localized
             }
 
-            let unlocked = Decimal(account.balance.unlocked) / pow(10, token.decimals)
-            let balanceText = AppValue(token: token, value: unlocked).formattedFull() ?? "n/a".localized
+            let balanceText = AppValue(token: token, value: account.unlockedBalance).formattedFull() ?? "n/a".localized
 
             return Item(index: account.index, label: account.label, title: title, balanceText: balanceText)
         }
@@ -200,31 +200,17 @@ class MoneroAccountsViewModel: ObservableObject {
         guard index != activeIndex else { return }
 
         activeIndex = index
-
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            self?.adapter.setActiveAccount(index: index)
-
-            DispatchQueue.main.async {
-                MoneroPlugin.shared.adapterManager.reloadAdapterData()
-            }
-        }
+        service.setActiveAccount(index: index)
     }
 
+    /// The service trims the name; an empty one creates an unnamed account.
     func createAccount(label: String) {
-        let resolvedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            _ = try? self?.adapter.createAccount(label: resolvedLabel.isEmpty ? nil : resolvedLabel)
-        }
+        service.createAccount(label: label)
     }
 
+    /// The service trims the name and ignores an empty one.
     func renameAccount(index: UInt32, label: String) {
-        let resolvedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !resolvedLabel.isEmpty else { return }
-
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            try? self?.adapter.setAccountLabel(index: index, label: resolvedLabel)
-        }
+        service.renameAccount(index: index, label: label)
     }
 }
 

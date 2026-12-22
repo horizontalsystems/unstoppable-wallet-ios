@@ -1,6 +1,6 @@
-import MarketKit
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct AddMoneroNodeView: View {
     @StateObject private var viewModel: AddMoneroNodeViewModel
@@ -11,8 +11,8 @@ struct AddMoneroNodeView: View {
     /// the masked field is a UIKit text field that @FocusState does not track
     @State private var passwordFocused = false
 
-    init(blockchainType: BlockchainType, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: AddMoneroNodeViewModel(blockchainType: blockchainType))
+    init(service: MoneroNodeSettingsService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: AddMoneroNodeViewModel(service: service))
         _isPresented = isPresented
     }
 
@@ -22,7 +22,7 @@ struct AddMoneroNodeView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ListSectionHeader(text: String(localized: "add_monero_node.node_url", bundle: .module))
+                            ListSectionHeader(text: "add_monero_node.node_url".localized)
 
                             ThemeInput(
                                 caution: viewModel.urlCautionState,
@@ -43,7 +43,7 @@ struct AddMoneroNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: String(localized: "add_monero_node.node_url", bundle: .module),
+                                    placeholder: "add_monero_node.node_url".localized,
                                     text: $viewModel.url
                                 )
                                 .textInputAutocapitalization(.never)
@@ -53,7 +53,7 @@ struct AddMoneroNodeView: View {
                                 .accessibilityIdentifier(TestTags.moneroNodeUrlInput)
                             }
 
-                            ListSectionHeader(text: String(localized: "add_monero_node.login", bundle: .module))
+                            ListSectionHeader(text: "add_monero_node.login".localized)
                                 .padding(.top, .margin24)
 
                             ThemeInput(
@@ -71,7 +71,7 @@ struct AddMoneroNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: String(localized: "add_monero_node.login", bundle: .module),
+                                    placeholder: "add_monero_node.login".localized,
                                     text: $viewModel.login
                                 )
                                 .textInputAutocapitalization(.never)
@@ -80,7 +80,7 @@ struct AddMoneroNodeView: View {
                                 .accessibilityIdentifier(TestTags.moneroNodeLoginInput)
                             }
 
-                            ListSectionHeader(text: String(localized: "add_monero_node.password", bundle: .module))
+                            ListSectionHeader(text: "add_monero_node.password".localized)
                                 .padding(.top, .margin32)
 
                             ThemeInput(
@@ -98,7 +98,7 @@ struct AddMoneroNodeView: View {
                                 ) + [.secureToggle($passwordSecureLock, identifier: TestTags.moneroNodePasswordEye)]
                             ) {
                                 InputTextView(
-                                    placeholder: String(localized: "add_monero_node.password", bundle: .module),
+                                    placeholder: "add_monero_node.password".localized,
                                     text: $viewModel.password
                                 )
                                 .secure($passwordSecureLock, identifier: TestTags.moneroNodePasswordInput, isFocused: $passwordFocused)
@@ -116,7 +116,7 @@ struct AddMoneroNodeView: View {
                     }
                 }
             }
-            .navigationTitle(String(localized: "add_monero_node.title", bundle: .module))
+            .navigationTitle("add_monero_node.title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

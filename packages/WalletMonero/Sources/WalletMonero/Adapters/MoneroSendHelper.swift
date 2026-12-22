@@ -7,27 +7,17 @@ class MoneroSendHelper {
     // UI part
 
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-        let title: String
-        let text: String
-
         if let moneroError = transactionError as? MoneroCoreError {
             switch moneroError {
             case let .insufficientFunds(balance):
                 let appValue = AppValue(token: feeToken, value: Decimal(string: balance) ?? 0)
-                let balanceString = appValue.formattedShort()
-
-                title = "fee_settings.errors.insufficient_balance".localized
-                text = "fee_settings.errors.insufficient_balance.info".localized(balanceString ?? "")
+                return CautionNew(.insufficientFeeBalance(appValue.formattedShort() ?? ""))
             default:
-                title = "ethereum_transaction.error.title".localized
-                text = transactionError.convertedError.smartDescription
+                return CautionNew(.error(transactionError.convertedError.smartDescription))
             }
-        } else {
-            title = "ethereum_transaction.error.title".localized
-            text = transactionError.convertedError.smartDescription
         }
 
-        return CautionNew(title: title, text: text, type: .error)
+        return CautionNew(.error(transactionError.convertedError.smartDescription))
     }
 
     static func feeFields(
@@ -57,7 +47,7 @@ class MoneroSendHelper {
 
         return fields + [
             .fee(
-                title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                title: .networkFee,
                 amountData: .init(appValue: appValue, currencyValue: currencyValue),
                 identifier: identifier
             ),

@@ -1,8 +1,9 @@
 import Combine
 import Foundation
 import WalletCore
+import WalletMonero
 
-class MoneroReceiveAddressViewModel: BaseReceiveAddressViewModel {
+final class MoneroReceiveAddressViewModel: BaseReceiveAddressViewModel {
     private var cancellables = Set<AnyCancellable>()
 
     @Published private(set) var subAddresses: DataStatus<[UsedAddress]?> = .loading

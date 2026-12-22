@@ -3,7 +3,6 @@ import Foundation
 import MarketKit
 import MoneroKit
 import RxSwift
-import SwiftUI
 import WalletCore
 
 class MoneroPreSendHandler: PreSendHandler {
@@ -27,8 +26,9 @@ class MoneroPreSendHandler: PreSendHandler {
         stateLock.withLock { _allOutputs }
     }
 
-    var transactionTimestamps: [String: Int] {
-        stateLock.withLock { _transactionTimestamps }
+    /// The outputs and the timestamps of their transactions, read in one step, so both come from the same sync.
+    var outputsWithTimestamps: (outputs: [MoneroKit.UnspentOutput], timestamps: [String: Int]) {
+        stateLock.withLock { (_allOutputs, _transactionTimestamps) }
     }
 
     /// nil = automatic input selection by the wallet
@@ -138,6 +138,11 @@ extension MoneroPreSendHandler: IPreSendHandler {
         true
     }
 
+    /// The host's `PreSendSettingsUI` supplies the output selection screen.
+    var hasBuiltInSettingsView: Bool {
+        false
+    }
+
     var state: AdapterState {
         adapter.balanceState
     }
@@ -168,14 +173,9 @@ extension MoneroPreSendHandler: IPreSendHandler {
         token.blockchainType.memoType
     }
 
-    func settingsView(onChangeSettings: @escaping () -> Void) -> AnyView {
-        // No ThemeNavigationStack wrapper: MoneroSendSettingsView opens its own
-        AnyView(MoneroSendSettingsView(handler: self, onChangeSettings: onChangeSettings))
-    }
-
     func sendData(amount: Decimal, address: String, memo: String?) -> SendDataResult {
         if !MoneroKit.Kit.isValid(address: address, networkType: MoneroAdapter.networkType) {
-            return .invalid(cautions: [CautionNew(text: "send.address.invalid_address".localized, type: .error)])
+            return .invalid(cautions: [CautionNew(.invalidAddress)])
         }
 
         // Spending the whole available balance is a sweep; with a custom selection the

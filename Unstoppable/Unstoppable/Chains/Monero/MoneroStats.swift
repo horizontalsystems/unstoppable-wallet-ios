@@ -7,13 +7,13 @@ extension StatPage {
     static let moneroPublicKeys = StatPage(rawValue: "monero_public_keys")
 }
 
-/// The events the core cases sent, with the same names and parameters.
+/// The events the core cases sent, with the same names and wire parameters.
 extension StatEvent {
-    static func addMoneroNode(chainUid _: String) -> StatEvent {
+    static var addMoneroNode: StatEvent {
         .custom(name: "add_monero_node", params: nil)
     }
 
-    static func deleteCustomMoneroNode(chainUid _: String) -> StatEvent {
+    static var deleteCustomMoneroNode: StatEvent {
         .custom(name: "delete_custom_monero_node", params: nil)
     }
 
@@ -21,11 +21,12 @@ extension StatEvent {
         .custom(name: "open_page", params: [.page: StatPage.blockchainSettingsMonero.rawValue])
     }
 
-    static func openBlockchainSettingsMoneroAdd(chainUid _: String) -> StatEvent {
+    /// Sent without a page, as the core case was.
+    static var openBlockchainSettingsMoneroAdd: StatEvent {
         .custom(name: "open_page", params: nil)
     }
 
-    static func switchMoneroNode(chainUid _: String, name _: String) -> StatEvent {
+    static var switchMoneroNode: StatEvent {
         .custom(name: "switch_monero_node", params: nil)
     }
 

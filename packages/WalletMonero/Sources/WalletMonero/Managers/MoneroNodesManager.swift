@@ -2,8 +2,6 @@ import Combine
 import Foundation
 import MarketKit
 import MoneroKit
-import RxRelay
-import RxSwift
 import WalletCore
 
 class MoneroNodeManager {
@@ -14,7 +12,7 @@ class MoneroNodeManager {
     private static let keyAutoSelect = "monero-auto-select"
 
     private let nodeSubject = PassthroughSubject<BlockchainType, Never>()
-    private let nodeUpdatedRelay = PublishRelay<BlockchainType>()
+    private let nodesUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
 
     // Set at construction time: while true the Monero adapter is not created, so the wallet
     // never connects to a stale stored node before the fastest one is resolved on startup.
@@ -78,7 +76,7 @@ class MoneroNodeManager {
             try? moneroNodeStorage.save(record: record)
         }
 
-        nodeUpdatedRelay.accept(blockchainType)
+        nodesUpdatedSubject.send(blockchainType)
     }
 
     /// NOTE: NodePinger reaches these over URLSession, so every plain-HTTP host here needs a
@@ -198,8 +196,9 @@ extension MoneroNodeManager {
         nodeSubject.eraseToAnyPublisher()
     }
 
-    var nodesUpdatedObservable: Observable<BlockchainType> {
-        nodeUpdatedRelay.asObservable()
+    /// Emits after a node is added, deleted or made current, on the thread that did it; adding a node emits twice.
+    var nodesUpdatedPublisher: AnyPublisher<BlockchainType, Never> {
+        nodesUpdatedSubject.eraseToAnyPublisher()
     }
 
     func customNodes(blockchainType: BlockchainType?) -> [MoneroNode] {
@@ -280,7 +279,7 @@ extension MoneroNodeManager {
             saveCurrent(nodeUrl: node.node.url, blockchainType: blockchainType)
         }
 
-        nodeUpdatedRelay.accept(blockchainType)
+        nodesUpdatedSubject.send(blockchainType)
     }
 
     func delete(node: MoneroNode, blockchainType: BlockchainType) {
@@ -292,7 +291,7 @@ extension MoneroNodeManager {
             nodeSubject.send(blockchainType)
         }
 
-        nodeUpdatedRelay.accept(blockchainType)
+        nodesUpdatedSubject.send(blockchainType)
     }
 }
 

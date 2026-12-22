@@ -1,7 +1,7 @@
 import MarketKit
-import MoneroKit
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroFeeSettingsView: View {
     @StateObject private var viewModel: MoneroFeeSettingsViewModel
@@ -12,8 +12,8 @@ struct MoneroFeeSettingsView: View {
 
     @Environment(\.presentationMode) private var presentationMode
 
-    init(service: MoneroTransactionService, amount: MoneroSendAmount, address: String, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) {
-        _viewModel = .init(wrappedValue: MoneroFeeSettingsViewModel(service: service, amount: amount, address: address))
+    init(service: MoneroFeeSettingsService, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) {
+        _viewModel = .init(wrappedValue: MoneroFeeSettingsViewModel(service: service))
         self.feeToken = feeToken
         self.currency = currency
         self.feeTokenRate = feeTokenRate
@@ -42,17 +42,17 @@ struct MoneroFeeSettingsView: View {
                             ListSection {
                                 Cell(
                                     middle: {
-                                        MiddleTextIcon(text: String(localized: "monero.priority", bundle: .module))
+                                        MiddleTextIcon(text: "monero.priority".localized)
                                     },
                                     right: {
-                                        DropdownButton(text: viewModel.priority.description, mode: .transparent) {
+                                        DropdownButton(text: viewModel.priority.title, mode: .transparent) {
                                             Coordinator.shared.present(type: .alert) { isPresented in
                                                 OptionAlertView(
-                                                    title: String(localized: "monero.priority", bundle: .module),
-                                                    viewItems: MoneroKit.SendPriority.allCases.map {
-                                                        AlertViewItem(text: $0.description, selected: $0 == viewModel.priority)
+                                                    title: "monero.priority".localized,
+                                                    viewItems: MoneroPriority.allCases.map {
+                                                        AlertViewItem(text: $0.title, selected: $0 == viewModel.priority)
                                                     },
-                                                    onSelect: { viewModel.priority = MoneroKit.SendPriority.allCases[$0] },
+                                                    onSelect: { viewModel.priority = MoneroPriority.allCases[$0] },
                                                     isPresented: isPresented
                                                 )
                                             }

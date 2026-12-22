@@ -1,7 +1,9 @@
 import Combine
 import WalletCore
+import WalletMonero
 
-class MoneroKeyViewModel: ObservableObject {
+@MainActor
+final class MoneroKeyViewModel: ObservableObject {
     let mode: Mode
     private let spendKey: String
     private let viewKey: String
@@ -14,11 +16,11 @@ class MoneroKeyViewModel: ObservableObject {
 
         switch mode {
         case .privateKeys:
-            spendKey = MoneroAdapter.key(accountType: accountType, privateKey: true, spendKey: true)
-            viewKey = MoneroAdapter.key(accountType: accountType, privateKey: true, spendKey: false)
+            spendKey = MoneroKeys.privateKey(accountType: accountType, spendKey: true)
+            viewKey = MoneroKeys.privateKey(accountType: accountType, spendKey: false)
         case .publicKeys:
-            spendKey = MoneroAdapter.key(accountType: accountType, privateKey: false, spendKey: true)
-            viewKey = MoneroAdapter.key(accountType: accountType, privateKey: false, spendKey: false)
+            spendKey = MoneroKeys.publicKey(accountType: accountType, spendKey: true)
+            viewKey = MoneroKeys.publicKey(accountType: accountType, spendKey: false)
         }
     }
 
@@ -34,7 +36,7 @@ class MoneroKeyViewModel: ObservableObject {
     }
 
     var title: String {
-        showingPrivateKeys ? String(localized: "monero_private_key.title", bundle: .module) : String(localized: "monero_public_key.title", bundle: .module)
+        showingPrivateKeys ? "monero_private_key.title".localized : "monero_public_key.title".localized
     }
 
     var statPage: StatPage {

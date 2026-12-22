@@ -29,7 +29,6 @@ let package = Package(
                 .product(name: "HsToolKit", package: "HsToolKit.Swift"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
                 .product(name: "MoneroKit", package: "MoneroKit.Swift"),
-                .product(name: "RxRelay", package: "RxSwift"),
                 .product(name: "RxSwift", package: "RxSwift"),
             ],
             resources: [

@@ -1,7 +1,6 @@
 import Combine
 import HsToolKit
 import MarketKit
-import SwiftUI
 import WalletCore
 
 /// Monero.
@@ -100,28 +99,8 @@ public final class MoneroPlugin: BlockchainPlugin, SendCapability {
     }
 }
 
-public extension MoneroPlugin {
-    /// The priority screen of a Monero send, for the fee data its send handler and swap quote give.
-    func feeSettingsView(transactionService: ITransactionService, feeData: FeeData, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AnyView? {
-        guard let service = transactionService as? MoneroTransactionService, let payload = feeData.moneroPayload else {
-            return nil
-        }
-
-        return AnyView(
-            MoneroFeeSettingsView(
-                service: service,
-                amount: payload.amount,
-                address: payload.address,
-                feeToken: feeToken,
-                currency: currency,
-                feeTokenRate: feeTokenRate
-            )
-        )
-    }
-}
-
 extension MoneroPlugin {
-    /// For the static handler factories and the views of this package, which run after launch.
+    /// For the static handler factories of this package, which run after launch.
     /// The one place of the Monero code that reads the shared `Core`: the static factories (`SendHandler.instance(sendData:)`
     /// and its siblings) are class methods with no injection point.
     static var shared: MoneroPlugin {

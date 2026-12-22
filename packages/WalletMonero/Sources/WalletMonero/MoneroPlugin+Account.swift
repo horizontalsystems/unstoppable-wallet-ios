@@ -1,7 +1,6 @@
 import Foundation
 import MarketKit
 import MoneroKit
-import SwiftUI
 import WalletCore
 
 extension MoneroPlugin: AccountCapability {
@@ -45,50 +44,6 @@ extension MoneroPlugin: AccountCapability {
 
     public var mnemonicWordList: MnemonicWordList? {
         MoneroMnemonicWordList()
-    }
-
-    public func privateKeyItems(account: Account) -> [KeyScreenItem] {
-        guard case .mnemonic = account.type else {
-            return []
-        }
-
-        let accountType = account.type
-
-        return [
-            KeyScreenItem(
-                title: String(localized: "private_keys.monero_private_key", bundle: .module),
-                description: String(localized: "private_keys.monero_private_key.description", bundle: .module),
-                statPage: .moneroPrivateKeys,
-                testTag: TestTags.privateKeysMoneroPrivateKey,
-                placement: .end,
-                destination: { AnyView(MoneroKeyView(accountType: accountType, mode: .privateKeys)) }
-            ),
-        ]
-    }
-
-    public func publicKeyItems(account: Account) -> [KeyScreenItem] {
-        guard case .mnemonic = account.type else {
-            return []
-        }
-
-        let accountType = account.type
-
-        return [
-            KeyScreenItem(
-                title: String(localized: "public_keys.monero_public_key", bundle: .module),
-                description: String(localized: "public_keys.monero_public_key.description", bundle: .module),
-                // logged by the screen itself, on page `.privateKeys` (parity with the UIKit screen)
-                statPage: nil,
-                testTag: TestTags.publicKeysMoneroPublicKey,
-                placement: .end,
-                destination: {
-                    AnyView(
-                        MoneroKeyView(accountType: accountType, mode: .publicKeys)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPublicKeys)) }
-                    )
-                }
-            ),
-        ]
     }
 }
 

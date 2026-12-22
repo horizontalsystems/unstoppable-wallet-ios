@@ -42,7 +42,7 @@ class MoneroAdapter {
     private let transactionSource: TransactionSource
     private let accountId: String
     private let activeAccountStorage: MoneroActiveAccountStorage
-    private let accountsSubject = PublishSubject<[MoneroKit.AccountInfo]>()
+    private let accountsSubject = PassthroughSubject<[MoneroKit.AccountInfo], Never>()
 
     // Guarded by walletOpenLock. `stopped` is set by stop(): the kit keeps its last sync state after it stops, so a
     // replaced adapter would otherwise look like one whose wallet is about to open. The lock is also held while
@@ -322,7 +322,7 @@ extension MoneroAdapter: MoneroKitDelegate {
 
     func accountsUpdated(accounts: [MoneroKit.AccountInfo]) {
         resetActiveAccountIfUnknown(reported: accounts)
-        accountsSubject.onNext(accounts)
+        accountsSubject.send(accounts)
     }
 
     func balanceDidChange(balanceInfo: MoneroKit.BalanceInfo) {
@@ -357,15 +357,18 @@ extension MoneroAdapter {
         kit.activeAccount
     }
 
-    var accountsObservable: Observable<[MoneroKit.AccountInfo]> {
-        accountsSubject.asObservable()
+    /// Emits on the kit's event queue.
+    var accountsPublisher: AnyPublisher<[MoneroKit.AccountInfo], Never> {
+        accountsSubject.eraseToAnyPublisher()
     }
 
     /// Switching needs no kit restart: the wallet scans all accounts in one pass, so this only
     /// changes which account balances, addresses and transactions are reported.
     /// Balance, accounts and transactions re-emit through the kit's delegate callbacks on its
-    /// serial event queue - emitting into the Rx subjects directly from this thread would
-    /// overlap those emissions (RxSwift subjects must not receive concurrent events).
+    /// serial event queue, and every subject is sent only from that queue, never from this thread.
+    /// The balance, state and transaction subjects are RxSwift subjects, which must not receive
+    /// concurrent events; `accountsSubject` is a Combine `PassthroughSubject`, which, sent from two
+    /// threads, would deliver to its subscribers concurrently.
     /// The check, the saved selection and the kit switch are one step under `accountLock`, so the saved account is
     /// always the one the kit shows.
     func setActiveAccount(index: UInt32) {

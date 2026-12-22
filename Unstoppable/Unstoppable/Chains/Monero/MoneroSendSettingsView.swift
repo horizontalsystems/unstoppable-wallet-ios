@@ -2,6 +2,7 @@ import Combine
 import Foundation
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroSendSettingsView: View {
     @StateObject var viewModel: MoneroSendSettingsViewModel
@@ -11,8 +12,8 @@ struct MoneroSendSettingsView: View {
 
     @Environment(\.presentationMode) private var presentationMode
 
-    init(handler: MoneroPreSendHandler, onChangeSettings: @escaping () -> Void) {
-        _viewModel = .init(wrappedValue: MoneroSendSettingsViewModel(handler: handler))
+    init(service: MoneroSendSettingsService, onChangeSettings: @escaping () -> Void) {
+        _viewModel = .init(wrappedValue: MoneroSendSettingsViewModel(service: service))
         self.onChangeSettings = onChangeSettings
     }
 
@@ -42,7 +43,7 @@ struct MoneroSendSettingsView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .outputSelector:
-                    MoneroOutputSelectorView(handler: viewModel.handler)
+                    MoneroOutputSelectorView(service: viewModel.service)
                 }
             }
             .toolbar {
@@ -75,25 +76,27 @@ extension MoneroSendSettingsView {
     }
 }
 
-class MoneroSendSettingsViewModel: ObservableObject {
+@MainActor
+final class MoneroSendSettingsViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
-    let handler: MoneroPreSendHandler
+    /// The view passes it to the output selector.
+    let service: MoneroSendSettingsService
 
-    @Published var resetEnabled: Bool
-    @Published var utxos: String = ""
+    @Published private(set) var resetEnabled: Bool
+    @Published private(set) var utxos: String = ""
 
-    init(handler: MoneroPreSendHandler) {
-        self.handler = handler
+    init(service: MoneroSendSettingsService) {
+        self.service = service
 
-        resetEnabled = handler.settingsModified
+        resetEnabled = service.settingsModified
 
-        handler.settingsModifiedPublisher
+        service.settingsModifiedPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.resetEnabled = $0 }
             .store(in: &cancellables)
 
-        handler.balancePublisher
+        service.balancePublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.syncUtxos() }
             .store(in: &cancellables)
@@ -102,16 +105,16 @@ class MoneroSendSettingsViewModel: ObservableObject {
     }
 
     private func syncUtxos() {
-        guard let customOutputs = handler.customOutputs else {
+        guard let selectedIds = service.selectedIds else {
             utxos = "send.unspent_outputs.auto".localized
             return
         }
 
-        utxos = [customOutputs.count.description, handler.allOutputs.count.description].joined(separator: " / ")
+        utxos = [selectedIds.count.description, service.outputCount.description].joined(separator: " / ")
     }
 
     func reset() {
-        handler.customOutputs = nil
-        resetEnabled = handler.settingsModified
+        service.select(ids: nil)
+        resetEnabled = service.settingsModified
     }
 }

@@ -1,36 +1,34 @@
 import Foundation
-import MarketKit
-import MoneroKit
 import WalletCore
+import WalletMonero
 
 @MainActor
 final class MoneroFeeSettingsViewModel: ObservableObject {
-    private let service: MoneroTransactionService
-    private let amount: MoneroSendAmount
-    private let address: String
+    private let service: MoneroFeeSettingsService
     private var feeTask: Task<Void, Never>?
 
-    @Published var priorityCautionState: FieldCautionState = .none
-    @Published var resetEnabled = false
-    @Published var applyEnabled = false
+    @Published private(set) var resetEnabled = false
+    @Published private(set) var applyEnabled = false
 
-    @Published var fee: Decimal?
+    @Published private(set) var fee: Decimal?
     /// True while the fee of the selected priority is being estimated.
-    @Published var feeLoading = false
-    @Published var priority: MoneroKit.SendPriority {
+    @Published private(set) var feeLoading = false
+    @Published var priority: MoneroPriority {
         didSet {
             sync()
         }
     }
 
-    init(service: MoneroTransactionService, amount: MoneroSendAmount, address: String) {
+    init(service: MoneroFeeSettingsService) {
         self.service = service
-        self.amount = amount
-        self.address = address
 
         priority = service.priority
 
         sync()
+    }
+
+    deinit {
+        feeTask?.cancel()
     }
 
     /// The estimate waits on the wallet queue, which a sync or a send can hold for seconds: it runs off the main
@@ -45,28 +43,24 @@ final class MoneroFeeSettingsViewModel: ObservableObject {
         fee = nil
         feeLoading = true
 
-        let service = service
-        let amount = amount
-        let address = address
-        let priority = priority
-
-        feeTask = Task { [weak self] in
+        feeTask = Task { [weak self, service, priority] in
             // A priority changed again before this task ran: its estimate would be discarded.
             guard !Task.isCancelled else {
                 return
             }
 
-            let fee = await Task.detached(priority: .userInitiated) {
-                try? service.resolveFee(amount: amount, address: address, priority: priority)
-            }.value
-
-            guard !Task.isCancelled else {
-                return
-            }
-
-            self?.fee = fee
-            self?.feeLoading = false
+            let fee = await service.fee(priority: priority)
+            self?.apply(fee: fee)
         }
+    }
+
+    private func apply(fee: Decimal?) {
+        guard !Task.isCancelled else {
+            return
+        }
+
+        self.fee = fee
+        feeLoading = false
     }
 }
 
@@ -77,6 +71,6 @@ extension MoneroFeeSettingsViewModel {
     }
 
     func apply() {
-        service.set(priority: priority)
+        service.apply(priority: priority)
     }
 }

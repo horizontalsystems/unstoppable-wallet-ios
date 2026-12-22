@@ -1,15 +1,15 @@
 import Combine
 import Foundation
 import MarketKit
-import MoneroKit
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroOutputSelectorView: View {
     @StateObject var viewModel: MoneroOutputSelectorViewModel
 
-    init(handler: MoneroPreSendHandler) {
-        _viewModel = StateObject(wrappedValue: MoneroOutputSelectorViewModel(handler: handler))
+    init(service: MoneroSendSettingsService) {
+        _viewModel = StateObject(wrappedValue: MoneroOutputSelectorViewModel(service: service))
     }
 
     var body: some View {
@@ -70,34 +70,34 @@ struct MoneroOutputSelectorView: View {
     }
 }
 
-class MoneroOutputSelectorViewModel: ObservableObject {
+@MainActor
+final class MoneroOutputSelectorViewModel: ObservableObject {
     private var rateCancellable: AnyCancellable?
     private var balanceCancellable: AnyCancellable?
 
-    @Published var outputsViewItems = [OutputViewItem]()
-    @Published var selectedSet = Set<String>()
+    @Published private(set) var outputsViewItems = [OutputViewItem]()
+    @Published private(set) var selectedSet = Set<String>()
 
-    @Published var availableBalanceCoinValue = ""
-    @Published var availableBalanceFiatValue: String? = ""
-    @Published var allSelected: Bool = true
+    @Published private(set) var availableBalanceCoinValue = ""
+    @Published private(set) var availableBalanceFiatValue: String? = ""
+    @Published private(set) var allSelected: Bool = true
 
-    private let handler: MoneroPreSendHandler
+    private let service: MoneroSendSettingsService
     private var rate: Decimal?
 
-    init(handler: MoneroPreSendHandler) {
-        self.handler = handler
+    init(service: MoneroSendSettingsService) {
+        self.service = service
 
-        let currency = MoneroPlugin.shared.currencyManager.baseCurrency
-        rate = MoneroPlugin.shared.marketKit.coinPrice(coinUid: handler.token.coin.uid, currencyCode: currency.code)?.value
-        rateCancellable = MoneroPlugin.shared.marketKit.coinPricePublisher(coinUid: handler.token.coin.uid, currencyCode: currency.code)
+        rate = service.rate
+        rateCancellable = service.ratePublisher
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] price in
-                self?.rate = price.value
+            .sink { [weak self] rate in
+                self?.rate = rate
                 self?.sync()
             }
 
         // Outputs load on a background queue; refresh the list when they (or the balance) change
-        balanceCancellable = handler.balancePublisher
+        balanceCancellable = service.balancePublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.sync()
@@ -107,9 +107,9 @@ class MoneroOutputSelectorViewModel: ObservableObject {
     }
 
     private func sync() {
-        let all = handler.allOutputs.sorted { output, output2 in
-            let timestamp = handler.transactionTimestamps[output.txHash] ?? 0
-            let timestamp2 = handler.transactionTimestamps[output2.txHash] ?? 0
+        let all = service.outputs.sorted { output, output2 in
+            let timestamp = output.timestamp ?? 0
+            let timestamp2 = output2.timestamp ?? 0
 
             if timestamp > timestamp2 {
                 return true
@@ -120,75 +120,63 @@ class MoneroOutputSelectorViewModel: ObservableObject {
             return false
         }
 
-        let selectedIds = (handler.customOutputs ?? []).map(\.keyImage)
-        selectedSet = Set(selectedIds)
+        selectedSet = service.selectedIds ?? []
 
-        outputsViewItems = all.map { viewItem(unspentOutput: $0) }
+        outputsViewItems = all.map { viewItem(output: $0) }
         allSelected = all.count == selectedSet.count
 
-        let appValue = appValue(piconeroValue: nil, decimalValue: handler.availableBalance)
+        let appValue = AppValue(token: service.token, value: service.availableBalance)
         let currencyValue = rate.flatMap {
-            CurrencyValue(currency: MoneroPlugin.shared.currencyManager.baseCurrency, value: appValue.value * $0)
+            CurrencyValue(currency: service.baseCurrency, value: appValue.value * $0)
         }
 
         availableBalanceCoinValue = appValue.formattedFull() ?? "n/a".localized
         availableBalanceFiatValue = currencyValue.flatMap(\.formattedFull)
     }
 
-    private func viewItem(unspentOutput: MoneroKit.UnspentOutput) -> OutputViewItem {
-        let appValue = appValue(piconeroValue: unspentOutput.amount, decimalValue: nil)
+    private func viewItem(output: MoneroOutputItem) -> OutputViewItem {
+        let appValue = AppValue(token: service.token, value: output.amount)
         let currencyValue = rate.flatMap {
-            CurrencyValue(currency: MoneroPlugin.shared.currencyManager.baseCurrency, value: appValue.value * $0)
+            CurrencyValue(currency: service.baseCurrency, value: appValue.value * $0)
         }
 
-        let date = handler.transactionTimestamps[unspentOutput.txHash].map {
+        let date = output.timestamp.map {
             DateHelper.instance.formatShortDateOnly(date: Date(timeIntervalSince1970: TimeInterval($0)))
         }
 
         return OutputViewItem(
-            keyImage: unspentOutput.keyImage,
+            keyImage: output.id,
             date: date ?? "n/a".localized,
-            address: handler.subaddress(index: Int(unspentOutput.subaddressIndex))?.shortened ?? "n/a".localized,
+            address: output.subaddress?.shortened ?? "n/a".localized,
             coinValue: appValue.formattedFull() ?? "n/a".localized,
             fiatValue: currencyValue.flatMap(\.formattedFull)
         )
-    }
-
-    private func appValue(piconeroValue: UInt64?, decimalValue: Decimal?) -> AppValue {
-        let value: Decimal
-        if let piconeroValue {
-            value = Decimal(piconeroValue) / pow(10, handler.token.decimals)
-        } else {
-            value = decimalValue ?? 0
-        }
-
-        return AppValue(token: handler.token, value: value)
     }
 }
 
 extension MoneroOutputSelectorViewModel {
     func toggle(viewItem: OutputViewItem) {
-        let selected = handler.allOutputs.filter { output in
-            if viewItem.id == output.keyImage {
-                return !selectedSet.contains(output.keyImage)
-            } else {
-                return selectedSet.contains(output.keyImage)
-            }
+        var ids = selectedSet
+
+        if ids.contains(viewItem.id) {
+            ids.remove(viewItem.id)
+        } else {
+            ids.insert(viewItem.id)
         }
 
         // nothing selected means the wallet picks the outputs itself
-        handler.customOutputs = selected.isEmpty ? nil : selected
+        service.select(ids: ids)
 
         sync()
     }
 
     func unselectAll() {
-        handler.customOutputs = nil
+        service.select(ids: nil)
         sync()
     }
 
     func selectAll() {
-        handler.customOutputs = handler.allOutputs
+        service.select(ids: Set(service.outputs.map(\.id)))
         sync()
     }
 }
