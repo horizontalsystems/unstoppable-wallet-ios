@@ -28,6 +28,7 @@ struct WCSessionsView: View {
                                             IconButton(icon: "trash", style: .secondary, mode: .transparent, size: .small) {
                                                 disconnect(item: item)
                                             }
+                                            .accessibilityIdentifier(TestTags.dappConnectionDisconnect)
                                         }
                                     )
 
