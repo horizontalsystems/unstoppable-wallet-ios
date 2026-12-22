@@ -67,13 +67,15 @@ public extension MoneroSendSettingsService {
         handler.settingsModified
     }
 
-    /// Emits on the thread of the change, not the main one.
+    /// Emits on a background queue, not the main one; after `select(ids:)` and `selectAll()` it emits asynchronously,
+    /// after the call returns.
     var settingsModifiedPublisher: AnyPublisher<Bool, Never> {
         handler.settingsModifiedPublisher
     }
 
-    /// Emits the available balance when the outputs or the selection change, on the thread of the change, not the
-    /// main one.
+    /// Emits the available balance when the outputs or the selection change, on a background queue, not the main one;
+    /// after `select(ids:)` and `selectAll()` it emits asynchronously, after the call returns, in order with the
+    /// wallet's own updates.
     var balancePublisher: AnyPublisher<Decimal, Never> {
         handler.balancePublisher
     }
@@ -96,7 +98,8 @@ public extension MoneroSendSettingsService {
     }
 
     /// Picks the outputs with `ids`; nil, or no known id, lets the wallet pick them. Unknown ids are dropped. The
-    /// balance and the modified flag are published on the calling thread before it returns.
+    /// selection, `availableBalance` and `settingsModified` read the new state as soon as it returns; the publishers
+    /// emit it afterwards, asynchronously.
     func select(ids: Set<String>?) {
         guard let ids else {
             handler.customOutputs = nil
@@ -107,9 +110,10 @@ public extension MoneroSendSettingsService {
         handler.customOutputs = selected.isEmpty ? nil : selected
     }
 
-    /// Picks every output the wallet has at the moment of the call, in one step, so a wallet refresh cannot turn the
-    /// pick into an empty one; with no outputs the wallet picks them (`selectedIds` becomes nil). The balance and the
-    /// modified flag are published on the calling thread before it returns.
+    /// Picks every output the wallet has at the moment of the call as an explicit selection, in one step. With no
+    /// outputs the selection is explicit and empty (`selectedIds` is an empty set, the balance 0, so no send) until it
+    /// is reset with `select(ids: nil)`. The selection, `availableBalance` and `settingsModified` read the new state as
+    /// soon as it returns; the publishers emit it afterwards, asynchronously.
     func selectAll() {
         handler.selectAllOutputs()
     }

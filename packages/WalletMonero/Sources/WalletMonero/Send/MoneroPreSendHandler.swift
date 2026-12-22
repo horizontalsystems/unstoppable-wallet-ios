@@ -38,18 +38,32 @@ class MoneroPreSendHandler: PreSendHandler {
         }
         set {
             stateLock.withLock { _customOutputs = newValue }
-            balanceSubject.send(availableBalance)
-            settingsModifiedSubject.send(settingsModified)
+            publishSelection()
         }
     }
 
-    /// Picks every current output in one locked step, so a sync that replaces the outputs meanwhile cannot leave the
-    /// pick empty; with no outputs the selection becomes automatic (nil). The balance and the modified flag are then
-    /// published, after the lock is released, as the `customOutputs` setter does.
+    /// Picks every current output as an explicit selection, in one locked step, so a sync that replaces the outputs
+    /// meanwhile cannot mix two lists. With no outputs the selection is an empty explicit list (a balance of 0, so no
+    /// send), not the automatic one; resetting the selection returns to automatic. The balance and the modified flag
+    /// are published later, on `syncQueue`, as the `customOutputs` setter does.
     func selectAllOutputs() {
-        stateLock.withLock { _customOutputs = _allOutputs.isEmpty ? nil : _allOutputs }
-        balanceSubject.send(availableBalance)
-        settingsModifiedSubject.send(settingsModified)
+        stateLock.withLock { _customOutputs = _allOutputs }
+        publishSelection()
+    }
+
+    /// Publishes the balance and the modified flag on `syncQueue`, after any sync already queued there, so a value of
+    /// an older state can never arrive after a newer one. Asynchronous: a sync can hold that queue while it waits on
+    /// the wallet mutex, and the caller (often the main thread) must not wait for it. The values are read when the
+    /// block runs.
+    private func publishSelection() {
+        syncQueue.async { [weak self] in
+            guard let self else {
+                return
+            }
+
+            balanceSubject.send(availableBalance)
+            settingsModifiedSubject.send(settingsModified)
+        }
     }
 
     private let stateSubject = PassthroughSubject<AdapterState, Never>()
