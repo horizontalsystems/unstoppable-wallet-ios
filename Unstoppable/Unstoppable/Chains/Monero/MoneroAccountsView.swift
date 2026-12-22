@@ -47,6 +47,7 @@ struct MoneroAccountsView: View {
                     }) {
                         Image("plus")
                     }
+                    .accessibilityIdentifier(TestTags.moneroAccountsAdd)
                 }
 
                 ToolbarItem(placement: .cancellationAction) {

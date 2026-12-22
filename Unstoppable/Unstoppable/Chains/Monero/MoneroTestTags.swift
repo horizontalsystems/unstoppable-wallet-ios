@@ -12,6 +12,7 @@ extension TestTags {
     static let moneroNodePasswordPaste = "monero_node_password_paste"
     static let moneroNodePasswordClear = "monero_node_password_clear"
     static let moneroNodePasswordEye = "monero_node_password_eye"
+    static let moneroAccountsAdd = "monero_accounts_add"
     static let moneroAccountNameInput = "monero_account_name_input"
     static let showMoneroKeyType = "show_monero_key_type"
     static let privateKeysMoneroPrivateKey = "private_keys_monero_private_key"
