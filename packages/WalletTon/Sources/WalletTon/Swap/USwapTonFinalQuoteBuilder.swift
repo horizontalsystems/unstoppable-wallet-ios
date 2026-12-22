@@ -1,3 +1,4 @@
+import BigInt
 import Foundation
 import MarketKit
 import TonKit
@@ -99,13 +100,19 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
                 comment: comment
             )
 
-            // The real deposit (commit) reuses the fee of the preview just shown: no tonapi.io call may
-            // stand between the order's creation and its signing.
+            // A commit (the order exists: it has an id) reuses the fee of the preview just shown when the
+            // transfer is the same but for its recipient, so that no tonapi.io call stands between the
+            // order's creation and its signing. A preview always estimates, real deposit or stub.
             fee = try await emulate(
                 transferData: transferData,
                 contract: contract,
-                cacheKey: .init(token: input.tokenIn, amountIn: input.amountIn),
-                reusesCachedFee: !deposit.isStub
+                cacheKey: .init(
+                    token: input.tokenIn,
+                    amountIn: input.amountIn,
+                    sender: contract.address().toRaw(),
+                    comment: comment
+                ),
+                isCommit: input.providerSwapId != nil
             )
         } catch {
             transactionError = error
@@ -131,12 +138,17 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
         transferData: TransferData,
         contract: WalletContract,
         cacheKey: TonSwapFeeCache.Key? = nil,
-        reusesCachedFee: Bool = false
+        isCommit: Bool = false
     ) async throws -> Decimal {
         let fee: Decimal
 
-        if reusesCachedFee, let cacheKey, let cachedFee = feeCache.fee(key: cacheKey) {
+        if isCommit, let cacheKey, let cachedFee = feeCache.fee(key: cacheKey) {
             fee = cachedFee
+        } else if isCommit {
+            // the order already exists, so a 429 is waited out rather than reported
+            fee = try await TonSendHelper.retryingRateLimit {
+                try await TonSendHelper.emulate(transferData: transferData, contract: contract, converter: nil).fee
+            }
         } else {
             fee = try await TonSendHelper.emulate(transferData: transferData, contract: contract, converter: nil).fee
 
@@ -145,16 +157,34 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
             }
         }
 
+        let address = try contract.address()
         let totalValue = TonSendHelper.totalValue(transferData: transferData)
         let kitFee = TonAdapter.kitAmount(amount: fee)
 
-        // the kit's synced balance, as the send form reads it; a request only while the kit has none yet
-        if let balance = kitManager.tonKit?.account?.balance {
-            try TonSendHelper.validateBalance(balance: balance, totalValue: totalValue, fee: kitFee)
+        let tonKit = kitManager.tonKit
+        let syncedBalance = Self.syncedBalance(
+            balance: tonKit?.account?.balance,
+            kitAddress: tonKit?.receiveAddress,
+            isSynced: tonKit.map { !$0.syncState.notSynced && !$0.syncState.syncing } ?? false,
+            address: address
+        )
+
+        if let syncedBalance {
+            try TonSendHelper.validateBalance(balance: syncedBalance, totalValue: totalValue, fee: kitFee)
         } else {
-            try await TonSendHelper.validateBalance(address: contract.address(), totalValue: totalValue, fee: kitFee)
+            try await TonSendHelper.validateBalance(address: address, totalValue: totalValue, fee: kitFee)
         }
 
         return fee
+    }
+
+    /// The kit's balance, only when it can stand in for a request: the kit keeps its stored account through a
+    /// failed or running sync, and it is the active wallet's kit, which may not be the one that signs.
+    static func syncedBalance(balance: BigUInt?, kitAddress: TonSwift.Address?, isSynced: Bool, address: TonSwift.Address) -> BigUInt? {
+        guard isSynced, let balance, kitAddress == address else {
+            return nil
+        }
+
+        return balance
     }
 }

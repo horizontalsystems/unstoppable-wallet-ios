@@ -3,6 +3,7 @@ import Foundation
 import MarketKit
 import Testing
 import TonAPI
+import TonSwift
 @testable import WalletTon
 
 /// The swap must not spend more tonapi.io requests than a send: the commit reuses the preview's fee, the balance
@@ -23,17 +24,40 @@ struct TonRateLimitTests {
         ErrorResponse.error(429, nil, nil, OtherError())
     }
 
+    private func key(code: String = "A", amountIn: Decimal = 1, sender: String = "0:aa", comment: String? = nil) -> TonSwapFeeCache.Key {
+        .init(token: token(code: code), amountIn: amountIn, sender: sender, comment: comment)
+    }
+
     @Test func feeCacheReturnsFeeOnlyForSameTransfer() {
         let cache = TonSwapFeeCache()
-        let key = TonSwapFeeCache.Key(token: token(code: "A"), amountIn: 1)
 
-        #expect(cache.fee(key: key) == nil)
+        #expect(cache.fee(key: key()) == nil)
 
-        cache.set(fee: 0.01, key: key)
+        cache.set(fee: 0.01, key: key())
 
-        #expect(cache.fee(key: key) == 0.01)
-        #expect(cache.fee(key: .init(token: token(code: "A"), amountIn: 2)) == nil)
-        #expect(cache.fee(key: .init(token: token(code: "B"), amountIn: 1)) == nil)
+        #expect(cache.fee(key: key()) == 0.01)
+        #expect(cache.fee(key: key(amountIn: 2)) == nil)
+        #expect(cache.fee(key: key(code: "B")) == nil)
+    }
+
+    /// A commit from another wallet, or one whose deposit carries a memo the preview did not, is not the
+    /// previewed transfer: its fee must be estimated, not taken from the cache.
+    @Test func feeCacheMissesOnOtherWalletOrMemo() {
+        let cache = TonSwapFeeCache()
+        cache.set(fee: 0.01, key: key())
+
+        #expect(cache.fee(key: key(sender: "0:bb")) == nil)
+        #expect(cache.fee(key: key(comment: "memo")) == nil)
+    }
+
+    @Test func kitBalanceStandsInOnlyWhenSyncedForSigningWallet() throws {
+        let address = try Address.parse("0:" + String(repeating: "a", count: 64))
+        let other = try Address.parse("0:" + String(repeating: "b", count: 64))
+
+        #expect(USwapTonFinalQuoteBuilder.syncedBalance(balance: 100, kitAddress: address, isSynced: true, address: address) == 100)
+        #expect(USwapTonFinalQuoteBuilder.syncedBalance(balance: 100, kitAddress: address, isSynced: false, address: address) == nil)
+        #expect(USwapTonFinalQuoteBuilder.syncedBalance(balance: 100, kitAddress: other, isSynced: true, address: address) == nil)
+        #expect(USwapTonFinalQuoteBuilder.syncedBalance(balance: nil, kitAddress: address, isSynced: true, address: address) == nil)
     }
 
     @Test func balanceCoversValueAndFee() throws {

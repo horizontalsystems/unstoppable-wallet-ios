@@ -5,9 +5,13 @@ import MarketKit
 /// The wallet's own fee does not depend on the recipient, so the real deposit needs no second emulation:
 /// tonapi.io rate-limits keyless clients, and a second burst right after the preview's was refused (429).
 final class TonSwapFeeCache {
+    /// What the fee does depend on: the sending wallet (an undeployed one pays for its deployment) and the
+    /// comment, which enlarges the message. A commit that differs in either is estimated on its own.
     struct Key: Equatable {
         let token: Token
         let amountIn: Decimal
+        let sender: String
+        let comment: String?
     }
 
     private let lock = NSLock()
