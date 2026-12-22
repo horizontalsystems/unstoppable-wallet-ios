@@ -185,7 +185,8 @@ extension MultiSwapSendHandler: ISendHandler {
         let otherSections = quote.mevProtectionAllowed ? [mevProtectionHelper.section()] : []
 
         // the executable is built at send time: commit may rebuild the quote (transfer providers)
-        return SendData(tokenIn: tokenIn, tokenOut: tokenOut, amountIn: amountIn, quote: quote, broadcaster: broadcaster, otherSections: otherSections)
+        // the amount previewed, which the provider may have lowered from the entered one
+        return SendData(tokenIn: tokenIn, tokenOut: tokenOut, amountIn: quote.sellAmount ?? amountIn, quote: quote, broadcaster: broadcaster, otherSections: otherSections)
     }
 
     func send(data: ISendData) async throws {
@@ -227,7 +228,7 @@ extension MultiSwapSendHandler: ISendHandler {
             // The transaction may be on the network: the swap is saved as pending and its provider order tracked, as
             // after a broadcast. No re-preview; SendViewModel blocks any further send from this screen.
             if error.isMaybeSent {
-                saveSwap(commitment: commitment, txHash: nil, trackingHandle: nil, account: broadcasterAccount)
+                saveSwap(commitment: commitment, amountIn: data.amountIn, txHash: nil, trackingHandle: nil, account: broadcasterAccount)
                 enableTokenOutWallet(account: broadcasterAccount)
                 throw error
             }
@@ -238,7 +239,7 @@ extension MultiSwapSendHandler: ISendHandler {
             throw error
         }
 
-        saveSwap(commitment: commitment, txHash: result.txHash, trackingHandle: result.trackingHandle, account: broadcasterAccount)
+        saveSwap(commitment: commitment, amountIn: data.amountIn, txHash: result.txHash, trackingHandle: result.trackingHandle, account: broadcasterAccount)
 
         // Best-effort and off the critical path: funds have moved, so the screen must not wait on
         // the report. The track call carries the hash as a fallback.
@@ -274,7 +275,7 @@ extension MultiSwapSendHandler: ISendHandler {
 
     /// Persist the pending swap record after a successful broadcast, keyed by the submitted
     /// transaction hash and/or the broadcaster's tracking handle, under the account that sent it.
-    private func saveSwap(commitment: SwapCommitment, txHash: String?, trackingHandle: String?, account: Account) {
+    private func saveSwap(commitment: SwapCommitment, amountIn: Decimal, txHash: String?, trackingHandle: String?, account: Account) {
         let quote = commitment.quote
         let swap = Swap(
             uid: UUID().uuidString,

@@ -32,33 +32,26 @@ final class USwapMoneroFinalQuoteBuilder: USwapFinalQuoteBuilder {
             memoType: input.tokenIn.blockchainType.memoType
         )
 
-        var amount = Self.amount(input: input, available: adapter.balanceData.available)
+        // Always an exact value, never "all": the provider was told `amountIn`, and a sweep would send that minus its
+        // fee. An amount the balance cannot pay with its fee reserve reaches this point already lowered by
+        // `sellAmount(tokenIn:amountIn:transactionSettings:)`.
+        let amount = MoneroSendAmount.value(input.amountIn)
         let priority = input.transactionSettings?.moneroPriority ?? .default
         var fee: Decimal?
         var transactionError: Error?
 
         do {
             // The adapter is looked up again on every try: a node switch replaces it, and the one taken above is
-            // then a stopped adapter whose wallet never opens. The amount is decided from the balance of the adapter
-            // that gave the fee, so that "send all" is never carried over to a wallet reporting another balance.
-            let (estimatedFee, available, estimatedAmount) = try await MoneroWalletOpenWait.run {
+            // then a stopped adapter whose wallet never opens.
+            let (estimatedFee, funds) = try await MoneroWalletOpenWait.run {
                 let current = adapter.current(adapterManager: adapterManager)
-                let currentAvailable = current.balanceData.available
-                let currentAmount = Self.amount(input: input, available: currentAvailable)
-                let currentFee = try current.estimateFee(
-                    amount: currentAmount,
-                    address: deposit.address,
-                    priority: priority
-                )
+                let currentFee = try current.estimateFee(amount: amount, address: deposit.address, priority: priority)
 
-                return (currentFee, currentAvailable, currentAmount)
+                return try (currentFee, Self.funds(adapter: current, amount: amount, address: deposit.address, priority: priority))
             }
 
-            amount = estimatedAmount
             fee = estimatedFee
-            if input.amountIn + estimatedFee > available {
-                throw MoneroKit.MoneroCoreError.insufficientFunds(available.description)
-            }
+            try MoneroSwapAmount.checkFunds(amount: input.amountIn, reserve: funds.reserve, available: funds.available)
         } catch {
             transactionError = error
         }
@@ -81,9 +74,39 @@ final class USwapMoneroFinalQuoteBuilder: USwapFinalQuoteBuilder {
             providerSwapId: input.providerSwapId
         )
     }
+}
 
-    /// The whole balance is sent as "all", which lets the wallet take the fee out of it.
-    private static func amount(input: USwapFinalQuoteFactory.Input, available: Decimal) -> MoneroSendAmount {
-        available == input.amountIn ? .all(input.amountIn) : .value(input.amountIn)
+extension USwapMoneroFinalQuoteBuilder {
+    /// The fee reserve of a transfer from the adapter's wallet, and the balance, which is read last, from the adapter
+    /// that gave the reserve: the calls before it can wait seconds for the wallet, and funds that arrived meanwhile
+    /// count. The wallet's estimate depends on neither the address nor the amount.
+    private static func funds(adapter: MoneroAdapter, amount: MoneroSendAmount, address: String, priority: SendPriority) throws -> (reserve: Decimal, available: Decimal) {
+        let fee = try adapter.estimateFee(amount: amount, address: address, priority: MoneroSwapAmount.reservePriority(priority))
+        let outputs = try adapter.unspentOutputs().filter(\.spendable).count
+
+        return (MoneroSwapAmount.feeReserve(fee: fee, outputs: outputs), adapter.balanceData.available)
+    }
+}
+
+extension USwapMoneroFinalQuoteBuilder: USwapSellAmountAdjuster {
+    /// An amount the balance cannot pay with its fee reserve, the whole balance included, is previewed for the balance
+    /// minus the reserve. A wallet that cannot say what the reserve is (it is not open, or its fee estimate fails) is
+    /// an error, thrown before anything is previewed: an amount left as entered would be previewed, and one near the
+    /// balance then refused for funds it has.
+    func sellAmount(tokenIn: Token, amountIn: Decimal, transactionSettings: TransactionSettings?) async throws -> Decimal? {
+        guard tokenIn.blockchainType == .monero, amountIn > 0, let adapter = adapterManager.adapter(for: tokenIn) as? MoneroAdapter else {
+            return nil
+        }
+
+        let priority = transactionSettings?.moneroPriority ?? .default
+
+        return try await MoneroWalletOpenWait.run { () -> Decimal? in
+            let current = adapter.current(adapterManager: adapterManager)
+
+            // the deposit address is not known before the preview, so the wallet's own stands in
+            let funds = try Self.funds(adapter: current, amount: .value(amountIn), address: current.receiveAddress.address, priority: priority)
+
+            return MoneroSwapAmount.sellAmount(requested: amountIn, available: funds.available, reserve: funds.reserve)
+        }
     }
 }

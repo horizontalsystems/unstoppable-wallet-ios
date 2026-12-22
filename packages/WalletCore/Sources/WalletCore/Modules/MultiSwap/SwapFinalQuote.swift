@@ -14,6 +14,9 @@ open class SwapFinalQuote {
     public let providerSwapId: String?
     public var refundAddress: String?
     public var minAmountOut: Decimal?
+    /// The amount the route was previewed for, when the provider says: it can be lower than the entered one, and is
+    /// then what the confirmation shows and what is sent.
+    public var sellAmount: Decimal?
     /// Set by the provider from the route: the send handler offers the MEV toggle only when true.
     public let mevProtectionAllowed: Bool
     /// Provider-private state carried from the preview to `IMultiSwapProvider.commit(finalQuote:)`;

@@ -163,6 +163,11 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
         let (assetIn, assetOut) = try assets(tokenIn: tokenIn, tokenOut: tokenOut)
         let quoteId = quote.id
 
+        // The preview fixes what the provider expects to receive: an amount the sell chain cannot send as entered (a
+        // whole Monero balance, whose fee comes out of it) is lowered first, and everything below, the commit
+        // included, works with the lowered one.
+        let amountIn = try await finalQuoteFactory.sellAmount(tokenIn: tokenIn, amountIn: amountIn, transactionSettings: transactionSettings)
+
         // A typed ZEC recipient must fit the route's destination rule before anything is previewed: a
         // transparent-only route would refuse a unified address at commit, after the deposit is built.
         // Run against the quote's rules first and again against the rules a `400` corrects them to.
@@ -344,6 +349,7 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
 
         finalQuote.refundAddress = request.refundAddress
         finalQuote.minAmountOut = response.minBuyAmount
+        finalQuote.sellAmount = amountIn
         // the stub is never shown as a deposit address
         if let execution, let instruction = execution.depositInstruction() {
             finalQuote.setDeposit(address: instruction.address, memo: instruction.attachment?.text)

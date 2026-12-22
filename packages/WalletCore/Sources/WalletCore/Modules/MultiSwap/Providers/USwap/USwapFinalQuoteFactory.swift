@@ -6,6 +6,15 @@ public protocol USwapFinalQuoteBuilder {
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote
 }
 
+/// A builder that can lower the amount to sell before the route is previewed. The preview fixes the amount the provider
+/// expects, so a chain whose whole balance cannot be sent as entered (the fee comes out of it) says here what can.
+public protocol USwapSellAmountAdjuster {
+    /// The amount to preview in place of `amountIn`, or nil when the token is not this builder's or the entered amount
+    /// stands. Never more than `amountIn`. Throws when the amount is this builder's to decide and it cannot be decided
+    /// now: nothing is previewed then, and the confirmation shows the error and can be refreshed.
+    func sellAmount(tokenIn: Token, amountIn: Decimal, transactionSettings: TransactionSettings?) async throws -> Decimal?
+}
+
 public final class USwapFinalQuoteFactory {
     public struct Input {
         /// Where a transfer route sends the sell amount: the real deposit (from `execution`) after commit
@@ -84,6 +93,22 @@ public final class USwapFinalQuoteFactory {
     public init(builders: [USwapFinalQuoteBuilder], vaultDepositChains: Set<BlockchainType> = []) {
         self.builders = builders
         self.vaultDepositChains = vaultDepositChains
+    }
+
+    /// The amount to preview: the entered one unless a builder lowers it. An answer above the entered amount is ignored.
+    /// The error of a builder that could not decide is thrown as it is.
+    public func sellAmount(tokenIn: Token, amountIn: Decimal, transactionSettings: TransactionSettings?) async throws -> Decimal {
+        for builder in builders {
+            guard let adjuster = builder as? USwapSellAmountAdjuster,
+                  let amount = try await adjuster.sellAmount(tokenIn: tokenIn, amountIn: amountIn, transactionSettings: transactionSettings)
+            else {
+                continue
+            }
+
+            return amount > 0 && amount <= amountIn ? amount : amountIn
+        }
+
+        return amountIn
     }
 
     public func build(input: Input) async throws -> SwapFinalQuote {
