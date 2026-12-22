@@ -14,9 +14,9 @@ struct WCFeeField: SendFieldContent {
             style: .secondary,
             middle: {
                 MiddleTextIcon(text: title)
+                    .styled(title)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier(TestTags.wcRequestFeeInfo)
-                    .styled(title)
             },
             right: {
                 if loading {
