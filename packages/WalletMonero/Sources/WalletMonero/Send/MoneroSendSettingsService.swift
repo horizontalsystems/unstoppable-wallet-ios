@@ -75,8 +75,8 @@ public extension MoneroSendSettingsService {
 
     /// Emits the available balance when the outputs or the selection change. After `select(ids:)` or `selectAll()` it
     /// emits on the calling thread before the call returns; after the wallet's own updates, on a background queue. The
-    /// two kinds of emission are not ordered with each other, so a selection's balance can briefly arrive before an
-    /// older sync's one.
+    /// two kinds of emission are not ordered with each other: an older sync's balance can arrive after a selection's,
+    /// and subscribers then keep that older value until the next balance update; nothing corrects it sooner.
     var balancePublisher: AnyPublisher<Decimal, Never> {
         handler.balancePublisher
     }
