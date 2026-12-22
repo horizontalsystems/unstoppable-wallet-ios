@@ -110,6 +110,7 @@ struct ContactBookAddressView: View {
                     DropdownButton(text: viewModel.selectedBlockchain.name, mode: .transparent) {
                         presentBlockchainSelect()
                     }
+                    .accessibilityIdentifier(TestTags.contactAddressBlockchainValue)
                 } else {
                     ThemeText(viewModel.selectedBlockchain.name, style: .subheadSB, colorStyle: .secondary)
                 }
