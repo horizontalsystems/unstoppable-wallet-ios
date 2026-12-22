@@ -58,6 +58,7 @@ struct MarketWatchlistView: View {
                         editMode = .active
                     }
                 }
+                .accessibilityIdentifier(TestTags.marketFavoritesEdit)
                 .disabled(disabled)
             }
 
