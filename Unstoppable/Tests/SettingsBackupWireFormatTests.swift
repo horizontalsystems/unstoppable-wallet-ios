@@ -293,17 +293,23 @@ struct SettingsBackupWireFormatTests {
     }
 
     /// The device-to-file path of the THORChain endpoint: the app's backup of the endpoint family selected on the
-    /// device. A case writes a selection straight into the app database, then puts back the stored selection, removing
-    /// it when there was none; so the cases run one at a time.
+    /// device and its Auto-Select flag. A case writes a selection and the flag straight into the app database, then puts
+    /// back the stored ones, removing them when there were none; so the cases run one at a time.
     /// The suite changes the stored THORChain endpoint while it runs, so it does not run on a host with an active
     /// THORChain or Maya wallet.
     @Suite(.serialized, .enabled("Seeds a THORChain endpoint selection: needs a host without an active THORChain or Maya wallet") { try ThorChainEndpointSeed.canSeed() })
     struct ThorChainDeviceToFile {
         private static let thorChainKey = "thorchain_sync_source"
 
-        /// What the code before the plugin extraction wrote for the seeded selection.
+        /// The seeded selection with no stored Auto-Select flag: the code before the plugin extraction wrote the family
+        /// alone; Auto-Select added the flag, which reads as off on a family other than the first.
         private static let expectedEndpointJson = """
-        {"blockchain_type_id": "thorchain", "name": "Keplr"}
+        {"blockchain_type_id": "thorchain", "name": "Keplr", "auto_select": false}
+        """
+
+        /// The seeded selection with the Auto-Select flag stored as on.
+        private static let expectedAutoSelectEndpointJson = """
+        {"blockchain_type_id": "thorchain", "name": "Keplr", "auto_select": true}
         """
 
         /// What the code before the plugin extraction wrote without the custom RPC section.
@@ -317,27 +323,34 @@ struct SettingsBackupWireFormatTests {
             #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedEndpointJson.utf8)))
         }
 
+        @Test func fullBackupWritesTheDeviceThorChainAutoSelect() throws {
+            let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases), autoSelect: true)
+
+            #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedAutoSelectEndpointJson.utf8)))
+        }
+
         @Test func fullBackupWithoutCustomRpcWritesNoThorChainEndpoint() throws {
             let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
 
             #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyEndpointJson.utf8)))
         }
 
-        /// The `thorchain_sync_source` object of a full backup of the seeded device, with `sections`.
-        private func thorChainEndpoint(sections: Set<BackupSection>) throws -> NSDictionary {
+        /// The `thorchain_sync_source` object of a full backup of the seeded device, with `sections`, and the
+        /// Auto-Select flag stored as `autoSelect`, or not stored when it is nil.
+        private func thorChainEndpoint(sections: Set<BackupSection>, autoSelect: Bool? = nil) throws -> NSDictionary {
             let database = try ThorChainEndpointSeed.database()
 
-            let storedSelection = try ThorChainEndpointSeed.storedSelection(database: database)
+            let storedSettings = try ThorChainEndpointSeed.storedSettings(database: database)
 
             defer {
                 do {
-                    try ThorChainEndpointSeed.cleanUp(database: database, storedSelection: storedSelection)
+                    try ThorChainEndpointSeed.cleanUp(database: database, storedSettings: storedSettings)
                 } catch {
                     Issue.record(error)
                 }
             }
 
-            try ThorChainEndpointSeed.seed(database: database)
+            try ThorChainEndpointSeed.seed(database: database, autoSelect: autoSelect)
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
@@ -671,12 +684,14 @@ private enum MoneroNodeSeed {
     }
 }
 
-/// The THORChain endpoint selection `SettingsBackupWireFormatTests.ThorChainDeviceToFile` writes into the app database,
-/// and its cleanup. Written straight into the table, so the seed does not depend on the code that owns the THORChain
-/// section.
+/// The THORChain endpoint selection and Auto-Select flag `SettingsBackupWireFormatTests.ThorChainDeviceToFile` writes
+/// into the app database, and their cleanup. Written straight into the table, so the seed does not depend on the code
+/// that owns the THORChain section.
 private enum ThorChainEndpointSeed {
     /// The `BlockchainSettingRecord` key the THORChain endpoint manager stores the selected family's id under.
     private static let selectionKey = "thorchain-endpoint-family"
+    /// The `BlockchainSettingRecord` key the THORChain endpoint manager stores the Auto-Select flag under.
+    private static let autoSelectKey = "thorchain-auto-select"
     /// A family of the THORChain endpoint configuration that is not its first, which the backup writes when nothing
     /// is stored.
     private static let selectedFamilyId = "Keplr"
@@ -698,33 +713,37 @@ private enum ThorChainEndpointSeed {
         return try DatabaseQueue(path: url.path, configuration: configuration)
     }
 
-    private static var selectionFilter: SQLExpression {
-        BlockchainSettingRecord.Columns.blockchainUid == BlockchainType.thorChain.uid && BlockchainSettingRecord.Columns.key == selectionKey
+    private static var settingsFilter: SQLExpression {
+        BlockchainSettingRecord.Columns.blockchainUid == BlockchainType.thorChain.uid && [selectionKey, autoSelectKey].contains(BlockchainSettingRecord.Columns.key)
     }
 
-    /// Selects `selectedFamilyId`.
-    static func seed(database: DatabaseQueue) throws {
+    /// Selects `selectedFamilyId` and stores the Auto-Select flag as `autoSelect`, or no flag when it is nil.
+    static func seed(database: DatabaseQueue, autoSelect: Bool?) throws {
         try database.write { db in
-            try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+            try BlockchainSettingRecord.filter(settingsFilter).deleteAll(db)
             try BlockchainSettingRecord(blockchainUid: BlockchainType.thorChain.uid, key: selectionKey, value: selectedFamilyId).insert(db)
+
+            if let autoSelect {
+                try BlockchainSettingRecord(blockchainUid: BlockchainType.thorChain.uid, key: autoSelectKey, value: autoSelect ? "true" : "false").insert(db)
+            }
         }
     }
 
-    /// The selection stored on the device before the seed, or nil when there is none. The seeded family is a real
-    /// one, so a selection a run left behind when it did not finish its cleanup is kept as the device's own.
-    static func storedSelection(database: DatabaseQueue) throws -> BlockchainSettingRecord? {
+    /// The selection and the Auto-Select flag stored on the device before the seed. The seeded values are real ones,
+    /// so values a run left behind when it did not finish its cleanup are kept as the device's own.
+    static func storedSettings(database: DatabaseQueue) throws -> [BlockchainSettingRecord] {
         try database.read { db in
-            try BlockchainSettingRecord.filter(selectionFilter).fetchOne(db)
+            try BlockchainSettingRecord.filter(settingsFilter).fetchAll(db)
         }
     }
 
-    /// Puts `storedSelection` back, or removes the selection when it is nil.
-    static func cleanUp(database: DatabaseQueue, storedSelection: BlockchainSettingRecord?) throws {
+    /// Puts `storedSettings` back, removing the selection and the flag where they were not stored.
+    static func cleanUp(database: DatabaseQueue, storedSettings: [BlockchainSettingRecord]) throws {
         try database.write { db in
-            try BlockchainSettingRecord.filter(selectionFilter).deleteAll(db)
+            try BlockchainSettingRecord.filter(settingsFilter).deleteAll(db)
 
-            if let storedSelection {
-                try storedSelection.insert(db)
+            for record in storedSettings {
+                try record.insert(db)
             }
         }
     }
