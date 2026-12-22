@@ -43,6 +43,15 @@ class ZcashSendHelper {
         return false
     }
 
+    /// Shown on the confirmation of a payment that spends post-quantum funds.
+    static var publicFundsCaution: CautionNew {
+        CautionNew(
+            title: String(localized: "send.zcash.public_funds.title", bundle: .module),
+            text: String(localized: "send.zcash.public_funds.text", bundle: .module),
+            type: .warning
+        )
+    }
+
     /// The caution of a failed ZEC send or swap proposal: the insufficient-balance one for too little to fund it,
     /// the error's own text otherwise.
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {

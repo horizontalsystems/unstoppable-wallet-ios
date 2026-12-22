@@ -54,4 +54,35 @@ enum ZcashQuantumSafe {
         }
         return isPostQuantumTransparent(recipient, networkType: networkType)
     }
+
+    /// The account's own post-quantum address, nil when the account has none (a view-only account) or the
+    /// wallet cannot be read.
+    static func ownAddress(synchronizer: Synchronizer, accountId: AccountUUID) async -> String? {
+        try? await synchronizer.quantumSafeAddress(accountUUID: accountId).stringEncoded
+    }
+
+    /// The recipients a sent transaction paid. A payment that spends post-quantum coins returns its change to
+    /// the account's own post-quantum address, and the SDK reports that output as an addressed recipient, not
+    /// as change. It is dropped when the transaction also paid another address, so the history names the payee.
+    static func paidRecipients(_ recipients: [TransactionRecipient], ownAddress: String?, isSent: Bool) -> [TransactionRecipient] {
+        guard isSent, let ownAddress else {
+            return recipients
+        }
+        let paid = recipients.filter { $0.address != ownAddress }
+        return paid.contains(where: \.hasAddress) ? paid : recipients
+    }
+
+    /// What arrived at the account's own post-quantum address in a sent transaction that paid no other address:
+    /// a transfer to oneself. The SDK reports it as a move only when no post-quantum coin was spent; one that
+    /// also spends such a coin (the form offers them) is the same operation to the user. Nil for anything else.
+    static func selfTransferValue(_ outputs: [(recipient: TransactionRecipient, value: Zatoshi)], ownAddress: String?, isSent: Bool) -> Zatoshi? {
+        guard isSent, let ownAddress else {
+            return nil
+        }
+        let addressed = outputs.filter(\.recipient.hasAddress)
+        guard !addressed.isEmpty, addressed.allSatisfy({ $0.recipient.address == ownAddress }) else {
+            return nil
+        }
+        return addressed.reduce(Zatoshi.zero) { $0 + $1.value }
+    }
 }

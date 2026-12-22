@@ -210,16 +210,19 @@ class ZcashSendService {
         try await send(proposal: proposal /* , zip317MarginalFee: zip317MarginalFee */ )
     }
 
+    /// `allowsQuantumSafe` is true only when the user was shown that the payment spends public post-quantum funds.
     @discardableResult func send(
         proposal: Proposal,
-        zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee
+        zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee,
+        allowsQuantumSafe: Bool = false
     ) async throws -> String? {
         guard let spendingKey = syncService?.spendingKey else {
             throw ZcashWalletError.noReceiveAddress
         }
 
         return try await ZcashPlugin.shared.backgroundTaskManager.performCritical(name: "zcash-send") {
-            try await self.send(proposal: proposal, spendingKey: spendingKey)
+            let quantumSafeSeed = allowsQuantumSafe ? self.syncService?.seed : nil
+            return try await self.send(proposal: proposal, spendingKey: spendingKey, quantumSafeSeed: quantumSafeSeed)
         }
     }
 
@@ -238,9 +241,9 @@ class ZcashSendService {
         return txId
     }
 
-    private func send(proposal: Proposal, spendingKey: UnifiedSpendingKey) async throws -> String? {
+    private func send(proposal: Proposal, spendingKey: UnifiedSpendingKey, quantumSafeSeed: [UInt8]? = nil) async throws -> String? {
         // proving runs outside the guard; only the broadcast phase must not overlap an engine restart
-        let created = try await Self.create(proposal: proposal, spendingKey: spendingKey, via: synchronizer.broadcaster)
+        let created = try await Self.create(proposal: proposal, spendingKey: spendingKey, quantumSafeSeed: quantumSafeSeed, via: synchronizer.broadcaster)
         guard let endpoint = endpointService?.currentEndpoint else {
             throw ZcashWalletError.noAccountId
         }
@@ -306,14 +309,26 @@ class ZcashSendService {
         return (successCount, outcomes.map { $0.txId.toHexStringTxId() }, submitFailure, resubmitable)
     }
 
-    /// Created without the wallet's seed: the SDK then refuses, before anything is stored, a proposal that spends
-    /// post-quantum coins. Their spending is public, so it must not happen without the user's consent; until the
-    /// wallet asks for it, the refusal reads as the shielded funds not covering the payment.
-    static func create(proposal: Proposal, spendingKey: UnifiedSpendingKey, via broadcaster: Broadcaster) async throws -> [CreatedTransaction] {
+    /// Created without the wallet's seed first: the SDK then refuses, before anything is stored, a proposal that
+    /// spends post-quantum coins. Their spending is public, so it happens only with `quantumSafeSeed`, which the
+    /// caller passes once the user has seen the warning; without it the refusal reads as the shielded funds not
+    /// covering the payment. The seed is wrapped for the one call and never stored or logged.
+    static func create(
+        proposal: Proposal, spendingKey: UnifiedSpendingKey, quantumSafeSeed: [UInt8]? = nil, via broadcaster: Broadcaster
+    ) async throws -> [CreatedTransaction] {
         do {
             return try await broadcaster.createProposedTransactions(proposal: proposal, spendingKey: spendingKey)
         } catch {
-            throw ZcashSendHelper.isQuantumSafeSeedRequired(error) ? ZcashWalletError.insufficientFunds : error
+            guard ZcashSendHelper.isQuantumSafeSeedRequired(error) else {
+                throw error
+            }
+            guard let quantumSafeSeed else {
+                throw ZcashWalletError.insufficientFunds
+            }
+            return try await broadcaster.createProposedTransactions(
+                proposal: proposal, spendingKey: spendingKey, ovkPolicy: .sender, sizeBound: .consensus,
+                seed: WalletSeed(bytes: quantumSafeSeed)
+            )
         }
     }
 

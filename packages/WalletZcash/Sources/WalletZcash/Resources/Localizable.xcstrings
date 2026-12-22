@@ -2302,6 +2302,124 @@
         }
       }
     },
+    "send.zcash.public_funds.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr privates Guthaben reicht für diese Zahlung nicht aus, daher werden auch Ihre Quantum-Safe-Mittel ausgegeben. Diese Mittel sind öffentlich: Der Betrag und Ihre Quantum-Safe-Adresse sind auf der Blockchain sichtbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your private balance does not cover this payment, so it will also spend your Quantum Safe funds. These funds are public: the amount and your Quantum Safe address will be visible on the blockchain."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu saldo privado no cubre este pago, por lo que también se gastarán tus fondos Quantum Safe. Estos fondos son públicos: el importe y tu dirección Quantum Safe serán visibles en la blockchain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre solde privé ne couvre pas ce paiement ; vos fonds Quantum Safe seront donc également dépensés. Ces fonds sont publics : le montant et votre adresse Quantum Safe seront visibles sur la blockchain."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비공개 잔액으로는 이 결제를 충당할 수 없어 Quantum Safe 자금도 함께 사용됩니다. 이 자금은 공개되어 있어 금액과 Quantum Safe 주소가 블록체인에 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu saldo privado não cobre este pagamento, então seus fundos Quantum Safe também serão gastos. Esses fundos são públicos: o valor e seu endereço Quantum Safe ficarão visíveis na blockchain."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приватного баланса не хватает на этот платёж, поэтому будут потрачены и средства Quantum Safe. Эти средства публичны: сумма и ваш адрес Quantum Safe будут видны в блокчейне."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli bakiyeniz bu ödemeyi karşılamıyor, bu nedenle Quantum Safe fonlarınız da harcanacak. Bu fonlar herkese açıktır: tutar ve Quantum Safe adresiniz blokzincirde görünür olacak."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的隐私余额不足以支付这笔款项，因此还会花费您的 Quantum Safe 资金。这些资金是公开的：金额和您的 Quantum Safe 地址将在区块链上可见。"
+          }
+        }
+      }
+    },
+    "send.zcash.public_funds.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffentliche Mittel werden ausgegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public Funds Will Be Spent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se gastarán fondos públicos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des fonds publics seront dépensés"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개 자금이 사용됩니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundos públicos serão gastos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будут потрачены публичные средства"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkese açık fonlar harcanacak"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将花费公开资金"
+          }
+        }
+      }
+    },
     "swap.recipient.error.shielded_zcash_required" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -69,7 +69,8 @@ extension ZcashSendHandler: ISendHandler {
             throw SendError.invalidData
         }
 
-        try await adapter.send(proposal: proposal, zip317MarginalFee: data.zip317MarginalFee)
+        // the confirmation showed the public-funds warning for exactly these proposals
+        try await adapter.send(proposal: proposal, zip317MarginalFee: data.zip317MarginalFee, allowsQuantumSafe: data.spendsPublicFunds)
     }
 }
 
@@ -101,6 +102,12 @@ extension ZcashSendHandler {
             proposal != nil && transactionError == nil
         }
 
+        /// A payment proposal spends transparent outputs only when the private funds do not cover it and it
+        /// draws on the post-quantum ones, which are public on the blockchain.
+        var spendsPublicFunds: Bool {
+            proposal?.spendsTransparentFunds ?? false
+        }
+
         var rateCoins: [Coin] {
             [token.coin]
         }
@@ -121,6 +128,8 @@ extension ZcashSendHandler {
 
             if let transactionError {
                 cautions.append(ZcashSendHelper.caution(transactionError: transactionError, feeToken: baseToken))
+            } else if spendsPublicFunds {
+                cautions.append(ZcashSendHelper.publicFundsCaution)
             }
 
             return cautions

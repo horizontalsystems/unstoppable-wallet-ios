@@ -142,6 +142,50 @@ struct ZcashRecordLogicTests {
         )
     }
 
+    // The pure rule: only the encoded form of the own address matters, so any address stands in for it.
+
+    @Test func ownPostQuantumChangeIsNotThePayee() throws {
+        let recipients = try [Self.address(Self.transparent), Self.address(Self.unified)]
+        let paid = ZcashQuantumSafe.paidRecipients(recipients, ownAddress: Self.transparent, isSent: true)
+        #expect(paid.compactMap(\.address) == [Self.unified])
+    }
+
+    @Test func aMoveToTheOwnPostQuantumAddressKeepsItsRecipient() throws {
+        let recipients = try [Self.address(Self.transparent), Self.internalAccount()]
+        let paid = ZcashQuantumSafe.paidRecipients(recipients, ownAddress: Self.transparent, isSent: true)
+        #expect(paid.count == 2)
+    }
+
+    @Test func aReceivedTransactionKeepsTheOwnPostQuantumAddress() throws {
+        let recipients = try [Self.address(Self.transparent), Self.address(Self.unified)]
+        let paid = ZcashQuantumSafe.paidRecipients(recipients, ownAddress: Self.transparent, isSent: false)
+        #expect(paid.count == 2)
+    }
+
+    @Test func recipientsAreUnchangedWithoutAnOwnPostQuantumAddress() throws {
+        let recipients = try [Self.address(Self.transparent), Self.address(Self.unified)]
+        #expect(ZcashQuantumSafe.paidRecipients(recipients, ownAddress: nil, isSent: true).count == 2)
+    }
+
+    @Test func aTransferToTheOwnPostQuantumAddressReadsAsAMove() throws {
+        let outputs = try [(recipient: Self.address(Self.transparent), value: Zatoshi(45_000_000)), (recipient: Self.internalAccount(), value: Zatoshi(4_911_000))]
+        let selfTransfer = ZcashQuantumSafe.selfTransferValue(outputs, ownAddress: Self.transparent, isSent: true)
+        #expect(selfTransfer == Zatoshi(45_000_000))
+        #expect(ZcashTransactionWrapper.quantumSafeMove(sdkMove: nil, selfTransfer: selfTransfer, value: Zatoshi(-13000), fee: Zatoshi(13000)) == Zatoshi(45_000_000))
+    }
+
+    @Test func aPaymentToAnotherAddressIsNotASelfTransfer() throws {
+        let outputs = try [(recipient: Self.address(Self.transparent), value: Zatoshi(1000)), (recipient: Self.address(Self.unified), value: Zatoshi(2000))]
+        #expect(ZcashQuantumSafe.selfTransferValue(outputs, ownAddress: Self.transparent, isSent: true) == nil)
+        #expect(ZcashQuantumSafe.selfTransferValue(outputs, ownAddress: Self.transparent, isSent: false) == nil)
+        #expect(ZcashQuantumSafe.selfTransferValue([], ownAddress: Self.transparent, isSent: true) == nil)
+    }
+
+    @Test func aSelfTransferThatCostMoreThanItsFeeIsNotAMove() {
+        #expect(ZcashTransactionWrapper.quantumSafeMove(sdkMove: nil, selfTransfer: Zatoshi(5000), value: Zatoshi(-20000), fee: Zatoshi(13000)) == nil)
+        #expect(ZcashTransactionWrapper.quantumSafeMove(sdkMove: Zatoshi(7), selfTransfer: nil, value: Zatoshi(-1), fee: Zatoshi(1)) == Zatoshi(7))
+    }
+
     static func address(_ encoded: String) throws -> TransactionRecipient {
         try .address(Recipient(encoded, network: .mainnet))
     }

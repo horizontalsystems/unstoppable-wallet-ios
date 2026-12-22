@@ -34,7 +34,12 @@ class ZcashTransactionWrapper {
             .address
     }
 
-    init?(accountId: AccountUUID, tx: ZcashTransaction.Overview, memo: String?, recipients: [TransactionRecipient], lastBlockHeight: Int, scannedHeight: Int) {
+    /// `quantumSafeSelfTransfer` is what a sent transaction delivered to the account's own post-quantum address
+    /// when it paid no other address; see `ZcashQuantumSafe.selfTransferValue`.
+    init?(
+        accountId: AccountUUID, tx: ZcashTransaction.Overview, memo: String?, recipients: [TransactionRecipient],
+        quantumSafeSelfTransfer: Zatoshi? = nil, lastBlockHeight: Int, scannedHeight: Int
+    ) {
 //        ZcashTransactionWrapper.printTransaction(tx: tx, recipients: recipients)
 
         raw = tx.raw
@@ -54,7 +59,7 @@ class ZcashTransactionWrapper {
         totalReceived = tx.totalReceived
 
         // The SDK asks to present a move ahead of what `zip318Kind` and `poolCrossingValue` say about it
-        let quantumSafeMove = tx.quantumSafeMove
+        let quantumSafeMove = Self.quantumSafeMove(sdkMove: tx.quantumSafeMove, selfTransfer: quantumSafeSelfTransfer, value: tx.value, fee: tx.fee)
         quantumSafeMoveValue = quantumSafeMove
         isMigration = quantumSafeMove == nil && Self.isMigration(kind: tx.zip318Kind)
         poolCrossingValue = tx.poolCrossingValue
@@ -171,6 +176,17 @@ extension ZcashTransactionWrapper {
     /// A move between the account's own pools costs it exactly the fee. A payment out costs more, so a payment made on
     /// another device — whose external recipient this wallet may not have decrypted yet, leaving only the change in
     /// sight — stays a payment instead of turning into an unshield whose "fee" is the whole payment.
+    /// The SDK's move, or a transfer to the account's own post-quantum address that cost the account its fee only.
+    static func quantumSafeMove(sdkMove: Zatoshi?, selfTransfer: Zatoshi?, value: Zatoshi, fee: Zatoshi?) -> Zatoshi? {
+        if let sdkMove {
+            return sdkMove
+        }
+        guard let selfTransfer, let fee, value == Zatoshi(-fee.amount) else {
+            return nil
+        }
+        return selfTransfer
+    }
+
     static func isInternalTransfer(
         isSentTransaction: Bool,
         value: Zatoshi,

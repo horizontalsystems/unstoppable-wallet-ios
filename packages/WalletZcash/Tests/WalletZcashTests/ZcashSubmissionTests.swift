@@ -93,6 +93,50 @@ struct ZcashSubmissionTests {
         }
     }
 
+    @Test func aProposalThatNeedsPostQuantumCoinsIsCreatedWithTheSeedOnceTheUserWasWarned() async throws {
+        let broadcaster = RefusingZcashBroadcaster(error: ZODLSwiftWalletSDK.ZcashError.rustCreateToAddressQuantumSafeSeedRequired)
+        let created = try await ZcashSendService.create(
+            proposal: .testOnlyFakeProposalSpendingTransparent(totalFee: 10000), spendingKey: spendingKey(),
+            quantumSafeSeed: [UInt8](repeating: 7, count: 64), via: broadcaster
+        )
+        #expect(created.isEmpty)
+        #expect(broadcaster.seedlessCalls == 1)
+        #expect(broadcaster.seedCalls == 1)
+    }
+
+    @Test func theSeedIsNotUsedWhenTheSeedlessCreationSucceeds() async throws {
+        let broadcaster = RefusingZcashBroadcaster(error: nil)
+        _ = try await ZcashSendService.create(
+            proposal: .testOnlyFakeProposal(totalFee: 10000), spendingKey: spendingKey(),
+            quantumSafeSeed: [UInt8](repeating: 7, count: 64), via: broadcaster
+        )
+        #expect(broadcaster.seedCalls == 0)
+    }
+
+    @Test func theSeedIsNotUsedForAnyOtherCreationError() async throws {
+        let broadcaster = RefusingZcashBroadcaster(error: ZODLSwiftWalletSDK.ZcashError.rustProposalScanRequired)
+        do {
+            _ = try await ZcashSendService.create(
+                proposal: .testOnlyFakeProposal(totalFee: 10000), spendingKey: spendingKey(),
+                quantumSafeSeed: [UInt8](repeating: 7, count: 64), via: broadcaster
+            )
+            Issue.record("created")
+        } catch {
+            #expect(broadcaster.seedCalls == 0)
+        }
+    }
+
+    @Test func onlyAProposalWithATransparentInputSpendsPublicFunds() {
+        #expect(Proposal.testOnlyFakeProposalSpendingTransparent(totalFee: 10000).spendsTransparentFunds)
+        #expect(!Proposal.testOnlyFakeProposal(totalFee: 10000).spendsTransparentFunds)
+        #expect(!Proposal.testOnlyFakeProposal(totalFee: 10000, spendsLegacyOrchardFunds: true).spendsTransparentFunds)
+    }
+
+    @Test func thePublicFundsCautionIsAWarningNotAnError() {
+        #expect(ZcashSendHelper.publicFundsCaution.type == .warning)
+        #expect(ZcashSendHelper.publicFundsCaution.title?.isEmpty == false)
+    }
+
     @Test func aProposalThatNeedsNoSeedIsCreatedInOneSeedlessCall() async throws {
         let broadcaster = RefusingZcashBroadcaster(error: nil)
         let created = try await ZcashSendService.create(proposal: .testOnlyFakeProposal(totalFee: 10000), spendingKey: spendingKey(), via: broadcaster)
@@ -105,6 +149,7 @@ struct ZcashSubmissionTests {
 final class RefusingZcashBroadcaster: Broadcaster {
     private let error: Error?
     private(set) var seedlessCalls = 0
+    private(set) var seedCalls = 0
 
     init(error: Error?) {
         self.error = error
@@ -115,6 +160,13 @@ final class RefusingZcashBroadcaster: Broadcaster {
         if let error {
             throw error
         }
+        return []
+    }
+
+func createProposedTransactions(
+        proposal _: Proposal, spendingKey _: UnifiedSpendingKey, ovkPolicy _: OvkPolicy, sizeBound _: TransactionSizeBound, seed _: WalletSeed
+    ) async throws -> [CreatedTransaction] {
+        seedCalls += 1
         return []
     }
 

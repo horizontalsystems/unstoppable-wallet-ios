@@ -84,6 +84,15 @@ class ZcashSyncService {
     private(set) var viewingKey: UnifiedFullViewingKey? // this being a single account does not need to be an array
     private(set) var spendingKey: UnifiedSpendingKey?
 
+    /// The seed the account was opened from, for the one operation that needs more than the spending key: a
+    /// payment that spends post-quantum funds. Nil for a view-only account.
+    var seed: [UInt8]? {
+        if case let .seed(seed) = keys {
+            return seed
+        }
+        return nil
+    }
+
     private(set) var synchronizerState: SynchronizerState? {
         didSet {
             lastBlockUpdatedSubject.onNext(())

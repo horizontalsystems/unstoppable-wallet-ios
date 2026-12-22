@@ -701,6 +701,12 @@ extension ZcashAdapter {
         max(0, balanceData.available)
     }
 
+    /// What the Send form offers: the available balance plus the post-quantum funds a payment can spend now.
+    /// A payment draws on them, with a warning, only when the private funds do not cover it. Swaps do not.
+    var sendableBalance: Decimal {
+        availableBalance + balanceService.zCashBalanceData.quantumSafeSpendable
+    }
+
     func sendProposal(
         amount: Decimal,
         address: Recipient,
@@ -812,9 +818,10 @@ extension ZcashAdapter {
 
     @discardableResult func send(
         proposal: Proposal,
-        zip317MarginalFee: Zatoshi = ZcashAdapter.defaultZip317MarginalFee
+        zip317MarginalFee: Zatoshi = ZcashAdapter.defaultZip317MarginalFee,
+        allowsQuantumSafe: Bool = false
     ) async throws -> String? {
-        try await sendService.send(proposal: proposal, zip317MarginalFee: zip317MarginalFee)
+        try await sendService.send(proposal: proposal, zip317MarginalFee: zip317MarginalFee, allowsQuantumSafe: allowsQuantumSafe)
     }
 
     func migrationProposal() async throws -> (amount: Decimal, fee: Decimal) {

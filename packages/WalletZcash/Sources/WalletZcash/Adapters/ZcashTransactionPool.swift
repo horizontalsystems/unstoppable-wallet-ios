@@ -11,6 +11,8 @@ class ZcashTransactionPool {
 
     private let accountId: AccountUUID
     private let synchronizer: Synchronizer
+    /// Read once: an account's post-quantum address does not change.
+    private var ownQuantumSafeAddress: String?
 
     init(accountId: AccountUUID, synchronizer: Synchronizer) {
         self.accountId = accountId
@@ -51,6 +53,10 @@ class ZcashTransactionPool {
         // and getRecipients are both just a read of the same outputs (MOB-1953)
         let outputsByRawID = await synchronizer.getTransactionOutputs(for: transactions)
         let scannedHeight = synchronizer.latestState.fullyScannedHeight
+        if ownQuantumSafeAddress == nil {
+            ownQuantumSafeAddress = await ZcashQuantumSafe.ownAddress(synchronizer: synchronizer, accountId: accountId)
+        }
+        let ownQuantumSafeAddress = ownQuantumSafeAddress
 
         var wrapped = [ZcashTransactionWrapper]()
         for tx in transactions {
@@ -59,9 +65,18 @@ class ZcashTransactionPool {
                 .compactMap(\.memo)
                 .compactMap { $0.toString() }
                 .first
-            let recipients = outputs.map(\.recipient)
+            let recipients = ZcashQuantumSafe.paidRecipients(
+                outputs.map(\.recipient), ownAddress: ownQuantumSafeAddress, isSent: tx.isSentTransaction
+            )
 
-            if let tx = ZcashTransactionWrapper(accountId: accountId, tx: tx, memo: firstMemo, recipients: recipients, lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight) {
+            let selfTransfer = ZcashQuantumSafe.selfTransferValue(
+                outputs.map { (recipient: $0.recipient, value: $0.value) }, ownAddress: ownQuantumSafeAddress, isSent: tx.isSentTransaction
+            )
+
+            if let tx = ZcashTransactionWrapper(
+                accountId: accountId, tx: tx, memo: firstMemo, recipients: recipients, quantumSafeSelfTransfer: selfTransfer,
+                lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight
+            ) {
                 wrapped.append(tx)
             }
         }

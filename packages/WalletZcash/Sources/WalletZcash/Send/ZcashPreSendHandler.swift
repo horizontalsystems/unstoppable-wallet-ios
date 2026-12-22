@@ -47,10 +47,8 @@ class ZcashPreSendHandler: PreSendHandler {
         state.syncing && adapter.areFundsSpendable ? .synced : state
     }
 
-    private func updateBalanceSubject(balanceData: BalanceData) {
-        // return all available balance
-        let balance = max(0, balanceData.available)
-        balanceSubject.send(balance)
+    private func updateBalanceSubject(balanceData _: BalanceData) {
+        balanceSubject.send(adapter.sendableBalance)
     }
 }
 
@@ -64,7 +62,7 @@ extension ZcashPreSendHandler: IPreSendHandler {
     }
 
     var balance: Decimal {
-        max(0, adapter.balanceData.available)
+        adapter.sendableBalance
     }
 
     var balancePublisher: AnyPublisher<Decimal, Never> {
