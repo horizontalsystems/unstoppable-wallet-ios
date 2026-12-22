@@ -38,7 +38,7 @@ class MoneroPreSendHandler: PreSendHandler {
 
     /// Picks the current outputs whose key images are in `keyImages`, in one locked step, so a sync that replaces the
     /// outputs meanwhile cannot mix two lists. nil, or no matching output, returns to automatic selection (nil). The
-    /// balance and the modified flag are published later, on `syncQueue`.
+    /// balance and the modified flag are published on the calling thread, after the lock, before it returns.
     func selectOutputs(keyImages: Set<String>?) {
         stateLock.withLock {
             guard let keyImages else {
@@ -50,31 +50,19 @@ class MoneroPreSendHandler: PreSendHandler {
             _customOutputs = selected.isEmpty ? nil : selected
         }
 
-        publishSelection()
+        balanceSubject.send(availableBalance)
+        settingsModifiedSubject.send(settingsModified)
     }
 
     /// Picks every current output as an explicit selection, in one locked step, so a sync that replaces the outputs
     /// meanwhile cannot mix two lists. With no outputs the selection is an empty explicit list (a balance of 0, so no
     /// send), not the automatic one; resetting the selection returns to automatic. The balance and the modified flag
-    /// are published later, on `syncQueue`.
+    /// are published on the calling thread, after the lock, before it returns.
     func selectAllOutputs() {
         stateLock.withLock { _customOutputs = _allOutputs }
-        publishSelection()
-    }
 
-    /// Publishes the balance and the modified flag on `syncQueue`, after any sync already queued there, so a value of
-    /// an older state can never arrive after a newer one. Asynchronous: a sync can hold that queue while it waits on
-    /// the wallet mutex, and the caller (often the main thread) must not wait for it. The values are read when the
-    /// block runs.
-    private func publishSelection() {
-        syncQueue.async { [weak self] in
-            guard let self else {
-                return
-            }
-
-            balanceSubject.send(availableBalance)
-            settingsModifiedSubject.send(settingsModified)
-        }
+        balanceSubject.send(availableBalance)
+        settingsModifiedSubject.send(settingsModified)
     }
 
     private let stateSubject = PassthroughSubject<AdapterState, Never>()
