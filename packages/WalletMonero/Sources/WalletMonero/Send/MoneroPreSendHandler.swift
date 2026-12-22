@@ -33,19 +33,30 @@ class MoneroPreSendHandler: PreSendHandler {
 
     /// nil = automatic input selection by the wallet
     var customOutputs: [MoneroKit.UnspentOutput]? {
-        get {
-            stateLock.withLock { _customOutputs }
+        stateLock.withLock { _customOutputs }
+    }
+
+    /// Picks the current outputs whose key images are in `keyImages`, in one locked step, so a sync that replaces the
+    /// outputs meanwhile cannot mix two lists. nil, or no matching output, returns to automatic selection (nil). The
+    /// balance and the modified flag are published later, on `syncQueue`.
+    func selectOutputs(keyImages: Set<String>?) {
+        stateLock.withLock {
+            guard let keyImages else {
+                _customOutputs = nil
+                return
+            }
+
+            let selected = _allOutputs.filter { keyImages.contains($0.keyImage) }
+            _customOutputs = selected.isEmpty ? nil : selected
         }
-        set {
-            stateLock.withLock { _customOutputs = newValue }
-            publishSelection()
-        }
+
+        publishSelection()
     }
 
     /// Picks every current output as an explicit selection, in one locked step, so a sync that replaces the outputs
     /// meanwhile cannot mix two lists. With no outputs the selection is an empty explicit list (a balance of 0, so no
     /// send), not the automatic one; resetting the selection returns to automatic. The balance and the modified flag
-    /// are published later, on `syncQueue`, as the `customOutputs` setter does.
+    /// are published later, on `syncQueue`.
     func selectAllOutputs() {
         stateLock.withLock { _customOutputs = _allOutputs }
         publishSelection()

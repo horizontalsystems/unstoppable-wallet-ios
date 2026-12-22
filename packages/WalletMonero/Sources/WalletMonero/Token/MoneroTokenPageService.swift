@@ -15,10 +15,7 @@ public struct MoneroAccountItem: Identifiable, Equatable, Sendable {
 }
 
 /// The birthday height and the accounts of a Monero wallet, for the host's token page and accounts screen. Meant for
-/// the main thread; it is not `Sendable`. The reads (`accounts`, `activeAccountIndex`, `accountsPublisher` and the
-/// `birthdayHeight` fallback) stay on the adapter the page opened with, while the account actions go to the adapter
-/// that serves the wallet at the time of the call: after that adapter is replaced (by a node change, for example), an
-/// open page shows the new state only once it is reopened.
+/// the main thread; it is not `Sendable`.
 public final class MoneroTokenPageService {
     private let wallet: Wallet
     private let adapter: MoneroAdapter
@@ -30,12 +27,6 @@ public final class MoneroTokenPageService {
         self.adapter = adapter
         self.restoreSettingsManager = restoreSettingsManager
         self.adapterManager = adapterManager
-    }
-
-    /// The Monero adapter that serves `wallet` now; nil when it has none. Read at the moment of an account action,
-    /// because a node change replaces the adapter a page was opened with. Any thread.
-    private static func currentAdapter(wallet: Wallet, adapterManager: AdapterManager) -> MoneroAdapter? {
-        adapterManager.adapter(for: wallet) as? MoneroAdapter
     }
 
     private static func accountItems(accounts: [MoneroKit.AccountInfo], decimals: Int) -> [MoneroAccountItem] {
@@ -87,17 +78,12 @@ public extension MoneroTokenPageService {
     }
 
     /// Returns at once: the switch takes the wallet lock off the main thread, then the transaction lists rebuild. No
-    /// kit restart. The switch goes to the Monero adapter that serves the wallet when it runs, not necessarily the one
-    /// this page was opened with (a node change replaces it); with none, nothing is switched.
+    /// kit restart.
     func setActiveAccount(index: UInt32) {
-        let wallet = wallet
+        let adapter = adapter
         let adapterManager = adapterManager
 
         DispatchQueue.global(qos: .userInitiated).async {
-            guard let adapter = Self.currentAdapter(wallet: wallet, adapterManager: adapterManager) else {
-                return
-            }
-
             adapter.setActiveAccount(index: index)
 
             DispatchQueue.main.async {
@@ -106,22 +92,19 @@ public extension MoneroTokenPageService {
         }
     }
 
-    /// Creates an account, named `label` without surrounding whitespace, or unnamed when that is empty, in the Monero
-    /// adapter that serves the wallet when it runs; with none, nothing is created. Returns at once; a failure is not
-    /// reported; the list refreshes through `accountsPublisher`.
+    /// Creates an account, named `label` without surrounding whitespace, or unnamed when that is empty. Returns at
+    /// once; a failure is not reported; the list refreshes through `accountsPublisher`.
     func createAccount(label: String) {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
-        let wallet = wallet
-        let adapterManager = adapterManager
+        let adapter = adapter
 
         DispatchQueue.global(qos: .userInitiated).async {
-            _ = try? Self.currentAdapter(wallet: wallet, adapterManager: adapterManager)?.createAccount(label: trimmed.isEmpty ? nil : trimmed)
+            _ = try? adapter.createAccount(label: trimmed.isEmpty ? nil : trimmed)
         }
     }
 
-    /// Renames an account to `label` without surrounding whitespace, in the Monero adapter that serves the wallet when
-    /// it runs; an empty name is ignored, and with no adapter nothing is renamed. Returns at once; a failure is not
-    /// reported; the list refreshes through `accountsPublisher`.
+    /// Renames an account to `label` without surrounding whitespace; an empty name is ignored. Returns at once; a
+    /// failure is not reported; the list refreshes through `accountsPublisher`.
     func renameAccount(index: UInt32, label: String) {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -129,11 +112,10 @@ public extension MoneroTokenPageService {
             return
         }
 
-        let wallet = wallet
-        let adapterManager = adapterManager
+        let adapter = adapter
 
         DispatchQueue.global(qos: .userInitiated).async {
-            try? Self.currentAdapter(wallet: wallet, adapterManager: adapterManager)?.setAccountLabel(index: index, label: trimmed)
+            try? adapter.setAccountLabel(index: index, label: trimmed)
         }
     }
 }

@@ -67,15 +67,13 @@ public extension MoneroSendSettingsService {
         handler.settingsModified
     }
 
-    /// Emits on a background queue, not the main one; after `select(ids:)` and `selectAll()` it emits asynchronously,
-    /// after the call returns.
+    /// Emits asynchronously, on a background queue (not the main one), in order with the wallet's own updates.
     var settingsModifiedPublisher: AnyPublisher<Bool, Never> {
         handler.settingsModifiedPublisher
     }
 
-    /// Emits the available balance when the outputs or the selection change, on a background queue, not the main one;
-    /// after `select(ids:)` and `selectAll()` it emits asynchronously, after the call returns, in order with the
-    /// wallet's own updates.
+    /// Emits the available balance when the outputs or the selection change, asynchronously, on a background queue (not
+    /// the main one), in order with the wallet's own updates.
     var balancePublisher: AnyPublisher<Decimal, Never> {
         handler.balancePublisher
     }
@@ -97,23 +95,17 @@ public extension MoneroSendSettingsService {
             .eraseToAnyPublisher()
     }
 
-    /// Picks the outputs with `ids`; nil, or no known id, lets the wallet pick them. Unknown ids are dropped. The
-    /// selection, `availableBalance` and `settingsModified` read the new state as soon as it returns; the publishers
-    /// emit it afterwards, asynchronously.
+    /// Picks the outputs with `ids`, in one step against the wallet's current outputs; nil, or no known id, lets the
+    /// wallet pick them. Unknown ids are dropped. `selectedIds`, `availableBalance` and `settingsModified` show the new
+    /// state as soon as it returns; the publishers emit it asynchronously.
     func select(ids: Set<String>?) {
-        guard let ids else {
-            handler.customOutputs = nil
-            return
-        }
-
-        let selected = handler.allOutputs.filter { ids.contains($0.keyImage) }
-        handler.customOutputs = selected.isEmpty ? nil : selected
+        handler.selectOutputs(keyImages: ids)
     }
 
     /// Picks every output the wallet has at the moment of the call as an explicit selection, in one step. With no
     /// outputs the selection is explicit and empty (`selectedIds` is an empty set, the balance 0, so no send) until it
-    /// is reset with `select(ids: nil)`. The selection, `availableBalance` and `settingsModified` read the new state as
-    /// soon as it returns; the publishers emit it afterwards, asynchronously.
+    /// is reset with `select(ids: nil)`. `selectedIds`, `availableBalance` and `settingsModified` show the new state as
+    /// soon as it returns; the publishers emit it asynchronously.
     func selectAll() {
         handler.selectAllOutputs()
     }
