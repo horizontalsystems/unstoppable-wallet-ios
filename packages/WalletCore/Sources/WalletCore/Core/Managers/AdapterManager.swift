@@ -138,33 +138,20 @@ public class AdapterManager {
         }
     }
 
-    /// Runs on `lifecycleQueue`.
     private func _recreateAdapters(blockchainType: BlockchainType, generation: UUID) {
-        // First, as before: a kit shared by the adapters is rebuilt for the adapters created below.
+        // A kit shared by the adapters is rebuilt for the adapters created below.
         registry.adapterCapability(for: blockchainType)?.prepareAdapterRecreation(blockchainType: blockchainType)
 
-        // Stopped before the new adapters are built (a Monero kit must close its wallet first), and released here,
-        // so the map is the only holder left of them once the new ones are created.
-        let removedCount: Int = {
-            let removedAdapters: [IAdapter] = queue.sync {
-                let wallets = _adapterData.adapterMap.keys.filter { $0.token.blockchain.type == blockchainType }
-                return wallets.compactMap { _adapterData.adapterMap.removeValue(forKey: $0) }
-            }
-
-            for adapter in removedAdapters {
-                adapter.stop()
-            }
-
-            return removedAdapters.count
-        }()
+        let hasRemoved = _removeAdapters { $0.token.blockchainType == blockchainType }
 
         // A pass whenever a wallet of the blockchain is enabled, even without an adapter yet; none when the
         // blockchain has nothing to remove or create.
-        guard removedCount > 0 || walletManager.activeWalletData.wallets.contains(where: { $0.token.blockchain.type == blockchainType }) else {
+        guard hasRemoved || walletManager.activeWalletData.wallets.contains(where: { $0.token.blockchainType == blockchainType }) else {
             return
         }
 
-        initAdapters(generation: generation)
+        // Creates the adapters of this blockchain only, so failed EVM chains wait for their own retries.
+        initAdapters(generation: generation, creating: { $0.token.blockchainType == blockchainType })
     }
 
     /// New wallet data starts the EVM retries afresh, unlike `initMissingAdapters`, which a plugin (Monero) calls while
@@ -372,8 +359,8 @@ public extension AdapterManager {
 
     /// Recreates every adapter of `blockchainType`. One block on `lifecycleQueue`, the queue adapters are created
     /// on: it runs after a pass in flight has committed its map (so that pass cannot put back an adapter stopped
-    /// here, nor finish over a kit rebuilt here), and it always ends in a pass, even when no adapter of the
-    /// blockchain is in the map yet (one still being created, or removed by a refresh).
+    /// here, nor finish over a kit rebuilt here). It ends in a pass whenever the blockchain had an adapter or has an
+    /// enabled wallet, even when no adapter of it is in the map yet (one still being created, or removed by a refresh).
     func recreateAdapter(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
