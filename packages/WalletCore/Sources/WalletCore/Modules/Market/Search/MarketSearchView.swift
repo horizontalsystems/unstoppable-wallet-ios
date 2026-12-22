@@ -58,6 +58,7 @@ struct MarketSearchView: View {
                     }) {
                         Image("manage")
                     }
+                    .accessibilityIdentifier(TestTags.marketSearchFilters)
                 }
 
                 ToolbarItem(placement: .cancellationAction) {

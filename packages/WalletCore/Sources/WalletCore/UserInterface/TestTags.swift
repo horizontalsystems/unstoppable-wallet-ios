@@ -305,6 +305,7 @@ public enum TestTags {
     }
 
     static let marketSearch = "market_search"
+    static let marketSearchFilters = "market_search_filters"
 
     static let swapInfoMore = "swap_info_more"
     static let swapInfoCopyRawData = "swap_info_copy_raw_data"
