@@ -25,14 +25,12 @@ class SplitSwapSendHandler: SendHandler {
     let quote: SplitMultiSwapQuote
     let recipients: [SplitRecipient]
 
-    /// The account the broadcaster is built for, pinned on first use: the swap is recorded under it even if the
-    /// user switches accounts while the send is in flight.
-    private lazy var broadcasterAccount: Account? = accountManager.activeAccount
+    /// The account the confirmation opened under, pinned when the handler is built: every quote and the send must
+    /// match it, and the swap is recorded under it even if the user switches accounts while the send is in flight.
+    private let broadcasterAccount: Account?
 
-    /// resolved once per confirmation: the mechanism is fixed by (chain, account)
-    private lazy var broadcaster: ISwapBroadcaster? = broadcasterAccount.flatMap {
-        try? SwapBroadcasterFactory.broadcaster(blockchainType: tokenIn.blockchainType, account: $0)
-    }
+    /// Resolved once per confirmation, for `broadcasterAccount`: the mechanism is fixed by (chain, account)
+    private let broadcaster: ISwapBroadcaster?
 
     private let refreshSubject = PassthroughSubject<Void, Never>()
 
@@ -44,6 +42,12 @@ class SplitSwapSendHandler: SendHandler {
         self.provider = provider
         self.quote = quote
         self.recipients = recipients
+
+        let account = Core.shared.accountManager.activeAccount
+        broadcasterAccount = account
+        broadcaster = account.flatMap {
+            try? SwapBroadcasterFactory.broadcaster(blockchainType: tokenIn.blockchainType, account: $0)
+        }
     }
 }
 
@@ -80,6 +84,11 @@ extension SplitSwapSendHandler: ISendHandler {
             throw SwapBroadcasterError.noBroadcaster
         }
 
+        // Not the account the screen was opened for: refuse before requesting a preview.
+        guard account.id == broadcasterAccount?.id else {
+            throw MultiSwapSendHandler.SendError.noActiveAccount
+        }
+
         let preview = try await provider.splitPreview(
             quote: quote,
             tokenIn: tokenIn,
@@ -92,6 +101,12 @@ extension SplitSwapSendHandler: ISendHandler {
 
         guard let broadcaster else {
             throw SwapBroadcasterError.noBroadcaster
+        }
+
+        // The order's payout, refund and source addresses are resolved from the live active account while the
+        // preview is built: refuse it if the account changed during the request (`account` is the pinned one).
+        guard accountManager.activeAccount?.id == account.id else {
+            throw MultiSwapSendHandler.SendError.noActiveAccount
         }
 
         // the executable is built at send time, from the quote commit rebuilds against the real deposit
@@ -111,6 +126,12 @@ extension SplitSwapSendHandler: ISendHandler {
             throw MultiSwapSendHandler.SendError.invalidData
         }
 
+        // Second layer: the order's addresses come from the account active when the preview was built (commit
+        // reuses them), and the broadcaster funds it from the pinned account: after a switch, refuse before committing.
+        guard let broadcasterAccount, accountManager.activeAccount?.id == broadcasterAccount.id else {
+            throw MultiSwapSendHandler.SendError.noActiveAccount
+        }
+
         // Creates the order. On failure the token is never reused: the reason is toasted and a fresh
         // preview is requested.
         let commitment: SplitSwapCommitment
@@ -121,6 +142,13 @@ extension SplitSwapSendHandler: ISendHandler {
             await MainActor.run { HudHelper.instance.show(banner: .error(string: message)) }
             refreshSubject.send()
             throw MultiSwapSendHandler.CommitFailedError(underlying: error)
+        }
+
+        // commit, prepare and submit pick adapters from the live active account: after a switch during the commit
+        // request, refuse before funding. Nothing is broadcast yet; the unfunded order expires server-side.
+        guard accountManager.activeAccount?.id == broadcasterAccount.id else {
+            refreshSubject.send()
+            throw MultiSwapSendHandler.SendError.noActiveAccount
         }
 
         let result: BroadcastResult
@@ -162,9 +190,8 @@ extension SplitSwapSendHandler: ISendHandler {
     /// The received token's wallet, so the swap shows up when it lands. Externally-delivered swaps must not auto-enable a
     /// wallet the account can't hold. Only while the sending account is still the active one: the active wallets
     /// and their save path belong to the active account.
-    private func enableTokenOutWallet(account: Account?) {
-        guard let account,
-              accountManager.activeAccount?.id == account.id,
+    private func enableTokenOutWallet(account: Account) {
+        guard accountManager.activeAccount?.id == account.id,
               !walletManager.activeWallets.contains(where: { $0.token == tokenOut }),
               account.type.supports(token: tokenOut)
         else {
@@ -180,11 +207,7 @@ extension SplitSwapSendHandler: ISendHandler {
     /// One record for the whole split, tracked by its `splitUuid`. The record names no single recipient;
     /// `outputs` is seeded with every recipient and its deposit share, so the info screen lists them
     /// before the first track, and tracking merges its per-output state into these entries by index.
-    private func saveSwap(commitment: SplitSwapCommitment, txHash: String?, trackingHandle: String?, account: Account?) {
-        guard let account else {
-            return
-        }
-
+    private func saveSwap(commitment: SplitSwapCommitment, txHash: String?, trackingHandle: String?, account: Account) {
         let quote = commitment.quote
         let outputs = recipients.enumerated().map { index, recipient in
             Swap.Output(
