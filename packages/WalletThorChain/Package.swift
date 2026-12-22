@@ -19,7 +19,7 @@ let package = Package(
         .package(url: "https://github.com/horizontalsystems/HsCryptoKit.Swift", exact: "1.3.2"),
         .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.23"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
-        .package(url: "https://github.com/horizontalsystems/ThorChainKit.Swift", exact: "1.2.2"),
+        .package(url: "https://github.com/horizontalsystems/ThorChainKit.Swift", revision: "fb85e7a139e37d1bf4f0322a905d1cdbfeaa627f"),
     ],
     targets: [
         .target(

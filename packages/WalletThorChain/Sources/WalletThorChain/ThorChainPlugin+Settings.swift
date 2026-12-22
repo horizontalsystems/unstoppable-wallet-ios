@@ -10,8 +10,9 @@ extension ThorChainPlugin: NetworkSettingsCapability {
     }
 }
 
-/// The `thorchain_sync_source` section: `{"blockchain_type_id": ..., "name": ...}`, the THORChain endpoint family. It has
-/// no secrets, so the plain and the file form are the same JSON. Maya's selection is not backed up.
+/// The `thorchain_sync_source` section: `{"blockchain_type_id": ..., "name": ..., "auto_select": ...}`, the THORChain
+/// endpoint family and the optional Auto-Select flag. It has no secrets, so the plain and the file form are the same JSON.
+/// Maya's selection is not backed up.
 extension ThorChainPlugin: SettingsBackupCapability {
     public var settingsBackupKey: String {
         "thorchain_sync_source"

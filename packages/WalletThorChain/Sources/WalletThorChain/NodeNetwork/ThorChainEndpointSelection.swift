@@ -42,7 +42,27 @@ public final class ThorChainEndpointSelection {
         try endpointManager.setCurrent(endpointFamily: endpointFamily)
     }
 
-    /// Emits after a new family is made current, on the thread that made it current.
+    /// More than one family, so the network can move between them on its own.
+    public var autoSelectSupported: Bool {
+        endpointManager.autoSelectSupported
+    }
+
+    /// Whether the network moves to another family on its own when the one in use is unavailable; false for a network
+    /// with a single family.
+    public func autoSelectEnabled() -> Bool {
+        endpointManager.autoSelectEnabled
+    }
+
+    /// Saves the Auto-Select mode and the family together; throws when the network does not offer the family.
+    public func save(autoSelectEnabled: Bool, familyId: String) throws {
+        guard let endpointFamily = try endpointManager.endpointFamilies().first(where: { $0.id == familyId }) else {
+            throw ThorChainEndpointManagerError.unknownEndpointFamily
+        }
+
+        try endpointManager.saveSelection(autoSelectEnabled: autoSelectEnabled, endpointFamily: endpointFamily)
+    }
+
+    /// Emits after a new family is made current or the Auto-Select mode changes, on the thread that made the change.
     public var changedPublisher: AnyPublisher<Void, Never> {
         let endpointObservable = endpointManager.endpointObservable
 

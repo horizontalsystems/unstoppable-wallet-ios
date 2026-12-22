@@ -17,24 +17,41 @@ struct ThorChainNetworkView: View {
             ThemeView {
                 BottomGradientWrapper {
                     ScrollView {
-                        ListSection {
-                            ForEach(viewModel.endpointFamilies, id: \.id) { endpointFamily in
-                                Cell(
-                                    middle: {
-                                        MultiText(
-                                            title: endpointFamily.id,
-                                            subtitle: "\(endpointFamily.cosmosRestHost)\n\(endpointFamily.cometBftHost)"
-                                        )
-                                    },
-                                    right: {
-                                        if endpointFamily.id == viewModel.selectedEndpointFamilyId {
-                                            Image.checkIcon
+                        VStack(spacing: 32) {
+                            if viewModel.autoSelectAvailable {
+                                ListSection {
+                                    Cell(
+                                        middle: {
+                                            MultiText(title: "evm_network.auto_select".localized, subtitle: "evm_network.auto_select.description".localized)
+                                        },
+                                        right: {
+                                            ThemeToggle(isOn: $viewModel.autoSelectEnabled)
+                                                .accessibilityIdentifier(TestTags.thorchainNetworkAutoSelect)
                                         }
-                                    },
-                                    action: {
-                                        viewModel.selectedEndpointFamilyId = endpointFamily.id
-                                    }
-                                )
+                                    )
+                                }
+                            }
+
+                            ListSection {
+                                ForEach(viewModel.endpointFamilies, id: \.id) { endpointFamily in
+                                    Cell(
+                                        middle: {
+                                            MultiText(
+                                                title: endpointFamily.id,
+                                                subtitle: "\(endpointFamily.cosmosRestHost)\n\(endpointFamily.cometBftHost)"
+                                            )
+                                        },
+                                        right: {
+                                            if !viewModel.autoSelectEnabled, endpointFamily.id == viewModel.selectedEndpointFamilyId {
+                                                Image.checkIcon
+                                            }
+                                        },
+                                        action: {
+                                            viewModel.select(familyId: endpointFamily.id)
+                                        }
+                                    )
+                                    .accessibilityIdentifier(TestTags.thorchainNetworkEndpoint(endpointFamily.id))
+                                }
                             }
                         }
                         .padding(EdgeInsets(top: 12, leading: 16, bottom: 32, trailing: 16))
@@ -45,6 +62,7 @@ struct ThorChainNetworkView: View {
                         isPresented = false
                     }
                     .disabled(!viewModel.saveEnabled)
+                    .accessibilityIdentifier(TestTags.thorchainNetworkSave)
                 }
             }
             .navigationTitle(viewModel.blockchain.name)
@@ -60,6 +78,7 @@ struct ThorChainNetworkView: View {
                     Button(action: { isPresented = false }) {
                         Image("close")
                     }
+                    .accessibilityIdentifier(TestTags.thorchainNetworkClose)
                 }
             }
         }

@@ -207,6 +207,7 @@ final class ThorChainKitManager {
             address: address.raw,
             network: address.network,
             endpointFamilyIds: endpointConfiguration.value.families.map(\.id),
+            policy: endpointConfiguration.value.policy,
             midgardURLs: endpointConfiguration.value.midgardURLs
         )
         if let wrapper = _wrapper, currentIdentity == identity {
@@ -364,6 +365,7 @@ final class ThorChainKitManager {
         let address: String
         let network: ThorChainKit.Network
         let endpointFamilyIds: [String]
+        let policy: ThorChainKit.EndpointPolicy
         let midgardURLs: [URL]
     }
 }

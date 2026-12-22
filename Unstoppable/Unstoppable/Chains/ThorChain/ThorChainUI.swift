@@ -22,12 +22,12 @@ final class ThorChainUI: NetworkSettingsUI {
 
         let thorChainSelection = plugin.endpointSelection(blockchainType: .thorChain)
         if let familyId = thorChainSelection.currentFamilyId() {
-            items.append(item(endpointSelection: thorChainSelection, title: familyId))
+            items.append(item(endpointSelection: thorChainSelection, title: title(endpointSelection: thorChainSelection, familyId: familyId)))
         }
 
         let mayaChainSelection = plugin.endpointSelection(blockchainType: .mayaChain)
         if mayaChainSelection.hasChoice, let familyId = mayaChainSelection.currentFamilyId() {
-            items.append(item(endpointSelection: mayaChainSelection, title: familyId))
+            items.append(item(endpointSelection: mayaChainSelection, title: title(endpointSelection: mayaChainSelection, familyId: familyId)))
         }
 
         return items
@@ -52,6 +52,11 @@ final class ThorChainUI: NetworkSettingsUI {
         return { isPresented in
             AnyView(ThorChainNetworkView(blockchain: blockchain, endpointSelection: endpointSelection, isPresented: isPresented))
         }
+    }
+
+    /// "Auto" in Auto-Select mode, else the family in use.
+    private func title(endpointSelection: ThorChainEndpointSelection, familyId: String) -> String {
+        endpointSelection.autoSelectEnabled() ? "evm_network.auto".localized : familyId
     }
 
     private func item(endpointSelection: ThorChainEndpointSelection, title: String) -> NetworkSettingsItem {

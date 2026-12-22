@@ -150,6 +150,20 @@ struct ThorChainKitManagerTests {
         #expect(first !== second)
     }
 
+    @Test func changedAutoSelectReplacesCachedWrapper() throws {
+        let endpointManager = try Self.endpointManager(endpointProvider: TwoFamilyThorChainEndpointProvider())
+        let manager = ThorChainKitManager(endpointManager: endpointManager, appLabel: Self.appLabel)
+        let account = try Self.account(id: "endpoint-auto-select")
+        let firstFamily = try endpointManager.endpointFamilies()[0]
+
+        try endpointManager.saveSelection(autoSelectEnabled: false, endpointFamily: firstFamily)
+        let manual = try manager.thorChainKitWrapper(account: account)
+        try endpointManager.saveSelection(autoSelectEnabled: true, endpointFamily: firstFamily)
+        let automatic = try manager.thorChainKitWrapper(account: account)
+
+        #expect(manual !== automatic)
+    }
+
     @Test func thorWatchAccountStartsWithoutSigner() throws {
         let manager = ThorChainKitManager(endpointProvider: StaticThorChainEndpointProvider(), appLabel: Self.appLabel)
         let account = Self.watchAccount(id: "thor-watch", type: .thorChainAddress(address: Self.thorVector))
