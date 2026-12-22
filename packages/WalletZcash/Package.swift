@@ -18,7 +18,7 @@ let package = Package(
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "6.29.3"),
         .package(url: "https://github.com/horizontalsystems/HsExtensions.Swift.git", exact: "1.0.6"),
         .package(url: "https://github.com/horizontalsystems/HsToolKit.Swift.git", exact: "2.0.7"),
-        .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.23"),
+        .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
         // HS release includes the NU8 bridge and its matching Rust binary.
         .package(url: "https://github.com/horizontalsystems/zodl-swift-wallet-sdk", exact: "8.2.0-hs.3"),

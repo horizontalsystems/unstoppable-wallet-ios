@@ -1,5 +1,5 @@
 {
-  "originHash" : "0d0af875b75f82ed4ed4c3d32f3fc2b69846ae7a977b342ce3e8379d5ac866b1",
+  "originHash" : "cccd779219ca2e8c62992b259fdc6c635f2e1d039ca481d227a6e4ca20643f5e",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/Checkpoints",
       "state" : {
-        "revision" : "f882c7b3d2a095fe197c2dede8eea919d9ec2aa5",
-        "version" : "1.0.33"
+        "revision" : "713257ebc301b18a237389a5efa6509f4e61e96d",
+        "version" : "1.0.34"
       }
     },
     {
@@ -258,8 +258,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/MarketKit.Swift",
       "state" : {
-        "revision" : "758d155a5373959b93445ce1593b39d8a4e61afe",
-        "version" : "3.6.23"
+        "revision" : "6291671f5c5714a45626c68b4b9d92e9f3aabc84",
+        "version" : "3.6.24"
       }
     },
     {

@@ -18,7 +18,7 @@ let package = Package(
         .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.3.2"),
         .package(url: "https://github.com/horizontalsystems/HsExtensions.Swift.git", exact: "1.0.6"),
         .package(url: "https://github.com/horizontalsystems/HsToolKit.Swift.git", exact: "2.0.7"),
-        .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.23"),
+        .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
         .package(url: "https://github.com/tonkeeper/ton-swift.git", exact: "1.0.36"),
         .package(url: "https://github.com/horizontalsystems/TonKit.Swift", exact: "1.2.1"),

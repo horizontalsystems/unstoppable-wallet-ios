@@ -17,7 +17,7 @@ let package = Package(
         .package(url: "https://github.com/Alamofire/Alamofire.git", exact: "5.11.1"),
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "6.29.3"),
         .package(url: "https://github.com/horizontalsystems/HsToolKit.Swift.git", exact: "2.0.7"),
-        .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.23"),
+        .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/horizontalsystems/MoneroKit.Swift", exact: "0.2.14"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
     ],
