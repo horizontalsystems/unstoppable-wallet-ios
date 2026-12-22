@@ -19,7 +19,7 @@ struct MarketSearchView: View {
                         if !recentFullCoins.isEmpty {
                             Section {
                                 ListForEach(recentFullCoins) { fullCoin in
-                                    itemContent(fullCoin: fullCoin)
+                                    itemContent(fullCoin: fullCoin, identifier: TestTags.marketSearchRecent(fullCoin.coin.uid))
                                 }
                             } header: {
                                 ThemeListSectionHeader(text: "market.search.recent".localized)
@@ -28,7 +28,7 @@ struct MarketSearchView: View {
 
                         Section {
                             ListForEach(popularFullCoins) { fullCoin in
-                                itemContent(fullCoin: fullCoin)
+                                itemContent(fullCoin: fullCoin, identifier: TestTags.marketSearchCoin(fullCoin.coin.uid))
                             }
                         } header: {
                             ThemeListSectionHeader(text: "market.search.popular".localized)
@@ -40,7 +40,7 @@ struct MarketSearchView: View {
                     } else {
                         ThemeList {
                             ListForEach(fullCoins) { fullCoin in
-                                itemContent(fullCoin: fullCoin)
+                                itemContent(fullCoin: fullCoin, identifier: TestTags.marketSearchCoin(fullCoin.coin.uid))
                             }
                         }
                     }
@@ -72,7 +72,7 @@ struct MarketSearchView: View {
         }
     }
 
-    @ViewBuilder private func itemContent(fullCoin: FullCoin) -> some View {
+    @ViewBuilder private func itemContent(fullCoin: FullCoin, identifier: String) -> some View {
         let coin = fullCoin.coin
 
         Cell(
@@ -91,6 +91,6 @@ struct MarketSearchView: View {
                 Coordinator.shared.presentCoinPage(coin: coin, page: .marketSearch)
             }
         )
-        .accessibilityIdentifier(TestTags.marketSearchCoin(coin.uid))
+        .accessibilityIdentifier(identifier)
     }
 }
