@@ -14,6 +14,11 @@ extension TestTags {
     static let moneroNodePasswordEye = "monero_node_password_eye"
     static let moneroAccountsAdd = "monero_accounts_add"
     static let moneroAccountNameInput = "monero_account_name_input"
+
+    static func moneroAccountRename(_ index: UInt32) -> String {
+        "monero_account_rename_\(index)"
+    }
+
     static let showMoneroKeyType = "show_monero_key_type"
     static let privateKeysMoneroPrivateKey = "private_keys_monero_private_key"
     static let publicKeysMoneroPublicKey = "public_keys_monero_public_key"

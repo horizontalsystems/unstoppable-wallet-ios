@@ -103,6 +103,7 @@ struct MoneroAccountsView: View {
                     viewModel.renameAccount(index: item.index, label: name)
                 }
             }
+            .accessibilityIdentifier(TestTags.moneroAccountRename(item.index))
             .padding(.trailing, .margin16)
         }
     }
