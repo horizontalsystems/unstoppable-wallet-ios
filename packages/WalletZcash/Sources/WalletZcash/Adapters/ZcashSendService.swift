@@ -84,8 +84,8 @@ class ZcashSendService {
         }
     }
 
-    // Every payment the wallet proposes, swaps included, passes here: the address checks in the UI
-    // are for the user, this one is for the network (ZIP 219 from NU8).
+    /// Every payment the wallet proposes, swaps included, passes here: the address checks in the UI
+    /// are for the user, this one is for the network (ZIP 219 from NU8).
     private func checkSaplingDeposit(to recipients: [Recipient]) throws {
         let latestHeight = syncService?.lastBlockHeight ?? 0
         for recipient in recipients {
@@ -403,8 +403,8 @@ class ZcashSendService {
         return latestHeight > 0 && expiryHeight > latestHeight
     }
 
-    // Terminal = the SDK's own verdict (`rejection`, from its zcashd/Zebra message lists) or a local
-    // refusal; any other node refusal may succeed on a later attempt.
+    /// Terminal = the SDK's own verdict (`rejection`, from its zcashd/Zebra message lists) or a local
+    /// refusal; any other node refusal may succeed on a later attempt.
     static func isTerminalRejection(_ outcome: TransactionSubmissionOutcome) -> Bool {
         if case let .rejected(code, _) = outcome {
             return localRefusalCodes.contains(code) || outcome.rejection != nil

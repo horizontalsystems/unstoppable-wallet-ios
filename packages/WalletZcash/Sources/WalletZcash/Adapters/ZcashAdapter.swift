@@ -730,9 +730,9 @@ extension ZcashAdapter {
         }
     }
 
-    // ZIP 219: a recipient this wallet can pay only through a Sapling receiver. A Unified Address
-    // with an Orchard receiver is paid through it; one without is paid through Sapling even when
-    // it also has a transparent receiver.
+    /// ZIP 219: a recipient this wallet can pay only through a Sapling receiver. A Unified Address
+    /// with an Orchard receiver is paid through it; one without is paid through Sapling even when
+    /// it also has a transparent receiver.
     static func isSaplingOnly(_ recipient: Recipient) -> Bool {
         switch recipient {
         case .sapling:
@@ -751,13 +751,13 @@ extension ZcashAdapter {
         }
     }
 
-    // Consensus branches under which ZIP 219 forbids moving new value into the Sapling pool.
-    // A later upgrade keeps the rule: add its branch id here with the SDK that introduces it.
+    /// Consensus branches under which ZIP 219 forbids moving new value into the Sapling pool.
+    /// A later upgrade keeps the rule: add its branch id here with the SDK that introduces it.
     static let saplingDepositsClosedBranchIDs: Set<ConsensusBranchID> = [0x42E1_3092] // NU8
 
-    // The wallet funds payments from Orchard, Ironwood or transparent value, so from NU8 a payment
-    // to a Sapling-only recipient (`isSaplingOnly`) is a deposit no block accepts. Judged for the next block, the
-    // earliest one a new transaction can be mined in; an unknown height (0) refuses nothing.
+    /// The wallet funds payments from Orchard, Ironwood or transparent value, so from NU8 a payment
+    /// to a Sapling-only recipient (`isSaplingOnly`) is a deposit no block accepts. Judged for the next block, the
+    /// earliest one a new transaction can be mined in; an unknown height (0) refuses nothing.
     static func saplingDepositsClosed(latestHeight: Int, networkType: NetworkType) -> Bool {
         guard latestHeight > 0,
               let branchID = SDKSynchronizer.consensusBranchID(at: latestHeight + 1, networkType: networkType)
@@ -835,11 +835,11 @@ extension ZcashAdapter {
 }
 
 class ZcashAddressValidator {
-    // ZIP 219 for an address typed or scanned without a live adapter's own validation.
+    /// ZIP 219 for an address typed or scanned without a live adapter's own validation.
     enum SaplingOnlyRule {
-        // a payment the wallet makes now: refused from NU8, judged at the latest known height
+        /// a payment the wallet makes now: refused from NU8, judged at the latest known height
         case fromNu8(latestHeight: () -> Int)
-        // a payout someone else makes later (swap recipient): refused already
+        /// a payout someone else makes later (swap recipient): refused already
         case always
     }
 

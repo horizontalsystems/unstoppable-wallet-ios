@@ -5,8 +5,8 @@ public protocol ISendHandler {
     var baseToken: Token { get }
     var syncingText: String? { get }
     var expirationDuration: Int? { get }
-    // When false, a quote that reaches its `expirationDuration` is not silently re-requested;
-    // instead the screen marks it expired and waits for the user to refresh manually.
+    /// When false, a quote that reaches its `expirationDuration` is not silently re-requested;
+    /// instead the screen marks it expired and waits for the user to refresh manually.
     var autoRefreshEnabled: Bool { get }
     /// A refreshed operation may change visible details. Reuse the loading state until its snapshot is ready.
     var showsRefreshProgress: Bool { get }

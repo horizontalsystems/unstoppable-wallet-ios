@@ -9,7 +9,9 @@ class ZCashReceiveAddressService: BaseReceiveAddressService {
     private var shieldedAddress: ZcashShieldedAddress?
     private var subscription: AnyCancellable?
 
-    override var adapterUpdateQueue: DispatchQueue { .main }
+    override var adapterUpdateQueue: DispatchQueue {
+        .main
+    }
 
     init(wallet: Wallet, addressType: ZcashAdapter.AddressType) {
         self.addressType = addressType

@@ -54,8 +54,8 @@ class MoneroAdapter {
     private var notOpenSince: Date?
     private var lastNotOpenAt: Date?
 
-    // Two calls that found no wallet belong to one stretch when no more than this passed between them: the send
-    // screen asks for the fee once a minute.
+    /// Two calls that found no wallet belong to one stretch when no more than this passed between them: the send
+    /// screen asks for the fee once a minute.
     private static let notOpenStreakGap: TimeInterval = 90
 
     init(

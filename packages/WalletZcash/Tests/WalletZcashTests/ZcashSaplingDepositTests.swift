@@ -6,8 +6,8 @@ import Testing
 import ZODLSwiftWalletSDK
 
 struct ZcashSaplingDepositTests {
-    // NU8 activates on Testnet at 4,726,000. A transaction sent at tip 4,725,999 is mined in the
-    // activation block at the earliest, so the refusal starts one block before the activation.
+    /// NU8 activates on Testnet at 4,726,000. A transaction sent at tip 4,725,999 is mined in the
+    /// activation block at the earliest, so the refusal starts one block before the activation.
     @Test func closedFromTheBlockBeforeTestnetActivation() {
         #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_725_998, networkType: .testnet) == false)
         #expect(ZcashAdapter.saplingDepositsClosed(latestHeight: 4_725_999, networkType: .testnet) == true)
@@ -86,7 +86,9 @@ struct ZcashSaplingDepositTests {
 struct ZcashShieldedAddressTests {
     private func waitUntil(_ condition: () -> Bool) async throws {
         for _ in 0 ..< 200 {
-            if condition() { return }
+            if condition() {
+                return
+            }
             try await Task.sleep(nanoseconds: 10_000_000)
         }
         try #require(condition())
@@ -122,7 +124,9 @@ struct ZcashShieldedAddressTests {
         var attempts = 0
         address.bind(to: events) {
             attempts += 1
-            if attempts == 1 { throw CancellationError() }
+            if attempts == 1 {
+                throw CancellationError()
+            }
             return "ready"
         }
 

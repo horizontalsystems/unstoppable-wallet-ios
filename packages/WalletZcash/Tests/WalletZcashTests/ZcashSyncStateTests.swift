@@ -73,12 +73,12 @@ struct ZcashSyncStateTests {
         #expect(mapped.state == .syncing(progress: 10, remaining: 270, lastBlockDate: nil))
     }
 
-    // recent-first recovery: the fully scanned height stays near the birthday while progress climbs
+    /// recent-first recovery: the fully scanned height stays near the birthday while progress climbs
     @Test func recoveryCountShrinksWithProgress() {
         let early = ZcashSyncService.mapState(snap(.syncing(0.5, false), height: 3_664_961, scanned: 2_680_000), started: true, lastBlockHeight: 3_664_961, stallTerminal: false)
         let late = ZcashSyncService.mapState(snap(.syncing(0.91, false), height: 3_664_961, scanned: 2_680_000), started: true, lastBlockHeight: 3_664_961, stallTerminal: false)
         #expect(early.state == .syncing(progress: 50, remaining: 492_480, lastBlockDate: nil))
-        #expect(late.state == .syncing(progress: 91, remaining: 88_646, lastBlockDate: nil))
+        #expect(late.state == .syncing(progress: 91, remaining: 88646, lastBlockDate: nil))
     }
 
     @Test func unknownScannedHeightShowsNoCount() {

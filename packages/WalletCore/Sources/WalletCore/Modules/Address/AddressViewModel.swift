@@ -467,7 +467,9 @@ public extension AddressViewModel {
         case send(fromAddress: String?)
 
         var isSwap: Bool {
-            if case .swap = self { return true }
+            if case .swap = self {
+                return true
+            }
             return false
         }
     }

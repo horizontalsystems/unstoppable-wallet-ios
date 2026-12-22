@@ -149,7 +149,9 @@ public class SendViewModel: ObservableObject {
     }
 
     public var canSend: Bool {
-        if handler?.showsRefreshProgress == true, !state.isSuccess { return false }
+        if handler?.showsRefreshProgress == true, !state.isSuccess {
+            return false
+        }
         guard let sendData, sendData.canSend else {
             return false
         }
@@ -226,8 +228,12 @@ public extension SendViewModel {
         guard let handler, maybeSentError == nil else {
             return
         }
-        if handler.showsRefreshProgress, sending { return }
-        if !interactive, interactiveSync { return }
+        if handler.showsRefreshProgress, sending {
+            return
+        }
+        if !interactive, interactiveSync {
+            return
+        }
 
         syncTask = nil
         interactiveSync = interactive
@@ -291,7 +297,9 @@ public extension SendViewModel {
             throw maybeSentError
         }
 
-        if handler?.showsRefreshProgress == true, !canSend { throw SendError.noSendData }
+        if handler?.showsRefreshProgress == true, !canSend {
+            throw SendError.noSendData
+        }
 
         do {
             guard let handler else {
