@@ -43,27 +43,30 @@ extension View {
 }
 
 enum WatchlistView {
-    @ViewBuilder static func watchButton(viewModel: WatchlistViewModel, coinUid: String) -> some View {
-        if viewModel.coinUids.contains(coinUid) {
-            Button {
-                viewModel.remove(coinUid: coinUid)
-            } label: {
-                ThemeImage("heart_filled", size: .iconSize20, colorStyle: .brand)
+    static func watchButton(viewModel: WatchlistViewModel, coinUid: String) -> some View {
+        Group {
+            if viewModel.coinUids.contains(coinUid) {
+                Button {
+                    viewModel.remove(coinUid: coinUid)
+                } label: {
+                    ThemeImage("heart_filled", size: .iconSize20, colorStyle: .brand)
+                }
+                .accessibilityLabel("button.remove_from_favorites".localized)
+                .tappablePadding(.margin12, onTap: {
+                    viewModel.remove(coinUid: coinUid)
+                })
+            } else {
+                Button {
+                    viewModel.add(coinUid: coinUid)
+                } label: {
+                    ThemeImage("heart", size: .iconSize20, colorStyle: .secondary)
+                }
+                .accessibilityLabel("button.add_to_favorites".localized)
+                .tappablePadding(.margin12, onTap: {
+                    viewModel.add(coinUid: coinUid)
+                })
             }
-            .accessibilityLabel("button.remove_from_favorites".localized)
-            .tappablePadding(.margin12, onTap: {
-                viewModel.remove(coinUid: coinUid)
-            })
-        } else {
-            Button {
-                viewModel.add(coinUid: coinUid)
-            } label: {
-                ThemeImage("heart", size: .iconSize20, colorStyle: .secondary)
-            }
-            .accessibilityLabel("button.add_to_favorites".localized)
-            .tappablePadding(.margin12, onTap: {
-                viewModel.add(coinUid: coinUid)
-            })
         }
+        .accessibilityIdentifier(TestTags.marketSearchFavorite)
     }
 }

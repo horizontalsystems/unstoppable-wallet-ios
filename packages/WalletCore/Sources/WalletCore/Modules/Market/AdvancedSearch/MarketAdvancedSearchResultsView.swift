@@ -117,5 +117,6 @@ struct MarketAdvancedSearchResultsView: View {
                 Coordinator.shared.presentCoinPage(coin: coin, page: .advancedSearchResults)
             }
         )
+        .accessibilityIdentifier(TestTags.marketSearchCoin(coin.uid))
     }
 }

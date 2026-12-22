@@ -91,5 +91,6 @@ struct MarketSearchView: View {
                 Coordinator.shared.presentCoinPage(coin: coin, page: .marketSearch)
             }
         )
+        .accessibilityIdentifier(TestTags.marketSearchCoin(coin.uid))
     }
 }
