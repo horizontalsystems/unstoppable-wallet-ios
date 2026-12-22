@@ -25,8 +25,12 @@ class SplitSwapSendHandler: SendHandler {
     let quote: SplitMultiSwapQuote
     let recipients: [SplitRecipient]
 
+    /// The account the broadcaster is built for, pinned on first use: the swap is recorded under it even if the
+    /// user switches accounts while the send is in flight.
+    private lazy var broadcasterAccount: Account? = accountManager.activeAccount
+
     /// resolved once per confirmation: the mechanism is fixed by (chain, account)
-    private lazy var broadcaster: ISwapBroadcaster? = accountManager.activeAccount.flatMap {
+    private lazy var broadcaster: ISwapBroadcaster? = broadcasterAccount.flatMap {
         try? SwapBroadcasterFactory.broadcaster(blockchainType: tokenIn.blockchainType, account: $0)
     }
 
@@ -128,8 +132,8 @@ extension SplitSwapSendHandler: ISendHandler {
             // The transaction may be on the network: the split is saved as pending and tracked by its splitUuid, as
             // after a broadcast. No re-preview; SendViewModel blocks any further send from this screen.
             if error.isMaybeSent {
-                saveSwap(commitment: commitment, txHash: nil, trackingHandle: nil)
-                enableTokenOutWallet()
+                saveSwap(commitment: commitment, txHash: nil, trackingHandle: nil, account: broadcasterAccount)
+                enableTokenOutWallet(account: broadcasterAccount)
                 throw error
             }
 
@@ -138,7 +142,7 @@ extension SplitSwapSendHandler: ISendHandler {
             throw error
         }
 
-        saveSwap(commitment: commitment, txHash: result.txHash, trackingHandle: result.trackingHandle)
+        saveSwap(commitment: commitment, txHash: result.txHash, trackingHandle: result.trackingHandle, account: broadcasterAccount)
 
         // Best-effort and off the critical path: funds have moved, so the screen must not wait on the report.
         // The answer (the aggregate `{ splitUuid, status, hash }`) is ignored; tracking reads the status.
@@ -152,30 +156,32 @@ extension SplitSwapSendHandler: ISendHandler {
             }
         }
 
-        enableTokenOutWallet()
+        enableTokenOutWallet(account: broadcasterAccount)
     }
 
     /// The received token's wallet, so the swap shows up when it lands. Externally-delivered swaps must not auto-enable a
-    /// wallet the account can't hold.
-    private func enableTokenOutWallet() {
-        guard !walletManager.activeWallets.contains(where: { $0.token == tokenOut }),
-              let activeAccount = accountManager.activeAccount,
-              activeAccount.type.supports(token: tokenOut)
+    /// wallet the account can't hold. Only while the sending account is still the active one: the active wallets
+    /// and their save path belong to the active account.
+    private func enableTokenOutWallet(account: Account?) {
+        guard let account,
+              accountManager.activeAccount?.id == account.id,
+              !walletManager.activeWallets.contains(where: { $0.token == tokenOut }),
+              account.type.supports(token: tokenOut)
         else {
             return
         }
 
-        restoreSettingsManager.saveDefaultSettingsIfNeeded(account: activeAccount, blockchainType: tokenOut.blockchainType)
+        restoreSettingsManager.saveDefaultSettingsIfNeeded(account: account, blockchainType: tokenOut.blockchainType)
 
-        let wallet = Wallet(token: tokenOut, account: activeAccount)
+        let wallet = Wallet(token: tokenOut, account: account)
         walletManager.save(wallets: [wallet])
     }
 
     /// One record for the whole split, tracked by its `splitUuid`. The record names no single recipient;
     /// `outputs` is seeded with every recipient and its deposit share, so the info screen lists them
     /// before the first track, and tracking merges its per-output state into these entries by index.
-    private func saveSwap(commitment: SplitSwapCommitment, txHash: String?, trackingHandle: String?) {
-        guard let account = accountManager.activeAccount else {
+    private func saveSwap(commitment: SplitSwapCommitment, txHash: String?, trackingHandle: String?, account: Account?) {
+        guard let account else {
             return
         }
 
