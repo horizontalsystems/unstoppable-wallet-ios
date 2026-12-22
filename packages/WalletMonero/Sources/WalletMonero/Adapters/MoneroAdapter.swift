@@ -45,7 +45,9 @@ class MoneroAdapter {
     private let accountsSubject = PublishSubject<[MoneroKit.AccountInfo]>()
 
     // Guarded by walletOpenLock. `stopped` is set by stop(): the kit keeps its last sync state after it stops, so a
-    // replaced adapter would otherwise look like one whose wallet is about to open.
+    // replaced adapter would otherwise look like one whose wallet is about to open. The lock is also held while
+    // stop() and a recovery hand their calls to the kit, which only queues them: a recovery decided before a stop
+    // can then never reach the kit after it and start a replaced adapter again.
     private let walletOpenLock = NSLock()
     private var stopped = false
     private var lastRecoveryAt: Date?
@@ -226,7 +228,7 @@ class MoneroAdapter {
             let state = kit.walletState
             let now = Date()
 
-            let (error, action) = walletOpenLock.withLock { () -> (error: MoneroWalletNotOpenError, action: MoneroWalletRecovery.Action) in
+            let error = walletOpenLock.withLock { () -> MoneroWalletNotOpenError in
                 if let lastNotOpenAt, now.timeIntervalSince(lastNotOpenAt) > Self.notOpenStreakGap {
                     notOpenSince = nil
                 }
@@ -241,21 +243,19 @@ class MoneroAdapter {
                     notOpenFor: now.timeIntervalSince(since)
                 )
 
-                if resolved.action != .none {
+                switch resolved.action {
+                case .none: ()
+                case .start:
                     lastRecoveryAt = now
+                    kit.start()
+                case .restart:
+                    lastRecoveryAt = now
+                    // start() after it: the restart alone can leave the kit stopped, see MoneroWalletRecovery
+                    kit.restart()
+                    kit.start()
                 }
 
-                return resolved
-            }
-
-            switch action {
-            case .none: ()
-            case .start:
-                kit.start()
-            case .restart:
-                // start() after it: the restart alone can leave the kit stopped, see MoneroWalletRecovery
-                kit.restart()
-                kit.start()
+                return resolved.error
             }
 
             throw error
@@ -266,9 +266,14 @@ class MoneroAdapter {
         walletOpenLock.withLock { stopped }
     }
 
-    /// The adapter that serves the token now: a node switch stops this one and puts another in its place.
+    /// The adapter that serves this wallet now: a node switch stops this one and puts another in its place. Only an
+    /// adapter of the same account takes its place. After a switch to another wallet the token's adapter belongs to
+    /// that wallet, and a screen opened for this one must fail, not spend from the other.
     func current(adapterManager: AdapterManager) -> MoneroAdapter {
-        guard isStopped, let adapter = adapterManager.adapter(for: token) as? MoneroAdapter else {
+        guard isStopped,
+              let adapter = adapterManager.adapter(for: token) as? MoneroAdapter,
+              adapter.accountId == accountId
+        else {
             return self
         }
 
@@ -291,8 +296,10 @@ extension MoneroAdapter: IAdapter {
     }
 
     func stop() {
-        walletOpenLock.withLock { stopped = true }
-        kit.stop()
+        walletOpenLock.withLock {
+            stopped = true
+            kit.stop()
+        }
     }
 
     func refresh() {

@@ -136,6 +136,9 @@ enum MoneroWalletRecovery {
     /// The shortest time between two recovery calls, so that the screens' retries and refreshes do not pile up
     /// restarts on the kit's queue.
     static let interval: TimeInterval = 10
+    /// How long after a recovery call a kit that still reports a failed open is taken to be about to start: the call
+    /// is only queued, and the state changes when the kit gets to it.
+    static let settleInterval: TimeInterval = 1
     /// How long a started kit may stay without a wallet before it is restarted.
     static let stuckInterval: TimeInterval = 30
 
@@ -153,7 +156,13 @@ enum MoneroWalletRecovery {
         case .idle:
             return (.notSynced, .none)
         case .notSynced:
-            return canRecover ? (.syncing, .restart) : (.notSynced, .none)
+            if canRecover {
+                return (.syncing, .restart)
+            }
+            if let sinceRecovery, sinceRecovery < settleInterval {
+                return (.syncing, .none)
+            }
+            return (.notSynced, .none)
         case .connecting(waiting: true):
             // waiting for the previous kit to close, which can take long; a restart would only queue behind it
             return (.syncing, .none)
