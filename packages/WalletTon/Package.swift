@@ -13,13 +13,14 @@ let package = Package(
     dependencies: [
         .package(path: "../WalletCore"),
         // pinned to the versions the workspace already resolves (Wallet.xcworkspace Package.resolved); TonSwift,
-        // TweetNacl and HsExtensions come with TonKit and are declared because the sources import them
+        // TonAPI, TweetNacl and HsExtensions come with TonKit and are declared because the sources import them
         .package(url: "https://github.com/attaswift/BigInt.git", exact: "5.3.0"),
         .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.3.2"),
         .package(url: "https://github.com/horizontalsystems/HsExtensions.Swift.git", exact: "1.0.6"),
         .package(url: "https://github.com/horizontalsystems/HsToolKit.Swift.git", exact: "2.0.7"),
         .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
+        .package(url: "https://github.com/tonkeeper/ton-api-swift.git", exact: "0.5.0"),
         .package(url: "https://github.com/tonkeeper/ton-swift.git", exact: "1.0.36"),
         .package(url: "https://github.com/horizontalsystems/TonKit.Swift", exact: "1.2.1"),
         .package(url: "https://github.com/bitmark-inc/tweetnacl-swiftwrap", exact: "1.1.0"),
@@ -35,6 +36,7 @@ let package = Package(
                 .product(name: "HsToolKit", package: "HsToolKit.Swift"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
                 .product(name: "RxSwift", package: "RxSwift"),
+                .product(name: "TonAPI", package: "ton-api-swift"),
                 .product(name: "TonKit", package: "TonKit.Swift"),
                 .product(name: "TonSwift", package: "ton-swift"),
                 .product(name: "TweetNacl", package: "tweetnacl-swiftwrap"),
@@ -48,7 +50,9 @@ let package = Package(
             dependencies: [
                 "WalletTon",
                 .product(name: "WalletCore", package: "WalletCore"),
+                .product(name: "BigInt", package: "BigInt"),
                 .product(name: "MarketKit", package: "MarketKit.Swift"),
+                .product(name: "TonAPI", package: "ton-api-swift"),
                 .product(name: "TonKit", package: "TonKit.Swift"),
                 .product(name: "TonSwift", package: "ton-swift"),
             ]

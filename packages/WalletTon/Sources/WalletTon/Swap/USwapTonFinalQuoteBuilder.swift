@@ -7,10 +7,13 @@ import WalletCore
 final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
     private let accountManager: AccountManager
     private let adapterManager: AdapterManager
+    private let kitManager: TonKitManager
+    private let feeCache = TonSwapFeeCache()
 
-    init(accountManager: AccountManager, adapterManager: AdapterManager) {
+    init(accountManager: AccountManager, adapterManager: AdapterManager, kitManager: TonKitManager) {
         self.accountManager = accountManager
         self.adapterManager = adapterManager
+        self.kitManager = kitManager
     }
 
     func supports(input: USwapFinalQuoteFactory.Input) -> Bool {
@@ -96,7 +99,14 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
                 comment: comment
             )
 
-            fee = try await emulate(transferData: transferData, contract: contract)
+            // The real deposit (commit) reuses the fee of the preview just shown: no tonapi.io call may
+            // stand between the order's creation and its signing.
+            fee = try await emulate(
+                transferData: transferData,
+                contract: contract,
+                cacheKey: .init(token: input.tokenIn, amountIn: input.amountIn),
+                reusesCachedFee: !deposit.isStub
+            )
         } catch {
             transactionError = error
         }
@@ -117,19 +127,34 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
         )
     }
 
-    private func emulate(transferData: TransferData, contract: WalletContract) async throws -> Decimal {
-        let emulationResult = try await TonSendHelper.emulate(
-            transferData: transferData,
-            contract: contract,
-            converter: nil
-        )
+    private func emulate(
+        transferData: TransferData,
+        contract: WalletContract,
+        cacheKey: TonSwapFeeCache.Key? = nil,
+        reusesCachedFee: Bool = false
+    ) async throws -> Decimal {
+        let fee: Decimal
 
-        try await TonSendHelper.validateBalance(
-            address: contract.address(),
-            totalValue: emulationResult.totalValue,
-            fee: TonAdapter.kitAmount(amount: emulationResult.fee)
-        )
+        if reusesCachedFee, let cacheKey, let cachedFee = feeCache.fee(key: cacheKey) {
+            fee = cachedFee
+        } else {
+            fee = try await TonSendHelper.emulate(transferData: transferData, contract: contract, converter: nil).fee
 
-        return emulationResult.fee
+            if let cacheKey {
+                feeCache.set(fee: fee, key: cacheKey)
+            }
+        }
+
+        let totalValue = TonSendHelper.totalValue(transferData: transferData)
+        let kitFee = TonAdapter.kitAmount(amount: fee)
+
+        // the kit's synced balance, as the send form reads it; a request only while the kit has none yet
+        if let balance = kitManager.tonKit?.account?.balance {
+            try TonSendHelper.validateBalance(balance: balance, totalValue: totalValue, fee: kitFee)
+        } else {
+            try await TonSendHelper.validateBalance(address: contract.address(), totalValue: totalValue, fee: kitFee)
+        }
+
+        return fee
     }
 }
