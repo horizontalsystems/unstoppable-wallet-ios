@@ -366,6 +366,7 @@ public enum TestTags {
     static let settingsDebugSimulateFailSwap = "settings_debug_simulate_fail_swap"
     static let settingsDebugBrandColor = "settings_debug_brand_color"
     static let settingsDebugTestNet = "settings_debug_test_net"
+    static let settingsDebugEmulatePurchase = "settings_debug_emulate_purchase"
 
     static func faqTab(_ index: Int) -> String {
         "faq_tab_\(index)"

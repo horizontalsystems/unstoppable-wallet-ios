@@ -407,7 +407,10 @@ struct MainSettingsView: View {
 
             Cell(
                 middle: { ThemeText("Emulate Purchase", style: .headline2) },
-                right: { ThemeToggle(isOn: $viewModel.emulatePurchase) }
+                right: {
+                    ThemeToggle(isOn: $viewModel.emulatePurchase)
+                        .accessibilityIdentifier(TestTags.settingsDebugEmulatePurchase)
+                }
             )
 
             Cell(
