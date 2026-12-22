@@ -115,6 +115,19 @@ struct ThorChainEndpointManagerTests {
         #expect(configuration.value.policy == .default)
     }
 
+    @Test func settingCurrentFamilyTurnsAutoSelectOff() throws {
+        let environment = try EndpointTestEnvironment()
+        environment.store(value: "true", key: ThorChainEndpointManager.autoSelectKey)
+        let notifications = NotificationCounter(manager: environment.manager)
+
+        try environment.manager.setCurrent(endpointFamily: environment.manager.endpointFamilies()[0])
+        #expect(notifications.count == 1)
+
+        let reloaded = environment.reloaded()
+        #expect(!reloaded.autoSelectEnabled)
+        #expect(try reloaded.endpointConfiguration().value.families.map(\.id) == ["first"])
+    }
+
     @Test func saveSelectionPersistsFlagAndFamilyAndNotifiesOnce() throws {
         let environment = try EndpointTestEnvironment()
         let notifications = NotificationCounter(manager: environment.manager)

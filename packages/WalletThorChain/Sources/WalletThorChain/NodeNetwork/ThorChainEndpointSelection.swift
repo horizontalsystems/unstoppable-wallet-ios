@@ -33,7 +33,7 @@ public final class ThorChainEndpointSelection {
         try? endpointManager.endpointFamily().id
     }
 
-    /// Makes the family with the id current; throws when the network does not offer it.
+    /// Makes the family with the id current and turns Auto-Select off; throws when the network does not offer it.
     public func select(familyId: String) throws {
         guard let endpointFamily = try endpointManager.endpointFamilies().first(where: { $0.id == familyId }) else {
             throw ThorChainEndpointManagerError.unknownEndpointFamily

@@ -171,13 +171,9 @@ final class ThorChainEndpointManager {
         .init(familyId: try? endpointFamily().id, autoSelect: autoSelectSupported ? autoSelectEnabled : nil)
     }
 
+    /// Makes the family the only one in use, so it also turns Auto-Select off.
     func setCurrent(endpointFamily: ThorChainKit.EndpointFamilyDescriptor) throws {
-        guard try endpointFamilies().contains(endpointFamily) else {
-            throw ThorChainEndpointManagerError.unknownEndpointFamily
-        }
-
-        saveEndpointFamilyId(endpointFamily.id)
-        endpointRelay.accept(())
+        try saveSelection(autoSelectEnabled: false, endpointFamily: endpointFamily)
     }
 
     /// Restores the family and, when the backup has it, the Auto-Select flag; notifies once. A backup without the flag
