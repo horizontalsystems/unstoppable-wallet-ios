@@ -63,6 +63,28 @@ class ZcashSendService {
         }
     }
 
+    /// The largest payment the balance funds, with its proposal: the balance less the fee the wallet asks for.
+    /// Post-quantum funds are part of it, as in any payment proposed here.
+    func maxSendProposal(balance: Decimal, address: Recipient, memo: Memo?) async throws -> ZcashMaxSend.Resolved<Proposal> {
+        guard let accountId = syncService?.accountId else {
+            throw ZcashWalletError.noAccountId
+        }
+
+        try checkSaplingDeposit(to: [address])
+        let synchronizer = synchronizer
+
+        return try await ZcashMaxSend.resolve(balance: Zatoshi.from(decimal: balance), fee: { $0.totalFeeRequired() }) { amount in
+            do {
+                return try await synchronizer.proposeTransfer(accountUUID: accountId, recipient: address, amount: amount, memo: memo)
+            } catch {
+                if case let .rustProposalInsufficientFunds(available, required)? = error as? ZODLSwiftWalletSDK.ZcashError {
+                    throw ZcashMaxSend.Shortfall(available: available, required: required)
+                }
+                throw ZcashSendHelper.converted(error)
+            }
+        }
+    }
+
     func sendProposal(
         outputs: [ZcashAdapter.TransferOutput],
         zip317MarginalFee _: Zatoshi = ZcashSendService.defaultZip317MarginalFee

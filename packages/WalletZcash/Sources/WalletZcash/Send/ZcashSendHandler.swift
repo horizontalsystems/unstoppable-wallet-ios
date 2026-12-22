@@ -42,20 +42,28 @@ extension ZcashSendHandler: ISendHandler {
 
         var transactionError: Error?
         var proposal: Proposal?
+        var paidAmount = amount
         do {
-            proposal = try await adapter.sendProposal(
-                amount: amount,
-                address: recipient,
-                memo: memoText,
-                zip317MarginalFee: zip317MarginalFee
-            )
+            // The whole balance as the amount leaves nothing for the fee: it asks for everything that can be sent.
+            if amount >= adapter.sendableBalance {
+                let resolved = try await adapter.maxSendProposal(address: recipient, memo: memoText)
+                proposal = resolved.proposal
+                paidAmount = resolved.amount.decimalValue.decimalValue
+            } else {
+                proposal = try await adapter.sendProposal(
+                    amount: amount,
+                    address: recipient,
+                    memo: memoText,
+                    zip317MarginalFee: zip317MarginalFee
+                )
+            }
         } catch {
             transactionError = error
         }
 
         return SendData(
             token: token,
-            amount: amount,
+            amount: paidAmount,
             recipient: recipient,
             memo: memo,
             transactionError: transactionError,

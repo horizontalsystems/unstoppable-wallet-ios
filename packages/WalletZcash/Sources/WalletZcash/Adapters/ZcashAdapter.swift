@@ -716,6 +716,11 @@ extension ZcashAdapter {
         try await sendService.sendProposal(amount: amount, address: address, memo: memo, zip317MarginalFee: zip317MarginalFee)
     }
 
+    /// The proposal that sends everything the Send form offers, and the amount it pays.
+    func maxSendProposal(address: Recipient, memo: Memo?) async throws -> ZcashMaxSend.Resolved<Proposal> {
+        try await sendService.maxSendProposal(balance: sendableBalance, address: address, memo: memo)
+    }
+
     func sendProposal(
         outputs: [TransferOutput],
         zip317MarginalFee: Zatoshi = ZcashAdapter.defaultZip317MarginalFee
