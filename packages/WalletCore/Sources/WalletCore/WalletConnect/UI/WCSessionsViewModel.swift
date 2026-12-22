@@ -93,4 +93,8 @@ class WCSessionsViewModel: ObservableObject {
         }
         return "wallet_connect.list.request.confirm".localized
     }
+
+    static func dappHost(url _: String) -> String? {
+        nil
+    }
 }
