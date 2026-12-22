@@ -2,9 +2,9 @@ import Foundation
 import WalletCore
 
 class ZCashReceiveAddressViewItemFactory: ReceiveAddressViewItemFactory {
-    private let addressType: ZcashAdapter.AddressType
+    private let addressType: ZcashReceiveAddressType
 
-    init(addressType: ZcashAdapter.AddressType) {
+    init(addressType: ZcashReceiveAddressType) {
         self.addressType = addressType
     }
 
@@ -14,14 +14,5 @@ class ZCashReceiveAddressViewItemFactory: ReceiveAddressViewItemFactory {
 
     override func networkIdentifier(item _: BaseReceiveAddressService.AssetReceiveAddress) -> String {
         TestTags.receiveAddressType
-    }
-}
-
-extension ZcashAdapter.AddressType {
-    var title: String {
-        switch self {
-        case .shielded: return String(localized: "deposit.address_type.unified", bundle: .module)
-        case .transparent: return String(localized: "deposit.address_type.transparent", bundle: .module)
-        }
     }
 }

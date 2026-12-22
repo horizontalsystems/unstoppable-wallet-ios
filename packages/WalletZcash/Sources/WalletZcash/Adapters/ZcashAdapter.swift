@@ -242,6 +242,30 @@ class ZcashAdapter {
         }
     }
 
+    /// Emits whenever the wallet's ability to give an address may have changed.
+    var addressReadinessPublisher: AnyPublisher<ZcashShieldedAddress.Readiness, Never> {
+        syncService.addressReadiness.eraseToAnyPublisher()
+    }
+
+    /// Whether the Receive screen offers the post-quantum transparent address. False until the wallet is prepared.
+    func isPostQuantumAddressAvailable() async -> Bool {
+        guard let accountId = syncService.accountId else {
+            return false
+        }
+        return await ZcashQuantumSafe.isAvailable(synchronizer: synchronizer, accountId: accountId)
+    }
+
+    /// Loads the account's post-quantum transparent address with the loader the shielded address uses: a read
+    /// that precedes the wallet's chain tip fails and is repeated on the next readiness event.
+    func preparePostQuantumAddress(_ address: ZcashShieldedAddress) {
+        address.bind(to: syncService.addressReadiness) { [weak self] in
+            guard let self, let accountId = syncService.accountId else {
+                throw ZcashWalletError.noReceiveAddress
+            }
+            return try await ZcashQuantumSafe.address(synchronizer: synchronizer, accountId: accountId)
+        }
+    }
+
     /// Used by AdapterManager to revert the stored selection on switch failure.
     var currentEndpointURL: URL? {
         endpointService.currentEndpointURL

@@ -18,7 +18,7 @@ struct ZcashReceiveAddressSelectView: View {
         _path = path
         self.onDismiss = onDismiss
 
-        _viewModel = StateObject(wrappedValue: ZcashReceiveAddressSelectViewModel())
+        _viewModel = StateObject(wrappedValue: ZcashReceiveAddressSelectViewModel(adapter: ZcashPlugin.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter))
     }
 
     var body: some View {
@@ -40,7 +40,7 @@ struct ZcashReceiveAddressSelectView: View {
             }
         }
         .navigationTitle(String(localized: "deposit.zcash.title", bundle: .module))
-        .navigationDestination(for: ZcashAdapter.AddressType.self, destination: { addressType in
+        .navigationDestination(for: ZcashReceiveAddressType.self, destination: { addressType in
             destinationView(for: addressType)
         })
         .onAppear {
@@ -85,14 +85,15 @@ struct ZcashReceiveAddressSelectView: View {
                 path.append(viewItem.addressType)
             }
         )
+        .accessibilityIdentifier(viewItem.addressType.identifier)
     }
 
-    private func destinationView(for addressType: ZcashAdapter.AddressType) -> some View {
+    private func destinationView(for addressType: ZcashReceiveAddressType) -> some View {
         Self.addressView(wallet: wallet, addressType: addressType, onDismiss: onDismiss)
     }
 
     @ViewBuilder
-    static func addressView(wallet: Wallet, addressType: ZcashAdapter.AddressType, onDismiss: (() -> Void)?) -> some View {
+    static func addressView(wallet: Wallet, addressType: ZcashReceiveAddressType, onDismiss: (() -> Void)?) -> some View {
         let service = ZCashReceiveAddressService(wallet: wallet, addressType: addressType)
         let viewModel = BaseReceiveAddressViewModel(
             service: service,

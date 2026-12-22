@@ -886,6 +886,124 @@
         }
       }
     },
+    "deposit.address_type.pq_transparent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Transparente"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Transparent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Transparente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Transparent"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ 透明"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Transparente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Transparent"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ Şeffaf"
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PQ 透明"
+          }
+        }
+      }
+    },
+    "deposit.address_type.pq_transparent.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-Quanten-Adresse. Öffentlich auf der Blockchain; viele Börsen können noch nicht an sie senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantum address. Public on the blockchain; many exchanges can't send to it yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección poscuántica. Pública en la blockchain; muchos exchanges aún no pueden enviar a ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse post-quantique. Publique sur la blockchain ; de nombreuses plateformes ne peuvent pas encore y envoyer."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "양자 내성 주소입니다. 블록체인에 공개되며, 아직 많은 거래소가 이 주소로 보낼 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereço pós-quântico. Público na blockchain; muitas exchanges ainda não conseguem enviar para ele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постквантовый адрес. Публичен в блокчейне; многие биржи пока не умеют на него отправлять."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuantum sonrası adres. Blokzincirde herkese açıktır; birçok borsa henüz bu adrese gönderim yapamıyor."
+          }
+        },
+        "zh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后量子地址。在区块链上公开；许多交易所尚不支持向其转账。"
+          }
+        }
+      }
+    },
     "deposit.address_type.transparent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2308,55 +2426,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr privates Guthaben reicht für diese Zahlung nicht aus, daher werden auch Ihre Quantum-Safe-Mittel ausgegeben. Diese Mittel sind öffentlich: Der Betrag und Ihre Quantum-Safe-Adresse sind auf der Blockchain sichtbar."
+            "value" : "Ihr privates Guthaben reicht für diese Zahlung nicht aus, daher werden auch Ihre PQ-Transparent-Mittel ausgegeben. Diese Mittel sind öffentlich: Der Betrag und Ihre PQ-Transparent-Adresse sind auf der Blockchain sichtbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your private balance does not cover this payment, so it will also spend your Quantum Safe funds. These funds are public: the amount and your Quantum Safe address will be visible on the blockchain."
+            "value" : "Your private balance does not cover this payment, so it will also spend your PQ Transparent funds. These funds are public: the amount and your PQ Transparent address will be visible on the blockchain."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu saldo privado no cubre este pago, por lo que también se gastarán tus fondos Quantum Safe. Estos fondos son públicos: el importe y tu dirección Quantum Safe serán visibles en la blockchain."
+            "value" : "Tu saldo privado no cubre este pago, por lo que también se gastarán tus fondos PQ Transparent. Estos fondos son públicos: el importe y tu dirección PQ Transparent serán visibles en la blockchain."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre solde privé ne couvre pas ce paiement ; vos fonds Quantum Safe seront donc également dépensés. Ces fonds sont publics : le montant et votre adresse Quantum Safe seront visibles sur la blockchain."
+            "value" : "Votre solde privé ne couvre pas ce paiement ; vos fonds PQ Transparent seront donc également dépensés. Ces fonds sont publics : le montant et votre adresse PQ Transparent seront visibles sur la blockchain."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비공개 잔액으로는 이 결제를 충당할 수 없어 Quantum Safe 자금도 함께 사용됩니다. 이 자금은 공개되어 있어 금액과 Quantum Safe 주소가 블록체인에 표시됩니다."
+            "value" : "비공개 잔액으로는 이 결제를 충당할 수 없어 PQ Transparent 자금도 함께 사용됩니다. 이 자금은 공개되어 있어 금액과 PQ Transparent 주소가 블록체인에 표시됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu saldo privado não cobre este pagamento, então seus fundos Quantum Safe também serão gastos. Esses fundos são públicos: o valor e seu endereço Quantum Safe ficarão visíveis na blockchain."
+            "value" : "Seu saldo privado não cobre este pagamento, então seus fundos PQ Transparent também serão gastos. Esses fundos são públicos: o valor e seu endereço PQ Transparent ficarão visíveis na blockchain."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приватного баланса не хватает на этот платёж, поэтому будут потрачены и средства Quantum Safe. Эти средства публичны: сумма и ваш адрес Quantum Safe будут видны в блокчейне."
+            "value" : "Приватного баланса не хватает на этот платёж, поэтому будут потрачены и средства PQ Transparent. Эти средства публичны: сумма и ваш адрес PQ Transparent будут видны в блокчейне."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gizli bakiyeniz bu ödemeyi karşılamıyor, bu nedenle Quantum Safe fonlarınız da harcanacak. Bu fonlar herkese açıktır: tutar ve Quantum Safe adresiniz blokzincirde görünür olacak."
+            "value" : "Gizli bakiyeniz bu ödemeyi karşılamıyor, bu nedenle PQ Transparent fonlarınız da harcanacak. Bu fonlar herkese açıktır: tutar ve PQ Transparent adresiniz blokzincirde görünür olacak."
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的隐私余额不足以支付这笔款项，因此还会花费您的 Quantum Safe 资金。这些资金是公开的：金额和您的 Quantum Safe 地址将在区块链上可见。"
+            "value" : "您的隐私余额不足以支付这笔款项，因此还会花费您的 PQ Transparent 资金。这些资金是公开的：金额和您的 PQ Transparent 地址将在区块链上可见。"
           }
         }
       }

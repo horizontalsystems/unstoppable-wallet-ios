@@ -55,10 +55,25 @@ enum ZcashQuantumSafe {
         return isPostQuantumTransparent(recipient, networkType: networkType)
     }
 
+    /// Whether the account can receive at a post-quantum address: it is derived from the wallet's seed and the
+    /// upgrade that allows such addresses is active at the wallet's chain tip.
+    static func isAvailable(synchronizer: Synchronizer, accountId: AccountUUID) async -> Bool {
+        if case .available = await synchronizer.quantumSafeAvailability(accountUUID: accountId) {
+            return true
+        }
+        return false
+    }
+
+    /// The account's post-quantum address. The wallet issues one per account and returns it on every call.
+    /// Throws until the wallet knows the chain tip.
+    static func address(synchronizer: Synchronizer, accountId: AccountUUID) async throws -> String {
+        try await synchronizer.quantumSafeAddress(accountUUID: accountId).stringEncoded
+    }
+
     /// The account's own post-quantum address, nil when the account has none (a view-only account) or the
     /// wallet cannot be read.
     static func ownAddress(synchronizer: Synchronizer, accountId: AccountUUID) async -> String? {
-        try? await synchronizer.quantumSafeAddress(accountUUID: accountId).stringEncoded
+        try? await address(synchronizer: synchronizer, accountId: accountId)
     }
 
     /// The recipients a sent transaction paid. A payment that spends post-quantum coins returns its change to

@@ -4,16 +4,16 @@ import WalletCore
 import ZODLSwiftWalletSDK
 
 class ZCashReceiveAddressService: BaseReceiveAddressService {
-    let addressType: ZcashAdapter.AddressType
+    let addressType: ZcashReceiveAddressType
     private weak var preparedAdapter: ZcashAdapter?
-    private var shieldedAddress: ZcashShieldedAddress?
+    private var loadedAddress: ZcashShieldedAddress?
     private var subscription: AnyCancellable?
 
     override var adapterUpdateQueue: DispatchQueue {
         .main
     }
 
-    init(wallet: Wallet, addressType: ZcashAdapter.AddressType) {
+    init(wallet: Wallet, addressType: ZcashReceiveAddressType) {
         self.addressType = addressType
         super.init(wallet: wallet)
     }
@@ -21,7 +21,7 @@ class ZCashReceiveAddressService: BaseReceiveAddressService {
     override func adapterRemoved() {
         preparedAdapter = nil
         subscription = nil
-        shieldedAddress = nil
+        loadedAddress = nil
         adapter = nil
     }
 
@@ -36,13 +36,9 @@ class ZCashReceiveAddressService: BaseReceiveAddressService {
         preparedAdapter = zcash
         switch addressType {
         case .shielded:
-            let address = ZcashShieldedAddress()
-            shieldedAddress = address
-            subscription = address.$state.sink { [weak self, weak zcash] status in
-                guard let self, let zcash, self.adapter === zcash else { return }
-                handleStatus(status: status.map(DepositAddress.init), isMainNet: zcash.isMainNet)
-            }
-            zcash.prepareShieldedAddress(address)
+            load(from: zcash) { $0.prepareShieldedAddress($1) }
+        case .postQuantum:
+            load(from: zcash) { $0.preparePostQuantumAddress($1) }
         case .transparent:
             subscription = zcash.receiveAddressPublisher
                 .receive(on: DispatchQueue.main)
@@ -52,6 +48,16 @@ class ZCashReceiveAddressService: BaseReceiveAddressService {
                 }
             updateTransparent(zcash)
         }
+    }
+
+    private func load(from zcash: ZcashAdapter, prepare: (ZcashAdapter, ZcashShieldedAddress) -> Void) {
+        let address = ZcashShieldedAddress()
+        loadedAddress = address
+        subscription = address.$state.sink { [weak self, weak zcash] status in
+            guard let self, let zcash, self.adapter === zcash else { return }
+            handleStatus(status: status.map(DepositAddress.init), isMainNet: zcash.isMainNet)
+        }
+        prepare(zcash, address)
     }
 
     private func updateTransparent(_ adapter: ZcashAdapter) {
