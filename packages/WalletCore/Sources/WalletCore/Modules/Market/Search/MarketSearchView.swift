@@ -28,7 +28,7 @@ struct MarketSearchView: View {
 
                         Section {
                             ListForEach(popularFullCoins) { fullCoin in
-                                itemContent(fullCoin: fullCoin, identifier: TestTags.marketSearchCoin(fullCoin.coin.uid))
+                                itemContent(fullCoin: fullCoin, identifier: TestTags.marketSearchPopular(fullCoin.coin.uid))
                             }
                         } header: {
                             ThemeListSectionHeader(text: "market.search.popular".localized)

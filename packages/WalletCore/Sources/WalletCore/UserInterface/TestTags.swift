@@ -317,6 +317,10 @@ public enum TestTags {
         "market_search_recent_\(coinUid)"
     }
 
+    static func marketSearchPopular(_ coinUid: String) -> String {
+        "market_search_popular_\(coinUid)"
+    }
+
     static let marketFavoritesEdit = "market_favorites_edit"
 
     static let swapInfoMore = "swap_info_more"
