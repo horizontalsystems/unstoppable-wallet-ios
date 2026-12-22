@@ -211,6 +211,7 @@ public enum TestTags {
     }
 
     static let sendErrorCopy = "send_error_copy"
+    static let sendSettings = "send_settings"
     /// The phishing alert Send and CrossPay show before going on to a flagged recipient. `riskyAddressCancel` names its
     /// `Change Address` button, which took the place of `Cancel`
     static let riskyAddressContinue = "risky_address_continue"

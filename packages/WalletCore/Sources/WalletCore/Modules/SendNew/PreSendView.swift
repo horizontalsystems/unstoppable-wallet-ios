@@ -63,6 +63,7 @@ struct PreSendView: View {
                         Image("manage")
                             .modifier(ToolbarBadgeModifier(visible: viewModel.settingsModified))
                     }
+                    .accessibilityIdentifier(TestTags.sendSettings)
                 }
             }
         }
