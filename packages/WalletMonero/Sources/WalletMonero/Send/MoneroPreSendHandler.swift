@@ -43,6 +43,15 @@ class MoneroPreSendHandler: PreSendHandler {
         }
     }
 
+    /// Picks every current output in one locked step, so a sync that replaces the outputs meanwhile cannot leave the
+    /// pick empty; with no outputs the selection becomes automatic (nil). The balance and the modified flag are then
+    /// published, after the lock is released, as the `customOutputs` setter does.
+    func selectAllOutputs() {
+        stateLock.withLock { _customOutputs = _allOutputs.isEmpty ? nil : _allOutputs }
+        balanceSubject.send(availableBalance)
+        settingsModifiedSubject.send(settingsModified)
+    }
+
     private let stateSubject = PassthroughSubject<AdapterState, Never>()
     private let balanceSubject = PassthroughSubject<Decimal, Never>()
     private let settingsModifiedSubject = PassthroughSubject<Bool, Never>()

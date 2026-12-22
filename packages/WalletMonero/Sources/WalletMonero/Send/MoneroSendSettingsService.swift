@@ -106,6 +106,13 @@ public extension MoneroSendSettingsService {
         let selected = handler.allOutputs.filter { ids.contains($0.keyImage) }
         handler.customOutputs = selected.isEmpty ? nil : selected
     }
+
+    /// Picks every output the wallet has at the moment of the call, in one step, so a wallet refresh cannot turn the
+    /// pick into an empty one; with no outputs the wallet picks them (`selectedIds` becomes nil). The balance and the
+    /// modified flag are published on the calling thread before it returns.
+    func selectAll() {
+        handler.selectAllOutputs()
+    }
 }
 
 public extension MoneroPlugin {

@@ -176,7 +176,7 @@ extension MoneroOutputSelectorViewModel {
     }
 
     func selectAll() {
-        service.select(ids: Set(service.outputs.map(\.id)))
+        service.selectAll()
         sync()
     }
 }
