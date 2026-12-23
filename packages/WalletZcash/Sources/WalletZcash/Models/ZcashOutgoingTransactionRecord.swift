@@ -8,6 +8,8 @@ class ZcashOutgoingTransactionRecord: ZcashTransactionRecord {
     let to: String?
     let recipients: [TransactionRecipient]
     let isShielding: Bool
+    /// Paid to one of the account's own addresses
+    let sentToSelf: Bool
 
     var isResendable: Bool {
         guard failed, !isShielding, to != nil else {
@@ -18,12 +20,13 @@ class ZcashOutgoingTransactionRecord: ZcashTransactionRecord {
     }
 
     init(token: Token, source: TransactionSource, uid: String, transactionHash: String, transactionIndex: Int, blockHeight: Int?, confirmationsThreshold: Int?, date: Date, fee: Decimal?, failed: Bool,
-         showRawTransaction: Bool, amount: Decimal, to: String?, memo: String?, recipients: [TransactionRecipient], isShielding: Bool)
+         showRawTransaction: Bool, amount: Decimal, to: String?, memo: String?, recipients: [TransactionRecipient], isShielding: Bool, sentToSelf: Bool = false)
     {
         value = AppValue(token: token, value: Decimal(sign: .minus, exponent: amount.exponent, significand: amount.significand))
         self.to = to
         self.recipients = recipients
         self.isShielding = isShielding
+        self.sentToSelf = sentToSelf
 
         super.init(
             source: source,

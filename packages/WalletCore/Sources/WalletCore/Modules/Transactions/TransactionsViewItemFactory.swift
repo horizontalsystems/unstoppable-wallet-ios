@@ -276,7 +276,8 @@ class TransactionsViewItemFactory {
             case let .paymentReceived(value, from, to, _):
                 kind = .receive
                 tokens = [token(value: value)]
-                completedSubtitle = receiveSubtitle(from: from, to: to, blockchainType: blockchainType)
+                // a payment from shielded funds names no sender: nothing is unknown about it, so the line stays empty
+                completedSubtitle = receiveSubtitle(from: from, to: to, blockchainType: blockchainType, withoutAddresses: "")
                 primaryValue = incomingValue(value)
                 secondaryValue = fiatValue
             case let .paymentSent(value, to, sentToSelf, _):
@@ -522,13 +523,15 @@ class TransactionsViewItemFactory {
         )
     }
 
-    private func receiveSubtitle(from: String?, to: String?, blockchainType: BlockchainType) -> String {
+    private func receiveSubtitle(
+        from: String?, to: String?, blockchainType: BlockchainType, withoutAddresses: String = "transactions.from_unknown".localized
+    ) -> String {
         if let from {
             return "transactions.from".localized(mapped(address: from, blockchainType: blockchainType))
         } else if let to {
             return "transactions.to".localized(mapped(address: to, blockchainType: blockchainType))
         } else {
-            return "transactions.from_unknown".localized
+            return withoutAddresses
         }
     }
 

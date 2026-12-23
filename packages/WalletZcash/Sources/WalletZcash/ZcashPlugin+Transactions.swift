@@ -17,7 +17,7 @@ extension ZcashPlugin: TransactionPresentationCapability {
 
         case let record as ZcashOutgoingTransactionRecord:
             return TransactionSummary(
-                kind: .paymentSent(value: record.value, to: record.to, sentToSelf: false, memo: record.memo),
+                kind: .paymentSent(value: record.value, to: record.to, sentToSelf: record.sentToSelf, memo: record.memo),
                 fee: record.fee,
                 // not consulted, as `spamAddresses` is set
                 signedByAccount: true,

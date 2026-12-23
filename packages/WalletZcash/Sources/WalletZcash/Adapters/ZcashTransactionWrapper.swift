@@ -26,6 +26,11 @@ class ZcashTransactionWrapper {
     /// The value that arrived at the account's own post-quantum address when the transaction moved the account's
     /// funds there; nil for any other transaction
     let quantumSafeMoveValue: Zatoshi?
+    /// A payment to one of the account's own shielded addresses: its value is what the address received
+    let isSentToSelf: Bool
+    /// The public address a received transaction was paid from; nil when it spent shielded funds only, which
+    /// name no address, or its raw bytes are not loaded yet
+    let senderAddress: String?
 
     var recipientAddress: String? {
         recipients
@@ -38,7 +43,8 @@ class ZcashTransactionWrapper {
     /// when it paid no other address; see `ZcashQuantumSafe.selfTransferValue`.
     init?(
         accountId: AccountUUID, tx: ZcashTransaction.Overview, memo: String?, recipients: [TransactionRecipient],
-        quantumSafeSelfTransfer: Zatoshi? = nil, lastBlockHeight: Int, scannedHeight: Int
+        quantumSafeSelfTransfer: Zatoshi? = nil, senderAddress: String? = nil,
+        addressedOutputs: [(value: Zatoshi, isTransparent: Bool)] = [], lastBlockHeight: Int, scannedHeight: Int
     ) {
 //        ZcashTransactionWrapper.printTransaction(tx: tx, recipients: recipients)
 
@@ -46,6 +52,7 @@ class ZcashTransactionWrapper {
         transactionHash = tx.rawID.hs.reversedHex
         transactionIndex = tx.index ?? 0
         self.recipients = recipients
+        self.senderAddress = senderAddress
         isSentTransaction = tx.isSentTransaction
         minedHeight = tx.minedHeight
         expiryHeight = tx.expiryHeight
@@ -61,7 +68,7 @@ class ZcashTransactionWrapper {
         // The SDK asks to present a move ahead of what `zip318Kind` and `poolCrossingValue` say about it
         let quantumSafeMove = Self.quantumSafeMove(sdkMove: tx.quantumSafeMove, selfTransfer: quantumSafeSelfTransfer, value: tx.value, fee: tx.fee)
         quantumSafeMoveValue = quantumSafeMove
-        isMigration = quantumSafeMove == nil && Self.isMigration(kind: tx.zip318Kind)
+        isMigration = quantumSafeMove == nil && Self.isMigration(kind: tx.zip318Kind, poolCrossingValue: tx.poolCrossingValue)
         poolCrossingValue = tx.poolCrossingValue
 
         let recipientsAllInternal = !recipients.isEmpty && recipients.allSatisfy { recipient in
@@ -79,6 +86,7 @@ class ZcashTransactionWrapper {
             recipientsAllInternal: recipientsAllInternal
         )
 
+        var sentToSelf = false
         if let quantumSafeMove {
             // The account's funds left for its own public post-quantum address: its balance changed by the fee
             // only, so the moved amount is the one to show. Until the move has its own record it reads as the
@@ -97,11 +105,19 @@ class ZcashTransactionWrapper {
                 fee = tx.fee
                 value = tx.value
             }
+        } else if let own = Self.ownTransfer(isSentTransaction: tx.isSentTransaction, value: tx.value, fee: tx.fee, addressedOutputs: addressedOutputs) {
+            // The account paid an address of its own and lost the fee only, so the amount is what arrived there.
+            // At a transparent address the funds left the shielded pools; at a shielded one they stayed private.
+            shieldDirection = own.transparent > .zero ? .unshield : nil
+            fee = tx.fee
+            value = own.transparent > .zero ? own.transparent : own.total
+            sentToSelf = own.transparent == .zero
         } else {
             shieldDirection = nil
             fee = tx.fee
             value = tx.value
         }
+        isSentToSelf = sentToSelf
 
         self.memo = memo
     }
@@ -165,11 +181,14 @@ extension ZcashTransactionWrapper {
         case shield, unshield
     }
 
-    /// Only `preparation` and `transfer` are a migration; `notClassified` is the absence of a decision, not a "no"
-    static func isMigration(kind: ZcashTransaction.Overview.ZIP318Kind) -> Bool {
+    /// A migration is a transaction ZIP 318 classes as one (`preparation`, `transfer`), or any transfer of the
+    /// account's own funds from one shielded pool to another: the wallet's first migrations sent the whole
+    /// Orchard balance to itself in one transaction, which crosses pools but does not conform to ZIP 318.
+    /// `notClassified` is the absence of a decision, not a "no".
+    static func isMigration(kind: ZcashTransaction.Overview.ZIP318Kind, poolCrossingValue: Zatoshi? = nil) -> Bool {
         switch kind {
         case .preparation, .transfer: return true
-        default: return false
+        default: return (poolCrossingValue ?? .zero) > .zero
         }
     }
 
@@ -185,6 +204,30 @@ extension ZcashTransactionWrapper {
             return nil
         }
         return selfTransfer
+    }
+
+    struct OwnTransfer: Equatable {
+        /// What arrived at the account's own addresses the transaction names
+        let total: Zatoshi
+        /// The part of it that arrived at transparent addresses
+        let transparent: Zatoshi
+    }
+
+    /// A payment to the account's own address. The wallet's addresses change, so the address is not compared:
+    /// a transaction that cost the account its fee only returned everything else to the account, and an output
+    /// that names an address is a payment, not change. A payment to anyone else costs more than the fee.
+    static func ownTransfer(
+        isSentTransaction: Bool, value: Zatoshi, fee: Zatoshi?, addressedOutputs: [(value: Zatoshi, isTransparent: Bool)]
+    ) -> OwnTransfer? {
+        guard isSentTransaction, let fee, value == Zatoshi(-fee.amount) else {
+            return nil
+        }
+        let total = addressedOutputs.reduce(Zatoshi.zero) { $0 + $1.value }
+        guard total > .zero else {
+            return nil
+        }
+        let transparent = addressedOutputs.filter(\.isTransparent).reduce(Zatoshi.zero) { $0 + $1.value }
+        return OwnTransfer(total: total, transparent: transparent)
     }
 
     static func isInternalTransfer(

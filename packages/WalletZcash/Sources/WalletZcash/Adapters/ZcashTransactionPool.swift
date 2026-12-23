@@ -73,9 +73,17 @@ class ZcashTransactionPool {
                 outputs.map { (recipient: $0.recipient, value: $0.value) }, ownAddress: ownQuantumSafeAddress, isSent: tx.isSentTransaction
             )
 
+            let sender = tx.isSentTransaction ? nil : tx.raw.flatMap {
+                ZcashTransactionSenders.addresses(raw: $0, networkType: ZcashAdapter.networkType).first
+            }
+
+            let addressed = outputs.filter(\.recipient.hasAddress).map { output in
+                (value: output.value, isTransparent: { if case .transaparent = output.pool { true } else { false } }())
+            }
+
             if let tx = ZcashTransactionWrapper(
                 accountId: accountId, tx: tx, memo: firstMemo, recipients: recipients, quantumSafeSelfTransfer: selfTransfer,
-                lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight
+                senderAddress: sender, addressedOutputs: addressed, lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight
             ) {
                 wrapped.append(tx)
             }

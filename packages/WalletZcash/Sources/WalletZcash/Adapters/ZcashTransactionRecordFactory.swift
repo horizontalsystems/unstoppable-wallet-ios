@@ -16,20 +16,6 @@ class ZcashTransactionRecordFactory {
         self.migrator = migrator
     }
 
-    private func isOwner(address: String?) -> Bool {
-        if let uAddress = syncService?.uAddress {
-            if uAddress.stringEncoded.lowercased() == address?.lowercased() {
-                return true
-            }
-        }
-        if let tAddress = syncService?.tAddress {
-            if tAddress.stringEncoded.lowercased() == address?.lowercased() {
-                return true
-            }
-        }
-        return false
-    }
-
     func transactionRecord(fromTransaction transaction: ZcashTransactionWrapper) -> TransactionRecord {
         let showRawTransaction = transaction.minedHeight == nil || transaction.failed
 
@@ -89,7 +75,6 @@ class ZcashTransactionRecordFactory {
             )
         }
         if !transaction.isSentTransaction {
-            let isOwner = isOwner(address: transaction.recipientAddress)
             return ZcashIncomingTransactionRecord(
                 token: token,
                 source: transactionSource,
@@ -103,8 +88,9 @@ class ZcashTransactionRecordFactory {
                 failed: transaction.failed,
                 showRawTransaction: showRawTransaction,
                 amount: abs(transaction.value.decimalValue.decimalValue),
-                from: isOwner ? nil : transaction.recipientAddress,
-                to: isOwner ? transaction.recipientAddress : nil,
+                // who paid, when the transaction names a public sender; the account's own address is not shown
+                from: transaction.senderAddress,
+                to: nil,
                 memo: transaction.memo
             )
         } else {
@@ -124,7 +110,8 @@ class ZcashTransactionRecordFactory {
                 to: transaction.recipientAddress,
                 memo: transaction.memo,
                 recipients: transaction.recipients,
-                isShielding: transaction.shieldDirection != nil
+                isShielding: transaction.shieldDirection != nil,
+                sentToSelf: transaction.isSentToSelf
             )
         }
     }
