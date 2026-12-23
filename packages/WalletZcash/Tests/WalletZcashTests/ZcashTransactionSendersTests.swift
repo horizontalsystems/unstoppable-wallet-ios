@@ -4,12 +4,11 @@ import Testing
 import ZODLSwiftWalletSDK
 
 /// The sender of a received transaction is read from its raw bytes. The vectors are the inputs of testnet
-/// transactions: a pay-to-public-key-hash spend and a post-quantum spend of coins at known addresses.
+/// transactions: a pay-to-public-key-hash spend and a post-quantum spend of coins at a known address.
 struct ZcashTransactionSendersTests {
-    private static let transparentAddress = "tmLmWrGmJogNZa9dtZYedqrVwupVQsvWEfm"
     private static let postQuantumAddress = "tutest18a2d7rl88k93kkqjpqqp5smq8mksxxx3uvz762ad5y7pzxs2f0rq5l6xc0jkgjdg9aleq5cczf38rutycv8ev8s6"
 
-    /// A signature and the public key of `transparentAddress`
+    /// A signature and a public key: an ordinary transparent input
     private static let scriptSig = "483045022100ce419d5b40b3e477a45cc7f6e68fc19bcb40d89fdeec0099cd9fb7b99e273c1a02205e78e902e79a5ce53e6748a022ae43d9997e26b6169547526d9b7994d8d87fd5012103c9511f075e85c9c27e814ae8691f7b6457c1193618b153c761a7f8ea4aaa4db6"
     /// The script the coins at `postQuantumAddress` are locked to: a 40-byte key and OP_CHECKPQSIG
     private static let body = "287cd12e8d62592e6d01e4e332554b9f95e005010cb721bcbc26065e397a9ff0e5bfd260ce841518e9ba"
@@ -54,67 +53,51 @@ struct ZcashTransactionSendersTests {
         )
     }
 
-    private static func senders(_ hex: String, network: NetworkType = .testnet) -> [String] {
-        ZcashTransactionSenders.addresses(raw: Data(hex: hex), networkType: network)
-    }
-
-    @Test func aPublicKeyHashInputNamesItsAddress() {
-        #expect(Self.senders(Self.v6) == [Self.transparentAddress])
-    }
-
-    @Test func aVersion7PublicKeyHashInputNamesItsAddress() {
-        #expect(Self.senders(Self.v7Legacy) == [Self.transparentAddress])
+    private static func sender(_ hex: String, network: NetworkType = .testnet) -> String? {
+        ZcashTransactionSenders.sender(raw: Data(hex: hex), networkType: network)
     }
 
     @Test func aPostQuantumInputNamesItsAddress() {
-        #expect(Self.senders(Self.v7PostQuantum) == [Self.postQuantumAddress])
+        #expect(Self.sender(Self.v7PostQuantum) == Self.postQuantumAddress)
     }
 
-    @Test func inputsOfOneAddressNameItOnce() {
-        let twoInputs = Self.v7(
-            effecting: "00" + "00" + "02" + Self.prevout + "ffffffff" + Self.prevout + "ffffffff" + "00" + "00000000",
-            authorizing: String(repeating: "0100" + Self.compactSize(Self.inputScript.count / 2) + Self.inputScript, count: 2)
-        )
-
-        #expect(Self.senders(twoInputs) == [Self.postQuantumAddress])
+    @Test func anOrdinaryTransparentInputNamesNoSender() {
+        // what it spent is a guess from the shape of its script, so its address is not shown
+        #expect(Self.sender(Self.v6) == nil)
+        #expect(Self.sender(Self.v7Legacy) == nil)
     }
 
-    @Test func ordinaryInputsComeBeforePostQuantumOnes() {
+    @Test func thePostQuantumInputIsTheSenderAfterOrdinaryOnes() {
         let mixed = Self.v7(
             effecting: "01" + Self.prevout + "ffffffff" + "00" + "01" + Self.prevout + "ffffffff" + "00" + "00000000",
             authorizing: "0100" + "6b" + Self.scriptSig + "0100" + Self.compactSize(Self.inputScript.count / 2) + Self.inputScript
         )
 
-        #expect(Self.senders(mixed) == [Self.transparentAddress, Self.postQuantumAddress])
+        #expect(Self.sender(mixed) == Self.postQuantumAddress)
+    }
+
+    @Test func theTransactionIsReadInEveryVersionThatCarriesTransparentInputs() {
+        #expect(ZcashTransactionSenders.inputs(raw: Data(hex: Self.v6)) == [.legacy(scriptSig: Data(hex: Self.scriptSig))])
+        #expect(ZcashTransactionSenders.inputs(raw: Data(hex: Self.v7Legacy)) == [.legacy(scriptSig: Data(hex: Self.scriptSig))])
+        #expect(ZcashTransactionSenders.inputs(raw: Data(hex: Self.v7PostQuantum)) == [.postQuantum(inputScript: Data(hex: Self.inputScript))])
     }
 
     @Test func theAddressFollowsTheNetwork() {
-        let mainnet = Self.senders(Self.v7PostQuantum, network: .mainnet)
-
-        #expect(mainnet.count == 1)
-        #expect(mainnet.first?.hasPrefix("tu1") == true)
-        #expect(Self.senders(Self.v6, network: .mainnet).first?.hasPrefix("t1") == true)
+        #expect(Self.sender(Self.v7PostQuantum, network: .mainnet)?.hasPrefix("tu1") == true)
     }
 
     @Test func aTransactionOfShieldedFundsOnlyHasNoSender() {
         // no transparent bundle: one Ironwood bundle in each map
         let shielded = Self.v7Header + "00" + "01" + "040002abcd" + "01" + "040001ef"
 
-        #expect(Self.senders(shielded).isEmpty)
+        #expect(Self.sender(shielded) == nil)
+        #expect(ZcashTransactionSenders.inputs(raw: Data(hex: shielded)) == [])
     }
 
     @Test func aTransactionWithoutInputsHasNoSender() {
         let outputsOnly = Self.v7(effecting: "00" + "00" + "00" + "00" + "00000000", authorizing: nil)
 
-        #expect(Self.senders(outputsOnly).isEmpty)
-    }
-
-    @Test func aScriptThatIsNotASignatureAndAKeyNamesNoAddress() {
-        // a pay-to-script-hash spend: an empty item, a signature and a redeem script
-        let scriptSig = "00" + "483045022100ce419d5b40b3e477a45cc7f6e68fc19bcb40d89fdeec0099cd9fb7b99e273c1a02205e78e902e79a5ce53e6748a022ae43d9997e26b6169547526d9b7994d8d87fd501" + "0151"
-        let payToScriptHash = "0600008098b684d89230e1420000000062c2480001" + Self.prevout + Self.compactSize(scriptSig.count / 2) + scriptSig + "ffffffff"
-
-        #expect(Self.senders(payToScriptHash).isEmpty)
+        #expect(Self.sender(outputsOnly) == nil)
     }
 
     @Test func aPostQuantumScriptOfAnotherShapeNamesNoAddress() {
@@ -124,18 +107,17 @@ struct ZcashTransactionSendersTests {
             authorizing: "0100" + Self.compactSize(script.count / 2) + script
         )
 
-        #expect(Self.senders(other).isEmpty)
+        #expect(Self.sender(other) == nil)
     }
 
     @Test func bytesThatAreNotATransactionHaveNoSender() {
-        #expect(Self.senders("").isEmpty)
-        #expect(Self.senders("deadbeef").isEmpty)
-        #expect(Self.senders(String(Self.v6.dropLast(20))).isEmpty)
-        #expect(Self.senders(String(Self.v7PostQuantum.dropLast(20))).isEmpty)
+        #expect(Self.sender("") == nil)
+        #expect(Self.sender("deadbeef") == nil)
+        #expect(Self.sender(String(Self.v7PostQuantum.dropLast(20))) == nil)
         // an unknown signature-hash record
-        #expect(Self.senders(Self.v7PostQuantum.replacingOccurrences(of: "0100fd", with: "0200fd")).isEmpty)
+        #expect(Self.sender(Self.v7PostQuantum.replacingOccurrences(of: "0100fd", with: "0200fd")) == nil)
         // a transaction version this reader does not know
-        #expect(Self.senders("08" + Self.v7PostQuantum.dropFirst(2)).isEmpty)
+        #expect(Self.sender("08" + Self.v7PostQuantum.dropFirst(2)) == nil)
     }
 }
 

@@ -1,30 +1,26 @@
 import Clibsodium
 import Foundation
-import HsCryptoKit
 import ZODLSwiftWalletSDK
 
-/// The public addresses a transaction spent from, read from its raw bytes.
+/// The post-quantum address a transaction spent from, read from its raw bytes.
 ///
 /// A shielded spend names no address, so a transaction funded only by shielded notes has no sender to show.
-/// A transparent spend reveals what its output was locked to: an ordinary one its public key, a post-quantum
-/// one (ZIP 273) the script whose hash is the address. The wallet stores neither, so they are read here.
+/// A post-quantum spend (ZIP 273) reveals the script its coin was locked to, and the address is the hash of
+/// that script; the network checks the hash against the coin, so the address cannot be made up. An ordinary
+/// transparent spend reveals a public key only, and what kind of output it spent is a guess from the shape of
+/// its script: such an input names no sender here.
 ///
-/// The result is shown and nothing else: a transaction this reader cannot follow has no senders.
+/// The result is shown and nothing else: a transaction this reader cannot follow has no sender.
 enum ZcashTransactionSenders {
-    /// The distinct addresses of the transaction's transparent inputs, in input order. Inputs of a kind this
-    /// reader does not know (pay-to-script-hash, a post-quantum script of several keys) are left out.
-    static func addresses(raw: Data, networkType: NetworkType) -> [String] {
-        var addresses = [String]()
+    /// The address of the first post-quantum input locked to one key: the one a received transaction shows as
+    /// its sender. The inputs after it are not read.
+    static func sender(raw: Data, networkType: NetworkType) -> String? {
         for input in inputs(raw: raw) ?? [] {
-            let address: String? = switch input {
-            case let .legacy(scriptSig): publicKeyHashAddress(scriptSig: scriptSig, networkType: networkType)
-            case let .postQuantum(inputScript): postQuantumAddress(inputScript: inputScript, networkType: networkType)
-            }
-            if let address, !addresses.contains(address) {
-                addresses.append(address)
+            if case let .postQuantum(inputScript) = input, let address = postQuantumAddress(inputScript: inputScript, networkType: networkType) {
+                return address
             }
         }
-        return addresses
+        return nil
     }
 
     enum Input: Equatable {
@@ -134,26 +130,6 @@ enum ZcashTransactionSenders {
 // MARK: - Addresses
 
 extension ZcashTransactionSenders {
-    /// The address of a pay-to-public-key-hash input: its script is a signature and the public key.
-    static func publicKeyHashAddress(scriptSig: Data, networkType: NetworkType) -> String? {
-        guard let pushes = pushes(script: scriptSig), pushes.count == 2 else {
-            return nil
-        }
-        let signature = pushes[0], publicKey = pushes[1]
-        guard signature.first == 0x30, (9 ... 73).contains(signature.count) else {
-            return nil
-        }
-        switch (publicKey.count, publicKey.first) {
-        case (33, 0x02), (33, 0x03), (65, 0x04): break
-        default: return nil
-        }
-
-        let prefix: [UInt8] = networkType == .mainnet ? [0x1C, 0xB8] : [0x1D, 0x25]
-        let payload = Data(prefix) + Crypto.ripeMd160Sha256(publicKey)
-        let checksum = Crypto.sha256(Crypto.sha256(payload)).prefix(4)
-        return Base58.encode(payload + checksum)
-    }
-
     /// The address of a post-quantum input locked to one key: the last item of its script is the script the
     /// coin was locked to, and the address is the hash of that script (ZIP 273).
     static func postQuantumAddress(inputScript: Data, networkType: NetworkType) -> String? {

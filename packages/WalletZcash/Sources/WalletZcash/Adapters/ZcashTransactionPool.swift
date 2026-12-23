@@ -74,10 +74,12 @@ class ZcashTransactionPool {
             )
 
             let sender = tx.isSentTransaction ? nil : tx.raw.flatMap {
-                ZcashTransactionSenders.addresses(raw: $0, networkType: ZcashAdapter.networkType).first
+                ZcashTransactionSenders.sender(raw: $0, networkType: ZcashAdapter.networkType)
             }
 
-            let addressed = outputs.filter(\.recipient.hasAddress).map { output in
+            // change of a payment that spent post-quantum coins returns to the own post-quantum address with
+            // the address on it: it is not a payment to an own address
+            let addressed = outputs.filter { $0.recipient.hasAddress && $0.recipient.address != ownQuantumSafeAddress }.map { output in
                 (value: output.value, isTransparent: {
                     if case .transaparent = output.pool {
                         true

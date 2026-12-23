@@ -108,4 +108,25 @@ struct ZcashMaxSendTests {
 private final class Counter {
     var value: Int64 = 0
     var asked = [Int64]()
+
+    // MARK: when the entered amount is replaced
+
+    @Test func theWholeBalanceAsTheAmountSendsEverythingThatCanBeSent() {
+        #expect(ZcashSendHandler.sendsWholeBalance(amount: 2, sendableBalance: 2, allowsAmountAdjustment: true))
+        #expect(ZcashSendHandler.sendsWholeBalance(amount: 3, sendableBalance: 2, allowsAmountAdjustment: true))
+        #expect(!ZcashSendHandler.sendsWholeBalance(amount: 1, sendableBalance: 2, allowsAmountAdjustment: true))
+    }
+
+    @Test func aDepositThatMustGoOutExactIsNeverReduced() {
+        // Cross Pay and Private Send: an order for the whole balance fails for want of the fee instead of paying less
+        #expect(!ZcashSendHandler.sendsWholeBalance(amount: 2, sendableBalance: 2, allowsAmountAdjustment: false))
+        #expect(!ZcashSendHandler.sendsWholeBalance(amount: 3, sendableBalance: 2, allowsAmountAdjustment: false))
+    }
+
+    @Test func aDepositDoesNotSpendPostQuantumFunds() {
+        #expect(ZcashSendHandler.refusesPublicFunds(allowsAmountAdjustment: false, spendsPublicFunds: true))
+        #expect(!ZcashSendHandler.refusesPublicFunds(allowsAmountAdjustment: false, spendsPublicFunds: false))
+        // a payment from the send form spends them with a warning
+        #expect(!ZcashSendHandler.refusesPublicFunds(allowsAmountAdjustment: true, spendsPublicFunds: true))
+    }
 }

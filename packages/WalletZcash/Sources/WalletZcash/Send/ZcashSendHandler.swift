@@ -20,6 +20,8 @@ class ZcashSendHandler: SendHandler {
     private let memo: String?
     let initialTransactionSettings: InitialTransactionSettings?
     private var adapter: ZcashAdapter
+    /// a Private Send or Cross Pay deposit must go out exactly as the order asks
+    var allowsAmountAdjustment = true
 
     init(token: Token, amount: Decimal, recipient: Recipient, memo: String?, adapter: ZcashAdapter, initialTransactionSettings: InitialTransactionSettings? = nil) {
         self.token = token
@@ -45,7 +47,8 @@ extension ZcashSendHandler: ISendHandler {
         var paidAmount = amount
         do {
             // The whole balance as the amount leaves nothing for the fee: it asks for everything that can be sent.
-            if amount >= adapter.sendableBalance {
+            // A deposit that must go out exact is proposed as given and fails when the balance cannot fund it.
+            if Self.sendsWholeBalance(amount: amount, sendableBalance: adapter.sendableBalance, allowsAmountAdjustment: allowsAmountAdjustment) {
                 let resolved = try await adapter.maxSendProposal(address: recipient, memo: memoText)
                 proposal = resolved.proposal
                 paidAmount = resolved.amount.decimalValue.decimalValue
@@ -61,6 +64,13 @@ extension ZcashSendHandler: ISendHandler {
             transactionError = error
         }
 
+        // A deposit goes out without the seed, so it cannot spend post-quantum funds: the private funds alone
+        // must cover it. Refused here, before the order is made, and not when the transaction is created.
+        if Self.refusesPublicFunds(allowsAmountAdjustment: allowsAmountAdjustment, spendsPublicFunds: proposal?.spendsTransparentFunds ?? false) {
+            proposal = nil
+            transactionError = ZcashWalletError.insufficientFunds
+        }
+
         return SendData(
             token: token,
             amount: paidAmount,
@@ -68,7 +78,8 @@ extension ZcashSendHandler: ISendHandler {
             memo: memo,
             transactionError: transactionError,
             proposal: proposal,
-            zip317MarginalFee: zip317MarginalFee
+            zip317MarginalFee: zip317MarginalFee,
+            amountAdjusted: paidAmount != amount
         )
     }
 
@@ -91,8 +102,13 @@ extension ZcashSendHandler {
         var transactionError: Error?
         let proposal: Proposal?
         let zip317MarginalFee: Zatoshi
+        /// Sending the whole balance took the fee out of the entered amount: a deposit that must go out exact refuses it
+        let amountAdjusted: Bool
 
-        init(token: Token, amount: Decimal, recipient: Recipient, memo: String?, transactionError: Error?, proposal: Proposal?, zip317MarginalFee: Zatoshi) {
+        init(
+            token: Token, amount: Decimal, recipient: Recipient, memo: String?, transactionError: Error?, proposal: Proposal?, zip317MarginalFee: Zatoshi,
+            amountAdjusted: Bool = false
+        ) {
             self.token = token
             self.amount = amount
             self.recipient = recipient
@@ -100,6 +116,7 @@ extension ZcashSendHandler {
             self.transactionError = transactionError
             self.proposal = proposal
             self.zip317MarginalFee = zip317MarginalFee
+            self.amountAdjusted = amountAdjusted
         }
 
         var feeData: FeeData? {
@@ -190,6 +207,20 @@ extension ZcashSendHandler {
                 .init(fields + feeFields, isMain: false),
             ]
         }
+    }
+}
+
+extension ZcashSendHandler: IAmountAdjustingSendHandler {
+    /// The entered amount is replaced by the most the balance funds only when it asks for the whole balance and
+    /// the caller lets the amount change.
+    static func sendsWholeBalance(amount: Decimal, sendableBalance: Decimal, allowsAmountAdjustment: Bool) -> Bool {
+        allowsAmountAdjustment && amount >= sendableBalance
+    }
+
+    /// A caller that needs the amount exact is a deposit of a swap or a private payment. Those do not spend
+    /// post-quantum funds.
+    static func refusesPublicFunds(allowsAmountAdjustment: Bool, spendsPublicFunds: Bool) -> Bool {
+        !allowsAmountAdjustment && spendsPublicFunds
     }
 }
 
