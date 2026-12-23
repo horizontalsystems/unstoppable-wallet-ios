@@ -621,7 +621,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "透明"
+            "value" : "투명"
           }
         },
         "pt-BR" : {
@@ -916,7 +916,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PQ 透明"
+            "value" : "PQ 투명"
           }
         },
         "pt-BR" : {
@@ -1034,7 +1034,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "透明"
+            "value" : "투명"
           }
         },
         "pt-BR" : {
