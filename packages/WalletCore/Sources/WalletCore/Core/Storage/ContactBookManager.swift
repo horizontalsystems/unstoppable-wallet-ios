@@ -454,6 +454,9 @@ extension ContactBookManager {
         try changeLocalBook(url: localUrl, failsState: true) { book in
             guard let book else { throw StorageError.notReady }
 
+            // stamped under the lock: an edit saved after a merge must be newer than that merge
+            let contact = Contact(uid: contact.uid, modifiedAt: Date().timeIntervalSince1970, name: contact.name, addresses: contact.addresses)
+
             let previousContact = book.contacts.first { $0.uid == contact.uid }
             let addresses = addedAddresses(in: [contact], comparedTo: previousContact.map { [$0] } ?? [])
             return (helper.update(contact: contact, book: book), addresses)
