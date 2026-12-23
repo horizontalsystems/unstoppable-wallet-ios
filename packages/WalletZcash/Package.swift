@@ -22,8 +22,8 @@ let package = Package(
         .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
         .package(url: "https://github.com/jedisct1/swift-sodium", exact: "0.9.1"),
-        // TEMP (not for commit): local checkout of hs/zodl-9.0.0; replaced by the 9.0.0-hs.1 tag before the PR.
-        .package(name: "zodl-swift-wallet-sdk", path: "../../../zodl-swift-wallet-sdk-9"),
+        // HS release: ZODL 9.0.0 with the static ping and birthday helpers and the transparent-funds report of a proposal.
+        .package(url: "https://github.com/horizontalsystems/zodl-swift-wallet-sdk", exact: "9.0.0-hs.1"),
     ],
     targets: [
         .target(

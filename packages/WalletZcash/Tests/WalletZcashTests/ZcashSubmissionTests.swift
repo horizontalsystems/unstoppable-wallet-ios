@@ -163,7 +163,7 @@ final class RefusingZcashBroadcaster: Broadcaster {
         return []
     }
 
-func createProposedTransactions(
+    func createProposedTransactions(
         proposal _: Proposal, spendingKey _: UnifiedSpendingKey, ovkPolicy _: OvkPolicy, sizeBound _: TransactionSizeBound, seed _: WalletSeed
     ) async throws -> [CreatedTransaction] {
         seedCalls += 1

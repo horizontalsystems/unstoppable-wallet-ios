@@ -54,7 +54,7 @@ class ZCashReceiveAddressService: BaseReceiveAddressService {
         let address = ZcashShieldedAddress()
         loadedAddress = address
         subscription = address.$state.sink { [weak self, weak zcash] status in
-            guard let self, let zcash, self.adapter === zcash else { return }
+            guard let self, let zcash, adapter === zcash else { return }
             handleStatus(status: status.map(DepositAddress.init), isMainNet: zcash.isMainNet)
         }
         prepare(zcash, address)

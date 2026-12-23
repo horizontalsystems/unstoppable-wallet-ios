@@ -78,7 +78,13 @@ class ZcashTransactionPool {
             }
 
             let addressed = outputs.filter(\.recipient.hasAddress).map { output in
-                (value: output.value, isTransparent: { if case .transaparent = output.pool { true } else { false } }())
+                (value: output.value, isTransparent: {
+                    if case .transaparent = output.pool {
+                        true
+                    } else {
+                        false
+                    }
+                }())
             }
 
             if let tx = ZcashTransactionWrapper(

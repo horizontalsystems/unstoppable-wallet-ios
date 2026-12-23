@@ -36,9 +36,9 @@ struct ZcashBalanceStorageTests {
 
     @Test func thePostQuantumBalanceIsStoredAndReadBack() throws {
         let storage = try ZcashAdapterStorage(dbPool: makePool())
-        let saved = ZcashBalanceData(
+        let saved = try ZcashBalanceData(
             id: "w", full: 5, available: 4, transparent: 1, orchard: 0,
-            quantumSafeSpendable: 3, quantumSafeChangePending: Decimal(string: "0.5")!, quantumSafeValuePending: Decimal(string: "0.25")!
+            quantumSafeSpendable: 3, quantumSafeChangePending: #require(Decimal(string: "0.5")), quantumSafeValuePending: #require(Decimal(string: "0.25"))
         )
         try storage.save(balanceData: saved)
 

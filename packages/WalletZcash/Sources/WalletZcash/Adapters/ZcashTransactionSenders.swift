@@ -275,7 +275,7 @@ extension ZcashTransactionSenders {
             var checksum: UInt32 = 1
             for value in values {
                 let top = checksum >> 25
-                checksum = (checksum & 0x1FF_FFFF) << 5 ^ UInt32(value)
+                checksum = (checksum & 0x1FFFFFF) << 5 ^ UInt32(value)
                 for (bit, term) in generator.enumerated() where (top >> UInt32(bit)) & 1 == 1 {
                     checksum ^= term
                 }
