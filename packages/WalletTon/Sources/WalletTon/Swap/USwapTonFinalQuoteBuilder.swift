@@ -163,8 +163,13 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
 
         let tonKit = kitManager.tonKit
         // the state before the balance: the kit writes the account first, so a balance read after a synced
-        // state is at least as new as that sync
-        let isSynced = tonKit.map { !$0.syncState.notSynced && !$0.syncState.syncing } ?? false
+        // state is at least as new as that sync. Read once: two reads could straddle a sync that fails.
+        let isSynced: Bool
+        if case .synced? = tonKit?.syncState {
+            isSynced = true
+        } else {
+            isSynced = false
+        }
         let syncedBalance = Self.syncedBalance(
             balance: tonKit?.account?.balance,
             kitAddress: tonKit?.receiveAddress,
