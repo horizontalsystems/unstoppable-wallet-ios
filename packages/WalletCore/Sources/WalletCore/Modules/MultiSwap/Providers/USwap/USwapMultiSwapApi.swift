@@ -930,12 +930,31 @@ public extension USwapMultiSwapApi {
             return nil
         }
 
-        init?(json: [String: Any]?) {
-            guard let json, let type = json["type"] as? String else {
-                return nil
+        /// Nil only when the server sent no attachment: a missing key, `null`, `{}` or `""`. Anything else that
+        /// cannot be read, a `value` that is neither a string nor a number included, becomes `.unknown`, which
+        /// every deposit builder refuses.
+        init?(json: Any?) {
+            switch json {
+            case .none, is NSNull: return nil
+            case let string as String where string.isEmpty: return nil
+            case let object as [String: Any] where object.isEmpty: return nil
+            default: ()
             }
 
-            let value = (json["value"] as? String) ?? (json["value"] as? NSNumber)?.stringValue ?? ""
+            guard let json = json as? [String: Any], let type = json["type"] as? String else {
+                self = .unknown(type: "malformed", value: "")
+                return
+            }
+
+            let value: String
+            switch json["value"] {
+            case let string as String: value = string
+            // a JSON boolean also arrives as NSNumber
+            case let number as NSNumber where CFGetTypeID(number) != CFBooleanGetTypeID(): value = number.stringValue
+            default:
+                self = .unknown(type: type, value: "")
+                return
+            }
 
             switch type {
             case "text": self = .text(value)
@@ -1639,13 +1658,11 @@ extension USwapMultiSwapApi {
                     approval: try? map.value("approval")
                 )
             case Execution.transferMethod:
-                let attachmentJson: [String: Any]? = try? map.value("attachment")
-
                 self = try .transfer(
                     chain: map.value("chain"),
                     depositAddress: map.value("depositAddress"),
                     amount: try? map.value("amount", using: USwapMultiSwapApi.decimalTransform),
-                    attachment: Attachment(json: attachmentJson),
+                    attachment: Attachment(json: map.JSON["attachment"]),
                     unsignedTx: try? map.value("unsignedTx")
                 )
             case Execution.thorchainDepositMethod:
