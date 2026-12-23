@@ -600,8 +600,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/TonKit.Swift",
       "state" : {
-        "revision" : "e8409cc836814c380c0a9116ccc8955d0ba0de30",
-        "version" : "1.2.1"
+        "revision" : "4e35ea4fd8212728589e6c15d2bfa44c8fc4603d",
+        "version" : "1.2.2"
       }
     },
     {

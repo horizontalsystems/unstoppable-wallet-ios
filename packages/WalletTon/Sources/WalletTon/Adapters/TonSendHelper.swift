@@ -1,6 +1,7 @@
 import BigInt
 import Foundation
 import MarketKit
+import TonAPI
 import TonKit
 import TonSwift
 import WalletCore
@@ -48,6 +49,13 @@ class TonSendHelper {
 
         let fee = TonAdapter.amount(kitAmount: result.totalFee)
 
+        let record = converter?.transactionRecord(event: result.event)
+
+        return EmulationResult(fee: fee, totalValue: totalValue(transferData: transferData), record: record)
+    }
+
+    /// The TON the transfer's messages carry out of the wallet (for a jetton, the attached gas).
+    static func totalValue(transferData: TransferData) -> BigUInt {
         var totalValue: BigUInt = 0
         for message in transferData.internalMessages {
             switch message.info {
@@ -57,9 +65,7 @@ class TonSendHelper {
             }
         }
 
-        let record = converter?.transactionRecord(event: result.event)
-
-        return EmulationResult(fee: fee, totalValue: totalValue, record: record)
+        return totalValue
     }
 
     static func validateBalance(
@@ -69,11 +75,45 @@ class TonSendHelper {
     ) async throws {
         let account = try await TonKit.Kit.account(address: address)
 
-        guard account.balance >= totalValue + fee else {
+        try validateBalance(balance: account.balance, totalValue: totalValue, fee: fee)
+    }
+
+    static func validateBalance(balance: BigUInt, totalValue: BigUInt, fee: BigUInt) throws {
+        guard balance >= totalValue + fee else {
             throw TransactionError.insufficientTonBalance(
-                balance: TonAdapter.amount(kitAmount: account.balance)
+                balance: TonAdapter.amount(kitAmount: balance)
             )
         }
+    }
+
+    /// Repeats `operation` after each of `delays` while tonapi.io answers 429. Only for calls that read: the
+    /// broadcast is never repeated through this.
+    static func retryingRateLimit<T>(
+        delays: [TimeInterval] = [2, 4],
+        sleep: (TimeInterval) async throws -> Void = { try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) },
+        operation: () async throws -> T
+    ) async throws -> T {
+        for delay in delays {
+            do {
+                return try await operation()
+            } catch {
+                guard isRateLimited(error: error) else {
+                    throw error
+                }
+
+                try await sleep(delay)
+            }
+        }
+
+        return try await operation()
+    }
+
+    static func isRateLimited(error: Error) -> Bool {
+        if case let ErrorResponse.error(code, _, _, _) = error {
+            return code == 429
+        }
+
+        return false
     }
 
     /// Broadcasts and returns the TEP-467 normalized message hash the backend tracks the inbound by.
@@ -84,12 +124,16 @@ class TonSendHelper {
         contract: WalletContract,
         secretKey: Data
     ) async throws -> String {
-        let boc = try await TonKit.Kit.boc(
-            transferData: transferData,
-            contract: contract,
-            secretKey: secretKey,
-            network: TonKitManager.network
-        )
+        // The order may already exist on the provider's side (a swap commits before it signs), so a 429 on
+        // the reads behind the message is waited out rather than reported.
+        let boc = try await retryingRateLimit {
+            try await TonKit.Kit.boc(
+                transferData: transferData,
+                contract: contract,
+                secretKey: secretKey,
+                network: TonKitManager.network
+            )
+        }
         let hash = try TonMessageHash.normalized(boc: boc)
 
         try await TonKit.Kit.send(
