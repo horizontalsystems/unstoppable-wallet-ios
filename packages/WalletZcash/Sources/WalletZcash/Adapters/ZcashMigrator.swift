@@ -86,7 +86,7 @@ class ZcashMigrator {
         // previously-selected account can outlive the switch (async synchronizer teardown) and fire a
         // late balance/state update — it must not present the sheet over the now-active account.
         // A view-only account has no engine: it cannot sign the migration, so it is never offered.
-        guard engine != nil, ZcashPlugin.shared.accountManager.activeAccount?.id == uniqueId, let syncStatus, Self.isMigrationSuggestionNeeded(
+        guard engine != nil, let plugin = ZcashPlugin.registered, plugin.accountManager.activeAccount?.id == uniqueId, let syncStatus, Self.isMigrationSuggestionNeeded(
             migrationEnabled: Self.migrationEnabled,
             ironwoodActive: ironwoodActive(latestHeight: latestHeight),
             syncStatus: syncStatus,
@@ -99,7 +99,7 @@ class ZcashMigrator {
 
         alertShown = true
         logger?.log(level: .debug, message: "Orchard funds pending migration: \(orchardBalance), showing migration alert")
-        showAlert()
+        plugin.request(.migrationSuggested(sendData: .zcashMigration, accountId: uniqueId))
         return true
     }
 
@@ -149,31 +149,5 @@ class ZcashMigrator {
         save(txId: txId)
         logger?.log(level: .debug, message: "Migration broadcast done, txId: \(txId ?? "unrecorded")")
         return txId
-    }
-
-    private func showAlert() {
-        Coordinator.shared.present(type: .bottomSheet) { isPresented in
-            BottomSheetView(
-                items: [
-                    .title(icon: ThemeImage.warning, title: String(localized: "balance.token.migration.detected.title", bundle: .module)),
-                    .text(text: String(localized: "balance.token.migration.detected.description", bundle: .module)),
-                    .buttonGroup(.init(buttons: [
-                            .init(style: .secondary, title: "button.cancel".localized) {
-                                isPresented.wrappedValue = false
-                            },
-                            .init(style: .primary, title: String(localized: "balance.token.migrate", bundle: .module)) {
-                                isPresented.wrappedValue = false
-
-                                Coordinator.shared.present { _ in
-                                    ThemeNavigationStack {
-                                        MigrationSendView()
-                                    }
-                                }
-                            },
-                        ],
-                        alignment: .horizontal)),
-                ]
-            )
-        }
     }
 }

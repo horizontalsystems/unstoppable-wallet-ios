@@ -1,16 +1,23 @@
 import SwiftUI
 import WalletCore
 
-struct MigrationSendView: View {
-    private let sendData: SendData = .zcashMigration
+struct ShieldSendView: View {
+    private let sendData: SendData
+    private let onSuccess: (() -> Void)?
 
     @Environment(\.presentationMode) private var presentationMode
 
+    init(sendData: SendData, onSuccess: (() -> Void)? = nil) {
+        self.sendData = sendData
+        self.onSuccess = onSuccess
+    }
+
     var body: some View {
         ThemeView {
-            RegularSendView(sendData: sendData) {
+            RegularSendView(sendData: sendData, title: "send.confirmation.shield_title".localized) {
                 HudHelper.instance.show(banner: .sent)
                 presentationMode.wrappedValue.dismiss()
+                onSuccess?()
             }
         }
         .toolbar {

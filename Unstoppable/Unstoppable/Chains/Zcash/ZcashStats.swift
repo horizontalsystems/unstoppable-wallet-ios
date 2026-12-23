@@ -6,13 +6,13 @@ extension StatPage {
     static let zcashViewingKey = StatPage(rawValue: "zcash_viewing_key")
 }
 
-/// The events the core cases sent, with the same names and parameters.
+/// The events the core cases sent, with the same names and wire parameters.
 extension StatEvent {
-    static func addZcashNode(chainUid _: String) -> StatEvent {
+    static var addZcashNode: StatEvent {
         .custom(name: "add_zcash_node", params: nil)
     }
 
-    static func deleteCustomZcashNode(chainUid _: String) -> StatEvent {
+    static var deleteCustomZcashNode: StatEvent {
         .custom(name: "delete_custom_zcash_node", params: nil)
     }
 
@@ -20,11 +20,12 @@ extension StatEvent {
         .custom(name: "open_page", params: [.page: StatPage.blockchainSettingsZcash.rawValue])
     }
 
-    static func openBlockchainSettingsZcashAdd(chainUid _: String) -> StatEvent {
+    /// Sent without a page, as the core case was.
+    static var openBlockchainSettingsZcashAdd: StatEvent {
         .custom(name: "open_page", params: nil)
     }
 
-    static func switchZcashNode(chainUid _: String, name _: String) -> StatEvent {
+    static var switchZcashNode: StatEvent {
         .custom(name: "switch_zcash_node", params: nil)
     }
 

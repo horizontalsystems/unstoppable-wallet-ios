@@ -42,6 +42,21 @@ class ZcashAdapter {
     private let migrator: ZcashMigrator
 
     let menuAddress = ZcashShieldedAddress()
+    /// The menu's view of `menuAddress`: created on first use, main thread only; one instance per adapter, so the menu
+    /// observes a stable object.
+    private(set) lazy var menuAddressModel = ZcashMenuAddress(source: menuAddress) { [weak self] in
+        guard let self else {
+            return false
+        }
+
+        return ZcashAdapter.networkType == network.networkType
+    }
+
+    /// Set when `ZcashTokenPageService.rescan` wipes this adapter, cleared only when that wipe fails: a wiped adapter
+    /// stays in the adapter map until the asynchronous recreate or an account switch replaces it, and must not be wiped
+    /// again. Main thread only.
+    var wipedForRescan = false
+
     private let syncService: ZcashSyncService
     private let balanceService: ZcashBalanceService
     private let historyService: ZcashHistoryService
@@ -125,7 +140,7 @@ class ZcashAdapter {
         let initializer = try ZcashAdapter.initializer(network: network, uniqueId: uniqueId, endpoint: endpoint)
         synchronizer = SlipstreamSynchronizer(initializer: initializer)
 
-        balanceService = try ZcashBalanceService(uniqueId: uniqueId, storage: zCashAdapterStorage, migrator: migrator, canShield: keys.canSpend, logger: logger)
+        balanceService = try ZcashBalanceService(uniqueId: uniqueId, storage: zCashAdapterStorage, migrator: migrator, canShield: keys.canSpend, logger: logger, queue: queue) { ZcashPlugin.registered?.request($0) }
         historyService = ZcashHistoryService(synchronizer: synchronizer, queue: queue, logger: logger)
         let terminalStore = ZcashTerminalResubmissionStore(uniqueId: uniqueId, network: network.networkType.chainName, storage: zCashAdapterStorage)
         sendService = ZcashSendService(synchronizer: synchronizer, migrator: migrator, terminalStore: terminalStore, logger: logger)
@@ -701,7 +716,7 @@ extension ZcashAdapter: MigrationHistoryClearing {}
 
 extension ZcashAdapter: IDepositAdapter {
     var receiveAddress: DepositAddress {
-        .init(uAddress?.stringEncoded ?? "n/a".localized)
+        uAddress.map { DepositAddress($0.stringEncoded) } ?? .unavailable
     }
 
     var receiveAddressPublisher: AnyPublisher<DataStatus<DepositAddress>, Never> {

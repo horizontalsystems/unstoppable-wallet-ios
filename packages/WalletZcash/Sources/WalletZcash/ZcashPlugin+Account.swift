@@ -1,5 +1,4 @@
 import MarketKit
-import SwiftUI
 import WalletCore
 import ZODLSwiftWalletSDK
 
@@ -36,27 +35,6 @@ extension ZcashPlugin: AccountCapability {
 
         // the adapter's network, not the plugin's: the package's tests call this on an un-bootstrapped plugin
         return ZcashAdapter.watchAddress(ufvk: ufvk)
-    }
-
-    /// The viewing key row, after every other row of the screen.
-    public func publicKeyItems(account: WalletCore.Account) -> [KeyScreenItem] {
-        switch account.type {
-        case .mnemonic, .zcashViewingKey: ()
-        default: return []
-        }
-
-        let accountType = account.type
-
-        return [
-            KeyScreenItem(
-                title: String(localized: "public_keys.zcash_viewing_key", bundle: .module),
-                description: String(localized: "public_keys.zcash_viewing_key.description", bundle: .module),
-                statPage: .zcashViewingKey,
-                testTag: TestTags.publicKeysZcashViewingKey,
-                placement: .last,
-                destination: { AnyView(ZcashViewingKeyView(accountType: accountType)) }
-            ),
-        ]
     }
 }
 

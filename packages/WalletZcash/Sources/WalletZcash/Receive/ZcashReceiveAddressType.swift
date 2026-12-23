@@ -16,22 +16,6 @@ enum ZcashReceiveAddressType: Hashable {
         }
     }
 
-    var description: String {
-        switch self {
-        case .shielded: return String(localized: "deposit.address_type.unified.description", bundle: .module)
-        case .transparent: return String(localized: "deposit.address_type.transparent.description", bundle: .module)
-        case .postQuantum: return String(localized: "deposit.address_type.pq_transparent.description", bundle: .module)
-        }
-    }
-
-    var identifier: String {
-        switch self {
-        case .shielded: return TestTags.zcashReceiveAddressSelectShielded
-        case .transparent: return TestTags.zcashReceiveAddressSelectTransparent
-        case .postQuantum: return TestTags.zcashReceiveAddressSelectPqTransparent
-        }
-    }
-
     /// The post-quantum address comes last and only for an account that has one.
     /// The kind of the account's address a received transaction arrived at, from the outputs the account
     /// received: post-quantum when one of them is, transparent when one is public, shielded otherwise.

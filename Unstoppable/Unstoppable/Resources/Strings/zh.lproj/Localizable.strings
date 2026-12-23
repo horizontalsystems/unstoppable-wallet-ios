@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "广播";
 "balance.token.not_relayed.info.title" = "广播";
 "balance.token.not_relayed.info.description" = "此金额的交易已广播，但尚未被网络接受。";
+"balance.token.transparent" = "透明";
+"balance.token.transparent.info.title" = "透明余额";
+"balance.token.transparent.info.description" = "您在透明地址中持有 ZEC 余额。要在 Unstoppable 中使用，必须将其屏蔽（shield）以实现完全隐私。";
+"balance.token.transparent.detected.title" = "检测到透明 ZEC 地址";
+"balance.token.transparent.detected.description" = "您在透明地址中持有 ZEC 余额。要在 Unstoppable 中使用，必须将其屏蔽（shield）以实现完全隐私。";
+"balance.token.shield" = "屏蔽";
+"balance.token.migration.required" = "需要迁移";
+"balance.token.migration.detected.title" = "ZEC 池迁移";
+"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
+"balance.token.migrate" = "迁移";
 "activity.title" = "活动";
 "activity.tab.transfer" = "转账";
 "activity.tab.swap" = "兑换";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "收到%@";
+"deposit.zcash.title" = "地址类型";
+"deposit.zcash.header" = "请选择您希望接收 Zcash 的方式。";
+"deposit.address_type.unified.description" = "适用于钱包之间的个人和隐私转账。";
+"deposit.address_type.transparent.description" = "适用于从不支持统一地址的交易所或服务接收资金。";
+"deposit.address_type.pq_transparent.description" = "后量子地址。在区块链上公开；许多交易所尚不支持向其转账。";
 
 "deposit.address" = "地址";
 "receive_alert.not_backed_up_description" = "您必须在接收%@之前先备份%@。";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "刷新";
 "send.confirmation.refreshing" = "正在刷新";
 "send.confirmation.slide_to_send" = "滑动发送";
+"send.confirmation.shield_title" = "确认屏蔽";
 "send.confirmation.sending" = "发送中";
 "send.confirmation.unexpected_error" = "异常错误";
 "send.confirmation.unexpected_error.text" = "发送交易时发生错误。请重试，或复制错误代码并联系支持团队。";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "允许只读监视持有比特币和其他基于 UTXO 的加密钱包(即Liteco、 比特币现金、 破折号等)。";
 "public_keys.monero_public_key" = "Monero 公钥";
 "public_keys.monero_public_key.description" = "允许只读监控持有 Monero (XMR) 资产的钱包，但不授予支出权限。";
+"public_keys.zcash_viewing_key" = "Zcash 查看密钥";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK)。可显示 Zcash 钱包的余额和所有交易，但无法花费资金。";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "选择 Unstoppable 应用用于同步钱包的节点。";
 "near-protocol_network.description" = "选择 Unstoppable 应用用于同步钱包的节点。";
 
+"add_zcash_node.title" = "添加服务器";
 "add_zcash_node.description" = "输入 lightwalletd 服务器地址（主机或主机:端口）。";
+"add_zcash_node.node_url" = "服务器地址";
+"add_zcash_node.warning.url_exists" = "该地址的服务器已存在";
+"add_zcash_node.error.invalid_url" = "输入的地址无效。请使用主机或主机:端口格式";
 
 // Send Settings
 

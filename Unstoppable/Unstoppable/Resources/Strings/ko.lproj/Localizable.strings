@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "방송";
 "balance.token.not_relayed.info.title" = "방송";
 "balance.token.not_relayed.info.description" = "이 금액을 보유한 거래는 방송되었지만 아직 네트워크에서 수락되지 않았습니다.";
+"balance.token.transparent" = "투명";
+"balance.token.transparent.info.title" = "투명 잔액";
+"balance.token.transparent.info.description" = "투명 주소에 보유 중인 ZEC 잔액이 있습니다. Unstoppable에서 사용하려면 완전한 프라이버시 보호를 위해 보호(Shield) 처리해야 합니다.";
+"balance.token.transparent.detected.title" = "투명 ZEC 감지됨";
+"balance.token.transparent.detected.description" = "투명 주소에 보유 중인 ZEC 잔액이 있습니다. Unstoppable에서 사용하려면 완전한 프라이버시 보호를 위해 보호(Shield) 처리해야 합니다.";
+"balance.token.shield" = "차폐(Shield)";
+"balance.token.migration.required" = "마이그레이션 필요";
+"balance.token.migration.detected.title" = "ZEC 풀 마이그레이션";
+"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
+"balance.token.migrate" = "마이그레이션";
 "activity.title" = "활동";
 "activity.tab.transfer" = "전송";
 "activity.tab.swap" = "스왑";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "수신%@";
+"deposit.zcash.title" = "주소 유형";
+"deposit.zcash.header" = "Zcash 수신 방식을 선택하세요.";
+"deposit.address_type.unified.description" = "지갑 간 개인적이고 프라이빗한 전송에 사용하세요.";
+"deposit.address_type.transparent.description" = "통합 주소를 지원하지 않는 거래소나 서비스로부터 수신할 때 사용하세요.";
+"deposit.address_type.pq_transparent.description" = "양자 내성 주소입니다. 블록체인에 공개되며, 아직 많은 거래소가 이 주소로 보낼 수 없습니다.";
 
 "deposit.address" = "주소";
 "receive_alert.not_backed_up_description" = "%@를 백업해야 %@를 받을 수 있습니다.";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "새로고침";
 "send.confirmation.refreshing" = "새로 고침 중";
 "send.confirmation.slide_to_send" = "슬라이드하여 보내기";
+"send.confirmation.shield_title" = "보호 확인";
 "send.confirmation.sending" = "전송중";
 "send.confirmation.unexpected_error" = "예기치 못한 오류";
 "send.confirmation.unexpected_error.text" = "트랜잭션 전송 중 문제가 발생했습니다. 다시 시도하거나 오류 코드를 복사하여 지원팀에 문의하세요.";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "Bitcoin 및 기타 UTXO 기반 암호화폐(예: Litecoin, Bitcoin Cash, Dash 등)를 보유한 지갑의 읽기 전용 모니터링을 허용합니다.";
 "public_keys.monero_public_key" = "Monero 공개 키";
 "public_keys.monero_public_key.description" = "Monero(XMR) 자산을 보유한 지갑을 읽기 전용으로 모니터링할 수 있으며, 자금 사용 권한은 부여되지 않습니다.";
+"public_keys.zcash_viewing_key" = "Zcash 조회 키";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Zcash 지갑의 잔액과 모든 거래를 보여주지만 자금을 사용할 수는 없습니다.";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "Unstoppable 앱이 지갑 동기화에 사용할 노드를 선택하세요.";
 "near-protocol_network.description" = "Unstoppable 앱이 지갑 동기화에 사용할 노드를 선택하세요.";
 
+"add_zcash_node.title" = "서버 추가";
 "add_zcash_node.description" = "lightwalletd 서버 주소를 입력하세요 (호스트 또는 호스트:포트).";
+"add_zcash_node.node_url" = "서버 주소";
+"add_zcash_node.warning.url_exists" = "이 주소의 서버가 이미 존재합니다";
+"add_zcash_node.error.invalid_url" = "입력한 주소가 유효하지 않습니다. 호스트 또는 호스트:포트를 사용하세요";
 
 // Send Settings
 

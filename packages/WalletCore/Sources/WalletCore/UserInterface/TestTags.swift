@@ -141,6 +141,9 @@ public enum TestTags {
     static let balanceManageCoins = "balance_manage_coins"
     static let balanceSyncIndicator = "balance_sync_indicator"
     static let balanceNoInternet = "balance_no_internet"
+    /// The copy-address item of a wallet's menu in the balance list; public for chain screens that supply their
+    /// own item.
+    public static let balanceCopyAddress = "balance_copy_address"
 
     static func balanceItem(_ coinCode: String) -> String {
         "balance_item_\(coinCode)"

@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "Yayınlama";
 "balance.token.not_relayed.info.title" = "Yayın";
 "balance.token.not_relayed.info.description" = "Bu miktarı içeren işlem yayınlandı ancak henüz ağ tarafından kabul edilmedi";
+"balance.token.transparent" = "Şeffaf";
+"balance.token.transparent.info.title" = "Şeffaf Tutar";
+"balance.token.transparent.info.description" = "Şeffaf bir adreste tutulan ZEC bakiyeniz var. Unstoppable’da kullanmak için tam gizlilik amacıyla shield edilmesi gerekir.";
+"balance.token.transparent.detected.title" = "Şeffaf ZEC Tespit Edildi";
+"balance.token.transparent.detected.description" = "Şeffaf bir adreste tutulan ZEC bakiyeniz var. Unstoppable’da kullanmak için tam gizlilik amacıyla shield edilmesi gerekir.";
+"balance.token.shield" = "Shield";
+"balance.token.migration.required" = "Geçiş Gerekli";
+"balance.token.migration.detected.title" = "ZEC Havuz Geçişi";
+"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
+"balance.token.migrate" = "Geçiş Yap";
 "activity.title" = "Etkinlik";
 "activity.tab.transfer" = "Transferler";
 "activity.tab.swap" = "Swaplar";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "%@ al";
+"deposit.zcash.title" = "Adres Türü";
+"deposit.zcash.header" = "Zcash’i nasıl almak istediğinizi seçin.";
+"deposit.address_type.unified.description" = "Cüzdanlar arası kişisel ve özel transferler için kullanılır.";
+"deposit.address_type.transparent.description" = "Birleşik adresleri desteklemeyen borsa veya hizmetlerden alım yapmak için kullanılır.";
+"deposit.address_type.pq_transparent.description" = "Kuantum sonrası adres. Blokzincirde herkese açıktır; birçok borsa henüz bu adrese gönderim yapamıyor.";
 
 "deposit.address" = "Adres";
 "receive_alert.not_backed_up_description" = "%@ almadan önce %@ anahtarlarınızı yedeklemeniz gerekiyor.";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "Yenile";
 "send.confirmation.refreshing" = "Yenileniyor";
 "send.confirmation.slide_to_send" = "Göndermek için Kaydırın";
+"send.confirmation.shield_title" = "Shield işlemini onaylayın";
 "send.confirmation.sending" = "Gönderiliyor";
 "send.confirmation.unexpected_error" = "Beklenmeyen hata";
 "send.confirmation.unexpected_error.text" = "İşleminiz gönderilirken bir hata oluştu. Lütfen tekrar deneyin veya hata kodunu kopyalayıp destek ekibiyle iletişime geçin.";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "Bitcoin ve diğer UTXO tabanlı kriptoları (örneğin Litecoin, Bitcoin Cash, Dash vb.) tutan cüzdanların salt okunur olarak izlenmesine izin verir.";
 "public_keys.monero_public_key" = "Monero Genel Anahtarları";
 "public_keys.monero_public_key.description" = "Monero (XMR) varlıkları içeren cüzdanların yalnızca okuma modunda izlenmesine izin verir; harcama erişimi sağlamaz.";
+"public_keys.zcash_viewing_key" = "Zcash Görüntüleme Anahtarı";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Zcash cüzdanının bakiyesini ve tüm işlemlerini gösterir, ancak harcama yapamaz.";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "Unstoppable uygulamasının cüzdan(lar)ı senkronize etmek için kullanacağı node’u seçin.";
 "near-protocol_network.description" = "Unstoppable uygulamasının cüzdan(lar)ı senkronize etmek için kullanacağı node’u seçin.";
 
+"add_zcash_node.title" = "Sunucu Ekle";
 "add_zcash_node.description" = "lightwalletd sunucu adresini girin (ana bilgisayar veya ana bilgisayar:port).";
+"add_zcash_node.node_url" = "Sunucu Adresi";
+"add_zcash_node.warning.url_exists" = "Bu adrese sahip bir sunucu zaten mevcut";
+"add_zcash_node.error.invalid_url" = "Girilen adres geçersiz. Ana bilgisayar veya ana bilgisayar:port kullanın";
 
 // Send Settings
 

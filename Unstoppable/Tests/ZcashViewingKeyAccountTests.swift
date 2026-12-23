@@ -108,7 +108,7 @@ extension ZcashViewingKeyAccountTests {
 }
 
 private extension PublicKeysViewModel {
-    /// The Zcash plugin's viewing-key row, at the end of Public Keys (`TestTags.publicKeysZcashViewingKey` in WalletZcash).
+    /// The viewing-key row `ZcashUI` adds at the end of Public Keys (`TestTags.publicKeysZcashViewingKey` in `Chains/Zcash`).
     var showZcashViewingKey: Bool {
         lastPluginItems.contains { $0.testTag == "public_keys_zcash_viewing_key" }
     }

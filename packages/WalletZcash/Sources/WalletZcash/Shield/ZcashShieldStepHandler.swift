@@ -2,7 +2,6 @@ import Combine
 import Foundation
 import MarketKit
 import RxSwift
-import SwiftUI
 import WalletCore
 import ZODLSwiftWalletSDK
 
@@ -133,25 +132,42 @@ extension ZcashShieldStepHandler: ISpendStepHandler {
         }
     }
 
-    func view(isPresented _: Binding<Bool>, onSuccess: @escaping () -> Void) -> AnyView {
-        // the sent shielding is only a flag until the pool has its record: refresh the snapshot before the form
-        // re-reads the step, or it offers the shielding again until the next pool event
-        let view = ShieldSendView(amount: snapshot.balance.transparent, address: adapter.uAddress?.stringEncoded) { [weak self] in
-            guard let self else {
-                onSuccess()
-                return
-            }
-
-            syncQueue.async {
-                self.sync()
-                DispatchQueue.main.async(execute: onSuccess)
-            }
-        }
-        return AnyView(ThemeNavigationStack { view })
+    /// The host's `SpendStepUI` supplies the shield screen.
+    var hasBuiltInView: Bool {
+        false
     }
 
     var updatedPublisher: AnyPublisher<Void, Never> {
         updatedSubject.eraseToAnyPublisher()
+    }
+}
+
+extension ZcashShieldStepHandler {
+    /// The shielding of the transparent balance; its send data is read from the handler when it is accessed.
+    var shieldStep: ZcashShieldStep {
+        ZcashShieldStep(
+            makeSendData: { [weak self] in
+                guard let self else {
+                    // the handler is gone: an empty shielding (no amount, no recipient)
+                    return ZcashPlugin.shieldSendData(amount: 0, address: nil)
+                }
+
+                return ZcashPlugin.shieldSendData(amount: snapshot.balance.transparent, address: adapter.uAddress?.stringEncoded)
+            },
+            refresh: { [weak self] done in
+                guard let self else {
+                    done()
+                    return
+                }
+
+                // the sent shielding is only a flag until the pool has its record: refresh the snapshot before the form
+                // re-reads the step, or it offers the shielding again until the next pool event
+                syncQueue.async {
+                    self.sync()
+                    done()
+                }
+            }
+        )
     }
 }
 

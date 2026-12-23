@@ -212,15 +212,19 @@ struct WalletView: View {
                 if let addressAdapter = Core.shared.adapterManager.adapter(for: item.wallet),
                    let depositAdapter = addressAdapter as? IDepositAdapter
                 {
-                    let copyAddressView = Core.shared.registry.receiveCapability(for: item.wallet.token.blockchainType)?
-                        .copyAddressMenuItem(wallet: item.wallet, adapter: addressAdapter) { [weak addressAdapter] address in
-                            // the menu can outlive what it was built for: the address is copied only for the same live adapter
-                            guard let addressAdapter, Core.shared.adapterManager.adapter(for: item.wallet) === addressAdapter,
-                                  Core.shared.accountManager.activeAccount?.id == item.wallet.account.id
-                            else { return }
+                    let copy: (String) -> Void = { [weak addressAdapter] address in
+                        // the menu can outlive what it was built for: the address is copied only for the same live adapter
+                        guard let addressAdapter, Core.shared.adapterManager.adapter(for: item.wallet) === addressAdapter,
+                              Core.shared.accountManager.activeAccount?.id == item.wallet.account.id
+                        else { return }
 
-                            copyAddressIfBackedUp(address: address)
-                        }
+                        copyAddressIfBackedUp(address: address)
+                    }
+                    let blockchainType = item.wallet.token.blockchainType
+                    let copyAddressView = Core.shared.registry.receiveUI(for: blockchainType)?
+                        .copyAddressMenuItem(wallet: item.wallet, adapter: addressAdapter, copy: copy)
+                        ?? Core.shared.registry.receiveCapability(for: blockchainType)?
+                        .copyAddressMenuItem(wallet: item.wallet, adapter: addressAdapter, copy: copy)
 
                     if let copyAddressView {
                         copyAddressView
@@ -232,6 +236,7 @@ struct WalletView: View {
                             Text(depositAdapter.receiveAddress.address.shortened)
                             Image("copy")
                         }
+                        .accessibilityIdentifier(TestTags.balanceCopyAddress)
                     }
                 }
                 if !item.wallet.account.watchAccount, viewModel.swapEnabled {

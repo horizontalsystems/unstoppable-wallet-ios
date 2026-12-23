@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "Transmisión";
 "balance.token.not_relayed.info.title" = "Transmitir";
 "balance.token.not_relayed.info.description" = "La transacción que contiene esta cantidad ha sido transmitida pero aún no ha sido aceptada por la red";
+"balance.token.transparent" = "Transparente";
+"balance.token.transparent.info.title" = "Monto transparente";
+"balance.token.transparent.info.description" = "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe ser protegido (shielded) para garantizar total privacidad.";
+"balance.token.transparent.detected.title" = "ZEC transparente detectado";
+"balance.token.transparent.detected.description" = "Tienes un saldo de ZEC en una dirección transparente. Para usarlo en Unstoppable, debe ser protegido (shielded) para garantizar total privacidad.";
+"balance.token.shield" = "Proteger";
+"balance.token.migration.required" = "Migración requerida";
+"balance.token.migration.detected.title" = "Migración de pool ZEC";
+"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
+"balance.token.migrate" = "Migrar";
 "activity.title" = "Actividad";
 "activity.tab.transfer" = "Transferencias";
 "activity.tab.swap" = "Swaps";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "Recibir %@";
+"deposit.zcash.title" = "Tipo de dirección";
+"deposit.zcash.header" = "Elige cómo deseas recibir Zcash.";
+"deposit.address_type.unified.description" = "Usa esta opción para transferencias personales y privadas entre wallets.";
+"deposit.address_type.transparent.description" = "Usa esta opción para recibir desde exchanges o servicios que no admiten direcciones unificadas.";
+"deposit.address_type.pq_transparent.description" = "Dirección poscuántica. Pública en la blockchain; muchos exchanges aún no pueden enviar a ella.";
 
 "deposit.address" = "Dirección";
 "receive_alert.not_backed_up_description" = "Necesita una Copia de seguridad %@ antes de poder recibir %@.";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "Actualizar";
 "send.confirmation.refreshing" = "Actualizando";
 "send.confirmation.slide_to_send" = "Deslizar para enviar";
+"send.confirmation.shield_title" = "Confirmar protección";
 "send.confirmation.sending" = "Enviar";
 "send.confirmation.unexpected_error" = "Error inesperado";
 "send.confirmation.unexpected_error.text" = "Algo salió mal al enviar tu transacción. Inténtalo de nuevo o copia el código de error y contacta con soporte.";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "Permite el monitoreo de sólo lectura de carteras con cripto de Bitcoin y otros basados en UTXO (es decir, Litecoin, Bitcoin Cash, Dash, etc.).";
 "public_keys.monero_public_key" = "Claves públicas de Monero";
 "public_keys.monero_public_key.description" = "Permite la supervisión en modo solo lectura de wallets que contienen activos de Monero (XMR), sin conceder acceso para gastar.";
+"public_keys.zcash_viewing_key" = "Clave de visualización de Zcash";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Muestra el saldo y todas las transacciones de la billetera Zcash, pero no puede gastar fondos.";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
 "near-protocol_network.description" = "Elige el nodo que la aplicación Unstoppable debe usar para sincronizar la(s) wallet(s).";
 
+"add_zcash_node.title" = "Añadir servidor";
 "add_zcash_node.description" = "Introduzca la dirección del servidor lightwalletd (host o host:puerto).";
+"add_zcash_node.node_url" = "Dirección del servidor";
+"add_zcash_node.warning.url_exists" = "Ya existe un servidor con esta dirección";
+"add_zcash_node.error.invalid_url" = "La dirección introducida no es válida. Use host o host:puerto";
 
 // Send Settings
 

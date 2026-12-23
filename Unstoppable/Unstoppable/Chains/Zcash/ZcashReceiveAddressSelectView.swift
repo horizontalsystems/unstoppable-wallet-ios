@@ -1,10 +1,12 @@
 import SwiftUI
 import WalletCore
+import WalletZcash
 
 struct ZcashReceiveAddressSelectView: View {
     @StateObject var viewModel: ZcashReceiveAddressSelectViewModel
 
     private let wallet: Wallet
+    private let plugin: ZcashPlugin
     private var onDismiss: (() -> Void)?
 
     @Binding var path: NavigationPath
@@ -13,12 +15,13 @@ struct ZcashReceiveAddressSelectView: View {
 
     @State private var isRoot: Bool?
 
-    init(wallet: Wallet, path: Binding<NavigationPath>, onDismiss: (() -> Void)? = nil) {
+    init(wallet: Wallet, plugin: ZcashPlugin, path: Binding<NavigationPath>, onDismiss: (() -> Void)? = nil) {
         self.wallet = wallet
+        self.plugin = plugin
         _path = path
         self.onDismiss = onDismiss
 
-        _viewModel = StateObject(wrappedValue: ZcashReceiveAddressSelectViewModel(adapter: ZcashPlugin.shared.adapterManager.adapter(for: wallet) as? ZcashAdapter))
+        _viewModel = StateObject(wrappedValue: ZcashReceiveAddressSelectViewModel(offer: plugin.receiveAddressOffer(wallet: wallet)))
     }
 
     var body: some View {
@@ -29,7 +32,7 @@ struct ZcashReceiveAddressSelectView: View {
                         cell(viewItem: viewItem)
                     }
                 } header: {
-                    ThemeText(String(localized: "deposit.zcash.header", bundle: .module), style: .subhead, colorStyle: .secondary)
+                    ThemeText("deposit.zcash.header".localized, style: .subhead, colorStyle: .secondary)
                         .padding(.horizontal, .margin32)
                         .padding(.top, .margin12)
                         .padding(.bottom, .margin32)
@@ -39,9 +42,9 @@ struct ZcashReceiveAddressSelectView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "deposit.zcash.title", bundle: .module))
-        .navigationDestination(for: ZcashReceiveAddressType.self, destination: { addressType in
-            destinationView(for: addressType)
+        .navigationTitle("deposit.zcash.title".localized)
+        .navigationDestination(for: ZcashAddressKind.self, destination: { kind in
+            destinationView(for: kind)
         })
         .onAppear {
             // Read the path here rather than in init: a binding captured by a parent's
@@ -82,25 +85,18 @@ struct ZcashReceiveAddressSelectView: View {
                 Image.disclosureIcon
             },
             action: {
-                path.append(viewItem.addressType)
+                path.append(viewItem.kind)
             }
         )
-        .accessibilityIdentifier(viewItem.addressType.identifier)
+        .accessibilityIdentifier(viewItem.kind.identifier)
     }
 
-    private func destinationView(for addressType: ZcashReceiveAddressType) -> some View {
-        Self.addressView(wallet: wallet, addressType: addressType, onDismiss: onDismiss)
+    private func destinationView(for kind: ZcashAddressKind) -> some View {
+        Self.addressView(wallet: wallet, plugin: plugin, kind: kind, onDismiss: onDismiss)
     }
 
-    @ViewBuilder
-    static func addressView(wallet: Wallet, addressType: ZcashReceiveAddressType, onDismiss: (() -> Void)?) -> some View {
-        let service = ZCashReceiveAddressService(wallet: wallet, addressType: addressType)
-        let viewModel = BaseReceiveAddressViewModel(
-            service: service,
-            viewItemFactory: ZCashReceiveAddressViewItemFactory(addressType: addressType)
-        )
-
-        BaseReceiveAddressView(viewModel: viewModel, content: {}, onDismiss: onDismiss)
+    static func addressView(wallet: Wallet, plugin: ZcashPlugin, kind: ZcashAddressKind, onDismiss: (() -> Void)?) -> some View {
+        BaseReceiveAddressView(viewModel: plugin.receiveAddressViewModel(wallet: wallet, kind: kind), content: {}, onDismiss: onDismiss)
             .navigationBarTitleDisplayMode(.inline)
     }
 }

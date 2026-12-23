@@ -59,10 +59,6 @@ extension ZcashNodeNetworkHandler: INodeProvider {
 
     func setCurrent(id: String) {
         guard let node = node(id: id) else { return }
-
-        let isCustom = nodeManager.customNodes(blockchainType: blockchain.type).contains { $0.url == node.url }
-        stat(page: .blockchainSettingsZcash, event: .switchZcashNode(chainUid: blockchain.uid, name: isCustom ? "custom" : node.name))
-
         nodeManager.setCurrent(node: node, blockchainType: blockchain.type)
     }
 
@@ -82,17 +78,14 @@ extension ZcashNodeNetworkHandler: IUpdateSignalProvider {
 }
 
 extension ZcashNodeNetworkHandler: ICustomNodeHandler {
+    /// The host's `ZcashUI` shows the screen.
     func presentAddNode() {
-        Coordinator.shared.present { [blockchain] isPresented in
-            AddZcashNodeView(blockchainType: blockchain.type, isPresented: isPresented)
-        }
-        stat(page: .blockchainSettingsZcash, event: .openBlockchainSettingsZcashAdd(chainUid: blockchain.uid))
+        ZcashPlugin.shared.request(.addNodeRequested)
     }
 
     func removeNode(id: String) throws {
         guard let node = node(id: id) else { return }
 
         try nodeManager.delete(node: node, blockchainType: blockchain.type)
-        stat(page: .blockchainSettingsZcash, event: .deleteCustomZcashNode(chainUid: blockchain.uid))
     }
 }

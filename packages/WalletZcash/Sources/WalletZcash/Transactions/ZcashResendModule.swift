@@ -3,18 +3,13 @@ import WalletCore
 import ZODLSwiftWalletSDK
 
 enum ZcashResendModule {
-    static func present(adapter: ITransactionsAdapter, transactionRecord: ZcashOutgoingTransactionRecord, onSuccess: @escaping () -> Void) throws {
+    /// Throws before anything is sent when the record cannot be resent; otherwise asks the host's `ZcashUI` for the send
+    /// screen, which calls `onSent` after the send succeeds.
+    static func request(adapter: ITransactionsAdapter, transactionRecord: ZcashOutgoingTransactionRecord, onSent: @escaping () -> Void) throws {
         let sendData = try sendData(adapter: adapter, transactionRecord: transactionRecord)
         let address = try address(transactionRecord: transactionRecord)
 
-        Coordinator.shared.present { isPresented in
-            RegularSendViewWrapper(
-                sendData: sendData,
-                address: address,
-                isPresented: isPresented,
-                onSuccess: onSuccess
-            )
-        }
+        ZcashPlugin.shared.request(.resendRequested(sendData: sendData, address: address, onSent: onSent))
     }
 
     private static func sendData(adapter: ITransactionsAdapter, transactionRecord: ZcashOutgoingTransactionRecord) throws -> SendData {

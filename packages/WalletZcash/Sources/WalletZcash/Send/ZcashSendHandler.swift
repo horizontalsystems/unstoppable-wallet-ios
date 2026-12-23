@@ -177,7 +177,7 @@ extension ZcashSendHandler {
             var fields = [SendField]()
 
             if let memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             var feeFields = [SendField]()
@@ -188,7 +188,7 @@ extension ZcashSendHandler {
 
                 feeFields.append(
                     .fee(
-                        title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                        title: .networkFee,
                         amountData: .init(appValue: appValue, currencyValue: currencyValue),
                         identifier: TestTags.confirmNetworkFee
                     )

@@ -1,6 +1,6 @@
-import MarketKit
 import SwiftUI
 import WalletCore
+import WalletZcash
 
 struct AddZcashNodeView: View {
     @StateObject private var viewModel: AddZcashNodeViewModel
@@ -8,8 +8,8 @@ struct AddZcashNodeView: View {
 
     @FocusState private var focused: Bool
 
-    init(blockchainType: BlockchainType, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: AddZcashNodeViewModel(blockchainType: blockchainType))
+    init(service: ZcashNodeSettingsService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: AddZcashNodeViewModel(service: service))
         _isPresented = isPresented
     }
 
@@ -19,7 +19,7 @@ struct AddZcashNodeView: View {
                 BottomGradientWrapper {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ListSectionHeader(text: String(localized: "add_zcash_node.node_url", bundle: .module))
+                            ListSectionHeader(text: "add_zcash_node.node_url".localized)
 
                             ThemeInput(
                                 caution: viewModel.cautionState,
@@ -40,7 +40,7 @@ struct AddZcashNodeView: View {
                                 )
                             ) {
                                 InputTextView(
-                                    placeholder: String(localized: "add_zcash_node.node_url", bundle: .module),
+                                    placeholder: "add_zcash_node.node_url".localized,
                                     text: $viewModel.address
                                 )
                                 .textInputAutocapitalization(.never)
@@ -59,7 +59,7 @@ struct AddZcashNodeView: View {
                     }
                 }
             }
-            .navigationTitle(String(localized: "add_zcash_node.title", bundle: .module))
+            .navigationTitle("add_zcash_node.title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

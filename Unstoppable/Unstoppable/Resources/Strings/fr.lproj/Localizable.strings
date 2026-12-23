@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "Diffusion";
 "balance.token.not_relayed.info.title" = "Diffuser";
 "balance.token.not_relayed.info.description" = "La transaction contenant ce montant a été diffusée mais n'a pas encore été acceptée par le réseau";
+"balance.token.transparent" = "Transparent";
+"balance.token.transparent.info.title" = "Montant transparent";
+"balance.token.transparent.info.description" = "Vous détenez un solde ZEC sur une adresse transparente. Pour l’utiliser dans Unstoppable, il doit être protégé (shielded) afin de garantir une confidentialité totale.";
+"balance.token.transparent.detected.title" = "ZEC transparent détecté";
+"balance.token.transparent.detected.description" = "Vous détenez un solde ZEC sur une adresse transparente. Pour l’utiliser dans Unstoppable, il doit être protégé (shielded) afin de garantir une confidentialité totale.";
+"balance.token.shield" = "Shield";
+"balance.token.migration.required" = "Migration requise";
+"balance.token.migration.detected.title" = "Migration du pool ZEC";
+"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren’t fully anonymous and expose the amounts involved.\n\n\nTo maintain high level of privacy you may consider using VPN or TOR when making migration transactions.";
+"balance.token.migrate" = "Migrer";
 "activity.title" = "Activité";
 "activity.tab.transfer" = "Transferts";
 "activity.tab.swap" = "Swaps";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "Recevoir %@";
+"deposit.zcash.title" = "Type d’adresse";
+"deposit.zcash.header" = "Choisissez la manière dont vous souhaitez recevoir vos Zcash.";
+"deposit.address_type.unified.description" = "À utiliser pour les transferts personnels et privés entre portefeuilles.";
+"deposit.address_type.transparent.description" = "À utiliser pour recevoir depuis des plateformes ou services ne prenant pas en charge les adresses unifiées.";
+"deposit.address_type.pq_transparent.description" = "Adresse post-quantique. Publique sur la blockchain ; de nombreuses plateformes ne peuvent pas encore y envoyer.";
 
 "deposit.address" = "Adresses";
 "receive_alert.not_backed_up_description" = "Vous devez sauvegarder %@ avant de recevoir %@.";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "Actualiser";
 "send.confirmation.refreshing" = "Actualisation";
 "send.confirmation.slide_to_send" = "Glisser pour envoyer";
+"send.confirmation.shield_title" = "Confirmer la protection";
 "send.confirmation.sending" = "En attente";
 "send.confirmation.unexpected_error" = "Erreur inattendue";
 "send.confirmation.unexpected_error.text" = "Une erreur s’est produite lors de l’envoi de votre transaction. Veuillez réessayer ou copier le code d’erreur et contacter le support.";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "Permet de contrôler en lecture seule les portefeuilles contenant du Bitcoin et d'autres crypto-monnaies basées sur l'UTXO (c'est-à-dire Litecoin, Bitcoin Cash, Dash, etc.).";
 "public_keys.monero_public_key" = "Clés publiques Monero";
 "public_keys.monero_public_key.description" = "Permet la surveillance en lecture seule des portefeuilles détenant des actifs Monero (XMR), sans donner d’accès aux dépenses.";
+"public_keys.zcash_viewing_key" = "Clé de visualisation Zcash";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Affiche le solde et toutes les transactions du portefeuille Zcash, mais ne permet pas de dépenser.";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "Choisissez le nœud que l’application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s).";
 "near-protocol_network.description" = "Choisissez le nœud que l’application Unstoppable doit utiliser pour synchroniser le(s) portefeuille(s).";
 
+"add_zcash_node.title" = "Ajouter un serveur";
 "add_zcash_node.description" = "Entrez l'adresse du serveur lightwalletd (hôte ou hôte:port).";
+"add_zcash_node.node_url" = "Adresse du serveur";
+"add_zcash_node.warning.url_exists" = "Un serveur avec cette adresse existe déjà";
+"add_zcash_node.error.invalid_url" = "L'adresse saisie est invalide. Utilisez hôte ou hôte:port";
 
 // Send Settings
 

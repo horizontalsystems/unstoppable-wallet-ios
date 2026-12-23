@@ -141,7 +141,7 @@ extension ShieldSendHandler {
             var fields = [SendField]()
 
             if let memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             let fee = proposal.totalFeeRequired().decimalValue.decimalValue
@@ -152,7 +152,7 @@ extension ShieldSendHandler {
                 .init(flowFields, isFlow: true),
                 .init(fields + [
                     .fee(
-                        title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                        title: .networkFee,
                         amountData: .init(appValue: appValue, currencyValue: currencyValue),
                         identifier: TestTags.confirmNetworkFee
                     ),
@@ -161,21 +161,18 @@ extension ShieldSendHandler {
         }
 
         func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-            let title: String
-            let text: String
-
             if let error = transactionError as? ZcashAppError {
-                title = error.localizedDescription
-                text = "fee_settings.errors.insufficient_balance.info".localized(feeToken.coin.code)
+                switch error.reason {
+                case .notEnough, .insufficientFunds:
+                    return CautionNew(.insufficientFeeBalance(feeToken.coin.code))
+                default:
+                    return CautionNew(.error(error.localizedDescription))
+                }
             } else if transactionError is AppError {
-                title = "Send Info error"
-                text = "Send Info error description"
-            } else {
-                title = "alert.error".localized
-                text = transactionError.convertedError.smartDescription
+                return CautionNew(.custom(title: "Send Info error", text: "Send Info error description", type: .error))
             }
 
-            return CautionNew(title: title, text: text, type: .error)
+            return CautionNew(.error(transactionError.convertedError.smartDescription))
         }
     }
 }

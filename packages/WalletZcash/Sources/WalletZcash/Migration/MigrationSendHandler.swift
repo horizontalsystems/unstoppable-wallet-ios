@@ -82,7 +82,7 @@ extension MigrationSendHandler {
                 .init(flowFields, isFlow: true),
                 .init([
                     .fee(
-                        title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+                        title: .networkFee,
                         amountData: .init(appValue: appValue, currencyValue: currencyValue),
                         identifier: TestTags.confirmNetworkFee
                     ),

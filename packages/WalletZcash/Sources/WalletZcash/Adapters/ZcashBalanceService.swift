@@ -11,6 +11,16 @@ class ZcashBalanceService {
     private let migrator: ZcashMigrator
     private let canShield: Bool
     private let logger: HsToolKit.Logger?
+    private let queue: DispatchQueue
+    private let requestUI: (ZcashUIRequest) -> Void
+
+    /// The transparent balance of the shielding prompt last requested and not yet reported handed over for
+    /// presentation; no balance up to it is requested again while it is set. Forgotten when the wallet leaves the
+    /// synced state, so a dropped prompt is offered again after the next sync. On `queue` only.
+    private var pendingShieldBalance: Decimal?
+    /// Raised by the wipe and by the reset at or below the threshold: a presentation report from before it saves
+    /// nothing. On `queue` only.
+    private var alertGeneration = 0
 
     private let balanceSubject = PublishSubject<BalanceData>()
 
@@ -22,12 +32,15 @@ class ZcashBalanceService {
         }
     }
 
-    init(uniqueId: String, storage: ZcashAdapterStorage, migrator: ZcashMigrator, canShield: Bool, logger: HsToolKit.Logger?) throws {
+    /// `queue` is the queue `sync` runs on. `requestUI` receives the shielding prompt, on that queue.
+    init(uniqueId: String, storage: ZcashAdapterStorage, migrator: ZcashMigrator, canShield: Bool, logger: HsToolKit.Logger?, queue: DispatchQueue, requestUI: @escaping (ZcashUIRequest) -> Void) throws {
         self.uniqueId = uniqueId
         self.storage = storage
         self.migrator = migrator
         self.canShield = canShield
         self.logger = logger
+        self.queue = queue
+        self.requestUI = requestUI
 
         zCashBalanceData = try storage.balanceData(id: uniqueId) ?? .empty(id: uniqueId)
     }
@@ -37,11 +50,19 @@ class ZcashBalanceService {
     }
 
     /// a rescan starts from a clean slate: the cached balance belonged to the old birthday and the
-    /// shielding alert must fire again for the same transparent amount
+    /// shielding alert must fire again for the same transparent amount. Called on the SDK's completion thread: the
+    /// pending prompt and the alert state are cleared on `queue`, after any presentation report already queued there,
+    /// and the alert generation is raised, so a later report cannot save the state again; the alert state is deleted
+    /// even when this service is gone by then
     func clearOnWipe() {
         try? storage.delete(id: uniqueId)
-        try? storage.deleteAlertState(id: uniqueId)
         zCashBalanceData = .empty(id: uniqueId)
+
+        queue.async { [weak self, storage, uniqueId] in
+            self?.pendingShieldBalance = nil
+            self?.alertGeneration += 1
+            try? storage.deleteAlertState(id: uniqueId)
+        }
     }
 
     var balanceDataUpdatedObservable: Observable<BalanceData> {
@@ -90,14 +111,33 @@ class ZcashBalanceService {
         }
     }
 
-    private func handleTransparentUpdates(oldBalance _: Decimal, newBalance: Decimal, syncStatus: SyncStatus) {
-        // handle only after syncing adapter; a viewing key cannot shield, so its transparent funds are not worth an alert
-        guard canShield, syncStatus == .upToDate else {
+    /// Asks for the shielding prompt once per new transparent balance above the threshold. On `queue` only.
+    ///
+    /// The balance is saved as alerted only when the host reports the prompt handed over for presentation
+    /// (`onPresented`, saved on `queue`), even when a sync came in between; a wipe or a reset at or below the
+    /// threshold voids reports from before it. A prompt is requested only for a balance above both the alerted one and
+    /// the pending one, so a falling balance asks nothing while a prompt is pending. A request the host drops or nobody
+    /// hears leaves the balance eligible: the pending request is forgotten when the wallet leaves the synced state or
+    /// the transparent balance falls to the threshold or below, so the balance is offered again after the next sync.
+    func handleTransparentUpdates(oldBalance _: Decimal, newBalance: Decimal, syncStatus: SyncStatus) {
+        // a viewing key cannot shield, so its transparent funds are not worth an alert
+        guard canShield else {
+            return
+        }
+
+        // handle only after syncing adapter
+        guard syncStatus == .upToDate else {
+            pendingShieldBalance = nil
             return
         }
 
         let alertState = try? storage.alertState(id: uniqueId)
         let lastAlerted = alertState?.lastAlertedBalance ?? 0
+
+        if newBalance <= ZcashAdapter.minimalThreshold {
+            pendingShieldBalance = nil
+            alertGeneration += 1
+        }
 
         if newBalance <= ZcashAdapter.minimalThreshold, lastAlerted > 0 {
             let resetState = ZcashTransparentAlertState(id: uniqueId, lastAlertedBalance: 0)
@@ -106,42 +146,44 @@ class ZcashBalanceService {
         }
 
         // show alert only when new
-        if newBalance > lastAlerted, newBalance > ZcashAdapter.minimalThreshold {
-            logger?.log(level: .debug, message: "Received transparent funds: \(lastAlerted) → \(newBalance), showing shielding alert")
-            showShieldingAlert(balance: newBalance)
+        if newBalance > max(lastAlerted, pendingShieldBalance ?? 0), newBalance > ZcashAdapter.minimalThreshold {
+            logger?.log(level: .debug, message: "Received transparent funds: \(lastAlerted) → \(newBalance), requesting shielding alert")
+            pendingShieldBalance = newBalance
+            let generation = alertGeneration
 
-            let newState = ZcashTransparentAlertState(id: uniqueId, lastAlertedBalance: newBalance)
-            try? storage.save(state: newState)
+            requestUI(.shieldSuggested(
+                sendData: ZcashPlugin.shieldSendData(amount: newBalance, address: syncService?.uAddress?.stringEncoded),
+                accountId: uniqueId,
+                onPresented: { [weak self] in
+                    guard let self else {
+                        return
+                    }
+
+                    queue.async { [weak self] in
+                        self?.markPresented(balance: newBalance, generation: generation)
+                    }
+                }
+            ))
         }
     }
 
-    private func showShieldingAlert(balance: Decimal) {
-        let ownAddress = syncService?.uAddress?.stringEncoded
-        DispatchQueue.main.async {
-            Coordinator.shared.present(type: .bottomSheet) { isPresented in
-                BottomSheetView(
-                    items: [
-                        .title(icon: ThemeImage.shieldOff, title: String(localized: "balance.token.transparent.detected.title", bundle: .module)),
-                        .text(text: String(localized: "balance.token.transparent.detected.description", bundle: .module)),
-                        .buttonGroup(.init(buttons: [
-                                .init(style: .secondary, title: "button.cancel".localized) {
-                                    isPresented.wrappedValue = false
-                                },
-                                .init(style: .primary, title: String(localized: "balance.token.shield", bundle: .module)) {
-                                    isPresented.wrappedValue = false
-
-                                    Coordinator.shared.present { _ in
-                                        ThemeNavigationStack {
-                                            ShieldSendView(amount: balance, address: ownAddress)
-                                        }
-                                    }
-                                },
-                            ],
-                            alignment: .horizontal)),
-                    ]
-                )
-            }
+    /// On `queue`. Saves `balance` as alerted unless a wipe or a reset came after the request, or a larger balance is
+    /// saved already; a pending request up to `balance` is then settled.
+    private func markPresented(balance: Decimal, generation: Int) {
+        guard generation == alertGeneration else {
+            return
         }
+
+        if let pending = pendingShieldBalance, pending <= balance {
+            pendingShieldBalance = nil
+        }
+
+        let lastAlerted = (try? storage.alertState(id: uniqueId))?.lastAlertedBalance ?? 0
+        guard balance > lastAlerted else {
+            return
+        }
+
+        try? storage.save(state: ZcashTransparentAlertState(id: uniqueId, lastAlertedBalance: balance))
     }
 }
 

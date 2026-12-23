@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "Broadcasting";
 "balance.token.not_relayed.info.title" = "Broadcast";
 "balance.token.not_relayed.info.description" = "The transaction holding this amount is broadcasted but not yet accepted by the network";
+"balance.token.transparent" = "Transparent";
+"balance.token.transparent.info.title" = "Transparent Amount";
+"balance.token.transparent.info.description" = "You have a ZEC balance held in a transparent address. To use it in Unstoppable, it must be shielded for full privacy.";
+"balance.token.transparent.detected.title" = "Detected Transparent ZEC";
+"balance.token.transparent.detected.description" = "You have a ZEC balance held in a transparent address. To use it in Unstoppable, it must be shielded for full privacy.";
+"balance.token.shield" = "Shield";
+"balance.token.migration.required" = "Migration Required";
+"balance.token.migration.detected.title" = "ZEC Pool Migration";
+"balance.token.migration.detected.description" = "Zcash has upgraded to a new shielded pool. Your shielded balance must be migrated to that new pool to remain fully anonymous in future transactions.\n\n\nPlease note that migration transactions aren't fully anonymous and expose the amounts involved.\n\n\nTo maintain a high level of privacy, you may consider using a VPN or Tor when making migration transactions.";
+"balance.token.migrate" = "Migrate";
 "activity.title" = "Activity";
 "activity.tab.transfer" = "Transfers";
 "activity.tab.swap" = "Swaps";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "Receive %@";
+"deposit.zcash.title" = "Address Type";
+"deposit.zcash.header" = "Choose how you want to receive Zcash.";
+"deposit.address_type.unified.description" = "Use for personal and private transfers between wallets.";
+"deposit.address_type.transparent.description" = "Use for receiving from exchanges or services that don't support unified addresses.";
+"deposit.address_type.pq_transparent.description" = "Post-quantum address. Public on the blockchain; many exchanges can't send to it yet.";
 
 "deposit.address" = "Address";
 "receive_alert.not_backed_up_description" = "You need to back up %@ before you can receive %@.";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "Refresh";
 "send.confirmation.refreshing" = "Refreshing";
 "send.confirmation.slide_to_send" = "Slide to Send";
+"send.confirmation.shield_title" = "Confirm Shielding";
 "send.confirmation.sending" = "Sending";
 "send.confirmation.unexpected_error" = "Unexpected Error";
 "send.confirmation.unexpected_error.text" = "Something went wrong while sending your transaction. Please try again or copy the error code and contact support.";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "Allows read-only monitoring of wallets holding Bitcoin and other UTXO-based crypto (e.g. Litecoin, Bitcoin Cash, Dash, etc.).";
 "public_keys.monero_public_key" = "Monero Public Keys";
 "public_keys.monero_public_key.description" = "Allows read-only monitoring of wallets holding Monero (XMR) assets without granting spending access.";
+"public_keys.zcash_viewing_key" = "Zcash Viewing Key";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Shows the balance and every transaction of the Zcash wallet, but cannot spend.";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "Choose the node Unstoppable app should use for synchronizing wallet(s).";
 "near-protocol_network.description" = "Choose the node Unstoppable app should use for synchronizing wallet(s).";
 
+"add_zcash_node.title" = "Add Server";
 "add_zcash_node.description" = "Enter the lightwalletd server address (host or host:port).";
+"add_zcash_node.node_url" = "Server Address";
+"add_zcash_node.warning.url_exists" = "Server with this address already exists";
+"add_zcash_node.error.invalid_url" = "The entered address is invalid. Use host or host:port";
 
 // Send Settings
 

@@ -12,7 +12,4 @@ extension TestTags {
     static let zcashReceiveAddressSelectShielded = "zcash_receive_address_select_shielded"
     static let zcashReceiveAddressSelectTransparent = "zcash_receive_address_select_transparent"
     static let zcashReceiveAddressSelectPqTransparent = "zcash_receive_address_select_pq_transparent"
-    static let feeSettingsMarginalFeeInput = "fee_settings_marginal_fee_input"
-    static let feeSettingsMarginalFeeMinus = "fee_settings_marginal_fee_minus"
-    static let feeSettingsMarginalFeePlus = "fee_settings_marginal_fee_plus"
 }

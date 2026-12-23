@@ -55,17 +55,10 @@ class ZcashSendHelper {
     /// The caution of a failed ZEC send or swap proposal: the insufficient-balance one for too little to fund it,
     /// the error's own text otherwise.
     static func caution(transactionError: Error, feeToken: Token) -> CautionNew {
-        let title: String
-        let text: String
-
         if case .insufficientFunds? = transactionError as? ZcashWalletError {
-            title = "fee_settings.errors.insufficient_balance".localized
-            text = "fee_settings.errors.insufficient_balance.info".localized(feeToken.coin.code)
-        } else {
-            title = "alert.error".localized
-            text = transactionError.convertedError.smartDescription
+            return CautionNew(.insufficientFeeBalance(feeToken.coin.code))
         }
 
-        return CautionNew(title: title, text: text, type: .error)
+        return CautionNew(.error(transactionError.convertedError.smartDescription))
     }
 }

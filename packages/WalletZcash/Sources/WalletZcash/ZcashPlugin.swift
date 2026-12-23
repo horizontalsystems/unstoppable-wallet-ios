@@ -2,7 +2,6 @@ import Combine
 import Foundation
 import HsToolKit
 import MarketKit
-import SwiftUI
 import WalletCore
 import ZODLSwiftWalletSDK
 
@@ -54,6 +53,9 @@ public final class ZcashPlugin: BlockchainPlugin, SendCapability {
 
     private let nodeAutoSelectionLock = NSLock()
     private var _nodeAutoSelection: NodeAutoSelection?
+
+    /// A constant, so the host can subscribe before `bootstrap`.
+    private let uiRequestSubject = PassthroughSubject<ZcashUIRequest, Never>()
 
     public init() {}
 
@@ -169,7 +171,7 @@ public final class ZcashPlugin: BlockchainPlugin, SendCapability {
 }
 
 extension ZcashPlugin {
-    /// For the static handler factories and the views of the Zcash code, which run after launch.
+    /// For the static handler factories of this package, which run after launch.
     /// The one place of the Zcash code that reads the shared `Core`: the static factories (`SendHandler.instance(sendData:)`
     /// and its siblings) are class methods with no injection point.
     static var shared: ZcashPlugin {
@@ -232,8 +234,22 @@ extension ZcashPlugin: LifecycleCapability {
 }
 
 public extension ZcashPlugin {
-    /// No fee screen: Zcash has no custom ZIP-317 fee (`ZcashFeeSettingsView` is not reachable).
-    func feeSettingsView(transactionService _: ITransactionService, feeData _: FeeData, feeToken _: Token, currency _: Currency, feeTokenRate _: Decimal?) -> AnyView? {
-        nil
+    /// The screens the package asks the host to show (see `ZcashUIRequest`). Requests are not buffered: one sent while
+    /// nobody listens is dropped.
+    ///
+    /// The host's `ZcashUI` drops a shielding or migration prompt whose `accountId` is no longer the active account. A
+    /// shielding prompt counts as offered only once the host reports it handed over for presentation, so a dropped one,
+    /// or one nobody heard, is offered again for the same balance after the wallet's next sync. The migration prompt is
+    /// sent at most once per adapter, so a dropped one comes again with the wallet's next adapter (after switching back
+    /// to the account, or a relaunch). The token page still offers shielding and migration through its rows.
+    var uiRequests: AnyPublisher<ZcashUIRequest, Never> {
+        uiRequestSubject.eraseToAnyPublisher()
+    }
+}
+
+extension ZcashPlugin {
+    /// Sends a request to the host's `ZcashUI`, from any thread.
+    func request(_ request: ZcashUIRequest) {
+        uiRequestSubject.send(request)
     }
 }

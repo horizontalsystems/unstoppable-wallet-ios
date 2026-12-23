@@ -23,25 +23,25 @@ enum ZcashWalletError: Error {
     case insufficientFunds
 }
 
-/// A `ZcashWalletError` shown to the user, with the texts `AppError.zcash(reason:)` had.
-struct ZcashAppError: LocalizedError {
+/// A `ZcashWalletError` shown to the user, with the texts `AppError.zcash(reason:)` had; the generic ones in the host's
+/// words.
+struct ZcashAppError: PluginDescribedError {
     let reason: ZcashWalletError
 
-    var errorDescription: String? {
+    var pluginErrorDescription: PluginErrorDescription {
         switch reason {
-        case .sendToSelf: return "error.send.self_transfer".localized
-        case .noAccountId: return "send.error.invalid_address".localized
-        case .noReceiveAddress: return "send.error.invalid_address".localized
-        case .notEnough, .insufficientFunds: return "fee_settings.errors.insufficient_balance".localized
-        case .seedRequired, .cantCreateKeys: return "Seed Required"
-        case .sendInProgress: return "error.send.in_progress".localized
-        case .migrationFailed: return String(localized: "error.zcash.migration_failed", bundle: .module)
-        case .syncStalled: return String(localized: "error.zcash.sync_stalled", bundle: .module)
-        case .syncRequired: return String(localized: "error.zcash.sync_required", bundle: .module)
-        case .transactionTooLarge: return String(localized: "error.zcash.transaction_too_large", bundle: .module)
-        case .transparentMemo: return String(localized: "error.zcash.transparent_memo", bundle: .module)
-        case .unsupportedAddress: return String(localized: "error.zcash.unsupported_address", bundle: .module)
-        case .saplingDepositsClosed: return String(localized: "error.zcash.sapling_deposits_closed", bundle: .module)
+        case .sendToSelf: return .sendToSelf
+        case .noAccountId, .noReceiveAddress: return .invalidAddress
+        case .notEnough, .insufficientFunds: return .insufficientBalance
+        case .seedRequired, .cantCreateKeys: return .custom("Seed Required")
+        case .sendInProgress: return .sendInProgress
+        case .migrationFailed: return .custom(String(localized: "error.zcash.migration_failed", bundle: .module))
+        case .syncStalled: return .custom(String(localized: "error.zcash.sync_stalled", bundle: .module))
+        case .syncRequired: return .custom(String(localized: "error.zcash.sync_required", bundle: .module))
+        case .transactionTooLarge: return .custom(String(localized: "error.zcash.transaction_too_large", bundle: .module))
+        case .transparentMemo: return .custom(String(localized: "error.zcash.transparent_memo", bundle: .module))
+        case .unsupportedAddress: return .custom(String(localized: "error.zcash.unsupported_address", bundle: .module))
+        case .saplingDepositsClosed: return .custom(String(localized: "error.zcash.sapling_deposits_closed", bundle: .module))
         }
     }
 }

@@ -361,6 +361,16 @@
 "balance.token.not_relayed" = "Трансляция";
 "balance.token.not_relayed.info.title" = "Передача";
 "balance.token.not_relayed.info.description" = "Транзакция, содержащая эту сумму, транслирована, но еще не принята сетью";
+"balance.token.transparent" = "Transparent";
+"balance.token.transparent.info.title" = "Transparent баланс";
+"balance.token.transparent.info.description" = "У вас есть ZEC, находящийся на transparent адресе. Чтобы использовать его в Unstoppable, необходимо выполнить shielding для полной приватности.";
+"balance.token.transparent.detected.title" = "Обнаружен Transparent ZEC";
+"balance.token.transparent.detected.description" = "У вас есть ZEC, находящийся на transparent адресе. Чтобы использовать его в Unstoppable, необходимо выполнить shielding для полной приватности.";
+"balance.token.shield" = "Shield";
+"balance.token.migration.required" = "Требуется миграция";
+"balance.token.migration.detected.title" = "Миграция пула ZEC";
+"balance.token.migration.detected.description" = "Zcash перешёл на новый защищённый пул. Ваш защищённый баланс нужно перенести в этот новый пул, чтобы будущие транзакции оставались полностью анонимными.\n\n\nОбратите внимание: транзакции миграции не полностью анонимны и раскрывают переводимые суммы.\n\n\nЧтобы сохранить высокий уровень приватности, при выполнении транзакций миграции можно использовать VPN или Tor.";
+"balance.token.migrate" = "Мигрировать";
 "activity.title" = "Активность";
 "activity.tab.transfer" = "Переводы";
 "activity.tab.swap" = "Свопы";
@@ -388,6 +398,11 @@
 // Deposit
 
 "deposit.receive_coin" = "Получить %@";
+"deposit.zcash.title" = "Тип адреса";
+"deposit.zcash.header" = "Выберите, как вы хотите получать Zcash.";
+"deposit.address_type.unified.description" = "Используйте для личных и приватных переводов между кошельками.";
+"deposit.address_type.transparent.description" = "Используйте для получения от бирж или сервисов, которые не поддерживают унифицированные адреса.";
+"deposit.address_type.pq_transparent.description" = "Постквантовый адрес. Публичен в блокчейне; многие биржи пока не умеют на него отправлять.";
 
 "deposit.address" = "Адрес";
 "receive_alert.not_backed_up_description" = "Вам нужно сделать резервную копию %@ перед получением %@.";
@@ -522,6 +537,7 @@
 "send.confirmation.refresh" = "Обновить";
 "send.confirmation.refreshing" = "Перезагрузка";
 "send.confirmation.slide_to_send" = "Проведите для отправки";
+"send.confirmation.shield_title" = "Подтвердить shielding";
 "send.confirmation.sending" = "Отправка";
 "send.confirmation.unexpected_error" = "Непредвиденная ошибка";
 "send.confirmation.unexpected_error.text" = "При отправке транзакции произошла ошибка. Пожалуйста, попробуйте ещё раз или скопируйте код ошибки и обратитесь в службу поддержки.";
@@ -2135,6 +2151,8 @@
 "public_keys.account_extended_public_key.description" = "Позволяет осуществлять мониторинг кошельков, содержащих Bitcoin и другие криптовалюты на основе UTXO (например, Litecoin, Bitcoin Cash, Dash и т.д.), только для чтения.";
 "public_keys.monero_public_key" = "Публичные ключи Monero";
 "public_keys.monero_public_key.description" = "Позволяет в режиме «только для чтения» отслеживать кошельки с активами Monero (XMR), без возможности их тратить.";
+"public_keys.zcash_viewing_key" = "Ключ просмотра Zcash";
+"public_keys.zcash_viewing_key.description" = "Unified Full Viewing Key (UFVK). Показывает баланс и все транзакции кошелька Zcash, но не позволяет тратить средства.";
 
 // Manage Account -> Private Keys
 
@@ -2237,7 +2255,11 @@
 "xrp_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
 "near-protocol_network.description" = "Выберите ноду, которую приложение Unstoppable будет использовать для синхронизации кошелька(ов).";
 
+"add_zcash_node.title" = "Добавить сервер";
 "add_zcash_node.description" = "Введите адрес сервера lightwalletd (хост или хост:порт).";
+"add_zcash_node.node_url" = "Адрес сервера";
+"add_zcash_node.warning.url_exists" = "Сервер с таким адресом уже существует";
+"add_zcash_node.error.invalid_url" = "Введённый адрес недействителен. Используйте хост или хост:порт";
 
 // Send Settings
 
