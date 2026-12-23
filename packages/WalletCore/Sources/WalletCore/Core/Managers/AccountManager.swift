@@ -239,7 +239,7 @@ public extension AccountManager {
     }
 
     /// Ids of every stored account record: loaded, lost or not readable yet. Cleaners keep data of all of them
-    internal var allRecordIds: [String] {
+    var allRecordIds: [String] {
         storage.allRecordIds
     }
 
