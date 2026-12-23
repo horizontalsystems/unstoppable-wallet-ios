@@ -796,6 +796,7 @@
 "swap.confirmation.unsupported_instruction" = "이 경로는 앱에서 생성할 수 없는 거래 유형을 사용합니다. 다른 경로를 선택하세요.";
 "swap.confirmation.recipient_not_accepted" = "이 경로는 해당 수신자 주소 유형을 지원하지 않습니다. 수신자를 변경한 후 다시 시도하세요.";
 "swap.confirmation.destination_not_deliverable" = "이 경로는 이 체인에서 보호된 Zcash 주소로 전송할 수 없습니다. 다른 경로를 선택하거나 투명 주소를 수신자로 입력하세요.";
+"swap.confirmation.deposit_maybe_sent" = "입금이 이미 전송되었을 수 있습니다. 다시 시도하기 전에 거래 내역이나 블록 탐색기를 확인하세요.";
 "swap.confirmation.wallet_not_ready" = "지갑을 여는 중입니다. 잠시 후 다시 시도하세요.";
 "swap.confirmation.wallet_unavailable" = "%@ 지갑을 사용할 수 없습니다. 지갑 목록을 당겨서 새로고침한 후 다시 시도하세요.";
 "swap.confirmation.impact_high" = "이 스왑으로 인해 자금의 상당 부분(%@)을 잃게 됩니다.";

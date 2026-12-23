@@ -796,6 +796,7 @@
 "swap.confirmation.unsupported_instruction" = "Diese Route verwendet einen Transaktionstyp, den die App nicht erstellen kann. Wähle eine andere Route.";
 "swap.confirmation.recipient_not_accepted" = "Diese Route akzeptiert den Adresstyp des Empfängers nicht. Ändere den Empfänger und versuche es erneut.";
 "swap.confirmation.destination_not_deliverable" = "Diese Route kann von dieser Chain nicht an eine geschützte Zcash-Adresse liefern. Wähle eine andere Route oder gib einen transparenten Empfänger ein.";
+"swap.confirmation.deposit_maybe_sent" = "Die Einzahlung wurde möglicherweise gesendet. Prüfe den Transaktionsverlauf oder einen Block-Explorer, bevor du es erneut versuchst.";
 "swap.confirmation.wallet_not_ready" = "Die Wallet wird noch geöffnet. Versuche es gleich noch einmal.";
 "swap.confirmation.wallet_unavailable" = "Die %@-Wallet ist nicht verfügbar. Ziehe die Wallet-Liste zum Aktualisieren nach unten und versuche es erneut.";
 "swap.confirmation.impact_high" = "Du wirst bei diesem Swap einen großen Teil (%@) deiner Mittel verlieren.";

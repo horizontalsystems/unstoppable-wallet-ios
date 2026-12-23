@@ -796,6 +796,7 @@
 "swap.confirmation.unsupported_instruction" = "Cette route utilise un type de transaction que l’application ne peut pas construire. Choisissez une autre route.";
 "swap.confirmation.recipient_not_accepted" = "Cette route n’accepte pas le type d’adresse du destinataire. Modifiez le destinataire et réessayez.";
 "swap.confirmation.destination_not_deliverable" = "Cette route ne peut pas livrer vers une adresse Zcash protégée depuis cette chaîne. Choisissez une autre route ou saisissez un destinataire transparent.";
+"swap.confirmation.deposit_maybe_sent" = "Le dépôt a peut-être été envoyé. Vérifiez l'historique des transactions ou un explorateur de blocs avant de réessayer.";
 "swap.confirmation.wallet_not_ready" = "Le portefeuille est encore en cours d'ouverture. Réessayez dans un instant.";
 "swap.confirmation.wallet_unavailable" = "Le portefeuille %@ n'est pas disponible. Tirez la liste des portefeuilles vers le bas pour l'actualiser, puis réessayez.";
 "swap.confirmation.impact_high" = "Vous perdrez une grande partie (%@) de vos fonds sur ce swap.";

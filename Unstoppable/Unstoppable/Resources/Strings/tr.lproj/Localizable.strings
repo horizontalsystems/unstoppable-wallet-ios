@@ -796,6 +796,7 @@
 "swap.confirmation.unsupported_instruction" = "Bu rota, uygulamanın oluşturamadığı bir işlem türü kullanıyor. Başka bir rota seçin.";
 "swap.confirmation.recipient_not_accepted" = "Bu rota, alıcının adres türünü kabul etmiyor. Alıcıyı değiştirip tekrar deneyin.";
 "swap.confirmation.destination_not_deliverable" = "Bu rota, bu zincirden korumalı bir Zcash adresine teslimat yapamaz. Başka bir rota seçin veya şeffaf bir alıcı adresi girin.";
+"swap.confirmation.deposit_maybe_sent" = "Yatırma işlemi gönderilmiş olabilir. Tekrar denemeden önce işlem geçmişini veya bir blok gezginini kontrol edin.";
 "swap.confirmation.wallet_not_ready" = "Cüzdan hâlâ açılıyor. Birazdan tekrar deneyin.";
 "swap.confirmation.wallet_unavailable" = "%@ cüzdanı kullanılamıyor. Cüzdan listesini yenilemek için aşağı çekin ve tekrar deneyin.";
 "swap.confirmation.impact_high" = "Bu swap işleminde fonlarınızın büyük bir kısmını (%@) kaybedeceksiniz.";

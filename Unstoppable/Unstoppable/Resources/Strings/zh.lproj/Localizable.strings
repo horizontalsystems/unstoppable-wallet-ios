@@ -796,6 +796,7 @@
 "swap.confirmation.unsupported_instruction" = "此路由使用的交易类型无法由应用构建。请选择其他路由。";
 "swap.confirmation.recipient_not_accepted" = "此路由不接受该接收方地址类型。请更改接收方后重试。";
 "swap.confirmation.destination_not_deliverable" = "此路由无法从此链交付到隐匿 Zcash 地址。请选择其他路由或输入透明地址作为接收方。";
+"swap.confirmation.deposit_maybe_sent" = "存款可能已发送。重试前请检查交易记录或区块浏览器。";
 "swap.confirmation.wallet_not_ready" = "钱包仍在打开中。请稍后再试。";
 "swap.confirmation.wallet_unavailable" = "%@ 钱包不可用。请下拉刷新钱包列表后重试。";
 "swap.confirmation.impact_high" = "在此次兑换交易中，您将损失您资金中的很大一部分（%@）。";
