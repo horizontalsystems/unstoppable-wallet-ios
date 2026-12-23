@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/EvmKit.Swift",
       "state" : {
-        "revision" : "295dedba87f438f6c7e62cd02de2fddfbf002429",
-        "version" : "3.0.0"
+        "revision" : "8651cff5d8b30e2657959c8755922a80f88f80fe",
+        "version" : "3.0.2"
       }
     },
     {
