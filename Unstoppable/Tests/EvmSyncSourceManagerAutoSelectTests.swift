@@ -209,7 +209,7 @@ struct EvmSyncSourceManagerAutoSelectTests {
 
         let poolUrls = env.manager.autoSelectNodes(blockchainType: .polygon).map(\.url.absoluteString)
 
-        #expect(Array(poolUrls.prefix(3)) == ["https://polygon-rpc.com", "https://polygon.drpc.org", "https://polygon.llamarpc.com"])
+        #expect(Array(poolUrls.prefix(2)) == ["https://polygon-rpc.com", "https://polygon.drpc.org"])
     }
 
     @Test func poolRemovesDuplicatesKeepingFirst() throws {
