@@ -102,6 +102,15 @@ extension BaseTronAdapter: IDepositAdapter {
     }
 }
 
+extension Fee {
+    var isMemo: Bool {
+        if case .memo = self {
+            return true
+        }
+        return false
+    }
+}
+
 public extension Array where Array.Element == Fee {
     func calculateTotalFees() -> Int {
         var totalFees = 0
@@ -113,9 +122,16 @@ public extension Array where Array.Element == Fee {
                 totalFees += required * price
             case let .accountActivation(amount):
                 totalFees += amount
+            case let .memo(amount):
+                totalFees += amount
             }
         }
 
         return totalFees
+    }
+
+    /// The value for the transaction's `fee_limit`: every fee but the memo one, which the network charges outside that limit
+    var feeLimit: Int {
+        filter { !$0.isMemo }.calculateTotalFees()
     }
 }
