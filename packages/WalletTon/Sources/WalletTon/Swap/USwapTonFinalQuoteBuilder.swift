@@ -162,15 +162,23 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
         let kitFee = TonAdapter.kitAmount(amount: fee)
 
         let tonKit = kitManager.tonKit
+        // the state before the balance: the kit writes the account first, so a balance read after a synced
+        // state is at least as new as that sync
+        let isSynced = tonKit.map { !$0.syncState.notSynced && !$0.syncState.syncing } ?? false
         let syncedBalance = Self.syncedBalance(
             balance: tonKit?.account?.balance,
             kitAddress: tonKit?.receiveAddress,
-            isSynced: tonKit.map { !$0.syncState.notSynced && !$0.syncState.syncing } ?? false,
+            isSynced: isSynced,
             address: address
         )
 
         if let syncedBalance {
             try TonSendHelper.validateBalance(balance: syncedBalance, totalValue: totalValue, fee: kitFee)
+        } else if isCommit {
+            // as for the estimate: the order already exists, so a 429 is waited out
+            try await TonSendHelper.retryingRateLimit {
+                try await TonSendHelper.validateBalance(address: address, totalValue: totalValue, fee: kitFee)
+            }
         } else {
             try await TonSendHelper.validateBalance(address: address, totalValue: totalValue, fee: kitFee)
         }
