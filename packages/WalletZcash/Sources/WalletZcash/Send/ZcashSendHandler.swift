@@ -211,10 +211,11 @@ extension ZcashSendHandler {
 }
 
 extension ZcashSendHandler: IAmountAdjustingSendHandler {
-    /// The entered amount is replaced by the most the balance funds only when it asks for the whole balance and
-    /// the caller lets the amount change.
+    /// The entered amount is replaced by the most the balance funds only when it is the whole balance, as the
+    /// form's Max enters it, and the caller lets the amount change. An amount above the balance is not one:
+    /// a balance that fell below an exact payment fails it for want of funds and does not send what is left.
     static func sendsWholeBalance(amount: Decimal, sendableBalance: Decimal, allowsAmountAdjustment: Bool) -> Bool {
-        allowsAmountAdjustment && amount >= sendableBalance
+        allowsAmountAdjustment && amount == sendableBalance
     }
 
     /// A caller that needs the amount exact is a deposit of a swap or a private payment. Those do not spend

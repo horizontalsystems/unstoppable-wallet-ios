@@ -113,8 +113,12 @@ private final class Counter {
 
     @Test func theWholeBalanceAsTheAmountSendsEverythingThatCanBeSent() {
         #expect(ZcashSendHandler.sendsWholeBalance(amount: 2, sendableBalance: 2, allowsAmountAdjustment: true))
-        #expect(ZcashSendHandler.sendsWholeBalance(amount: 3, sendableBalance: 2, allowsAmountAdjustment: true))
         #expect(!ZcashSendHandler.sendsWholeBalance(amount: 1, sendableBalance: 2, allowsAmountAdjustment: true))
+    }
+
+    @Test func anExactPaymentAboveAFallenBalanceIsNotTheWholeBalance() {
+        // 3 was entered while the balance covered it; the balance fell to 2: the payment fails, the rest stays
+        #expect(!ZcashSendHandler.sendsWholeBalance(amount: 3, sendableBalance: 2, allowsAmountAdjustment: true))
     }
 
     @Test func aDepositThatMustGoOutExactIsNeverReduced() {
