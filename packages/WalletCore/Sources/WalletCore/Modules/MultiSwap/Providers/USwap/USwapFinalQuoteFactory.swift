@@ -77,8 +77,13 @@ public final class USwapFinalQuoteFactory {
 
     private let builders: [USwapFinalQuoteBuilder]
 
-    public init(builders: [USwapFinalQuoteBuilder]) {
+    /// Sell chains, beyond the ones `USwapRouteFilter` allows for every app, whose builder in this factory
+    /// delivers the memo of a vault deposit. Vault routes sold from any other chain are not offered.
+    public let vaultDepositChains: Set<BlockchainType>
+
+    public init(builders: [USwapFinalQuoteBuilder], vaultDepositChains: Set<BlockchainType> = []) {
         self.builders = builders
+        self.vaultDepositChains = vaultDepositChains
     }
 
     public func build(input: Input) async throws -> SwapFinalQuote {
@@ -88,6 +93,14 @@ public final class USwapFinalQuoteFactory {
            execution.isUnsupported || !USwapInstructionSupport.supports(method: execution.method, blockchainType: input.tokenIn.blockchainType)
         {
             throw USwapMultiSwapProvider.SwapError.unsupportedInstruction(method: execution.method)
+        }
+
+        // The route filter lets a vault route through while the provider directory is unsynced, so the sell chain
+        // is checked again here, where the instruction itself says it is a vault deposit.
+        if case .thorchainDeposit = input.response.execution,
+           !USwapRouteFilter.supportsVaultDeposit(blockchainType: input.tokenIn.blockchainType, vaultDepositChains: vaultDepositChains)
+        {
+            throw USwapMultiSwapProvider.SwapError.unsupportedInstruction(method: USwapMultiSwapApi.Execution.thorchainDepositMethod)
         }
 
         let matchingBuilders = builders.filter { $0.supports(input: input) }

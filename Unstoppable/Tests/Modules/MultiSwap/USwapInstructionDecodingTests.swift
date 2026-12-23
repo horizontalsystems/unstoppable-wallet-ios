@@ -160,6 +160,9 @@ struct USwapInstructionDecodingTests {
         #expect(!USwapInstructionSupport.supports(method: "signed_transaction", blockchainType: .bitcoin))
         #expect(USwapInstructionSupport.supports(method: "signed_transaction", blockchainType: .solana))
         #expect(!USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .solana))
+        #expect(USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .tron))
+        #expect(!USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .ton))
+        #expect(!USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .stellar))
         #expect(USwapInstructionSupport.supports(method: "transfer", blockchainType: .monero))
         #expect(!USwapInstructionSupport.supports(method: "signed_transaction", blockchainType: .monero))
         #expect(USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .thorChain))
@@ -187,6 +190,12 @@ struct USwapInstructionDecodingTests {
 
         let fromEthereum = USwapRouteFilter.filter(routes, tokenIn: Self.token(.ethereum)) { executionTypes[$0] }
         #expect(fromEthereum.map(\.providerId) == ["THORCHAIN", "EXOLIX", "JUPITER", "NEWCOMER"])
+
+        let fromTron = USwapRouteFilter.filter(routes, tokenIn: Self.token(.tron)) { executionTypes[$0] }
+        #expect(fromTron.map(\.providerId) == ["EXOLIX", "JUPITER", "NEWCOMER"])
+
+        let fromTronWithVault = USwapRouteFilter.filter(routes, tokenIn: Self.token(.tron), vaultDepositChains: [.tron]) { executionTypes[$0] }
+        #expect(fromTronWithVault.map(\.providerId) == ["THORCHAIN", "EXOLIX", "JUPITER", "NEWCOMER"])
     }
 
     @Test func routeFilterDropsRoutesNamingNoProvider() {
@@ -204,6 +213,29 @@ struct USwapInstructionDecodingTests {
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .solana))
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .tron))
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .xrp))
+
+        #expect(USwapRouteFilter.supportsVaultDeposit(blockchainType: .tron, vaultDepositChains: [.tron]))
+        #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .solana, vaultDepositChains: [.tron]))
+        #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .xrp, vaultDepositChains: [.tron]))
+    }
+
+    @Test func tronVaultVenueMustAnswerWithAVaultDeposit() {
+        let vaultDeposit = Api.Execution.thorchainDeposit(
+            chain: "tron",
+            inboundAddress: "vault",
+            memo: "memo",
+            delivery: .init(kind: "transfer", router: nil, approval: nil, shieldedMemoAddress: nil, unsignedTx: nil)
+        )
+        let transfer = Api.Execution.transfer(chain: "tron", depositAddress: "vault", amount: nil, attachment: nil, unsignedTx: nil)
+
+        #expect(USwapRouteFilter.isExpected(execution: vaultDeposit, executionType: "thorchain_deposit", blockchainType: .tron))
+        #expect(!USwapRouteFilter.isExpected(execution: transfer, executionType: "thorchain_deposit", blockchainType: .tron))
+        #expect(!USwapRouteFilter.isExpected(execution: nil, executionType: "thorchain_deposit", blockchainType: .tron))
+
+        // other venues and other sell chains are not checked
+        #expect(USwapRouteFilter.isExpected(execution: transfer, executionType: "transfer", blockchainType: .tron))
+        #expect(USwapRouteFilter.isExpected(execution: nil, executionType: nil, blockchainType: .tron))
+        #expect(USwapRouteFilter.isExpected(execution: transfer, executionType: "thorchain_deposit", blockchainType: .bitcoin))
     }
 
     private static func attachment(json: [String: Any]) throws -> Api.Attachment? {

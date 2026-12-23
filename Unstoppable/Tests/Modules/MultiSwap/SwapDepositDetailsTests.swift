@@ -80,6 +80,23 @@ struct SwapDepositDetailsTests {
         }
     }
 
+    /// A vault deposit reaches a builder only on a sell chain whose builder is known to carry its memo.
+    @Test func refusesTronVaultDepositUnlessTheFactoryCarriesItsMemo() async throws {
+        let execution = Self.thorExecution(memo: "=:ETH.ETH:\(Self.destination)/refund:123")
+
+        do {
+            _ = try await Self.confirmation(execution: execution, sellChain: .tron, rejectBuild: true)
+            Issue.record("Vault deposit reached a builder that cannot carry its memo")
+        } catch let USwapMultiSwapProvider.SwapError.unsupportedInstruction(method) {
+            #expect(method == "thorchain_deposit")
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+
+        let quote = try await Self.confirmation(execution: execution, sellChain: .tron, vaultDepositChains: [.tron])
+        #expect(quote.depositAddress == "vault")
+    }
+
     private static let destination = "0x1234567890abcdef1234567890abcdef12345678"
 
     private static func token(_ type: BlockchainType) -> Token {
@@ -98,7 +115,7 @@ struct SwapDepositDetailsTests {
         .thorchainDeposit(chain: "bitcoin", inboundAddress: "vault", memo: memo, delivery: .init(kind: "transfer", router: nil, approval: nil, shieldedMemoAddress: nil, unsignedTx: nil))
     }
 
-    private static func confirmation(execution: USwapMultiSwapApi.Execution, sellChain: BlockchainType = .bitcoin, rejectBuild: Bool = false) async throws -> SwapFinalQuote {
+    private static func confirmation(execution: USwapMultiSwapApi.Execution, sellChain: BlockchainType = .bitcoin, vaultDepositChains: Set<BlockchainType> = [], rejectBuild: Bool = false) async throws -> SwapFinalQuote {
         let response = USwapMultiSwapApi.SwapResponse(expectedBuyAmount: 1, minBuyAmount: nil, buyAsset: nil, estimatedTime: nil, execution: execution, uuid: nil, approvalSpender: nil, previewToken: "preview-token")
         let request = USwapMultiSwapApi.SwapRequest(
             sellAsset: "BTC.BTC",
@@ -122,7 +139,7 @@ struct SwapDepositDetailsTests {
             slippage: 1,
             recipient: destination,
             transactionSettings: nil,
-            finalQuoteFactory: USwapFinalQuoteFactory(builders: [StubBuilder(rejectBuild: rejectBuild)])
+            finalQuoteFactory: USwapFinalQuoteFactory(builders: [StubBuilder(rejectBuild: rejectBuild)], vaultDepositChains: vaultDepositChains)
         )
     }
 
