@@ -28,15 +28,23 @@ class FileStorage {
         return try FileManager.default.contentsOfFile(coordinatingAccessAt: fileUrl)
     }
 
-    func write(directoryUrl: URL, filename: String, data: Data) throws {
+    /// Under the write coordination, which can wait for other readers and writers, `isAllowed` may still refuse.
+    /// Returns whether the file was written.
+    @discardableResult func write(directoryUrl: URL, filename: String, data: Data, isAllowed: () -> Bool = { true }) throws -> Bool {
         let fileUrl = directoryUrl.appendingPathComponent(filename)
 
         if !FileManager.default.fileExists(atPath: directoryUrl.path, isDirectory: nil) {
             try FileManager.default.createDirectory(coordinatingAccessAt: directoryUrl, withIntermediateDirectories: false)
         }
 
-        try FileManager.default.write(data, coordinatingAccessTo: fileUrl)
-        logger?.debug("=> FDStorage =>: Finish saving file : \(fileUrl.path)")
+        var isWritten = false
+        try FileManager.default.updateFile(coordinatingAccessTo: fileUrl) { url in
+            guard isAllowed() else { return }
+            try data.write(to: url)
+            isWritten = true
+        }
+        logger?.debug("=> FDStorage =>: Finish saving file : \(fileUrl.path), written: \(isWritten)")
+        return isWritten
     }
 
     /// Writes a file that must not exist yet. Under the write coordination, `isTaken` sees every name in the directory

@@ -14,6 +14,15 @@ class CloudBackupManager {
     private let fileStorage: FileStorage
     private let appBackupProvider: AppBackupProvider
     private let logger: Logger?
+    private let monitorChanges: Bool
+    private let downloadsUbiquitousItems: Bool
+    private let loadsOnBackgroundQueue: Bool
+
+    /// Runs `load()`, which touches no mutable property. Every mutable property is read and written on main only.
+    private let loadQueue = DispatchQueue(label: "\(AppConfig.label).cloud_backup_manager", qos: .userInitiated)
+    private var isLoadRunning = false
+    private var needsReload = false
+    private var isRunningLoadOutdated = false
 
     private var metadataMonitor: MetadataMonitor?
     private var publishers = [AnyCancellable]()
@@ -27,6 +36,8 @@ class CloudBackupManager {
     /// Keyed by the file's actual name in the directory.
     @PostPublished private(set) var fullBackupItems = [String: FullBackup]()
     @PostPublished private(set) var state = State.loading
+    /// Whether the lists can be relied on. A later reload does not reset it: the lists keep their last known contents meanwhile.
+    @PostPublished private(set) var listStatus = ListStatus.pending
 
     /// Backup names taken by a file in the directory, whether or not the file decodes or is downloaded yet.
     private var reservedNames = [String]()
@@ -45,33 +56,135 @@ class CloudBackupManager {
             },
             appBackupProvider: appBackupProvider,
             logger: logger,
-            monitorChanges: true
+            monitorChanges: true,
+            loadsOnBackgroundQueue: true
         )
     }
 
-    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool) {
+    /// `downloadsUbiquitousItems` asks iCloud to fetch each file, a synchronous call that may never return if the system's
+    /// file provider is stuck; it is of no use for a plain directory.
+    /// `firstLoadTimeout` is how long a background first load may take before `listStatus` becomes `.unknown`.
+    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool, downloadsUbiquitousItems: Bool = true, loadsOnBackgroundQueue: Bool = false, firstLoadTimeout: TimeInterval = 30) {
         self.directoryUrl = directoryUrl
         self.appBackupProvider = appBackupProvider
+        self.monitorChanges = monitorChanges
+        self.downloadsUbiquitousItems = downloadsUbiquitousItems
+        self.loadsOnBackgroundQueue = loadsOnBackgroundQueue
 
         fileStorage = FileStorage(logger: logger)
         self.logger = logger
 
-        if monitorChanges {
-            initializeMetadataMonitor()
-        }
-
         reload()
+
+        if loadsOnBackgroundQueue {
+            DispatchQueue.main.asyncAfter(deadline: .now() + firstLoadTimeout) { [weak self] in
+                guard let self, listStatus == .pending else { return }
+                listStatus = .unknown
+            }
+        }
     }
 
-    private func initializeMetadataMonitor() {
-        // create monitor and handle its events
-        guard let url = iCloudUrl else {
-            logger?.log(level: .debug, message: "CloudAccountManager.initializeMetadataMonitor, url not available.")
-            state = .error(BackupError.urlNotAvailable)
-            logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
+    /// One load at a time: a request made while one runs is served by a single load after it.
+    private func reload() {
+        guard !isLoadRunning else {
+            needsReload = true
             return
         }
 
+        state = .loading
+        logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
+
+        guard loadsOnBackgroundQueue else {
+            apply(load())
+            return
+        }
+
+        isLoadRunning = true
+        loadQueue.async { [weak self] in
+            guard let self else { return }
+            let result = load()
+            DispatchQueue.main.async { [weak self] in self?.finishLoad(result) }
+        }
+    }
+
+    private func finishLoad(_ result: LoadResult) {
+        isLoadRunning = false
+
+        if isRunningLoadOutdated {
+            isRunningLoadOutdated = false
+        } else {
+            apply(result)
+        }
+
+        if needsReload {
+            needsReload = false
+            reload()
+        }
+    }
+
+    /// The lists stay as they were, but the running load may have read a file that is gone now: drop its result and load again.
+    private func discardRunningLoad() {
+        guard isLoadRunning else { return }
+        isRunningLoadOutdated = true
+        needsReload = true
+    }
+
+    /// Runs on `loadQueue` in the app, so it must not touch the manager's mutable state.
+    private func load() -> LoadResult {
+        guard let url = directoryUrl() else {
+            logger?.log(level: .debug, message: "CloudAccountManager.load, url not available.")
+            return .unavailable
+        }
+
+        if downloadsUbiquitousItems {
+            forceDownloadContainerFiles(url: url)
+        }
+
+        do {
+            let filenames = try fileStorage.fileList(url: url)
+            let items = Self.downloadItems(url: url, filenames: filenames, fileStorage: fileStorage, logger: logger)
+
+            return .loaded(url: url, Snapshot(
+                reservedNames: Self.reservedNames(filenames: filenames),
+                digests: items.digests,
+                walletsWithFull: items.walletsWithFull,
+                wallets: items.wallets,
+                fulls: items.fulls
+            ))
+        } catch {
+            return .failed(url: url, error)
+        }
+    }
+
+    /// Sets `state` last: `.success` means the items are current.
+    private func apply(_ result: LoadResult) {
+        switch result {
+        case .unavailable:
+            listStatus = .known
+            state = .error(BackupError.urlNotAvailable)
+        case let .failed(url, error):
+            startMonitorIfNeeded(url: url)
+            listStatus = .known
+            state = .error(error)
+        case let .loaded(url, snapshot):
+            startMonitorIfNeeded(url: url)
+
+            reservedNames = snapshot.reservedNames
+            fileDigests = snapshot.digests
+            walletFilesWithFullBackup = snapshot.walletsWithFull
+            oneWalletItems = snapshot.wallets
+            fullBackupItems = snapshot.fulls
+
+            listStatus = .known
+            state = .success
+        }
+        logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
+    }
+
+    private func startMonitorIfNeeded(url: URL) {
+        guard monitorChanges, metadataMonitor == nil else { return }
+
+        // create monitor and handle its events
         let metadataMonitor = MetadataMonitor(url: url, batchingInterval: Self.batchingInterval, logger: logger)
         self.metadataMonitor = metadataMonitor
         logger?.debug("=C-MANAGER> Turn ON monitor")
@@ -83,37 +196,6 @@ class CloudBackupManager {
             }.store(in: &publishers)
     }
 
-    private func reload() {
-        state = .loading
-        logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
-
-        guard let url = iCloudUrl else {
-            logger?.log(level: .debug, message: "CloudAccountManager.forceDownloadContainerFiles, url not available.")
-            state = .error(BackupError.urlNotAvailable)
-            logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
-            return
-        }
-
-        do {
-            forceDownloadContainerFiles(url: url)
-
-            let filenames = try fileStorage.fileList(url: url)
-            let items = Self.downloadItems(url: url, filenames: filenames, fileStorage: fileStorage, logger: logger)
-
-            state = .success
-            logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
-
-            reservedNames = Self.reservedNames(filenames: filenames)
-            fileDigests = items.digests
-            walletFilesWithFullBackup = items.walletsWithFull
-            oneWalletItems = items.wallets
-            fullBackupItems = items.fulls
-        } catch {
-            state = .error(error)
-            logger?.log(level: .debug, message: "CloudAccountManager.state = \(state)")
-        }
-    }
-
     private func forceDownloadContainerFiles(url: URL) {
         // try to download new files from cloud to local cloud storage
         // ignore any errors
@@ -123,7 +205,7 @@ class CloudBackupManager {
                 do {
                     try fileStorage.prepareUbiquitousItem(url: url, filename: file)
                 } catch {
-                    logger?.log(level: .debug, message: "CloudAccountManager.forceDownloadContainerFiles, can't prepareUbiquitousItem \(existFilenames)")
+                    logger?.log(level: .debug, message: "CloudAccountManager.forceDownloadContainerFiles, can't prepareUbiquitousItem \(file)")
                 }
             }
         } catch {
@@ -335,6 +417,8 @@ extension CloudBackupManager {
                 reservedNames.remove(at: index)
             }
             logger?.log(level: .debug, message: "CloudAccountManager.delete \(filename) successful")
+
+            discardRunningLoad()
         } catch {
             logger?.log(level: .debug, message: "CloudAccountManager.delete \(filename) unsuccessful because: \(error)")
             throw error
@@ -379,5 +463,28 @@ extension CloudBackupManager {
         case loading
         case success
         case error(Error)
+    }
+
+    enum ListStatus {
+        /// the first load has not finished
+        case pending
+        /// the first load finished, with the lists or with an error
+        case known
+        /// iCloud did not answer in time; a late answer still makes it `.known`
+        case unknown
+    }
+
+    private struct Snapshot {
+        let reservedNames: [String]
+        let digests: [String: Data]
+        let walletsWithFull: Set<String>
+        let wallets: [String: WalletItem]
+        let fulls: [String: FullBackup]
+    }
+
+    private enum LoadResult {
+        case unavailable
+        case loaded(url: URL, Snapshot)
+        case failed(url: URL, Error)
     }
 }

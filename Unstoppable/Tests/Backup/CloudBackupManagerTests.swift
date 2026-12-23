@@ -242,7 +242,62 @@ final class CloudBackupManagerTests {
         #expect(manager.fullBackupItems["Full.json"] != nil)
     }
 
+    // MARK: background loading
+
+    @Test(.timeLimit(.minutes(1))) func backgroundLoadAppliesItemsBeforeSuccess() async throws {
+        try write(Self.walletBackup(id: "aa"), to: "Wallet.json")
+        let manager = makeManager(loadsOnBackgroundQueue: true)
+
+        try await waitForListStatus(.known, manager: manager)
+
+        await MainActor.run {
+            guard case .success = manager.state else {
+                Issue.record("expected success, got \(manager.state)")
+                return
+            }
+            #expect(manager.oneWalletItems["Wallet.json"]?.backup.id == "aa")
+            #expect(manager.backedUp(uniqueId: Data([0xAA])))
+            #expect(manager.existFilenames == ["Wallet"])
+        }
+    }
+
+    /// The backup prompt is held back while the status is `.pending`: a stuck iCloud must not silence it for good
+    @Test(.timeLimit(.minutes(1))) func stuckFirstLoadBecomesUnknownAndALateResultIsApplied() async throws {
+        try write(Self.walletBackup(id: "aa"), to: "Wallet.json")
+        let iCloudAnswers = DispatchSemaphore(value: 0)
+        defer { iCloudAnswers.signal() }
+        let manager = CloudBackupManager(
+            directoryUrl: { [directory] in
+                iCloudAnswers.wait()
+                iCloudAnswers.signal()
+                return directory
+            },
+            appBackupProvider: Core.shared.appBackupProvider,
+            logger: nil,
+            monitorChanges: false,
+            downloadsUbiquitousItems: false,
+            loadsOnBackgroundQueue: true,
+            firstLoadTimeout: 0.05
+        )
+
+        try await waitForListStatus(.unknown, manager: manager)
+        await MainActor.run { #expect(manager.oneWalletItems.isEmpty) }
+
+        iCloudAnswers.signal()
+        try await waitForListStatus(.known, manager: manager)
+        await MainActor.run { #expect(manager.backedUp(uniqueId: Data([0xAA]))) }
+    }
+
     // MARK: helpers
+
+    /// Read on main, where the manager writes
+    private func waitForListStatus(_ status: CloudBackupManager.ListStatus, manager: CloudBackupManager) async throws {
+        let deadline = Date().addingTimeInterval(10)
+        while await MainActor.run(body: { manager.listStatus != status }), Date() < deadline {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        await MainActor.run { #expect(manager.listStatus == status) }
+    }
 
     /// A full backup that also carries the fields of a V2 wallet backup
     private func combinedBackup(walletId: String) throws -> String {
@@ -250,7 +305,7 @@ final class CloudBackupManagerTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let manager = CloudBackupManager(directoryUrl: { directory }, appBackupProvider: Core.shared.appBackupProvider, logger: nil, monitorChanges: false)
+        let manager = CloudBackupManager(directoryUrl: { directory }, appBackupProvider: Core.shared.appBackupProvider, logger: nil, monitorChanges: false, downloadsUbiquitousItems: false)
         try manager.save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
         let full = try String(decoding: Data(contentsOf: directory.appendingPathComponent("Full.json")), as: UTF8.self)
         #expect(full.hasPrefix("{"))
@@ -258,12 +313,15 @@ final class CloudBackupManagerTests {
         return #"{"name":"Combined","backup":\#(Self.walletBackup(id: walletId)),"# + full.dropFirst()
     }
 
-    private func makeManager() -> CloudBackupManager {
+    /// The directory is not in iCloud, and asking iCloud for its files can block forever on a freshly booted simulator
+    private func makeManager(loadsOnBackgroundQueue: Bool = false) -> CloudBackupManager {
         CloudBackupManager(
             directoryUrl: { [directory] in directory },
             appBackupProvider: Core.shared.appBackupProvider,
             logger: nil,
-            monitorChanges: false
+            monitorChanges: false,
+            downloadsUbiquitousItems: false,
+            loadsOnBackgroundQueue: loadsOnBackgroundQueue
         )
     }
 

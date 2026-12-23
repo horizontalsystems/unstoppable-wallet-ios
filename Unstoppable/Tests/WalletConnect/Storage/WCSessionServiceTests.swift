@@ -4,6 +4,7 @@ import Testing
 import WalletConnectSign
 @testable import WalletCore
 
+@Suite(.timeLimit(.minutes(1)))
 struct WCSessionServiceTests {
     private let client = WCSpySignClient()
     private let accounts = WCStubAccountProvider(activeAccountId: "a1")
@@ -47,7 +48,7 @@ struct WCSessionServiceTests {
         try service.store(session: session, accountId: "a1")
 
         accounts.deletedAccountSubject.send("a1")
-        try await waitUntil { client.disconnectedTopics == ["t1"] }
+        try await wcWaitUntil { client.disconnectedTopics == ["t1"] }
 
         // relay lag: the SDK still lists the topic while account a2 is active
         client.sessions = [session]
@@ -133,13 +134,5 @@ struct WCSessionServiceTests {
         #expect(service.sessions.map(\.topic) == ["tA"])
         accounts.activeAccountSubject.send("a2")
         #expect(service.sessions.map(\.topic) == ["tB"])
-    }
-
-    private func waitUntil(timeout: TimeInterval = 2, _ condition: () -> Bool) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !condition(), Date() < deadline {
-            try await Task.sleep(nanoseconds: 20_000_000)
-        }
-        #expect(condition())
     }
 }

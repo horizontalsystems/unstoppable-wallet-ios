@@ -4,6 +4,7 @@ import Testing
 import WalletConnectSign
 @testable import WalletCore
 
+@Suite(.timeLimit(.minutes(1)))
 struct WCRequestExpirationViewModelTests {
     @Test(arguments: [UInt64(0), UInt64.max, nil])
     func initialStateUsesRequestDeadline(timestamp: UInt64?) throws {

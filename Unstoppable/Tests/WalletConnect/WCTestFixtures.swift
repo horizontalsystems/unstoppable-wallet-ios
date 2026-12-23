@@ -22,19 +22,56 @@ enum WCTestFixtures {
     }
 }
 
-final class WCSpySignClient: IWCSignClient {
+/// Production tasks and the main queue write while tests poll, so all state sits behind one lock.
+/// The lock is never held while a subject sends or a closure runs.
+final class WCSpySignClient: IWCSignClient, @unchecked Sendable {
     struct Call: Equatable {
         let topic: String
         let requestId: RPCID
         let response: RPCResult
     }
 
-    private(set) var calls = [Call]()
-    private(set) var disconnectedTopics = [String]()
-    var error: Error?
+    private struct State {
+        var calls = [Call]()
+        var disconnectedTopics = [String]()
+        var error: Error?
+        var sessions = [Session]()
+        var pendingRequests = [(request: Request, context: VerifyContext?)]()
+        var pendingRequestsReadCount = 0
+        var pairedUris = [WalletConnectURI]()
+        var pairError: Error?
+        var onPair: (() -> Void)?
+        var approvals = [(proposalId: String, namespaces: [String: SessionNamespace])]()
+        var rejectedProposalIds = [String]()
+    }
 
-    var sessions = [Session]() {
-        didSet { sessionsSubject.send(sessions) }
+    private let lock = NSLock()
+    private var state = State()
+
+    var calls: [Call] {
+        lock.withLock { state.calls }
+    }
+
+    var disconnectedTopics: [String] {
+        lock.withLock { state.disconnectedTopics }
+    }
+
+    var error: Error? {
+        get { lock.withLock { state.error } }
+        set { lock.withLock { state.error = newValue } }
+    }
+
+    var sessions: [Session] {
+        get { lock.withLock { state.sessions } }
+        set { updateSessions { $0 = newValue } }
+    }
+
+    private func updateSessions(_ update: (inout [Session]) -> Void) {
+        let sessions = lock.withLock {
+            update(&state.sessions)
+            return state.sessions
+        }
+        sessionsSubject.send(sessions)
     }
 
     let sessionsSubject = PassthroughSubject<[Session], Never>()
@@ -42,19 +79,34 @@ final class WCSpySignClient: IWCSignClient {
     let sessionProposalSubject = PassthroughSubject<(proposal: Session.Proposal, context: VerifyContext?), Never>()
     let sessionRequestSubject = PassthroughSubject<(request: Request, context: VerifyContext?), Never>()
     let requestExpirationSubject = PassthroughSubject<RPCID, Never>()
-    private var storedPendingRequests = [(request: Request, context: VerifyContext?)]()
-    private(set) var pendingRequestsReadCount = 0
-    var pendingRequests: [(request: Request, context: VerifyContext?)] {
-        get {
-            pendingRequestsReadCount += 1
-            return storedPendingRequests
-        }
-        set { storedPendingRequests = newValue }
+
+    var pendingRequestsReadCount: Int {
+        lock.withLock { state.pendingRequestsReadCount }
     }
 
-    private(set) var pairedUris = [WalletConnectURI]()
-    var pairError: Error?
-    var onPair: (() -> Void)?
+    var pendingRequests: [(request: Request, context: VerifyContext?)] {
+        get {
+            lock.withLock {
+                state.pendingRequestsReadCount += 1
+                return state.pendingRequests
+            }
+        }
+        set { lock.withLock { state.pendingRequests = newValue } }
+    }
+
+    var pairedUris: [WalletConnectURI] {
+        lock.withLock { state.pairedUris }
+    }
+
+    var pairError: Error? {
+        get { lock.withLock { state.pairError } }
+        set { lock.withLock { state.pairError = newValue } }
+    }
+
+    var onPair: (() -> Void)? {
+        get { lock.withLock { state.onPair } }
+        set { lock.withLock { state.onPair = newValue } }
+    }
 
     var sessionsPublisher: AnyPublisher<[Session], Never> {
         sessionsSubject.eraseToAnyPublisher()
@@ -76,14 +128,19 @@ final class WCSpySignClient: IWCSignClient {
         requestExpirationSubject.eraseToAnyPublisher()
     }
 
-    private(set) var approvals = [(proposalId: String, namespaces: [String: SessionNamespace])]()
-    private(set) var rejectedProposalIds = [String]()
+    var approvals: [(proposalId: String, namespaces: [String: SessionNamespace])] {
+        lock.withLock { state.approvals }
+    }
+
+    var rejectedProposalIds: [String] {
+        lock.withLock { state.rejectedProposalIds }
+    }
 
     func pair(uri: WalletConnectURI) async throws {
         if let pairError {
             throw pairError
         }
-        pairedUris.append(uri)
+        lock.withLock { state.pairedUris.append(uri) }
         onPair?()
     }
 
@@ -91,31 +148,35 @@ final class WCSpySignClient: IWCSignClient {
         if let error {
             throw error
         }
-        approvals.append((proposalId: proposalId, namespaces: namespaces))
+        lock.withLock { state.approvals.append((proposalId: proposalId, namespaces: namespaces)) }
         let redirect = try AppMetadata.Redirect(native: "reactapp://", universal: nil)
         let peer = AppMetadata(name: "React App", description: "", url: "https://react-app.walletconnect.com", icons: [], redirect: redirect)
         let session = Session(topic: "settled-\(proposalId)", pairingTopic: "pairing", peer: peer, requiredNamespaces: [:], namespaces: namespaces, sessionProperties: nil, scopedProperties: nil, expiryDate: Date().addingTimeInterval(3600))
-        sessions.append(session)
+        updateSessions { $0.append(session) }
         return session
     }
 
     func rejectSession(proposalId: String) async throws {
-        rejectedProposalIds.append(proposalId)
+        lock.withLock { state.rejectedProposalIds.append(proposalId) }
     }
 
     func disconnect(topic: String) async throws {
         if let error {
             throw error
         }
-        disconnectedTopics.append(topic)
-        sessions.removeAll { $0.topic == topic }
+        let sessions = lock.withLock {
+            state.disconnectedTopics.append(topic)
+            state.sessions.removeAll { $0.topic == topic }
+            return state.sessions
+        }
+        sessionsSubject.send(sessions)
     }
 
     func respond(topic: String, requestId: RPCID, response: RPCResult) async throws {
         if let error {
             throw error
         }
-        calls.append(Call(topic: topic, requestId: requestId, response: response))
+        lock.withLock { state.calls.append(Call(topic: topic, requestId: requestId, response: response)) }
     }
 }
 

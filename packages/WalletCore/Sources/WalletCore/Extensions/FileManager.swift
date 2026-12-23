@@ -53,12 +53,6 @@ extension FileManager {
         return data
     }
 
-    func write(_ data: Data, coordinatingAccessTo url: URL) throws {
-        try coordinate(writingItemAt: url) { url in
-            try data.write(to: url)
-        }
-    }
-
     func updateFile(coordinatingAccessTo url: URL, in block: (URL) throws -> Void) throws {
         try coordinate(writingItemAt: url) { url in
             try block(url)

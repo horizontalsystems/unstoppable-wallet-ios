@@ -26,25 +26,50 @@ public class ContactBookManager {
         set {
             if localStorage.remoteContactsSync != newValue {
                 localStorage.remoteContactsSync = newValue
-                updateRemoteStorage()
+                cloudQueue.async { [weak self] in self?.updateRemoteStorage() }
             }
         }
     }
 
+    /// All iCloud sync work runs here: its calls wait for the system's file provider and may never return.
+    private let cloudQueue = DispatchQueue(label: "\(AppConfig.label).contact_book_cloud", qos: .utility)
+
+    /// Makes each change of the local book (read, change, save, store) indivisible, so a merge and an edit never overwrite each other.
+    /// Never held during iCloud calls or while sending. Lock order: `editLock`, then `stateLock`.
+    private let editLock = NSLock()
+
+    /// Guards the stored values below, written from `cloudQueue` and from main. Never held while sending.
+    private let stateLock = NSLock()
+    private var storedICloudError: Error?
+    private var storedState: DataStatus<ContactBook> = .loading
+
+    /// Used on `cloudQueue` only.
     private var metadataMonitor: MetadataMonitor?
+
+    /// Used on `cloudQueue` only. Whether the iCloud book may be overwritten: it was merged into the local one, or there is
+    /// nothing in it to lose (no file, or one that cannot be parsed). A file that could not be read is not merged.
+    private var isRemoteMerged = false
 
     private let iCloudErrorSubject = CurrentValueSubject<Error?, Never>(nil)
     private(set) var iCloudError: Error? {
-        didSet {
-            iCloudErrorSubject.send(iCloudError)
+        get {
+            stateLock.withLock { storedICloudError }
+        }
+        set {
+            stateLock.withLock { storedICloudError = newValue }
+            iCloudErrorSubject.send(newValue)
         }
     }
 
     private let addressesAddedSubject = PassthroughSubject<[String], Never>()
     private let stateSubject = PassthroughSubject<DataStatus<ContactBook>, Never>()
-    private(set) var state: DataStatus<ContactBook> = .loading {
-        didSet {
-            stateSubject.send(state)
+    private(set) var state: DataStatus<ContactBook> {
+        get {
+            stateLock.withLock { storedState }
+        }
+        set {
+            stateLock.withLock { storedState = newValue }
+            stateSubject.send(newValue)
         }
     }
 
@@ -58,12 +83,6 @@ public class ContactBookManager {
             .appendingPathComponent("Documents")
     }
 
-    private var needsToSyncRemote = false {
-        didSet {
-            logger?.debug("=C-MANAGER: set needsToRemoteUpdate \(needsToSyncRemote)))")
-        }
-    }
-
     public init(localStorage: LocalStorage, ubiquityContainerIdentifier: String?, helper: ContactBookHelper, logger: Logger? = nil) {
         self.ubiquityContainerIdentifier = ubiquityContainerIdentifier
 
@@ -75,12 +94,14 @@ public class ContactBookManager {
 
         logger?.debug("=C-MANAGER> Want to Sync LocalFile")
 
-        updateRemoteStorage()
+        // the local book is ready when init returns; the iCloud copy is merged into it later
         syncLocalFile()
+        cloudQueue.async { [weak self] in self?.updateRemoteStorage() }
     }
 
     ///  ================================ LOCAL ==================================================== //
-    func syncLocalFile() {
+    /// Runs only from `init`, before anything else can change the book, so it does not take `editLock`.
+    private func syncLocalFile() {
         state = .loading
         guard let localUrl else {
             state = .failed(ContactBookManager.StorageError.localUrlNotAvailable)
@@ -106,11 +127,6 @@ public class ContactBookManager {
             logger?.debug("=C-MANAGER> Found LOCAL CONTACTS: \(contactBook.contacts.count)")
 
             state = .completed(contactBook)
-
-            if needsToSyncRemote {
-                needsToSyncRemote = false
-                syncRemoteStorage()
-            }
         } catch {
             guard let localUrl else {
                 state = .failed(ContactBookManager.StorageError.localUrlNotAvailable)
@@ -144,116 +160,155 @@ public class ContactBookManager {
     }
 
     /// ================================== REMOTE =================================================== //
-    private func syncCloudFile(localBook: ContactBook) {
-        if let iCloudUrl {
-            logger?.debug("=C-MANAGER> Try read remote book")
-            iCloudError = nil
+    /// Runs on `cloudQueue`. The local book is read only after iCloud has answered: it can be edited while the call waits.
+    /// An earlier `iCloudError` stays until the book is merged.
+    private func syncRemoteStorage() {
+        isRemoteMerged = false
 
-            try? fileStorage.prepareUbiquitousItem(url: iCloudUrl, filename: Self.filename)
+        guard remoteSync, state.data != nil else { return }
 
-            do {
-                let data = try fileStorage.read(directoryUrl: iCloudUrl, filename: Self.filename)
-                logger?.debug("=C-MANAGER> Found remote data: \(data.count)")
-                sync(iCloudData: data, localBook: localBook)
-            } catch {
-                logger?.debug("=C-MANAGER> Found error: \(error)")
-                sync(iCloudError: error, localBook: localBook)
-            }
-        } else {
-            iCloudError = StorageError.cloudUrlNotAvailable
-        }
-    }
-
-    private func saveToICloud(book: ContactBook) throws {
-        logger?.debug("=C-MANAGER> Save resolved to icloud")
         guard let iCloudUrl else {
+            iCloudError = StorageError.cloudUrlNotAvailable
             return
         }
 
-        metadataMonitor?.disableUpdates()
-        try save(url: iCloudUrl, book)
-        metadataMonitor?.enableUpdates()
+        logger?.debug("=C-MANAGER> Try read remote book")
+
+        try? fileStorage.prepareUbiquitousItem(url: iCloudUrl, filename: Self.filename)
+        let result = Result { try fileStorage.read(directoryUrl: iCloudUrl, filename: Self.filename) }
+
+        // sync can be turned off while iCloud answers
+        guard remoteSync else { return }
+
+        switch result {
+        case let .success(data):
+            logger?.debug("=C-MANAGER> Found remote data: \(data.count)")
+            merge(iCloudData: data)
+        case let .failure(error):
+            logger?.debug("=C-MANAGER> Found error: \(error)")
+            handle(iCloudReadError: error)
+        }
     }
 
-    private func sync(iCloudData: Data, localBook: ContactBook) {
-        guard let localUrl else {
-            state = .failed(ContactBookManager.StorageError.localUrlNotAvailable)
+    private func merge(iCloudData: Data) {
+        guard let localUrl else { return }
+
+        logger?.debug("=C-MANAGER> Try to parse remote data")
+        let remoteContactBook: ContactBook
+        do {
+            remoteContactBook = try parse(data: iCloudData)
+        } catch {
+            // a broken file stays an error until the next upload replaces it
+            isRemoteMerged = true
+            iCloudError = error
             return
         }
+        logger?.debug("=C-MANAGER> Found remote contacts: \(remoteContactBook.contacts.count)")
 
         do {
-            // if there no local book yet, just get empty. When it's come from local - resync change localfile
-            logger?.debug("=C-MANAGER> LOCAL BOOK : \(localBook.contacts.count)")
+            var needsUpload = false
 
-            logger?.debug("=C-MANAGER> Try to parse remote data")
-            let remoteContactBook = try parse(data: iCloudData)
-            logger?.debug("=C-MANAGER> Found remote contacts: \(remoteContactBook.contacts)")
+            // a failed save leaves the local book as it is and is reported as a sync error
+            try changeLocalBook(url: localUrl, failsState: false) { localBook in
+                guard let localBook else { throw StorageError.notReady }
 
-            // if timestamps is equal we just use local book as cache
-            let result = helper.resolved(lhs: localBook, rhs: remoteContactBook)
-            switch result {
-            case .equal:
-                state = .completed(localBook)
-                logger?.debug("=C-MANAGER> Same files no need to do")
-                return
-            case .left:
-                logger?.debug("=C-MANAGER> Local book is up to date. Save to icloud")
-                state = .completed(localBook)
-                try saveToICloud(book: localBook)
-                return
-            case .right:
-                logger?.debug("=C-MANAGER> Remote book is up to date. Save to local")
-                let addresses = addedAddresses(in: remoteContactBook.contacts, comparedTo: localBook.contacts)
-                try save(url: localUrl, remoteContactBook, addedAddresses: addresses)
-                state = .completed(remoteContactBook)
-            case let .merged(book):
-                logger?.debug("=C-MANAGER> Merged. Save to both")
-                let addresses = addedAddresses(in: book.contacts, comparedTo: localBook.contacts)
-                try save(url: localUrl, book, addedAddresses: addresses)
-                state = .completed(book)
+                switch helper.resolved(lhs: localBook, rhs: remoteContactBook) {
+                case .equal:
+                    logger?.debug("=C-MANAGER> Same files no need to do")
+                    return nil
+                case .left:
+                    logger?.debug("=C-MANAGER> Local book is up to date. Save to icloud")
+                    needsUpload = true
+                    return nil
+                case .right:
+                    logger?.debug("=C-MANAGER> Remote book is up to date. Save to local")
+                    return (remoteContactBook, addedAddresses(in: remoteContactBook.contacts, comparedTo: localBook.contacts))
+                case let .merged(book):
+                    logger?.debug("=C-MANAGER> Merged. Save to both")
+                    needsUpload = true
+                    return (book, addedAddresses(in: book.contacts, comparedTo: localBook.contacts))
+                }
+            }
 
-                try saveToICloud(book: book)
+            isRemoteMerged = true
+            clearICloudError()
+
+            if needsUpload {
+                scheduleSaveToICloud()
             }
         } catch {
             iCloudError = error
         }
     }
 
-    private func sync(iCloudError: Error, localBook: ContactBook) {
-        // if there no local book yet, just get empty. When it's come from local - resync change localfile
-        logger?.debug("=C-MANAGER> LOCAL BOOK : \(localBook.contacts.count)")
+    private func handle(iCloudReadError error: Error) {
+        let error = error as NSError
 
-        state = .completed(localBook)
-
-        let iCloudError = iCloudError as NSError
-
-        if iCloudError.domain == NSCocoaErrorDomain,
-           iCloudError.code == 260
+        if error.domain == NSCocoaErrorDomain,
+           error.code == 260
         { // code = 260 "No such file or directory"
             logger?.debug("=C-MANAGER> no file in icloud. Try to save local to icloud")
+            isRemoteMerged = true
+            clearICloudError()
+
             // we need to try save local contacts to iCloud file
-            if !localBook.contacts.isEmpty {
-                try? saveToICloud(book: localBook)
+            if let localBook = state.data, !localBook.contacts.isEmpty {
+                scheduleSaveToICloud()
             }
             return
         }
 
-        self.iCloudError = iCloudError
+        iCloudError = error
     }
 
-    private func syncRemoteStorage() {
-        guard let localBook = state.data else {
-            needsToSyncRemote = true
-            return
+    private func clearICloudError() {
+        if iCloudError != nil {
+            iCloudError = nil
+        }
+    }
+
+    private func scheduleSaveToICloud() {
+        cloudQueue.async { [weak self] in self?.saveToICloud() }
+    }
+
+    /// Runs on `cloudQueue` and writes the book as it is now, so writes cannot land out of order. The write itself never changes `state`; a retried merge can.
+    private func saveToICloud() {
+        guard remoteSync else { return }
+
+        // never write over a book that was not merged: try the merge again, and go on only if the iCloud book may be overwritten now.
+        // the merge may schedule a save as well, which then writes the same book once more
+        if !isRemoteMerged {
+            syncRemoteStorage()
+            guard isRemoteMerged else { return }
         }
 
-        syncCloudFile(localBook: localBook)
+        guard let iCloudUrl else { return }
+
+        // read once, so that updates are enabled on the monitor they were disabled on
+        let monitor = metadataMonitor
+        monitor?.disableUpdates()
+        defer { monitor?.enableUpdates() }
+
+        // looking up the container can take long: take the book right before writing
+        guard let book = state.data else { return }
+
+        logger?.debug("=C-MANAGER> Save to icloud")
+        do {
+            // sync can be turned off while the write waits for its turn
+            if try write(book, to: iCloudUrl, isAllowed: { remoteSync }) {
+                clearICloudError()
+            }
+        } catch {
+            logger?.debug("=C-MANAGER> Can't save to icloud: \(error)")
+            iCloudError = error
+        }
     }
 
     private func updateRemoteStorage() {
         logger?.debug("=C-MANAGER> UPDATE REMOTE: \(remoteSync)")
         monitorCancellables.forEach { cancellable in cancellable.cancel() }
         monitorCancellables.removeAll()
+        isRemoteMerged = false
 
         // check url available
         guard let iCloudUrl else {
@@ -271,6 +326,7 @@ public class ContactBookManager {
             self.metadataMonitor = metadataMonitor
             logger?.debug("=C-MANAGER> Turn ON monitor")
             metadataMonitor.needUpdatePublisher
+                .receive(on: cloudQueue)
                 .sink { [weak self] in
                     self?.logger?.debug("=C-MANAGER> Monitor Want to Sync iCloudStorage")
                     self?.syncRemoteStorage()
@@ -301,36 +357,45 @@ public class ContactBookManager {
         return try Mapper<ContactBook>().map(JSON: json)
     }
 
-    private func updatedContacts(contacts: [Contact], by contact: Contact) -> [Contact] {
-        guard let index = contacts.firstIndex(of: contact) else {
-            return contacts + [contact]
-        }
-        var newContacts = contacts
-        newContacts[index] = contact
-        return newContacts
-    }
-
     private func addedAddresses(in contacts: [Contact], comparedTo previousContacts: [Contact]) -> [String] {
         let previousAddresses = Set(previousContacts.flatMap(\.addresses).map { $0.address.lowercased() })
         let addresses = Set(contacts.flatMap(\.addresses).map { $0.address.lowercased() })
         return Array(addresses.subtracting(previousAddresses))
     }
 
-    private func save(url: URL, _ book: ContactBook, addedAddresses: [String] = []) throws {
-        let json = book.toJSON()
-        guard let jsonData = try? JSONSerialization.data(withJSONObject: json) else {
+    /// Returns whether the book was written: `isAllowed` is asked at the moment of writing.
+    @discardableResult private func write(_ book: ContactBook, to url: URL, isAllowed: () -> Bool = { true }) throws -> Bool {
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: book.toJSON()) else {
             throw StorageError.cantParseData
         }
 
         logger?.debug("=C-MANAGER> Save Book to Url: \(url.path)")
-        do {
-            try fileStorage.write(directoryUrl: url, filename: Self.filename, data: jsonData)
-            state = .completed(book)
-            if url == localUrl, !addedAddresses.isEmpty {
-                addressesAddedSubject.send(addedAddresses)
+        return try fileStorage.write(directoryUrl: url, filename: Self.filename, data: jsonData, isAllowed: isAllowed)
+    }
+
+    /// Saves the book returned by `change` and stores it as `state`, with no other change in between; `nil` leaves the book as it is.
+    /// `failsState` tells whether a failed file write is shown as a failed `state` or thrown.
+    private func changeLocalBook(url: URL, failsState: Bool, _ change: (ContactBook?) throws -> (book: ContactBook, addedAddresses: [String])?) throws {
+        let addedAddresses: [String]? = try editLock.withLock {
+            guard let result = try change(state.data) else { return nil }
+
+            do {
+                try write(result.book, to: url)
+            } catch let error where failsState && !(error is StorageError) {
+                stateLock.withLock { storedState = .failed(error) }
+                return []
             }
-        } catch {
-            state = .failed(error)
+
+            stateLock.withLock { storedState = .completed(result.book) }
+            return result.addedAddresses
+        }
+
+        guard let addedAddresses else { return }
+
+        // the current value: another change may have been stored since
+        stateSubject.send(state)
+        if !addedAddresses.isEmpty {
+            addressesAddedSubject.send(addedAddresses)
         }
     }
 }
@@ -373,17 +438,15 @@ extension ContactBookManager {
             return
         }
 
-        guard let contactBook = state.data else {
-            throw StorageError.notReady
+        try changeLocalBook(url: localUrl, failsState: true) { book in
+            guard let book else { throw StorageError.notReady }
+
+            let previousContact = book.contacts.first { $0.uid == contact.uid }
+            let addresses = addedAddresses(in: [contact], comparedTo: previousContact.map { [$0] } ?? [])
+            return (helper.update(contact: contact, book: book), addresses)
         }
-
-        let newContactBook = helper.update(contact: contact, book: contactBook)
-        let previousContact = contactBook.contacts.first { $0.uid == contact.uid }
-        let addresses = addedAddresses(in: [contact], comparedTo: previousContact.map { [$0] } ?? [])
-
-        try save(url: localUrl, newContactBook, addedAddresses: addresses)
         if remoteSync {
-            try saveToICloud(book: newContactBook)
+            scheduleSaveToICloud()
         }
     }
 
@@ -393,15 +456,12 @@ extension ContactBookManager {
             return
         }
 
-        guard let contactBook = state.data else {
-            throw StorageError.notReady
+        try changeLocalBook(url: localUrl, failsState: true) { book in
+            guard let book else { throw StorageError.notReady }
+            return (helper.remove(contactUid: contactUid, book: book), [])
         }
-
-        let newContactBook = helper.remove(contactUid: contactUid, book: contactBook)
-
-        try save(url: localUrl, newContactBook)
         if remoteSync {
-            try saveToICloud(book: newContactBook)
+            scheduleSaveToICloud()
         }
     }
 
@@ -425,19 +485,20 @@ extension ContactBookManager {
             return
         }
 
-        let resolved: ContactBook
+        try changeLocalBook(url: localUrl, failsState: true) { book in
+            let resolved: ContactBook
 
-        switch mergePolitics {
-        case .replace:
-            resolved = helper.contactBook(contacts: contacts, lastVersion: state.data?.version)
-        case .insert:
-            resolved = helper.insert(contacts: contacts, book: state.data)
+            switch mergePolitics {
+            case .replace:
+                resolved = helper.contactBook(contacts: contacts, lastVersion: book?.version)
+            case .insert:
+                resolved = helper.insert(contacts: contacts, book: book)
+            }
+
+            return (resolved, addedAddresses(in: resolved.contacts, comparedTo: book?.contacts ?? []))
         }
-
-        let addresses = addedAddresses(in: resolved.contacts, comparedTo: state.data?.contacts ?? [])
-        try save(url: localUrl, resolved, addedAddresses: addresses)
         if remoteSync {
-            try? saveToICloud(book: resolved)
+            scheduleSaveToICloud()
         }
     }
 

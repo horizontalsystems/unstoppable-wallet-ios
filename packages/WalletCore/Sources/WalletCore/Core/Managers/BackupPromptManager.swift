@@ -58,6 +58,12 @@ class BackupPromptManager {
             }
             .store(in: &cancellables)
 
+        cloudBackupManager.$state.map { _ in () }
+            .merge(with: cloudBackupManager.$listStatus.map { _ in () })
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.sync() }
+            .store(in: &cancellables)
+
         sync()
     }
 
@@ -96,7 +102,9 @@ class BackupPromptManager {
     }
 
     private func showIfNeeded() {
-        guard !isPresented, isOnBalancePage, !lockManager.isLocked, let account = targetAccount else {
+        // until the cloud list is first loaded, a wallet backed up to iCloud looks like one without a backup;
+        // if iCloud does not answer in time, warning needlessly is better than never warning
+        guard !isPresented, isOnBalancePage, !lockManager.isLocked, cloudBackupManager.listStatus != .pending, let account = targetAccount else {
             return
         }
 

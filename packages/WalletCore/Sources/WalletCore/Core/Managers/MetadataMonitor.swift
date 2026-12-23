@@ -53,18 +53,21 @@ class MetadataMonitor {
         NotificationCenter.default.addObserver(self, selector: #selector(handle(_:)), name: .NSMetadataQueryDidFinishGathering, object: metadataQuery)
         NotificationCenter.default.addObserver(self, selector: #selector(handle(_:)), name: .NSMetadataQueryDidUpdate, object: metadataQuery)
 
-        logger?.debug("Check url : \(url.path)")
-        if let contents = try? FileManager.default.contentsOfDirectory(atPath: url.path) {
-            logger?.debug(contents)
-        }
-
-        // Try to copy icloud file to local icloud, if it's exist
-        do {
-            for filename in filenames {
-                try FileManager.default.startDownloadingUbiquitousItem(at: url.appendingPathComponent(filename))
+        // these calls wait for the system's file provider, so they never run on the caller's thread
+        queue.async { [url, filenames, logger] in
+            logger?.debug("Check url : \(url.path)")
+            if let contents = try? FileManager.default.contentsOfDirectory(atPath: url.path) {
+                logger?.debug(contents)
             }
-        } catch {
-            logger?.debug("Can't download because : \(error)")
+
+            // Try to copy icloud file to local icloud, if it's exist
+            do {
+                for filename in filenames {
+                    try FileManager.default.startDownloadingUbiquitousItem(at: url.appendingPathComponent(filename))
+                }
+            } catch {
+                logger?.debug("Can't download because : \(error)")
+            }
         }
 
         DispatchQueue.main.async {
@@ -73,13 +76,18 @@ class MetadataMonitor {
     }
 
     private func stop() {
-        metadataQuery?.disableUpdates()
-        metadataQuery?.stop()
+        guard let metadataQuery else { return }
 
         NotificationCenter.default.removeObserver(self, name: .NSMetadataQueryDidFinishGathering, object: metadataQuery)
         NotificationCenter.default.removeObserver(self, name: .NSMetadataQueryDidUpdate, object: metadataQuery)
 
-        metadataQuery = nil
+        self.metadataQuery = nil
+
+        // the start is queued on main too, so a stop never runs before it
+        DispatchQueue.main.async {
+            metadataQuery.disableUpdates()
+            metadataQuery.stop()
+        }
     }
 
     func enableUpdates() {
