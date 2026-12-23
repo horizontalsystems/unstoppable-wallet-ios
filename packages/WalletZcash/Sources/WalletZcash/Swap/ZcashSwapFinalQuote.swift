@@ -46,6 +46,15 @@ class ZcashSwapFinalQuote: SwapFinalQuote {
         ZcashExecutable(token: tokenIn, proposal: proposal)
     }
 
+    /// A swap whose deposit draws on post-quantum funds warns that they are public, as a send does.
+    override func cautions(baseToken: Token) -> [CautionNew] {
+        let cautions = super.cautions(baseToken: baseToken)
+        guard cautions.isEmpty, proposal?.spendsTransparentFunds ?? false else {
+            return cautions
+        }
+        return [ZcashSendHelper.publicFundsCaution]
+    }
+
     override func caution(transactionError: Error, baseToken: Token) -> CautionNew? {
         ZcashSendHelper.caution(transactionError: transactionError, feeToken: baseToken)
     }

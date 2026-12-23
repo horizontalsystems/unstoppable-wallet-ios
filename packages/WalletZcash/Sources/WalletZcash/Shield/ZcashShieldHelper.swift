@@ -40,9 +40,15 @@ enum ZcashShieldHelper {
     /// when they cover the amount (the wallet's own change confirms in a few blocks, a shielding takes ten and a
     /// fee); only then the transparent funds are shielded. Nil when the spendable balance covers the amount or
     /// the whole balance does not.
-    static func step(amount: Decimal, available: Decimal, full: Decimal, transparent: Decimal, threshold: Decimal, shieldingProgress: Double?, heldOutput: Decimal) -> Step? {
-        let spendable = spendable(available: available, full: full, heldOutput: heldOutput)
-        let balance = balance(available: available, full: full, transparent: transparent, threshold: threshold)
+    ///
+    /// `publicSpendable` is the post-quantum funds a payment can spend now. A send, a swap and a deposit draw on
+    /// them when the private funds fall short, so a payment they cover needs no step.
+    static func step(
+        amount: Decimal, available: Decimal, full: Decimal, transparent: Decimal, threshold: Decimal, shieldingProgress: Double?, heldOutput: Decimal,
+        publicSpendable: Decimal = 0
+    ) -> Step? {
+        let spendable = spendable(available: available, full: full, heldOutput: heldOutput) + publicSpendable
+        let balance = balance(available: available, full: full, transparent: transparent, threshold: threshold) + publicSpendable
 
         guard amount > spendable, amount <= balance else {
             return nil
@@ -52,7 +58,7 @@ enum ZcashShieldHelper {
             return .shielding(progress: shieldingProgress)
         }
 
-        return amount <= max(full, available) ? .confirming : .shield
+        return amount <= max(full, available) + publicSpendable ? .confirming : .shield
     }
 
     /// Confirmations of a transaction over the threshold, or nil once its output is spendable, when it failed, or

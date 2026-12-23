@@ -91,6 +91,7 @@ class ZcashTransactionRecordFactory {
                 // who paid, when the transaction names a public sender; the account's own address is not shown
                 from: transaction.senderAddress,
                 to: nil,
+                receivedAt: transaction.receivedAt,
                 memo: transaction.memo
             )
         } else {

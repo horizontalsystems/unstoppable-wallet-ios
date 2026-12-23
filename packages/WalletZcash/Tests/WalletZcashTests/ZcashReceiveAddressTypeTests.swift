@@ -37,4 +37,24 @@ struct ZcashReceiveAddressTypeTests {
 
         #expect(viewModel.viewItems.map(\.addressType) == [.shielded, .transparent])
     }
+
+    // MARK: what a received transaction arrived at
+
+    @Test func aTransactionOfShieldedOutputsArrivedAtAShieldedAddress() {
+        #expect(ZcashReceiveAddressType.received([(isTransparent: false, isPostQuantum: false)]) == .shielded)
+    }
+
+    @Test func aPublicOutputArrivedAtATransparentAddress() {
+        #expect(ZcashReceiveAddressType.received([(isTransparent: true, isPostQuantum: false)]) == .transparent)
+    }
+
+    @Test func aPostQuantumOutputArrivedAtThePostQuantumAddress() {
+        #expect(ZcashReceiveAddressType.received([(isTransparent: true, isPostQuantum: true)]) == .postQuantum)
+        // it names the transaction even next to other outputs
+        #expect(ZcashReceiveAddressType.received([(isTransparent: false, isPostQuantum: false), (isTransparent: true, isPostQuantum: true)]) == .postQuantum)
+    }
+
+    @Test func aTransactionWithoutReceivedOutputsArrivedNowhere() {
+        #expect(ZcashReceiveAddressType.received([]) == nil)
+    }
 }

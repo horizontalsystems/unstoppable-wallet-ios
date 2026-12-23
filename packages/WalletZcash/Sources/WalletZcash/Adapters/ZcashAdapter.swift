@@ -725,10 +725,10 @@ extension ZcashAdapter {
         max(0, balanceData.available)
     }
 
-    /// What the Send form offers: the available balance plus the post-quantum funds a payment can spend now.
-    /// A payment draws on them, with a warning, only when the private funds do not cover it. Swaps do not.
+    /// What a form offers to spend: the available balance, which counts the post-quantum funds a payment can
+    /// spend now. A payment draws on them, with a warning, only when the private funds do not cover it.
     var sendableBalance: Decimal {
-        availableBalance + balanceService.zCashBalanceData.quantumSafeSpendable
+        availableBalance
     }
 
     func sendProposal(

@@ -89,9 +89,25 @@ class ZcashTransactionPool {
                 }())
             }
 
+            // what the account received and did not send itself
+            let receivedAt = tx.isSentTransaction ? nil : ZcashReceiveAddressType.received(
+                outputs.filter { $0.fromAccount == nil }.map { output in
+                    (
+                        isTransparent: {
+                            if case .transaparent = output.pool {
+                                true
+                            } else {
+                                false
+                            }
+                        }(),
+                        isPostQuantum: output.recipient.address.map { ZcashQuantumSafe.isPostQuantumTransparent(address: $0) } ?? false
+                    )
+                }
+            )
+
             if let tx = ZcashTransactionWrapper(
                 accountId: accountId, tx: tx, memo: firstMemo, recipients: recipients, quantumSafeSelfTransfer: selfTransfer,
-                senderAddress: sender, addressedOutputs: addressed, lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight
+                senderAddress: sender, receivedAt: receivedAt, addressedOutputs: addressed, lastBlockHeight: lastBlockHeight, scannedHeight: scannedHeight
             ) {
                 wrapped.append(tx)
             }

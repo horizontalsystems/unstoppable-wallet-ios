@@ -28,6 +28,8 @@ class ZcashTransactionWrapper {
     let quantumSafeMoveValue: Zatoshi?
     /// A payment to one of the account's own shielded addresses: its value is what the address received
     let isSentToSelf: Bool
+    /// The kind of the account's address a received transaction arrived at; nil for a sent one
+    let receivedAt: ZcashReceiveAddressType?
     /// The public address a received transaction was paid from; nil when it spent shielded funds only, which
     /// name no address, or its raw bytes are not loaded yet
     let senderAddress: String?
@@ -43,7 +45,7 @@ class ZcashTransactionWrapper {
     /// when it paid no other address; see `ZcashQuantumSafe.selfTransferValue`.
     init?(
         accountId: AccountUUID, tx: ZcashTransaction.Overview, memo: String?, recipients: [TransactionRecipient],
-        quantumSafeSelfTransfer: Zatoshi? = nil, senderAddress: String? = nil,
+        quantumSafeSelfTransfer: Zatoshi? = nil, senderAddress: String? = nil, receivedAt: ZcashReceiveAddressType? = nil,
         addressedOutputs: [(value: Zatoshi, isTransparent: Bool)] = [], lastBlockHeight: Int, scannedHeight: Int
     ) {
 //        ZcashTransactionWrapper.printTransaction(tx: tx, recipients: recipients)
@@ -53,6 +55,7 @@ class ZcashTransactionWrapper {
         transactionIndex = tx.index ?? 0
         self.recipients = recipients
         self.senderAddress = senderAddress
+        self.receivedAt = receivedAt
         isSentTransaction = tx.isSentTransaction
         minedHeight = tx.minedHeight
         expiryHeight = tx.expiryHeight

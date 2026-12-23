@@ -24,7 +24,8 @@ class ZcashSwapBroadcaster: ISwapBroadcaster {
             throw ZcashSwapError.noProposal
         }
 
-        let hash = try await adapter.send(proposal: proposal)
+        // the swap's confirmation showed the public-funds warning for exactly these proposals
+        let hash = try await adapter.send(proposal: proposal, allowsQuantumSafe: proposal.spendsTransparentFunds)
         // the next sell names a new unified address
         ZcashSwapAddresses.forgetUnifiedAddresses()
 

@@ -12,7 +12,8 @@ extension ZcashPlugin: TransactionPresentationCapability {
                 signedByAccount: false,
                 notProcessed: false,
                 spamAddresses: Self.noSpamAddresses,
-                showsRawTransaction: record.showRawTransaction
+                showsRawTransaction: record.showRawTransaction,
+                receivedAt: record.receivedAt?.title
             )
 
         case let record as ZcashOutgoingTransactionRecord:

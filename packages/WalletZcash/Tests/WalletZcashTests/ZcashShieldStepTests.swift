@@ -18,6 +18,34 @@ struct ZcashShieldStepTests {
         Helper.balance(available: available, full: full ?? available, transparent: transparent, threshold: threshold)
     }
 
+    // MARK: Post-quantum funds
+
+    private func step(amount: Decimal, available: Decimal, full: Decimal? = nil, transparent: Decimal = 0, publicSpendable: Decimal) -> Helper.Step? {
+        Helper.step(
+            amount: amount, available: available, full: full ?? available, transparent: transparent, threshold: threshold, shieldingProgress: nil,
+            heldOutput: 0, publicSpendable: publicSpendable
+        )
+    }
+
+    @Test func aPaymentThePostQuantumFundsCoverNeedsNoShielding() {
+        // nothing private, 0.5 transparent, 1 post-quantum: 0.3 goes out now, with the public-funds warning
+        #expect(step(amount: 0.3, available: 0, transparent: 0.5, publicSpendable: 1) == nil)
+        #expect(step(amount: 0.3, available: 0, transparent: 0.5, publicSpendable: 0) == .shield)
+    }
+
+    @Test func aPaymentAbovePrivateAndPostQuantumFundsStillOffersShield() {
+        #expect(step(amount: 1.2, available: 0, transparent: 0.5, publicSpendable: 1) == .shield)
+        // and one above everything the account holds offers nothing
+        #expect(step(amount: 1.6, available: 0, transparent: 0.5, publicSpendable: 1) == nil)
+    }
+
+    @Test func confirmingPrivateFundsAreNotWaitedForWhenPostQuantumFundsCover() {
+        // 0.1 spendable, 0.5 private in all, 1 post-quantum
+        #expect(step(amount: 0.4, available: 0.1, full: 0.5, publicSpendable: 1) == nil)
+        #expect(step(amount: 0.4, available: 0.1, full: 0.5, publicSpendable: 0) == .confirming)
+        #expect(step(amount: 1.3, available: 0.1, full: 0.5, publicSpendable: 1) == .confirming)
+    }
+
     // MARK: Shield
 
     @Test func amountWithinSpendableNeedsNoStep() {

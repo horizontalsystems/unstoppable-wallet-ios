@@ -64,13 +64,6 @@ extension ZcashSendHandler: ISendHandler {
             transactionError = error
         }
 
-        // A deposit goes out without the seed, so it cannot spend post-quantum funds: the private funds alone
-        // must cover it. Refused here, before the order is made, and not when the transaction is created.
-        if Self.refusesPublicFunds(allowsAmountAdjustment: allowsAmountAdjustment, spendsPublicFunds: proposal?.spendsTransparentFunds ?? false) {
-            proposal = nil
-            transactionError = ZcashWalletError.insufficientFunds
-        }
-
         return SendData(
             token: token,
             amount: paidAmount,
@@ -217,12 +210,6 @@ extension ZcashSendHandler: IAmountAdjustingSendHandler {
     static func sendsWholeBalance(amount: Decimal, sendableBalance: Decimal, allowsAmountAdjustment: Bool) -> Bool {
         allowsAmountAdjustment && amount == sendableBalance
     }
-
-    /// A caller that needs the amount exact is a deposit of a swap or a private payment. Those do not spend
-    /// post-quantum funds.
-    static func refusesPublicFunds(allowsAmountAdjustment: Bool, spendsPublicFunds: Bool) -> Bool {
-        !allowsAmountAdjustment && spendsPublicFunds
-    }
 }
 
 extension ZcashSendHandler: ISendHandlerRefCapturing {
@@ -233,7 +220,8 @@ extension ZcashSendHandler: ISendHandlerRefCapturing {
             throw SendError.invalidData
         }
 
-        let txId = try await adapter.send(proposal: proposal, zip317MarginalFee: data.zip317MarginalFee)
+        // a Cross Pay or Private Send deposit: its confirmation shows the same public-funds warning
+        let txId = try await adapter.send(proposal: proposal, zip317MarginalFee: data.zip317MarginalFee, allowsQuantumSafe: data.spendsPublicFunds)
         // a CrossPay / Private Send deposit: the next one names a new unified address
         ZcashSwapAddresses.forgetUnifiedAddresses()
         return txId ?? ""

@@ -162,12 +162,16 @@ public struct TransactionSummary {
     /// The info screen offers the raw transaction, as the first row of the section that holds `kind`'s memo and
     /// `extraFields`; the row reads it from the transactions adapter when opened.
     public let showsRawTransaction: Bool
+    /// What a received payment arrived at, in the chain's words, such as the kind of the account's address: the list
+    /// reads "to <this>" when the payment names no sender. Nil for the kind's own line.
+    public let receivedAt: String?
 
     public init(
         kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], copyableFields: [Field] = [],
         additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = [],
-        memoSection: String? = nil, showsRawTransaction: Bool = false
+        memoSection: String? = nil, showsRawTransaction: Bool = false, receivedAt: String? = nil
     ) {
+        self.receivedAt = receivedAt
         self.kind = kind
         self.fee = fee
         self.signedByAccount = signedByAccount

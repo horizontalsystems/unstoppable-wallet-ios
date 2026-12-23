@@ -40,11 +40,14 @@ class ZcashBalanceData: Record, Equatable {
 
     /// available is everything the user will be able to spend: now, once confirmed, or once the transparent
     /// funds are shielded (spec 2026-10-14 §5.0); `available` itself stays the private spendable balance.
-    /// Post-quantum funds count in the total only: they are not shieldable, and spending them is public.
+    /// The post-quantum funds a payment can spend now are part of it: a send, a swap and a deposit draw on them,
+    /// with a warning that they are public, when the private funds do not cover the payment. They are not
+    /// shieldable.
     var balanceData: BalanceData {
         BalanceData(
             total: full + transparent + quantumSafe,
             available: ZcashShieldHelper.balance(available: available, full: full, transparent: transparent, threshold: ZcashAdapter.minimalThreshold)
+                + max(0, quantumSafeSpendable)
         )
     }
 

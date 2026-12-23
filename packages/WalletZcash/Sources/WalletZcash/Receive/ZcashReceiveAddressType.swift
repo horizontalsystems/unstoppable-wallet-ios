@@ -33,6 +33,18 @@ enum ZcashReceiveAddressType: Hashable {
     }
 
     /// The post-quantum address comes last and only for an account that has one.
+    /// The kind of the account's address a received transaction arrived at, from the outputs the account
+    /// received: post-quantum when one of them is, transparent when one is public, shielded otherwise.
+    static func received(_ outputs: [(isTransparent: Bool, isPostQuantum: Bool)]) -> ZcashReceiveAddressType? {
+        guard !outputs.isEmpty else {
+            return nil
+        }
+        if outputs.contains(where: \.isPostQuantum) {
+            return .postQuantum
+        }
+        return outputs.contains(where: \.isTransparent) ? .transparent : .shielded
+    }
+
     static func offered(includesPostQuantum: Bool) -> [ZcashReceiveAddressType] {
         includesPostQuantum ? [.shielded, .transparent, .postQuantum] : [.shielded, .transparent]
     }

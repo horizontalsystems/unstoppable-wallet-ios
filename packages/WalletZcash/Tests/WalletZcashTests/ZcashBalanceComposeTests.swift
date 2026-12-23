@@ -75,7 +75,7 @@ struct ZcashBalanceComposeTests {
         ZcashQuantumSafeBalance(spendable: Zatoshi(spendable), changePending: Zatoshi(changePending), valuePending: Zatoshi(valuePending))
     }
 
-    @Test func postQuantumFundsCountInTheTotalOnly() {
+    @Test func spendablePostQuantumFundsAreAvailableAndAllOfThemCountInTheTotal() {
         let visible = ZcashBalanceService.Inputs(
             shieldedTotal: Zatoshi(1_000_000_000), shieldedSpendable: Zatoshi(1_000_000_000), unshielded: .zero, awaitingResolution: .zero,
             orchardSpendable: .zero, quantumSafe: quantumSafe(spendable: 300_000_000, changePending: 100_000_000, valuePending: 100_000_000)
@@ -87,7 +87,7 @@ struct ZcashBalanceComposeTests {
         #expect(data.quantumSafeSpendable == 3)
         #expect(data.quantumSafe == 5)
         #expect(data.balanceData.total == 15)
-        #expect(data.balanceData.available == 10) // spending them is public: not offered as available
+        #expect(data.balanceData.available == 13) // the private funds and the post-quantum ones a payment can spend now
     }
 
     @Test func postQuantumFundsAloneOfferNoShielding() {
@@ -99,7 +99,7 @@ struct ZcashBalanceComposeTests {
 
         #expect(ZcashShieldHelper.shieldable(transparent: data.transparent, threshold: ZcashAdapter.minimalThreshold) == 0)
         #expect(data.balanceData.total == 5)
-        #expect(data.balanceData.available == 0)
+        #expect(data.balanceData.available == 5)
     }
 
     @Test func recoveringCountsPostQuantumFundsOnce() {

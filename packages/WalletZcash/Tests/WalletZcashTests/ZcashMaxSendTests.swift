@@ -126,11 +126,4 @@ private final class Counter {
         #expect(!ZcashSendHandler.sendsWholeBalance(amount: 2, sendableBalance: 2, allowsAmountAdjustment: false))
         #expect(!ZcashSendHandler.sendsWholeBalance(amount: 3, sendableBalance: 2, allowsAmountAdjustment: false))
     }
-
-    @Test func aDepositDoesNotSpendPostQuantumFunds() {
-        #expect(ZcashSendHandler.refusesPublicFunds(allowsAmountAdjustment: false, spendsPublicFunds: true))
-        #expect(!ZcashSendHandler.refusesPublicFunds(allowsAmountAdjustment: false, spendsPublicFunds: false))
-        // a payment from the send form spends them with a warning
-        #expect(!ZcashSendHandler.refusesPublicFunds(allowsAmountAdjustment: true, spendsPublicFunds: true))
-    }
 }

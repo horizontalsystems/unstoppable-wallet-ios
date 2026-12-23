@@ -121,7 +121,8 @@ extension ZcashShieldStepHandler: ISpendStepHandler {
             transparent: balance.transparent,
             threshold: ZcashAdapter.minimalThreshold,
             shieldingProgress: snapshot.shieldingProgress,
-            heldOutput: snapshot.heldOutput
+            heldOutput: snapshot.heldOutput,
+            publicSpendable: max(0, balance.quantumSafeSpendable)
         )
 
         switch step {
