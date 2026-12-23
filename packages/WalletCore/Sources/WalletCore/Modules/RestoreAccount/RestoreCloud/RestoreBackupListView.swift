@@ -13,7 +13,12 @@ struct RestoreBackupListView: View {
 
     var body: some View {
         Group {
-            if viewModel.viewItems.isEmpty {
+            if viewModel.viewItems.isEmpty, viewModel.isLoading {
+                ThemeView(style: .list) {
+                    LoaderIcon()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else if viewModel.viewItems.isEmpty {
                 ThemeView(style: .list) {
                     PlaceholderViewNew(
                         icon: "cloud_off", subtitle: "restore.cloud.empty".localized

@@ -161,8 +161,10 @@ class WCKit {
     }
 
     private var unexpiredPendingRequests: [(request: Request, context: VerifyContext?)] {
+        // the SDK read can take time: check the deadlines against the time after it
+        let pending = signClient.pendingRequests
         let now = expirationClock.now
-        return signClient.pendingRequests.filter { !WCRequest.isExpired(expiryTimestamp: $0.request.expiryTimestamp, now: now) }
+        return pending.filter { !WCRequest.isExpired(expiryTimestamp: $0.request.expiryTimestamp, now: now) }
     }
 
     private func isExpired(_ item: WCRequestItem) -> Bool {

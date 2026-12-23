@@ -132,12 +132,18 @@ extension ContactBookHelper {
     }
 
     /// try resolve contact book. If one of them not changed - return it, else return new one
-    func resolved(lhs: ContactBook, rhs: ContactBook) -> ResolveResult {
+    /// A restore raises the version, and the higher version replaces the other book. Changes made in `lhs` after `lhsChangesAfter`
+    /// are not known to `rhs`, so they are kept when `rhs` wins.
+    func resolved(lhs: ContactBook, rhs: ContactBook, lhsChangesAfter: TimeInterval) -> ResolveResult {
         if lhs.version > rhs.version {
             return .left
         }
         if lhs.version < rhs.version {
-            return .right
+            return overlaid(
+                contacts: lhs.contacts.filter { $0.modifiedAt > lhsChangesAfter },
+                deleted: lhs.deleted.filter { $0.deletedAt > lhsChangesAfter },
+                on: rhs
+            )
         }
 
         let contacts = mergeNewer(lhs: lhs.contacts, rhs: rhs.contacts)
@@ -162,6 +168,20 @@ extension ContactBookHelper {
         }
 
         return .merged(newBook)
+    }
+
+    private func overlaid(contacts: [Contact], deleted: [DeletedContact], on book: ContactBook) -> ResolveResult {
+        guard !contacts.isEmpty || !deleted.isEmpty else {
+            return .right
+        }
+
+        let resolved = filter(
+            contacts: mergeNewer(lhs: contacts, rhs: book.contacts),
+            deleted: mergeNewer(lhs: deleted, rhs: book.deleted)
+        )
+        let newBook = ContactBook(version: book.version, contacts: resolved.newContacts, deletedContacts: resolved.newDeleted)
+
+        return identical(lhs: book, rhs: newBook) ? .right : .merged(newBook)
     }
 
     func backupContactBook(contactBook: ContactBook) -> BackupContactBook {

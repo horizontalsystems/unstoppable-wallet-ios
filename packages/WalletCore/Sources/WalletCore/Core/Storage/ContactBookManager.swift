@@ -50,6 +50,10 @@ public class ContactBookManager {
     /// nothing in it to lose (no file, or one that cannot be parsed). A file that could not be read is not merged.
     private var isRemoteMerged = false
 
+    /// Used on `cloudQueue` only, after `init`. When the iCloud book was last seen to hold every local change; later local changes
+    /// survive a book with a higher version. Kept in memory: changes made before launch do not.
+    private var lastFullMergeTime = Date().timeIntervalSince1970
+
     private let iCloudErrorSubject = CurrentValueSubject<Error?, Never>(nil)
     private(set) var iCloudError: Error? {
         get {
@@ -207,12 +211,14 @@ public class ContactBookManager {
 
         do {
             var needsUpload = false
+            // taken before the local book is read: a change made in between counts as newer
+            let mergeTime = Date().timeIntervalSince1970
 
             // a failed save leaves the local book as it is and is reported as a sync error
             try changeLocalBook(url: localUrl, failsState: false) { localBook in
                 guard let localBook else { throw StorageError.notReady }
 
-                switch helper.resolved(lhs: localBook, rhs: remoteContactBook) {
+                switch helper.resolved(lhs: localBook, rhs: remoteContactBook, lhsChangesAfter: lastFullMergeTime) {
                 case .equal:
                     logger?.debug("=C-MANAGER> Same files no need to do")
                     return nil
@@ -234,7 +240,10 @@ public class ContactBookManager {
             clearICloudError()
 
             if needsUpload {
+                // iCloud has the local changes only once the upload lands; the next merge confirms it
                 scheduleSaveToICloud()
+            } else {
+                lastFullMergeTime = mergeTime
             }
         } catch {
             iCloudError = error
@@ -282,7 +291,11 @@ public class ContactBookManager {
             guard isRemoteMerged else { return }
         }
 
-        guard let iCloudUrl else { return }
+        guard let iCloudUrl else {
+            isRemoteMerged = false
+            iCloudError = StorageError.cloudUrlNotAvailable
+            return
+        }
 
         // read once, so that updates are enabled on the monitor they were disabled on
         let monitor = metadataMonitor

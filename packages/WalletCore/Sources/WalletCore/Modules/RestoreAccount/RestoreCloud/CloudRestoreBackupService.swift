@@ -10,8 +10,11 @@ class CloudRestoreBackupService {
     private let deleteItemCompletedSubject = PassthroughSubject<Bool, Never>()
     @Published var oneWalletItems = [WalletItem]()
     @Published var fullBackupItems = [AppItem]()
+    @Published private(set) var isLoading: Bool
 
     init() {
+        isLoading = cloudAccountBackupManager.isLoading
+
         cloudAccountBackupManager.$oneWalletItems
             .sink { [weak self] in
                 self?.sync(backups: $0)
@@ -21,6 +24,13 @@ class CloudRestoreBackupService {
         cloudAccountBackupManager.$fullBackupItems
             .sink { [weak self] in
                 self?.sync(fullBackupItems: $0)
+            }
+            .store(in: &cancellables)
+
+        cloudAccountBackupManager.$listStatus
+            .sink { [weak self] _ in
+                guard let self else { return }
+                isLoading = cloudAccountBackupManager.isLoading
             }
             .store(in: &cancellables)
 

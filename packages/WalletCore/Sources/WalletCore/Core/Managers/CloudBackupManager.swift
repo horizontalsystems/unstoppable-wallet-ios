@@ -64,7 +64,7 @@ class CloudBackupManager {
     /// `downloadsUbiquitousItems` asks iCloud to fetch each file, a synchronous call that may never return if the system's
     /// file provider is stuck; it is of no use for a plain directory.
     /// `firstLoadTimeout` is how long a background first load may take before `listStatus` becomes `.unknown`.
-    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool, downloadsUbiquitousItems: Bool = true, loadsOnBackgroundQueue: Bool = false, firstLoadTimeout: TimeInterval = 30) {
+    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool, downloadsUbiquitousItems: Bool = true, loadsOnBackgroundQueue: Bool = false, firstLoadTimeout: TimeInterval = 10) {
         self.directoryUrl = directoryUrl
         self.appBackupProvider = appBackupProvider
         self.monitorChanges = monitorChanges
@@ -122,7 +122,7 @@ class CloudBackupManager {
         }
     }
 
-    /// The lists stay as they were, but the running load may have read a file that is gone now: drop its result and load again.
+    /// The directory was changed by the app: the running load may have read it as it was before, so drop its result and load again.
     private func discardRunningLoad() {
         guard isLoadRunning else { return }
         isRunningLoadOutdated = true
@@ -292,6 +292,9 @@ class CloudBackupManager {
                 Self.isReserved(name: name, filenames: filenames)
             }
             logger?.log(level: .debug, message: "CloudAccountManager.save \(filename)")
+
+            // backups are saved off main, and the load state is main-only
+            DispatchQueue.main.async { [weak self] in self?.discardRunningLoad() }
         } catch FileStorage.StorageError.fileExists {
             logger?.log(level: .debug, message: "CloudAccountManager.save, \(filename) is taken")
             throw BackupFilenameValidator.ValidationError.alreadyExists
@@ -316,6 +319,11 @@ extension CloudBackupManager {
 extension CloudBackupManager {
     var isAvailable: Bool {
         iCloudUrl != nil
+    }
+
+    /// The first load has not finished, so empty lists do not mean there are no backups. Changes with `listStatus`.
+    var isLoading: Bool {
+        listStatus != .known
     }
 
     func save(account: Account, passphrase: String, name: String) throws {

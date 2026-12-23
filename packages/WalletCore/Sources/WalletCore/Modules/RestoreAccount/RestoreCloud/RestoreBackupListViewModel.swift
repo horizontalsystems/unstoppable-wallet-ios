@@ -6,6 +6,7 @@ class RestoreBackupListViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     @Published private(set) var viewItems: [BackupViewItem] = []
+    @Published private(set) var isLoading = false
     private let restoreSubject = PassthroughSubject<BackupModule.NamedSource, Never>()
 
     init() {
@@ -14,6 +15,10 @@ class RestoreBackupListViewModel: ObservableObject {
             .sink { [weak self] wallets, fullBackups in
                 self?.sync(walletItems: wallets, fullBackupItems: fullBackups)
             }
+            .store(in: &cancellables)
+
+        service.$isLoading
+            .sink { [weak self] in self?.isLoading = $0 }
             .store(in: &cancellables)
 
         sync(walletItems: service.oneWalletItems, fullBackupItems: service.fullBackupItems)
