@@ -88,7 +88,12 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
         )
         let result = try await api.rate(request)
 
-        let routes = USwapRouteFilter.filter(result.quotes, tokenIn: tokenIn, executionType: providerManager.executionType(providerId:))
+        let routes = USwapRouteFilter.filter(
+            result.quotes,
+            tokenIn: tokenIn,
+            vaultDepositChains: finalQuoteFactory.vaultDepositChains,
+            executionType: providerManager.executionType(providerId:)
+        )
 
         guard !routes.isEmpty else {
             throw SwapError.noRoutes
@@ -236,6 +241,14 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
             }
         }
 
+        guard USwapRouteFilter.isExpected(
+            execution: response.execution,
+            executionType: currentExecutionType(venueId: quoteId, captured: quote.venue.executionType),
+            blockchainType: tokenIn.blockchainType
+        ) else {
+            throw SwapError.invalidTransactionData
+        }
+
         // The preview may name a precheck the rate route did not (or a different one): the check already
         // run on the swap screen did not cover it, so it runs here and fails closed.
         if USwapAmlPrecheck.isRequired(amlProviderId: response.amlProviderId), let previewAmlProviderId = response.amlProviderId,
@@ -362,6 +375,9 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
             throw SwapError.invalidTransactionData
         }
 
+        // The directory may have synced since the preview: no order is created for a preview it now refuses.
+        try validateVaultDeposit(execution: context.response.execution, context: context)
+
         // commit has side effects: never create an order from a cancelled task
         try Task.checkCancellation()
 
@@ -389,6 +405,10 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
         guard let uuid = commit.uuid, !uuid.isEmpty else {
             throw SwapError.invalidTransactionData
         }
+
+        // Checked again on the instruction that will be executed, the commit's or else the previewed one: the
+        // directory may have synced during the call.
+        try validateVaultDeposit(execution: commit.execution ?? context.response.execution, context: context)
 
         if let execution = commit.execution {
             // A signed / thorchain preview already carries its final transaction; a
@@ -553,6 +573,11 @@ extension USwapMultiSwapProvider: ISplitSwapProvider {
                 return nil
             }
 
+            // `splitPreview` refuses a vault venue, so it is not offered
+            guard providerManager.executionType(providerId: route.providerId) != USwapRouteFilter.vaultExecutionType else {
+                return nil
+            }
+
             return SplitMultiSwapQuote(
                 id: route.providerId,
                 venue: providerManager.venue(id: route.providerId),
@@ -586,6 +611,12 @@ extension USwapMultiSwapProvider: ISplitSwapProvider {
         }
 
         let quoteId = quote.id
+
+        // A split is funded by a plain transfer, which carries no vault memo: `splitCommit` accepts nothing else.
+        guard currentExecutionType(venueId: quoteId, captured: quote.venue.executionType) != USwapRouteFilter.vaultExecutionType else {
+            throw SwapError.invalidTransactionData
+        }
+
         let (assetIn, assetOut) = try assets(tokenIn: tokenIn, tokenOut: tokenOut)
 
         // /v3/split/preview refuses a body without a refund address (400); fail with a typed error instead.
@@ -657,6 +688,7 @@ extension USwapMultiSwapProvider: ISplitSwapProvider {
         finalQuote.minAmountOut = route.minBuyAmount
         finalQuote.providerContext = SplitPreviewContext(
             previewToken: previewToken,
+            venueId: quoteId,
             tokenIn: tokenIn,
             amountIn: amountIn,
             slippage: effectiveSlippage,
@@ -676,6 +708,11 @@ extension USwapMultiSwapProvider: ISplitSwapProvider {
     /// transfer route, the transfer moves the amount the user saw, never the commit's.
     public func splitCommit(finalQuote: SwapFinalQuote) async throws -> SplitSwapCommitment {
         guard let context = finalQuote.providerContext as? SplitPreviewContext else {
+            throw SwapError.invalidTransactionData
+        }
+
+        // Checked again before the order is created: the directory may have synced since the preview.
+        guard currentExecutionType(venueId: context.venueId) != USwapRouteFilter.vaultExecutionType else {
             throw SwapError.invalidTransactionData
         }
 
@@ -789,6 +826,7 @@ extension USwapMultiSwapProvider {
     /// What `splitCommit(finalQuote:)` needs from the split preview
     private final class SplitPreviewContext {
         let previewToken: String
+        let venueId: String
         let tokenIn: Token
         let amountIn: Decimal
         let slippage: Decimal?
@@ -802,6 +840,7 @@ extension USwapMultiSwapProvider {
 
         init(
             previewToken: String,
+            venueId: String,
             tokenIn: Token,
             amountIn: Decimal,
             slippage: Decimal?,
@@ -814,6 +853,7 @@ extension USwapMultiSwapProvider {
             recipients: [SplitRecipient]
         ) {
             self.previewToken = previewToken
+            self.venueId = venueId
             self.tokenIn = tokenIn
             self.amountIn = amountIn
             self.slippage = slippage
@@ -921,6 +961,22 @@ extension USwapMultiSwapProvider {
                 executionType: quote.venue.executionType
             )
         )
+    }
+
+    /// The directory's value now, which may have synced since the quote captured its venue; `captured` when it has none.
+    private func currentExecutionType(venueId: String, captured: String? = nil) -> String? {
+        providerManager.executionType(providerId: venueId) ?? captured
+    }
+
+    /// Refuses an instruction the previewed venue, as the directory describes it now, must not answer with.
+    private func validateVaultDeposit(execution: USwapMultiSwapApi.Execution?, context: PreviewContext) throws {
+        guard USwapRouteFilter.isExpected(
+            execution: execution,
+            executionType: currentExecutionType(venueId: context.venueId),
+            blockchainType: context.tokenIn.blockchainType
+        ) else {
+            throw SwapError.invalidTransactionData
+        }
     }
 
     private func assets(tokenIn: Token, tokenOut: Token) throws -> (String, String) {
