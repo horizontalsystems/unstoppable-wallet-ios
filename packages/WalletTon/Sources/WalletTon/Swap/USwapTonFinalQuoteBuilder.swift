@@ -177,9 +177,13 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
             address: address
         )
 
-        if let syncedBalance {
-            try TonSendHelper.validateBalance(balance: syncedBalance, totalValue: totalValue, fee: kitFee)
-        } else if isCommit {
+        // The kit's balance only ever spares the request: it can trail the chain by a few seconds even when
+        // synced, so a shortfall is confirmed by a read before the swap is refused.
+        if let syncedBalance, syncedBalance >= totalValue + kitFee {
+            return fee
+        }
+
+        if isCommit {
             // as for the estimate: the order already exists, so a 429 is waited out
             try await TonSendHelper.retryingRateLimit {
                 try await TonSendHelper.validateBalance(address: address, totalValue: totalValue, fee: kitFee)
