@@ -930,9 +930,19 @@ public extension USwapMultiSwapApi {
             return nil
         }
 
-        init?(json: [String: Any]?) {
-            guard let json, let type = json["type"] as? String else {
-                return nil
+        /// Nil only when the server sent no attachment: a missing key, `null`, `{}` or `""`. Anything else that
+        /// cannot be read becomes `.unknown`, which every deposit builder refuses.
+        init?(json: Any?) {
+            switch json {
+            case .none, is NSNull: return nil
+            case let string as String where string.isEmpty: return nil
+            case let object as [String: Any] where object.isEmpty: return nil
+            default: ()
+            }
+
+            guard let json = json as? [String: Any], let type = json["type"] as? String else {
+                self = .unknown(type: "malformed", value: "")
+                return
             }
 
             let value = (json["value"] as? String) ?? (json["value"] as? NSNumber)?.stringValue ?? ""
@@ -1103,13 +1113,16 @@ public extension USwapMultiSwapApi {
         public let approval: Approval?
         public let shieldedMemoAddress: String?
         public let unsignedTx: SignableTx?
+        /// The server sent a `router` or `shieldedMemoAddress` that is not a string: nil in that field does not mean "none".
+        public let isMalformed: Bool
 
-        public init(kind: String, router: String?, approval: Approval?, shieldedMemoAddress: String?, unsignedTx: SignableTx?) {
+        public init(kind: String, router: String?, approval: Approval?, shieldedMemoAddress: String?, unsignedTx: SignableTx?, isMalformed: Bool = false) {
             self.kind = kind
             self.router = router
             self.approval = approval
             self.shieldedMemoAddress = shieldedMemoAddress
             self.unsignedTx = unsignedTx
+            self.isMalformed = isMalformed
         }
     }
 
@@ -1638,13 +1651,11 @@ extension USwapMultiSwapApi {
                     approval: try? map.value("approval")
                 )
             case Execution.transferMethod:
-                let attachmentJson: [String: Any]? = try? map.value("attachment")
-
                 self = try .transfer(
                     chain: map.value("chain"),
                     depositAddress: map.value("depositAddress"),
                     amount: try? map.value("amount", using: USwapMultiSwapApi.decimalTransform),
-                    attachment: Attachment(json: attachmentJson),
+                    attachment: Attachment(json: map.JSON["attachment"]),
                     unsignedTx: try? map.value("unsignedTx")
                 )
             case Execution.thorchainDepositMethod:
@@ -1747,6 +1758,7 @@ extension USwapMultiSwapApi {
         let approval: ApprovalResponse?
         let shieldedMemoAddress: String?
         let unsignedTx: SignableTxResponse?
+        let isMalformed: Bool
 
         init(map: Map) throws {
             kind = try map.value("kind")
@@ -1754,6 +1766,12 @@ extension USwapMultiSwapApi {
             approval = try? map.value("approval")
             shieldedMemoAddress = try? map.value("shieldedMemoAddress")
             unsignedTx = try? map.value("unsignedTx")
+            isMalformed = ["router", "shieldedMemoAddress"].contains { key in
+                guard let value = map.JSON[key], !(value is NSNull) else {
+                    return false
+                }
+                return !(value is String)
+            }
         }
 
         var delivery: Delivery {
@@ -1762,7 +1780,8 @@ extension USwapMultiSwapApi {
                 router: router,
                 approval: approval?.approval,
                 shieldedMemoAddress: shieldedMemoAddress,
-                unsignedTx: unsignedTx?.signableTx
+                unsignedTx: unsignedTx?.signableTx,
+                isMalformed: isMalformed
             )
         }
     }

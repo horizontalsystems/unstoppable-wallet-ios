@@ -54,6 +54,32 @@ struct USwapInstructionDecodingTests {
         #expect(execution.depositInstruction()?.attachment == .destinationTag("12345"))
     }
 
+    @Test func absentAttachmentDecodesAsNone() throws {
+        #expect(try Self.attachment(json: [:]) == nil)
+
+        let absent: [Any] = [NSNull(), [String: Any](), ""]
+        for value in absent {
+            #expect(try Self.attachment(json: ["attachment": value]) == nil)
+        }
+    }
+
+    /// Read as no attachment, it would be dropped and the deposit left unmatchable.
+    @Test func unreadableAttachmentIsRefused() throws {
+        let unreadable: [Any] = ["abc", [Any](), 5, ["foo": 1], ["type": 5]]
+
+        for value in unreadable {
+            let attachment = try Self.attachment(json: ["attachment": value])
+
+            #expect(attachment == .unknown(type: "malformed", value: ""))
+            #expect(throws: Api.Attachment.AttachmentError.unsupported) {
+                try Api.Attachment.memo(attachment, memoType: .onChainPublic)
+            }
+            #expect(throws: Api.Attachment.AttachmentError.unsupported) {
+                try Api.Attachment.destinationTag(attachment)
+            }
+        }
+    }
+
     @Test func thorchainDepositDecodes() throws {
         let execution = try Mapper<Api.ExecutionResponse>().map(JSON: [
             "method": "thorchain_deposit",
@@ -66,6 +92,23 @@ struct USwapInstructionDecodingTests {
         #expect(execution.depositAddress == "bc1qvault")
         #expect(execution.depositInstruction()?.attachment == .text("=:ETH.ETH:0xdest:123"))
         #expect(execution.method == "thorchain_deposit")
+    }
+
+    /// Read as absent, an unreadable router would turn the router route into a plain transfer to the vault.
+    @Test func unreadableDeliveryFieldIsMalformed() throws {
+        for key in ["router", "shieldedMemoAddress"] {
+            let readable: [Any] = [NSNull(), "", "address"]
+            for value in readable {
+                #expect(try !Self.delivery(json: [key: value]).isMalformed)
+            }
+
+            let unreadable: [Any] = [5, true, [Any](), [String: Any](), ["address": "0xrouter"]]
+            for value in unreadable {
+                #expect(try Self.delivery(json: [key: value]).isMalformed)
+            }
+        }
+
+        #expect(try !Self.delivery(json: [:]).isMalformed)
     }
 
     /// A settlement-native sell names no vault: a MsgDeposit with nothing to display or send to.
@@ -161,6 +204,15 @@ struct USwapInstructionDecodingTests {
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .solana))
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .tron))
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .xrp))
+    }
+
+    private static func attachment(json: [String: Any]) throws -> Api.Attachment? {
+        let transfer: [String: Any] = ["method": "transfer", "chain": "bitcoin", "depositAddress": "bc1qdeposit"]
+        return try Mapper<Api.ExecutionResponse>().map(JSON: transfer.merging(json) { $1 }).execution.depositInstruction()?.attachment
+    }
+
+    private static func delivery(json: [String: Any]) throws -> Api.Delivery {
+        try Mapper<Api.DeliveryResponse>().map(JSON: ["kind": "transfer"].merging(json) { $1 }).delivery
     }
 
     private static func route(_ providerId: String) -> Api.RateQuote {

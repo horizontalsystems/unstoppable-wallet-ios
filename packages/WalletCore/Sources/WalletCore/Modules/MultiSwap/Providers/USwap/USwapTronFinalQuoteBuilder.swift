@@ -211,6 +211,7 @@ extension USwapTronFinalQuoteBuilder {
               // printable ASCII without spaces, as every THORChain memo is
               memo.utf8.allSatisfy({ (0x21 ... 0x7E).contains($0) }),
               // on Tron the deposit is a plain transfer: a route naming a router is not one this builder knows
+              !delivery.isMalformed,
               delivery.router?.isEmpty ?? true,
               delivery.shieldedMemoAddress?.isEmpty ?? true
         else {
