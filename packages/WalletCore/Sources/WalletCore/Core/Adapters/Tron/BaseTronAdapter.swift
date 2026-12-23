@@ -113,6 +113,8 @@ public extension Array where Array.Element == Fee {
                 totalFees += required * price
             case let .accountActivation(amount):
                 totalFees += amount
+            case let .memo(amount):
+                totalFees += amount
             }
         }
 

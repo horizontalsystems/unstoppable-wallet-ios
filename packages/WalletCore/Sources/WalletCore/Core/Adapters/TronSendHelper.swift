@@ -142,6 +142,10 @@ extension TronSendHelper {
 
                 case let .energy(required, _):
                     energy = ValueFormatter.instance.formatShort(value: Decimal(required), decimalCount: 0)
+
+                case .memo:
+                    // part of `totalFees`, shown in the network fee row
+                    break
                 }
             }
 
