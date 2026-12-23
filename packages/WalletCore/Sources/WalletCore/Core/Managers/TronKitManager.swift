@@ -147,12 +147,12 @@ public class TronKitWrapper {
     }
 
     @discardableResult
-    func send(contract: Contract, feeLimit: Int?) async throws -> CreatedTransactionResponse {
+    func send(contract: Contract, feeLimit: Int?, memo: Data? = nil) async throws -> CreatedTransactionResponse {
         guard let signer else {
             throw SignerError.signerNotSupported
         }
 
-        return try await tronKit.send(contract: contract, signer: signer, feeLimit: feeLimit)
+        return try await tronKit.send(contract: contract, signer: signer, feeLimit: feeLimit, memo: memo)
     }
 
     func send(createdTranaction: CreatedTransactionResponse) async throws {

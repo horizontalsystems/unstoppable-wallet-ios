@@ -28,11 +28,12 @@ class TronSwapBroadcaster: ISwapBroadcaster {
             try await tronKitWrapper.send(createdTranaction: serverCreated)
             created = serverCreated
         case let .transfer(transfer):
-            created = try await tronKitWrapper.send(contract: transfer.contract, feeLimit: transfer.feeLimit)
+            created = try await tronKitWrapper.send(contract: transfer.contract, feeLimit: transfer.feeLimit, memo: transfer.memo)
         }
 
         // The Tron tx hash IS the created transaction's `txID` (sha256 of raw_data — the value we
-        // sign, which becomes the on-chain hash). Surface it as the broadcast hash so USwap swaps
+        // sign, which becomes the on-chain hash; with a memo, the kit returns the hash of the bytes that
+        // carry it, not the node's). Surface it as the broadcast hash so USwap swaps
         // (e.g. LI.FI Tron-source) can track by `inboundTxHash`; without it the track call would
         // omit the hash and the server can't poll the provider's status.
         return BroadcastResult(txHash: created.txID.hs.hex, trackingHandle: nil)

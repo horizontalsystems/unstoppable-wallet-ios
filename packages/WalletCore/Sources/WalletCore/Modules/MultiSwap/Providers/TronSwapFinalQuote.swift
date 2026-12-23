@@ -7,7 +7,7 @@ import TronKit
 public class TronSwapFinalQuote: SwapFinalQuote {
     private let amountIn: Decimal
     let createdTransaction: CreatedTransactionResponse?
-    // plain transfer built locally for a USwap transfer route (no server transaction)
+    // transfer built locally for a USwap transfer route or a vault deposit; a server transaction is never used for these
     let transfer: TronTransferExecution?
     let transferIntent: TronTransferIntent?
     private let fees: [Fee]

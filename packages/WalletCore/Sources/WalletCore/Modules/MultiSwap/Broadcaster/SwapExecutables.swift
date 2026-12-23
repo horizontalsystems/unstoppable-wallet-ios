@@ -53,14 +53,18 @@ public struct TronExecutable: ISwapExecutable {
     public let token: Token
 }
 
-/// plain transfer to a deposit address: the contract to sign and the fee limit from its estimate
+/// transfer to a deposit address: the contract to sign, the fee limit from its estimate and, for a vault deposit, the memo
 public struct TronTransferExecution {
     public let contract: TronKit.Contract
     public let feeLimit: Int
+    /// The bytes for the transaction's `raw_data.data`. When non-nil, the transaction must not be sent without
+    /// them: a vault deposit whose memo is missing cannot be matched and its funds are stranded.
+    public let memo: Data?
 
-    public init(contract: TronKit.Contract, feeLimit: Int) {
+    public init(contract: TronKit.Contract, feeLimit: Int, memo: Data? = nil) {
         self.contract = contract
         self.feeLimit = feeLimit
+        self.memo = memo
     }
 }
 
