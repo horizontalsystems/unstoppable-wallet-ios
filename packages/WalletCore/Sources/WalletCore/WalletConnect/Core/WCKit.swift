@@ -16,6 +16,7 @@ class WCKit {
     private let accountProvider: IWCAccountProvider
     private let lockProvider: IWCLockProvider
     private let foregroundProvider: IWCForegroundProvider
+    private let expirationClock: IWCExpirationClock
     private let logger: Logger?
     private var cancellables = Set<AnyCancellable>()
     private var expirationCancellable: AnyCancellable?
@@ -37,7 +38,7 @@ class WCKit {
     // one request sheet at a time: a new request waits until the current one is dismissed
     private var isPresenting = false
 
-    init(signClient: IWCSignClient, sessionService: WCSessionService, requestService: WCRequestService, directHandlers: WCDirectHandlerRegistry, responder: WCResponder, pairingService: WCPairingService, verifyService: WCVerifyService, namespaceBuilder: WCNamespaceBuilder, accountProvider: IWCAccountProvider, lockProvider: IWCLockProvider, foregroundProvider: IWCForegroundProvider, logger: Logger? = nil) {
+    init(signClient: IWCSignClient, sessionService: WCSessionService, requestService: WCRequestService, directHandlers: WCDirectHandlerRegistry, responder: WCResponder, pairingService: WCPairingService, verifyService: WCVerifyService, namespaceBuilder: WCNamespaceBuilder, accountProvider: IWCAccountProvider, lockProvider: IWCLockProvider, foregroundProvider: IWCForegroundProvider, expirationClock: IWCExpirationClock = WCExpirationClock(), logger: Logger? = nil) {
         self.signClient = signClient
         self.sessionService = sessionService
         self.requestService = requestService
@@ -49,6 +50,7 @@ class WCKit {
         self.accountProvider = accountProvider
         self.lockProvider = lockProvider
         self.foregroundProvider = foregroundProvider
+        self.expirationClock = expirationClock
         self.logger = logger
     }
 
@@ -159,22 +161,29 @@ class WCKit {
     }
 
     private var unexpiredPendingRequests: [(request: Request, context: VerifyContext?)] {
-        signClient.pendingRequests.filter { !WCRequest.isExpired(expiryTimestamp: $0.request.expiryTimestamp) }
+        // the SDK read can take time: check the deadlines against the time after it
+        let pending = signClient.pendingRequests
+        let now = expirationClock.now
+        return pending.filter { !WCRequest.isExpired(expiryTimestamp: $0.request.expiryTimestamp, now: now) }
+    }
+
+    private func isExpired(_ item: WCRequestItem) -> Bool {
+        WCRequest.isExpired(expiryTimestamp: item.request?.payload.expiryTimestamp, now: expirationClock.now)
     }
 
     /// Owned by the main queue through the pendingChangedSubject subscription.
     private func scheduleNextExpiration() {
         expirationCancellable = nil
         guard foregroundProvider.isActive else { return }
-        let now = Date().timeIntervalSince1970
+        let now = expirationClock.now.timeIntervalSince1970
         guard let next = signClient.pendingRequests.compactMap(\.request.expiryTimestamp)
             .filter({ TimeInterval($0) > now }).min()
         else { return }
 
-        expirationCancellable = Timer.publish(every: TimeInterval(next) - now, on: .main, in: .common)
-            .autoconnect()
-            .first() // Cancels the timer after this deadline; the event schedules the next one, if any.
-            .sink { [weak self] _ in self?.pendingChangedSubject.send() }
+        // One-shot: the event schedules the next deadline, if any.
+        expirationCancellable = expirationClock.schedule(after: TimeInterval(next) - now) { [weak self] in
+            self?.pendingChangedSubject.send()
+        }
     }
 
     func pendingRequests(topic: String) -> [WCPendingRequestItem] {
@@ -277,7 +286,7 @@ class WCKit {
 
     /// visibility gate: only requests of a session bound to the active account reach the service
     private func gateAndProcess(request: Request, context: VerifyContext?, seq: UInt64) {
-        guard !WCRequest.isExpired(expiryTimestamp: request.expiryTimestamp) else { return }
+        guard !WCRequest.isExpired(expiryTimestamp: request.expiryTimestamp, now: expirationClock.now) else { return }
         // requests of another account stay in the seen set on purpose: switching to that account must not pop them up
         guard let accountId = accountProvider.activeAccountId,
               let session = try? sessionService.sessionInfo(topic: request.topic, accountId: accountId)
@@ -294,7 +303,7 @@ class WCKit {
     }
 
     private func emit(_ incoming: WCRequestItem, seq: UInt64 = 0) {
-        guard incoming.request?.isExpired != true else { return }
+        guard !isExpired(incoming) else { return }
         switch incoming.result {
         case .rejected:
             return
@@ -322,7 +331,7 @@ class WCKit {
             return
         }
         activeRequest = nil
-        guard item.request?.isExpired != true else {
+        guard !isExpired(item) else {
             stateLock.unlock()
             return
         }

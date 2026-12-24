@@ -14,6 +14,7 @@ class CloudBackupManager {
     private let fileStorage: FileStorage
     private let appBackupProvider: AppBackupProvider
     private let logger: Logger?
+    private let downloadsUbiquitousItems: Bool
 
     private var metadataMonitor: MetadataMonitor?
     private var publishers = [AnyCancellable]()
@@ -49,9 +50,11 @@ class CloudBackupManager {
         )
     }
 
-    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool) {
+    /// `downloadsUbiquitousItems` asks iCloud to fetch each file. Tests on a plain directory turn it off: the call can block forever on a fresh simulator.
+    init(directoryUrl: @escaping () -> URL?, appBackupProvider: AppBackupProvider, logger: Logger?, monitorChanges: Bool, downloadsUbiquitousItems: Bool = true) {
         self.directoryUrl = directoryUrl
         self.appBackupProvider = appBackupProvider
+        self.downloadsUbiquitousItems = downloadsUbiquitousItems
 
         fileStorage = FileStorage(logger: logger)
         self.logger = logger
@@ -95,7 +98,9 @@ class CloudBackupManager {
         }
 
         do {
-            forceDownloadContainerFiles(url: url)
+            if downloadsUbiquitousItems {
+                forceDownloadContainerFiles(url: url)
+            }
 
             let filenames = try fileStorage.fileList(url: url)
             let items = Self.downloadItems(url: url, filenames: filenames, fileStorage: fileStorage, logger: logger)

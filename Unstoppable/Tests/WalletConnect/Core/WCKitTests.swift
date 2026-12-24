@@ -4,14 +4,13 @@ import ReownWalletKit
 import Testing
 @testable import WalletCore
 
-/// Deadline tests sleep on the wall clock; under the parallel test run their 0.1s setup sleeps stretched
-/// past the one-second deadlines, so this suite runs alone (it passes in isolation).
-@Suite(.serialized)
+@Suite(.timeLimit(.minutes(1)))
 struct WCKitTests {
     private let client = WCSpySignClient()
     private let accounts = WCStubAccountProvider(activeAccountId: "a1")
     private let lock = StubLockProvider(isLocked: false)
     private let foreground = WCStubForegroundProvider(isActive: true)
+    private let clock = WCManualExpirationClock()
     private let parsers = WCParserRegistry()
     private let directHandlers = WCDirectHandlerRegistry()
 
@@ -30,7 +29,8 @@ struct WCKitTests {
             namespaceBuilder: WCNamespaceBuilder(registry: chainSupports),
             accountProvider: accounts,
             lockProvider: lock,
-            foregroundProvider: foreground
+            foregroundProvider: foreground,
+            expirationClock: clock
         )
     }
 
@@ -45,6 +45,10 @@ struct WCKitTests {
         return (kit, storage)
     }
 
+    private func deadline(in seconds: UInt64) -> UInt64 {
+        UInt64(clock.now.timeIntervalSince1970) + seconds
+    }
+
     private func collect<T>(_ publisher: AnyPublisher<T, Never>, into box: Box<[T]>) -> AnyCancellable {
         publisher.sink { box.value.append($0) }
     }
@@ -56,7 +60,7 @@ struct WCKitTests {
         defer { cancellable.cancel() }
 
         try client.sessionRequestSubject.send((request: WCTestFixtures.request(), context: nil))
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
 
         let item = try #require(box.value.first)
         guard case .transaction = item.result else {
@@ -75,7 +79,7 @@ struct WCKitTests {
         let request = try WCTestFixtures.request()
         client.sessionRequestSubject.send((request: request, context: nil))
         client.sessionRequestSubject.send((request: request, context: nil))
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
         try await Task.sleep(nanoseconds: 200_000_000)
 
         #expect(box.value.count == 1)
@@ -90,6 +94,7 @@ struct WCKitTests {
         let mainnet = WalletConnectUtils.Blockchain("eip155:1")
         let foreign = try Request(topic: "unknown-topic", method: "eth_sendTransaction", params: AnyCodable([String]()), chainId: #require(mainnet))
         client.sessionRequestSubject.send((request: foreign, context: nil))
+        // a request that slipped past the gate would be published from a Task
         try await Task.sleep(nanoseconds: 150_000_000)
 
         #expect(box.value.isEmpty)
@@ -103,6 +108,7 @@ struct WCKitTests {
         defer { cancellable.cancel() }
 
         try client.sessionRequestSubject.send((request: WCTestFixtures.request(), context: nil))
+        // a request that slipped past the gate would be published from a Task
         try await Task.sleep(nanoseconds: 150_000_000)
         #expect(box.value.isEmpty)
     }
@@ -119,7 +125,7 @@ struct WCKitTests {
         #expect(box.value.isEmpty)
 
         lock.isLocked = false
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
     }
 
     @Test func expirationDropsQueuedRequest() async throws {
@@ -188,6 +194,7 @@ struct WCKitTests {
 
         kit.open(requestId: expired.id)
         client.sessionRequestSubject.send((expired, nil))
+        // a request that slipped past the gate would be published from a Task
         try await Task.sleep(nanoseconds: 150_000_000)
 
         #expect(requests.value.isEmpty)
@@ -212,10 +219,10 @@ struct WCKitTests {
     @MainActor @Test func timerRefreshesBadgeWithoutSdkExpirationEvent() async throws {
         let (kit, _) = try storedKit()
         var request = try WCTestFixtures.request()
-        request.expiryTimestamp = UInt64(Date().timeIntervalSince1970.rounded(.up)) + 3
+        request.expiryTimestamp = deadline(in: 3)
         client.pendingRequests = [(request, nil)]
         let parsed = WCRequest(payload: WCRequestPayload(request: request, kind: .signMessage, from: nil), verdict: .pass, dAppName: "dApp")
-        let expirationViewModel = WCRequestExpirationViewModel(request: parsed, updates: kit.pendingRequestsPublisher)
+        let expirationViewModel = WCRequestExpirationViewModel(request: parsed, updates: kit.pendingRequestsPublisher, now: { [clock] in clock.now })
         let expirationStates = Box<[Bool]>([])
         let expirationCancellable = expirationViewModel.$isExpired.sink {
             #expect(Thread.isMainThread)
@@ -227,31 +234,39 @@ struct WCKitTests {
         defer { cancellable.cancel() }
         try #require(kit.pendingRequestCount == 1)
 
-        try await waitUntil(timeout: 5) { counts.value.last == 0 }
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 1)
 
+        clock.advance(by: 3)
+        #expect(counts.value.last == 0)
         #expect(kit.pendingRequests(topic: WCTestFixtures.topic).isEmpty)
-        try await waitUntil { expirationViewModel.isExpired }
+        await wcSettleMain()
+        #expect(expirationViewModel.isExpired)
         #expect(expirationStates.value == [false, true])
         client.requestExpirationSubject.send(request.id)
-        try await Task.sleep(nanoseconds: 100_000_000)
+        await wcSettleMain()
         #expect(expirationStates.value == [false, true])
     }
 
     @MainActor @Test func expirationTimerDoesNotPollAfterLastDeadline() async throws {
         let (kit, _) = try storedKit()
         var request = try WCTestFixtures.request()
-        request.expiryTimestamp = UInt64(Date().timeIntervalSince1970.rounded(.up)) + 2
+        request.expiryTimestamp = deadline(in: 2)
         client.pendingRequests = [(request, nil)]
         let counts = Box<[Int]>([])
         let cancellable = kit.pendingRequestsPublisher.sink { counts.value.append(kit.pendingRequestCount) }
         defer { cancellable.cancel() }
 
-        try await waitUntil(timeout: 4) { counts.value.last == 0 }
-        // Let the expiration callback finish replanning, then observe a quiet interval longer than a tick.
-        try await Task.sleep(nanoseconds: 100_000_000)
-        let readCount = client.pendingRequestsReadCount
-        try await Task.sleep(nanoseconds: 1_200_000_000)
+        await wcSettleMain()
+        clock.advance(by: 2)
+        #expect(counts.value.last == 0)
+        // Let the expiration callback finish replanning: nothing is left to wait for.
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 0)
 
+        let readCount = client.pendingRequestsReadCount
+        clock.advance(by: 60)
+        await wcSettleMain()
         #expect(client.pendingRequestsReadCount == readCount)
     }
 
@@ -261,31 +276,37 @@ struct WCKitTests {
         var request = try WCTestFixtures.request()
         request.expiryTimestamp = expiryTimestamp
         client.pendingRequests = [(request, nil)]
-        try await Task.sleep(nanoseconds: 100_000_000)
-        let readCount = client.pendingRequestsReadCount
-        try await Task.sleep(nanoseconds: 1_200_000_000)
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 0)
 
+        let readCount = client.pendingRequestsReadCount
+        clock.advance(by: 60)
+        await wcSettleMain()
         #expect(client.pendingRequestsReadCount == readCount)
         withExtendedLifetime(kit) {}
     }
 
     @MainActor @Test func newEarlierDeadlineReplacesTimerAndSchedulesNext() async throws {
         let (kit, _) = try storedKit()
-        let now = UInt64(Date().timeIntervalSince1970.rounded(.up))
         var later = try WCTestFixtures.request()
-        later.expiryTimestamp = now + 4
+        later.expiryTimestamp = deadline(in: 4)
         client.pendingRequests = [(later, nil)]
         // Allow the initial schedule to be installed before a nearer deadline arrives.
-        try await Task.sleep(nanoseconds: 100_000_000)
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 1)
         var earlier = try WCTestFixtures.request()
-        earlier.expiryTimestamp = now + 2
+        earlier.expiryTimestamp = deadline(in: 2)
         client.pendingRequests = [(later, nil), (earlier, nil)]
         let counts = Box<[Int]>([])
         let cancellable = kit.pendingRequestsPublisher.sink { counts.value.append(kit.pendingRequestCount) }
         defer { cancellable.cancel() }
 
         client.sessionRequestSubject.send((earlier, nil))
-        try await waitUntil(timeout: 6) { counts.value.last == 0 }
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 1)
+        clock.advance(by: 2)
+        await wcSettleMain()
+        clock.advance(by: 2)
 
         #expect(counts.value == [2, 1, 0])
     }
@@ -293,16 +314,20 @@ struct WCKitTests {
     @MainActor @Test func sdkRemovalCancelsScheduledExpiration() async throws {
         let (kit, _) = try storedKit()
         var request = try WCTestFixtures.request()
-        request.expiryTimestamp = UInt64(Date().timeIntervalSince1970.rounded(.up)) + 2
+        request.expiryTimestamp = deadline(in: 2)
         client.pendingRequests = [(request, nil)]
-        try await Task.sleep(nanoseconds: 100_000_000)
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 1)
         let updates = Box<[Void]>([])
         let cancellable = collect(kit.pendingRequestsPublisher, into: updates)
         defer { cancellable.cancel() }
 
         client.pendingRequests = []
         client.requestExpirationSubject.send(request.id)
-        try await Task.sleep(nanoseconds: 3_200_000_000)
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 0)
+        clock.advance(by: 10)
+        await wcSettleMain()
 
         #expect(updates.value.count == 1)
         withExtendedLifetime(kit) {}
@@ -311,44 +336,50 @@ struct WCKitTests {
     @MainActor @Test func backgroundCancelsTimerAndForegroundRefreshesExpiredList() async throws {
         let (kit, _) = try storedKit()
         var request = try WCTestFixtures.request()
-        request.expiryTimestamp = UInt64(Date().timeIntervalSince1970.rounded(.up)) + 2
+        request.expiryTimestamp = deadline(in: 2)
         client.pendingRequests = [(request, nil)]
         let parsed = WCRequest(payload: WCRequestPayload(request: request, kind: .transaction, from: nil), verdict: .pass, dAppName: "dApp")
-        let expirationViewModel = WCRequestExpirationViewModel(request: parsed, updates: kit.pendingRequestsPublisher)
-        try await Task.sleep(nanoseconds: 100_000_000)
+        let expirationViewModel = WCRequestExpirationViewModel(request: parsed, updates: kit.pendingRequestsPublisher, now: { [clock] in clock.now })
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 1)
         let counts = Box<[Int]>([])
         let cancellable = kit.pendingRequestsPublisher.sink { counts.value.append(kit.pendingRequestCount) }
         defer { cancellable.cancel() }
 
         foreground.isActive = false
-        try await Task.sleep(nanoseconds: 100_000_000)
+        await wcSettleMain()
+        #expect(clock.scheduledCount == 0)
         let readCount = client.pendingRequestsReadCount
-        // The rounded-up +2 deadline lands 2-3s out; sleep past it so the foreground refresh must see it expired.
-        try await Task.sleep(nanoseconds: 3_200_000_000)
+        // Past the deadline, so the foreground refresh must see the request expired.
+        clock.advance(by: 3)
+        await wcSettleMain()
         #expect(client.pendingRequestsReadCount == readCount)
         #expect(expirationViewModel.isExpired == false)
 
         foreground.isActive = true
         #expect(counts.value.last == 0)
         #expect(kit.pendingRequests(topic: WCTestFixtures.topic).isEmpty)
-        try await waitUntil { expirationViewModel.isExpired }
+        await wcSettleMain()
+        #expect(expirationViewModel.isExpired)
     }
 
     @MainActor @Test func requestExpiringInBackgroundDoesNotOccupyPresentationSlot() async throws {
         foreground.isActive = false
         let (kit, _) = try storedKit()
         var request = try WCTestFixtures.request()
-        request.expiryTimestamp = UInt64(Date().timeIntervalSince1970.rounded(.up)) + 2
+        request.expiryTimestamp = deadline(in: 2)
         let requests = Box<[WCRequestItem]>([])
         let cancellable = kit.requestPublisher.receive(on: DispatchQueue.main).sink { requests.value.append($0) }
         defer { cancellable.cancel() }
         client.sessionRequestSubject.send((request, nil))
 
-        try await waitUntil(timeout: 4) { WCRequest.isExpired(expiryTimestamp: request.expiryTimestamp) }
+        // Let the request finish parsing and queue up before its deadline passes.
+        try await Task.sleep(nanoseconds: 150_000_000)
+        clock.advance(by: 3)
         foreground.isActive = true
         let valid = try WCTestFixtures.request()
         client.sessionRequestSubject.send((valid, nil))
-        try await waitUntil { requests.value.count == 1 }
+        try await wcWaitUntil { requests.value.count == 1 }
 
         #expect(requests.value.first?.requestId == valid.id)
     }
@@ -365,7 +396,7 @@ struct WCKitTests {
         #expect(box.value.isEmpty)
 
         foreground.isActive = true
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
     }
 
     @Test func openedRequestIsNotRepresentedOnSdkReplay() async throws {
@@ -383,7 +414,7 @@ struct WCKitTests {
         defer { cancellable.cancel() }
 
         kit.open(requestId: request.id)
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
 
         // reown replays the pending request on reconnect; opening it from the list must not stack a second sheet
         client.sessionRequestSubject.send((request: request, context: nil))
@@ -400,7 +431,7 @@ struct WCKitTests {
         let first = try WCTestFixtures.request()
         client.pendingRequests = [(request: first, context: nil)]
         client.sessionRequestSubject.send((request: first, context: nil))
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
         #expect(box.value.first?.requestId == first.id)
 
         // a genuinely new request arrives but reown replays the old head; it becomes active
@@ -411,7 +442,7 @@ struct WCKitTests {
         // one sheet at a time: it shows only after the first is dismissed
         #expect(box.value.count == 1)
         kit.notifyRequestDismissed()
-        try await waitUntil { box.value.count == 2 }
+        try await wcWaitUntil { box.value.count == 2 }
         #expect(box.value.last?.requestId == second.id)
     }
 
@@ -425,7 +456,7 @@ struct WCKitTests {
         let second = try WCTestFixtures.request()
         client.pendingRequests = [(request: first, context: nil)]
         client.sessionRequestSubject.send((request: first, context: nil))
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
         #expect(box.value.first?.requestId == first.id)
 
         // a second request arrives while the first sheet is up: it must not stack
@@ -436,7 +467,7 @@ struct WCKitTests {
 
         // dismissing the first releases the slot and the second appears
         kit.notifyRequestDismissed()
-        try await waitUntil { box.value.count == 2 }
+        try await wcWaitUntil { box.value.count == 2 }
         #expect(box.value.last?.requestId == second.id)
     }
 
@@ -455,7 +486,7 @@ struct WCKitTests {
         #expect(box.value.isEmpty)
 
         foreground.isActive = true
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
         #expect(box.value.first?.requestId == second.id)
     }
 
@@ -492,7 +523,7 @@ struct WCKitTests {
         defer { cancellable.cancel() }
 
         try client.sessionProposalSubject.send((proposal: WCPairingFixtures.proposal(), context: VerifyContext(origin: "https://react-app.walletconnect.com", validation: .valid)))
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
 
         let item = try #require(box.value.first)
         #expect(item.verifyState == .verified(origin: "https://react-app.walletconnect.com"))
@@ -509,7 +540,7 @@ struct WCKitTests {
         defer { cancellable.cancel() }
 
         try client.sessionRequestSubject.send((request: WCTestFixtures.request(method: "wallet_switchEthereumChain"), context: nil))
-        try await waitUntil { handler.responded == 1 }
+        try await wcWaitUntil { handler.responded == 1 }
 
         #expect(box.value.isEmpty)
     }
@@ -521,7 +552,7 @@ struct WCKitTests {
 
         let request = try WCTestFixtures.request(method: "wallet_switchEthereumChain")
         client.sessionRequestSubject.send((request: request, context: nil))
-        try await waitUntil { client.calls.count == 1 }
+        try await wcWaitUntil { client.calls.count == 1 }
 
         #expect(client.calls[0].response == .error(JSONRPCError(code: 5101, message: "Unsupported wallet method.")))
     }
@@ -545,7 +576,7 @@ struct WCKitTests {
         #expect(kit.pendingRequests(topic: WCTestFixtures.topic) == [WCPendingRequestItem(id: request.id, method: "eth_sendTransaction")])
 
         kit.open(requestId: request.id)
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
         #expect(box.value.first?.requestId == request.id)
     }
 
@@ -555,20 +586,12 @@ struct WCKitTests {
         let cancellable = collect(kit.requestPublisher, into: box)
         defer { cancellable.cancel() }
         try client.sessionRequestSubject.send((request: WCTestFixtures.request(), context: nil))
-        try await waitUntil { box.value.count == 1 }
+        try await wcWaitUntil { box.value.count == 1 }
         let item = try #require(box.value.first)
 
         try await kit.reject(item: item)
 
         #expect(client.calls.last?.response == .error(JSONRPCError(code: 5000, message: "User rejected.")))
-    }
-
-    private func waitUntil(timeout: TimeInterval = 2, _ condition: () -> Bool) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !condition(), Date() < deadline {
-            try await Task.sleep(nanoseconds: 20_000_000)
-        }
-        #expect(condition())
     }
 }
 
@@ -619,14 +642,19 @@ private final class DirectStubParser: IWCParser {
 }
 
 private final class SpyDirectHandler: IWCDirectHandler {
-    private(set) var responded = 0
+    private let lock = NSLock()
+    private var respondedCount = 0
+
+    var responded: Int {
+        lock.withLock { respondedCount }
+    }
 
     func handles(_ payload: WCRequestPayload) -> Bool {
         payload.kind == .direct
     }
 
     func respond(request _: WCRequest, session _: WCSessionInfo) async throws {
-        responded += 1
+        lock.withLock { respondedCount += 1 }
     }
 }
 

@@ -250,7 +250,7 @@ final class CloudBackupManagerTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let manager = CloudBackupManager(directoryUrl: { directory }, appBackupProvider: Core.shared.appBackupProvider, logger: nil, monitorChanges: false)
+        let manager = CloudBackupManager(directoryUrl: { directory }, appBackupProvider: Core.shared.appBackupProvider, logger: nil, monitorChanges: false, downloadsUbiquitousItems: false)
         try manager.save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
         let full = try String(decoding: Data(contentsOf: directory.appendingPathComponent("Full.json")), as: UTF8.self)
         #expect(full.hasPrefix("{"))
@@ -263,7 +263,8 @@ final class CloudBackupManagerTests {
             directoryUrl: { [directory] in directory },
             appBackupProvider: Core.shared.appBackupProvider,
             logger: nil,
-            monitorChanges: false
+            monitorChanges: false,
+            downloadsUbiquitousItems: false
         )
     }
 

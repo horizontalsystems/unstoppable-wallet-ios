@@ -7,14 +7,14 @@ class WCRequestExpirationViewModel: ObservableObject {
 
     private var cancellable: AnyCancellable?
 
-    init(request: WCRequest?, updates: AnyPublisher<Void, Never>? = Core.shared.walletConnect?.startedKit?.pendingRequestsPublisher) {
-        isExpired = request?.isExpired ?? false
+    init(request: WCRequest?, updates: AnyPublisher<Void, Never>? = Core.shared.walletConnect?.startedKit?.pendingRequestsPublisher, now: @escaping () -> Date = Date.init) {
+        isExpired = WCRequest.isExpired(expiryTimestamp: request?.payload.expiryTimestamp, now: now())
         cancellable = updates?
             .prepend(())
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in
                 guard let self else { return }
-                let expired = request?.isExpired ?? false
+                let expired = WCRequest.isExpired(expiryTimestamp: request?.payload.expiryTimestamp, now: now())
                 if isExpired != expired {
                     isExpired = expired
                 }
