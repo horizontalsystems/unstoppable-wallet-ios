@@ -19,7 +19,11 @@ enum USwapInstructionSupport {
         case .bitcoin, .bitcoinCash, .ecash, .litecoin, .dash, .zcash:
             // plain transfer, or a vault deposit with the memo in OP_RETURN / a shielded memo output
             return [Execution.transferMethod, Execution.thorchainDepositMethod]
-        case .tron, .ton, .solana, .stellar:
+        case .tron:
+            // server-built tx, plain transfer, or a vault deposit (a server-built tx with the memo in it),
+            // which USwapFinalQuoteFactory accepts only when its vaultDepositChains names Tron
+            return [Execution.signedTransactionMethod, Execution.transferMethod, Execution.thorchainDepositMethod]
+        case .ton, .solana, .stellar:
             return [Execution.signedTransactionMethod, Execution.transferMethod]
         case .monero, .zano, .xrp, .near:
             return [Execution.transferMethod]

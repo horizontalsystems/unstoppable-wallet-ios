@@ -54,6 +54,43 @@ struct USwapInstructionDecodingTests {
         #expect(execution.depositInstruction()?.attachment == .destinationTag("12345"))
     }
 
+    @Test func absentAttachmentDecodesAsNone() throws {
+        #expect(try Self.attachment(json: [:]) == nil)
+
+        let absent: [Any] = [NSNull(), [String: Any](), ""]
+        for value in absent {
+            #expect(try Self.attachment(json: ["attachment": value]) == nil)
+        }
+    }
+
+    /// Read as no attachment, it would be dropped and the deposit left unmatchable.
+    @Test func unreadableAttachmentIsRefused() throws {
+        let unreadable: [(value: Any, type: String)] = [
+            ("abc", "malformed"),
+            ([Any](), "malformed"),
+            (5, "malformed"),
+            (["foo": 1], "malformed"),
+            (["type": 5], "malformed"),
+            (["type": "text", "value": ["memo": "order-123"]] as [String: Any], "text"),
+            (["type": "text", "value": ["order-123"]] as [String: Any], "text"),
+            (["type": "text", "value": NSNull()] as [String: Any], "text"),
+            (["type": "text"], "text"),
+            (["type": "destination_tag", "value": ["tag": 12345]] as [String: Any], "destination_tag"),
+        ]
+
+        for (value, type) in unreadable {
+            let attachment = try Self.attachment(json: ["attachment": value])
+
+            #expect(attachment == .unknown(type: type, value: ""))
+            #expect(throws: Api.Attachment.AttachmentError.unsupported) {
+                try Api.Attachment.memo(attachment, memoType: .onChainPublic)
+            }
+            #expect(throws: Api.Attachment.AttachmentError.unsupported) {
+                try Api.Attachment.destinationTag(attachment)
+            }
+        }
+    }
+
     @Test func thorchainDepositDecodes() throws {
         let execution = try Mapper<Api.ExecutionResponse>().map(JSON: [
             "method": "thorchain_deposit",
@@ -117,6 +154,9 @@ struct USwapInstructionDecodingTests {
         #expect(!USwapInstructionSupport.supports(method: "signed_transaction", blockchainType: .bitcoin))
         #expect(USwapInstructionSupport.supports(method: "signed_transaction", blockchainType: .solana))
         #expect(!USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .solana))
+        #expect(USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .tron))
+        #expect(!USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .ton))
+        #expect(!USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .stellar))
         #expect(USwapInstructionSupport.supports(method: "transfer", blockchainType: .monero))
         #expect(!USwapInstructionSupport.supports(method: "signed_transaction", blockchainType: .monero))
         #expect(USwapInstructionSupport.supports(method: "thorchain_deposit", blockchainType: .thorChain))
@@ -144,6 +184,12 @@ struct USwapInstructionDecodingTests {
 
         let fromEthereum = USwapRouteFilter.filter(routes, tokenIn: Self.token(.ethereum)) { executionTypes[$0] }
         #expect(fromEthereum.map(\.providerId) == ["THORCHAIN", "EXOLIX", "JUPITER", "NEWCOMER"])
+
+        let fromTron = USwapRouteFilter.filter(routes, tokenIn: Self.token(.tron)) { executionTypes[$0] }
+        #expect(fromTron.map(\.providerId) == ["EXOLIX", "JUPITER", "NEWCOMER"])
+
+        let fromTronWithVault = USwapRouteFilter.filter(routes, tokenIn: Self.token(.tron), vaultDepositChains: [.tron]) { executionTypes[$0] }
+        #expect(fromTronWithVault.map(\.providerId) == ["THORCHAIN", "EXOLIX", "JUPITER", "NEWCOMER"])
     }
 
     @Test func routeFilterDropsRoutesNamingNoProvider() {
@@ -161,6 +207,34 @@ struct USwapInstructionDecodingTests {
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .solana))
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .tron))
         #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .xrp))
+
+        #expect(USwapRouteFilter.supportsVaultDeposit(blockchainType: .tron, vaultDepositChains: [.tron]))
+        #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .solana, vaultDepositChains: [.tron]))
+        #expect(!USwapRouteFilter.supportsVaultDeposit(blockchainType: .xrp, vaultDepositChains: [.tron]))
+    }
+
+    @Test func tronVaultVenueMustAnswerWithAVaultDeposit() {
+        let vaultDeposit = Api.Execution.thorchainDeposit(
+            chain: "tron",
+            inboundAddress: "vault",
+            memo: "memo",
+            delivery: .init(kind: "transfer", router: nil, approval: nil, shieldedMemoAddress: nil, unsignedTx: nil)
+        )
+        let transfer = Api.Execution.transfer(chain: "tron", depositAddress: "vault", amount: nil, attachment: nil, unsignedTx: nil)
+
+        #expect(USwapRouteFilter.isExpected(execution: vaultDeposit, executionType: "thorchain_deposit", blockchainType: .tron))
+        #expect(!USwapRouteFilter.isExpected(execution: transfer, executionType: "thorchain_deposit", blockchainType: .tron))
+        #expect(!USwapRouteFilter.isExpected(execution: nil, executionType: "thorchain_deposit", blockchainType: .tron))
+
+        // other venues and other sell chains are not checked
+        #expect(USwapRouteFilter.isExpected(execution: transfer, executionType: "transfer", blockchainType: .tron))
+        #expect(USwapRouteFilter.isExpected(execution: nil, executionType: nil, blockchainType: .tron))
+        #expect(USwapRouteFilter.isExpected(execution: transfer, executionType: "thorchain_deposit", blockchainType: .bitcoin))
+    }
+
+    private static func attachment(json: [String: Any]) throws -> Api.Attachment? {
+        let transfer: [String: Any] = ["method": "transfer", "chain": "bitcoin", "depositAddress": "bc1qdeposit"]
+        return try Mapper<Api.ExecutionResponse>().map(JSON: transfer.merging(json) { $1 }).execution.depositInstruction()?.attachment
     }
 
     private static func route(_ providerId: String) -> Api.RateQuote {

@@ -42,7 +42,7 @@ public extension SwapApproval {
 /// variants are cases of one executable: the broadcaster does one cast and an exhaustive switch.
 public struct TronExecutable: ISwapExecutable {
     enum Kind {
-        /// Server-built transaction (signed_transaction route): sign it and submit.
+        /// Server-built transaction (signed_transaction route or a vault deposit): sign it and submit.
         case created(CreatedTransactionResponse)
         /// Plain transfer to a deposit address, built locally through the send kit.
         case transfer(TronTransferExecution)

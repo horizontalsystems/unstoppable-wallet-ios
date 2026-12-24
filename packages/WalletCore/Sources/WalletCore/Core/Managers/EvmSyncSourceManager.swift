@@ -83,8 +83,13 @@ extension EvmSyncSourceManager {
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                     EvmSyncSource(
-                        name: "LlamaNodes",
-                        rpcSource: .pool(urls: [URL(string: "https://eth.llamarpc.com")!]),
+                        name: "Tenderly",
+                        rpcSource: .pool(urls: [URL(string: "https://gateway.tenderly.co/public/mainnet")!]),
+                        transactionSource: defaultTransactionSource(blockchainType: blockchainType)
+                    ),
+                    EvmSyncSource(
+                        name: "PublicNode",
+                        rpcSource: .pool(urls: [URL(string: "https://ethereum-rpc.publicnode.com")!]),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
                 ]
@@ -123,11 +128,6 @@ extension EvmSyncSourceManager {
                         rpcSource: .bscRpcHttp(),
                         transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                     ),
-                    EvmSyncSource(
-                        name: "Omnia",
-                        rpcSource: .pool(urls: [URL(string: "https://endpoints.omniatech.io/v1/bsc/mainnet/public")!]),
-                        transactionSource: defaultTransactionSource(blockchainType: blockchainType)
-                    ),
                 ]
             }
         case .polygon:
@@ -135,11 +135,6 @@ extension EvmSyncSourceManager {
                 EvmSyncSource(
                     name: "Polygon RPC",
                     rpcSource: .polygonRpcHttp(),
-                    transactionSource: defaultTransactionSource(blockchainType: blockchainType)
-                ),
-                EvmSyncSource(
-                    name: "LlamaNodes",
-                    rpcSource: .pool(urls: [URL(string: "https://polygon.llamarpc.com")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
@@ -168,22 +163,12 @@ extension EvmSyncSourceManager {
                     rpcSource: .optimismRpcHttp(),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
-                EvmSyncSource(
-                    name: "Omnia",
-                    rpcSource: .pool(urls: [URL(string: "https://endpoints.omniatech.io/v1/op/mainnet/public")!]),
-                    transactionSource: defaultTransactionSource(blockchainType: blockchainType)
-                ),
             ]
         case .arbitrumOne:
             return [
                 EvmSyncSource(
                     name: "Arbitrum",
                     rpcSource: .arbitrumOneRpcHttp(),
-                    transactionSource: defaultTransactionSource(blockchainType: blockchainType)
-                ),
-                EvmSyncSource(
-                    name: "Omnia",
-                    rpcSource: .pool(urls: [URL(string: "https://endpoints.omniatech.io/v1/arbitrum/one/public")!]),
                     transactionSource: defaultTransactionSource(blockchainType: blockchainType)
                 ),
             ]
