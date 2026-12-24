@@ -53,8 +53,7 @@ public struct WatchLink {
     }
 }
 
-/// Supplies the account rules of the plugin's blockchains: token support, watch accounts, private-key restore and
-/// the rows of the key screens.
+/// Supplies the account rules of the plugin's blockchains: token support, watch accounts and private-key restore.
 public protocol AccountCapability: BlockchainPlugin {
     /// nil when the token is not on one of the plugin's blockchains. Pure; called on any thread.
     func supports(accountType: AccountType, token: Token) -> Bool?
@@ -66,15 +65,6 @@ public protocol AccountCapability: BlockchainPlugin {
     /// The account a private key restores; nil when `privateKey` is not a key of the plugin's blockchains.
     /// Pure; called on the main thread. The restore screen offers it after the built-in key types.
     func accountType(privateKey: String) -> AccountType?
-    /// The rows the Private Keys screen shows for the account, after the built-in EVM and Tron rows. The only plugin
-    /// hook for secret material: the screen opens behind the private-key unlock gate.
-    /// Called on the main thread, from the screen's view builder (not actor-isolated, as it is).
-    func privateKeyItems(account: Account) -> [KeyScreenItem]
-    /// The rows the Public Keys screen shows for the account, after the built-in account extended public key row.
-    /// The screen opens outside the private-key unlock gate, so these rows and their screens never show secret
-    /// material; secrets belong in `privateKeyItems(account:)`.
-    /// Called on the main thread, from the screen's view builder (not actor-isolated, as it is).
-    func publicKeyItems(account: Account) -> [KeyScreenItem]
 
     /// The plugin's own mnemonic word list, which the restore screen accepts besides BIP39; nil for none. The screen
     /// takes the first plugin's. A constant.
@@ -101,14 +91,6 @@ public protocol AccountCapability: BlockchainPlugin {
 public extension AccountCapability {
     func accountType(privateKey _: String) -> AccountType? {
         nil
-    }
-
-    func privateKeyItems(account _: Account) -> [KeyScreenItem] {
-        []
-    }
-
-    func publicKeyItems(account _: Account) -> [KeyScreenItem] {
-        []
     }
 
     var mnemonicWordList: MnemonicWordList? {

@@ -92,7 +92,7 @@ extension WalletStateError {
 /// Thrown by the adapter in place of the kit's `walletNotInitialized`, which the kit raises whenever it holds no open
 /// wallet: while it waits for a previous kit to close, while it reopens the wallet, after an open failed, and after it
 /// was stopped. The texts are the ones the send form shows for these states.
-enum MoneroWalletNotOpenError: UserFacingError, Equatable {
+enum MoneroWalletNotOpenError: PluginDescribedError, UserFacingError, Equatable {
     /// The wallet is being opened, or was just started again; it is expected to be there shortly.
     case syncing
     /// The wallet failed to open and was not started again, or there is no connection.
@@ -109,10 +109,10 @@ enum MoneroWalletNotOpenError: UserFacingError, Equatable {
         }
     }
 
-    var errorDescription: String? {
+    var pluginErrorDescription: PluginErrorDescription {
         switch self {
-        case .syncing: return "send.token_syncing".localized
-        case .notSynced, .replaced: return "send.token_not_synced".localized
+        case .syncing: return .tokenSyncing
+        case .notSynced, .replaced: return .tokenNotSynced
         }
     }
 }

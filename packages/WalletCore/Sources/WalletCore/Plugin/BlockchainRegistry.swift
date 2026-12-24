@@ -18,7 +18,6 @@ public final class BlockchainRegistry {
     public let walletConnectCapabilities: [WalletConnectCapability]
     public let paymentCapabilities: [PaymentCapability]
     public let settingsBackupCapabilities: [SettingsBackupCapability]
-    public let sendCapabilities: [SendCapability]
 
     /// The host's UI providers of the accepted plugins, in registration order.
     public let chainUIs: [ChainUI]
@@ -78,7 +77,6 @@ public final class BlockchainRegistry {
         addressCapabilities = accepted.compactMap { $0 as? AddressCapability }
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
-        sendCapabilities = accepted.compactMap { $0 as? SendCapability }
 
         self.chainUIs = acceptedUIs
         spendStepUIs = Self.firstOfEachPlugin(acceptedUIs.compactMap { $0 as? SpendStepUI }) { $0.pluginId }
@@ -140,18 +138,6 @@ public final class BlockchainRegistry {
         pluginsByType[type] as? RestoreSettingsCapability
     }
 
-    public func networkSettingsCapability(for type: BlockchainType) -> NetworkSettingsCapability? {
-        pluginsByType[type] as? NetworkSettingsCapability
-    }
-
-    public func receiveCapability(for type: BlockchainType) -> ReceiveCapability? {
-        pluginsByType[type] as? ReceiveCapability
-    }
-
-    public func tokenPageCapability(for type: BlockchainType) -> TokenPageCapability? {
-        pluginsByType[type] as? TokenPageCapability
-    }
-
     /// The receive provider of the plugin of `type`; the first registered wins.
     func receiveUI(for type: BlockchainType) -> ReceiveUI? {
         pluginId(for: type).flatMap { receiveUIsByPluginId[$0] }
@@ -177,31 +163,19 @@ public final class BlockchainRegistry {
         pluginId(for: type).flatMap { preSwapUIsByPluginId[$0] }
     }
 
-    /// The Blockchain settings rows, in plugin order: each plugin's capability rows, then its provider's rows.
-    /// Called on the main thread.
+    /// The Blockchain settings rows: each plugin's provider's rows, in plugin order. Called on the main thread.
     func networkSettingsItems() -> [NetworkSettingsItem] {
-        plugins.flatMap { plugin in
-            ((plugin as? NetworkSettingsCapability)?.networkSettingsItems() ?? [])
-                + (networkSettingsUIsByPluginId[plugin.id]?.networkSettingsItems() ?? [])
-        }
+        plugins.flatMap { networkSettingsUIsByPluginId[$0.id]?.networkSettingsItems() ?? [] }
     }
 
-    /// The Private Keys rows of the account, in plugin order: each plugin's capability rows, then its provider's rows.
-    /// Called on the main thread.
+    /// The Private Keys rows of the account: each plugin's provider's rows, in plugin order. Called on the main thread.
     func privateKeyItems(account: Account) -> [KeyScreenItem] {
-        plugins.flatMap { plugin in
-            ((plugin as? AccountCapability)?.privateKeyItems(account: account) ?? [])
-                + (keyScreensUIsByPluginId[plugin.id]?.privateKeyItems(account: account) ?? [])
-        }
+        plugins.flatMap { keyScreensUIsByPluginId[$0.id]?.privateKeyItems(account: account) ?? [] }
     }
 
-    /// The Public Keys rows of the account, in plugin order: each plugin's capability rows, then its provider's rows.
-    /// Called on the main thread.
+    /// The Public Keys rows of the account: each plugin's provider's rows, in plugin order. Called on the main thread.
     func publicKeyItems(account: Account) -> [KeyScreenItem] {
-        plugins.flatMap { plugin in
-            ((plugin as? AccountCapability)?.publicKeyItems(account: account) ?? [])
-                + (keyScreensUIsByPluginId[plugin.id]?.publicKeyItems(account: account) ?? [])
-        }
+        plugins.flatMap { keyScreensUIsByPluginId[$0.id]?.publicKeyItems(account: account) ?? [] }
     }
 
     /// The provider asked for a spend step's screen: for a handler that names its blockchain, the provider of the plugin

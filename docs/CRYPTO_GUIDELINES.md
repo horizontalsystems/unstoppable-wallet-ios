@@ -17,12 +17,10 @@ extended private keys, signing keys, passphrases, PINs.
 - Acceptable storage only: Keychain (`SecItemAdd`) with
   `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` or stricter.
 - Key screens of chain plugins: only private-key rows
-  (`KeyScreensUI.privateKeyItems`, legacy
-  `AccountCapability.privateKeyItems`) sit behind the private-key unlock
-  gate. The destinations of public-key rows (`KeyScreensUI.publicKeyItems`,
-  legacy `AccountCapability.publicKeyItems`) MUST NOT read secret material
-  from `account.type` (mnemonic, private key, extended private key); they
-  show only public or viewing data.
+  (`KeyScreensUI.privateKeyItems`) sit behind the private-key unlock gate.
+  The destinations of public-key rows (`KeyScreensUI.publicKeyItems`) MUST
+  NOT read secret material from `account.type` (mnemonic, private key,
+  extended private key); they show only public or viewing data.
 - Restore-settings handlers (`RestoreSettingsCapability` and
   `RestoreSettingsUI` `restoreSettingsHandlers`) keep only public or
   viewing data derived from `account.type`: a seed or private key may be

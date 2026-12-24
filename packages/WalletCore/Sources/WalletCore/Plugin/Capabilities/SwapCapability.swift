@@ -1,8 +1,7 @@
 import MarketKit
-import SwiftUI
 
 /// A step the account must take before a swap can deliver a token, such as opening a trust line for it: the title of
-/// the button that starts it, and the step the swap screen hands back to `SwapCapability.preSwapView`.
+/// the button that starts it, and the step the swap screen hands back to the host's `PreSwapUI.preSwapView`.
 public struct SwapActivation {
     public let title: String
     public let step: MultiSwapPreSwapStep
@@ -119,10 +118,6 @@ public protocol SwapCapability: BlockchainPlugin {
     /// account's state is not known yet (the provider's own check at commit stays the authority).
     /// Called off the main thread, for every quote of a round.
     func swapActivation(tokenOut: Token) -> SwapActivation?
-    /// The screen of a step `swapActivation(tokenOut:)` returned; nil when `step` is not one of the plugin's.
-    /// It calls `onSuccess` once the step is done, and dismisses itself through `isPresented`.
-    /// Called on the main thread, from the swap screen's view builder (not actor-isolated, as it is).
-    func preSwapView(step: MultiSwapPreSwapStep, tokenOut: Token, isPresented: Binding<Bool>, onSuccess: @escaping () -> Void) -> AnyView?
 
     /// The tokens a uswap-server asset of `blockchainType` names, given the server's `identifier`, `address` and
     /// `ticker` for it; empty when the asset names none. nil when the plugin has no rule of its own for `blockchainType`,
@@ -164,10 +159,6 @@ public extension SwapCapability {
     }
 
     func swapActivation(tokenOut _: Token) -> SwapActivation? {
-        nil
-    }
-
-    func preSwapView(step _: MultiSwapPreSwapStep, tokenOut _: Token, isPresented _: Binding<Bool>, onSuccess _: @escaping () -> Void) -> AnyView? {
         nil
     }
 }

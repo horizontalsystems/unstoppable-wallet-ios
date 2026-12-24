@@ -10,12 +10,6 @@ class FeeSettingsViewFactory {
             return view
         }
 
-        for capability in Core.shared.registry.sendCapabilities {
-            if let view = capability.feeSettingsView(transactionService: transactionService, feeData: feeData, feeToken: feeToken, currency: currency, feeTokenRate: feeTokenRate) {
-                return view
-            }
-        }
-
         switch transactionService {
         case let service as UtxoTransactionService:
             if case let .bitcoin(params) = feeData {

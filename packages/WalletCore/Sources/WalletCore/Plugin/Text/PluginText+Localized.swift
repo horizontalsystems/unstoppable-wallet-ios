@@ -85,6 +85,8 @@ extension PluginErrorDescription {
         case .sendToSelf: return "error.send.self_transfer".localized
         case .invalidContractAddress: return "add_token.invalid_contract_address".localized
         case let .contractAddressNotFound(blockchain): return "add_token.contract_address_not_found".localized(blockchain)
+        case .tokenSyncing: return "send.token_syncing".localized
+        case .tokenNotSynced: return "send.token_not_synced".localized
         case let .custom(text): return text
         }
     }

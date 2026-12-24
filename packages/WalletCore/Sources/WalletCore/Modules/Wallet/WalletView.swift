@@ -220,10 +220,7 @@ struct WalletView: View {
 
                         copyAddressIfBackedUp(address: address)
                     }
-                    let blockchainType = item.wallet.token.blockchainType
-                    let copyAddressView = Core.shared.registry.receiveUI(for: blockchainType)?
-                        .copyAddressMenuItem(wallet: item.wallet, adapter: addressAdapter, copy: copy)
-                        ?? Core.shared.registry.receiveCapability(for: blockchainType)?
+                    let copyAddressView = Core.shared.registry.receiveUI(for: item.wallet.token.blockchainType)?
                         .copyAddressMenuItem(wallet: item.wallet, adapter: addressAdapter, copy: copy)
 
                     if let copyAddressView {

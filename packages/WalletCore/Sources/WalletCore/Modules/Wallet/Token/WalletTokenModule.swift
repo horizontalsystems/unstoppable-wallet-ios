@@ -8,8 +8,6 @@ enum WalletTokenModule {
 
         if let adapter, let view = registry.tokenPageUI(for: blockchainType)?.tokenPageView(wallet: wallet, adapter: adapter) {
             view
-        } else if let adapter, let view = registry.tokenPageCapability(for: blockchainType)?.tokenPageView(wallet: wallet, adapter: adapter) {
-            view
         } else if let adapter = adapter as? BitcoinBaseAdapter {
             BitcoinWalletTokenView(wallet: wallet, adapter: adapter)
         } else if let adapter = adapter as? BaseTronAdapter {

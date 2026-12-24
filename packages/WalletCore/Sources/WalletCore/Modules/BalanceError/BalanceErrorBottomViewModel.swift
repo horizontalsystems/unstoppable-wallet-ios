@@ -16,8 +16,6 @@ class BalanceErrorBottomViewModel: ObservableObject {
 
         if let destination = registry.networkSettingsUI(for: wallet.token.blockchainType)?.changeSourceDestination(wallet: wallet) {
             sourceType = .plugin(destination: destination)
-        } else if let destination = registry.networkSettingsCapability(for: wallet.token.blockchainType)?.changeSourceDestination(wallet: wallet) {
-            sourceType = .plugin(destination: destination)
         } else if let blockchain = btcBlockchainManager.blockchain(token: wallet.token) {
             sourceType = .btc(blockchain: blockchain)
         } else if let blockchain = evmBlockchainManager.blockchain(token: wallet.token) {

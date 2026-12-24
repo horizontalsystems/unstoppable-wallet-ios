@@ -14,6 +14,10 @@ public enum PluginErrorDescription: Equatable, Sendable {
     case invalidContractAddress
     /// "Contract address not found in <blockchain> blockchain"
     case contractAddressNotFound(blockchain: String)
+    /// "Token Syncing"
+    case tokenSyncing
+    /// "Token Not Synced"
+    case tokenNotSynced
     /// Text the plugin localized itself.
     case custom(String)
 }

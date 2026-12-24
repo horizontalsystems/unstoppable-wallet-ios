@@ -130,8 +130,6 @@ extension ReceiveAddressModule {
 
         if let view = registry.receiveUI(for: blockchainType)?.receiveAddressView(wallet: wallet, path: path, onDismiss: onDismiss) {
             view
-        } else if let view = registry.receiveCapability(for: blockchainType)?.receiveAddressView(wallet: wallet, path: path, onDismiss: onDismiss) {
-            view
         } else {
             legacyInstance(wallet: wallet, onDismiss: onDismiss)
         }

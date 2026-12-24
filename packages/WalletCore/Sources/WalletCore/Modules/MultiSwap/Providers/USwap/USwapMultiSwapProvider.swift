@@ -528,10 +528,6 @@ public final class USwapMultiSwapProvider: IMultiSwapProvider {
             return view
         }
 
-        if let view = Core.instance?.registry.swapCapability(for: tokenOut.blockchainType)?.preSwapView(step: step, tokenOut: tokenOut, isPresented: isPresented, onSuccess: onSuccess) {
-            return view
-        }
-
         return rateQuoteFactory.preSwapView(
             step: step,
             tokenIn: tokenIn,
