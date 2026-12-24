@@ -288,6 +288,25 @@ class CloudBackupManager {
         return reservedNames(filenames: filenames).contains { $0.lowercased() == name }
     }
 
+    /// Lists the directory now instead of using the loaded names, which may be missing or out of date. Blocks, so call it off main;
+    /// it touches no mutable property. A missing directory holds no backups; any other listing error is thrown.
+    func checkNameIsFree(_ name: String) throws {
+        guard let iCloudUrl else {
+            throw BackupError.urlNotAvailable
+        }
+
+        let filenames: [String]
+        do {
+            filenames = try fileStorage.fileList(url: iCloudUrl)
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return
+        }
+
+        if Self.isReserved(name: name, filenames: filenames) {
+            throw BackupFilenameValidator.ValidationError.alreadyExists
+        }
+    }
+
     func save(encoded: Data, name: String) throws {
         guard let iCloudUrl else {
             throw BackupError.urlNotAvailable

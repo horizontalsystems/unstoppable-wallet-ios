@@ -92,7 +92,7 @@ class BackupPasswordViewModel: ObservableObject {
             guard let self else { return }
 
             do {
-                try await saveIfNeeded()
+                let password = try await saveIfNeeded()
                 backupViewModel.set(password: password)
                 try await backupViewModel.save()
                 backupViewModel.set(processing: false)
@@ -102,20 +102,27 @@ class BackupPasswordViewModel: ObservableObject {
         }
     }
 
+    /// Returns the validated password, which the backup must use: the fields can still be edited while this waits.
     @MainActor
-    private func saveIfNeeded() async throws {
+    private func saveIfNeeded() async throws -> String {
         validate()
         guard isValid else {
             throw ValidationError.invalid
         }
 
-        guard shouldSaveToKeychain else { return }
+        let password = password
+
+        guard shouldSaveToKeychain else { return password }
 
         guard !keychainAccount.isEmpty else {
             throw ValidationError.emptyKeychainAccount
         }
 
+        // the credential is replaced by name: a refused backup must not overwrite the password of the existing one
+        try await backupViewModel.checkCloudNameIsFree(keychainAccount)
         try await storage.save(password: password, account: keychainAccount)
+
+        return password
     }
 
     @MainActor

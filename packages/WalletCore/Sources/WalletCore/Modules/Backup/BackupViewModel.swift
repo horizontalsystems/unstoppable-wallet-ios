@@ -94,6 +94,20 @@ class BackupViewModel: ObservableObject {
         self.processing = processing
     }
 
+    /// Refuses a name already used in iCloud. Runs on a dispatch queue: iCloud can block, and must not hold main or a cooperative thread.
+    func checkCloudNameIsFree(_ name: String) async throws {
+        guard destination == .cloud else { return }
+
+        // safe to use off main: the check touches no mutable property of the manager
+        nonisolated(unsafe) let cloudBackupManager = cloudBackupManager
+
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(with: Result { try cloudBackupManager.checkNameIsFree(name) })
+            }
+        }
+    }
+
     func save() async throws {
         guard let destination else { return }
 

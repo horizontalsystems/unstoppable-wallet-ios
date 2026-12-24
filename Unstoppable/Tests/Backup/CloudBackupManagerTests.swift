@@ -34,6 +34,40 @@ final class CloudBackupManagerTests {
         #expect(!CloudBackupManager.isReserved(name: "notes", filenames: filenames))
     }
 
+    // MARK: name check before the password is saved
+
+    @Test func nameTakenAfterTheListWasLoadedIsNotFree() throws {
+        let manager = makeManager()
+        try write("original", to: "Wallet.json")
+        #expect(manager.existFilenames.isEmpty)
+
+        #expect(throws: BackupFilenameValidator.ValidationError.alreadyExists) {
+            try manager.checkNameIsFree("wallet")
+        }
+    }
+
+    @Test func nameOfANotYetDownloadedFileIsNotFree() throws {
+        let manager = makeManager()
+        try write("", to: ".Wallet.json.icloud")
+
+        #expect(throws: BackupFilenameValidator.ValidationError.alreadyExists) {
+            try manager.checkNameIsFree("Wallet")
+        }
+    }
+
+    @Test func unusedNameIsFree() throws {
+        try write("original", to: "Wallet.json")
+
+        try makeManager().checkNameIsFree("Wallet 2")
+    }
+
+    @Test func everyNameIsFreeWhenTheFolderIsMissing() throws {
+        let manager = makeManager()
+        try FileManager.default.removeItem(at: directory)
+
+        try manager.checkNameIsFree("Wallet")
+    }
+
     // MARK: write
 
     @Test func writeIsRefusedAtCommitWhenTheNameIsTaken() throws {
