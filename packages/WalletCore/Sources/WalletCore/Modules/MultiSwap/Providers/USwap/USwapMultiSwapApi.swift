@@ -997,6 +997,7 @@ public extension USwapMultiSwapApi {
         /// `inboundAddress` is empty when the server names no vault (a settlement-native sell such as
         /// RUNE / CACAO / a secured asset, `delivery.kind == "cosmos_memo"`): it is then a MsgDeposit
         /// carrying the memo, with no deposit address to display or send to.
+        /// Tron vault deposits also use `delivery.kind == "cosmos_memo"`, with a vault address and an `unsignedTx`.
         case thorchainDeposit(chain: String, inboundAddress: String, memo: String, delivery: Delivery)
         /// A `method` this app has no builder for (e.g. `stellar_broker`, or one the server adds later):
         /// kept so the route fails with a caution instead of being mistaken for a transfer without an

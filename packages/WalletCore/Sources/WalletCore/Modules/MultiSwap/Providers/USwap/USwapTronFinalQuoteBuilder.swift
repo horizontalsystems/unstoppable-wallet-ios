@@ -17,9 +17,7 @@ final class USwapTronFinalQuoteBuilder: USwapFinalQuoteBuilder {
     }
 
     func build(input: USwapFinalQuoteFactory.Input) async throws -> SwapFinalQuote {
-        if let signable = input.response.execution?.primarySignable, signable.kind == "tron",
-           let jsonObject = signable.innerTx as? [String: Any]
-        {
+        if let jsonObject = try Self.serverTransaction(execution: input.response.execution) {
             return try await buildCreated(input: input, jsonObject: jsonObject)
         }
 
@@ -134,6 +132,11 @@ final class USwapTronFinalQuoteBuilder: USwapFinalQuoteBuilder {
     }
 
     private func transferIntent(input: USwapFinalQuoteFactory.Input) -> TronTransferIntent? {
+        // The intent has no memo: a vault deposit rebuilt from it would strand the funds.
+        if case .thorchainDeposit = input.response.execution {
+            return nil
+        }
+
         guard let depositAddress = input.response.execution?.depositAddress,
               case let .eip20(tokenAddress) = input.tokenIn.type,
               let token = try? TronKit.Address(address: tokenAddress),
@@ -144,5 +147,21 @@ final class USwapTronFinalQuoteBuilder: USwapFinalQuoteBuilder {
         }
 
         return TronTransferIntent(token: token, receiver: receiver, value: value)
+    }
+}
+
+extension USwapTronFinalQuoteBuilder {
+    /// The server-built transaction to sign as is, or nil when the route has none.
+    /// A vault deposit without one is refused: a plain transfer carries no memo and would strand the funds.
+    static func serverTransaction(execution: USwapMultiSwapApi.Execution?) throws -> [String: Any]? {
+        if let signable = execution?.primarySignable, signable.kind == "tron", let jsonObject = signable.innerTx as? [String: Any] {
+            return jsonObject
+        }
+
+        if case .thorchainDeposit = execution {
+            throw USwapMultiSwapProvider.SwapError.noTransactionData
+        }
+
+        return nil
     }
 }
