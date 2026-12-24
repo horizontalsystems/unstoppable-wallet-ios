@@ -129,6 +129,15 @@ class CloudBackupManager {
         needsReload = true
     }
 
+    /// A load that finished just before this may have missed the new file too, so load again even when none is running.
+    private func reloadAfterSave() {
+        if isLoadRunning {
+            discardRunningLoad()
+        } else {
+            reload()
+        }
+    }
+
     /// Runs on `loadQueue` in the app, so it must not touch the manager's mutable state.
     private func load() -> LoadResult {
         guard let url = directoryUrl() else {
@@ -294,7 +303,9 @@ class CloudBackupManager {
             logger?.log(level: .debug, message: "CloudAccountManager.save \(filename)")
 
             // backups are saved off main, and the load state is main-only
-            DispatchQueue.main.async { [weak self] in self?.discardRunningLoad() }
+            if loadsOnBackgroundQueue {
+                DispatchQueue.main.async { [weak self] in self?.reloadAfterSave() }
+            }
         } catch FileStorage.StorageError.fileExists {
             logger?.log(level: .debug, message: "CloudAccountManager.save, \(filename) is taken")
             throw BackupFilenameValidator.ValidationError.alreadyExists
