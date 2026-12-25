@@ -19,7 +19,7 @@ public class SendViewModel: ObservableObject {
     private var timer: Timer?
 
     public let handler: ISendHandler?
-    let transactionService: ITransactionService?
+    public let transactionService: ITransactionService?
     public let currency: Currency
 
     /// The recipient saved to the recent addresses after a successful send, with the chain it is on

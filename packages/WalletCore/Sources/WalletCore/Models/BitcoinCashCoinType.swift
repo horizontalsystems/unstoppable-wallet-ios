@@ -1,7 +1,7 @@
 import MarketKit
 
-enum BitcoinCashCoinType: String, CaseIterable {
-    static let `default` = type145
+public enum BitcoinCashCoinType: String, CaseIterable {
+    public static let `default` = type145
 
     case type0
     case type145
@@ -13,7 +13,7 @@ enum BitcoinCashCoinType: String, CaseIterable {
         }
     }
 
-    var addressType: TokenType.AddressType {
+    public var addressType: TokenType.AddressType {
         switch self {
         case .type0: return .type0
         case .type145: return .type145

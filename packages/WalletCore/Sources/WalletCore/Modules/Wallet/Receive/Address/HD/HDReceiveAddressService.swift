@@ -4,7 +4,7 @@ class HDReceiveAddressService: BaseReceiveAddressService {
     }
 
     override func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
-        var usedAddresses = [HDReceiveAddressViewModel.AddressChain: [UsedAddress]]()
+        var usedAddresses = [UsedAddressChain: [UsedAddress]]()
         if let used = hdAdapter?.usedAddresses(change: false), !used.isEmpty {
             usedAddresses[.external] = used
         }
@@ -26,9 +26,9 @@ class HDReceiveAddressService: BaseReceiveAddressService {
 
 extension HDReceiveAddressService {
     class HDAssetReceiveAddress: AssetReceiveAddress {
-        let usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]]?
+        let usedAddresses: [UsedAddressChain: [UsedAddress]]?
 
-        init(usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]]?, _ receive: AssetReceiveAddress) {
+        init(usedAddresses: [UsedAddressChain: [UsedAddress]]?, _ receive: AssetReceiveAddress) {
             self.usedAddresses = usedAddresses
 
             super.init(

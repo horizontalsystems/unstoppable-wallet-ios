@@ -120,4 +120,9 @@ public struct CautionNew: Equatable, Hashable {
     public init(_ issue: AddressValidationIssue) {
         self = issue.cautionNew
     }
+
+    /// An error of a kit in the host's words, titled when the host has a title for it (such as "Time Lock").
+    public init(convertedError error: Error) {
+        self.init(title: error.title, text: error.convertedError.localizedDescription, type: .error)
+    }
 }

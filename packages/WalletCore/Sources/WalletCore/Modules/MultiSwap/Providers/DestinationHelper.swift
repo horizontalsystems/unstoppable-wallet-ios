@@ -147,9 +147,19 @@ public enum DestinationHelper {
     /// precheck covers the real inputs), otherwise the single receive address. Empty when the sender
     /// cannot be determined.
     public static func sourceAddresses(token: Token) async -> [String] {
-        let adapterManager = Core.shared.adapterManager
+        let adapter = Core.shared.adapterManager.adapter(for: token)
 
-        if let adapter = adapterManager.adapter(for: token) as? ISendBitcoinAdapter {
+        // The plugin's answer is final, also an empty one: it fails closed. So does a list with a blank address: one unknown
+        // source makes the whole set undeterminable, whatever the plugin returned with it.
+        if let adapter, let addresses = Core.shared.registry.swapCapability(for: token.blockchainType)?.swapSourceAddresses(token: token, adapter: adapter) {
+            guard addresses.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+                return []
+            }
+
+            return addresses
+        }
+
+        if let adapter = adapter as? ISendBitcoinAdapter {
             let outputs = adapter.unspentOutputs(filters: UtxoFilters())
 
             // An output whose address is unknown (missing or blank) could fund the deposit unchecked: the set is then
@@ -161,9 +171,15 @@ public enum DestinationHelper {
             return Array(Set(outputs.compactMap(\.address))).sorted()
         }
 
+        // A Bitcoin-family wallet whose outputs nobody listed (its plugin has no `swapSourceAddresses`): other outputs than
+        // those of the receive address may fund the deposit, and one unknown funding address makes the set undeterminable.
+        if token.blockchainType.descriptor?.family == BlockchainDescriptor.bitcoinFamily {
+            return []
+        }
+
         // Non-UTXO chains: return the single deposit/receive address
         // An empty address (a wallet that has not opened yet) leaves the sender undeterminable
-        if let adapter = adapterManager.adapter(for: token) as? IDepositAdapter {
+        if let adapter = adapter as? IDepositAdapter {
             let address = adapter.receiveAddress.address
             return address.isEmpty ? [] : [address]
         }

@@ -5,7 +5,7 @@ import HsCryptoKit
 import HsExtensions
 import Scrypt
 
-enum BackupCryptoHelper {
+public enum BackupCryptoHelper {
     static let defaultCypher = "aes-128-ctr"
     static let defaultKdf = "scrypt"
 
@@ -51,7 +51,9 @@ extension BackupCryptoHelper {
         Data(Array(0 ..< len).map { _ in UInt8.random(in: UInt8.min ... UInt8.max) })
     }
 
-    static func makeScrypt(pass: Data, salt: Data, dkLen: Int, N: UInt64, r: UInt32, p: UInt32) throws -> Data {
+    /// Applies no limits to the cost: `N`, `r`, `p` and `dkLen` must be trusted constants, never values read from untrusted
+    /// input such as a backup file, which could exhaust memory or time. Backups go through `deriveBackupKey`, which bounds them.
+    public static func makeScrypt(pass: Data, salt: Data, dkLen: Int, N: UInt64, r: UInt32, p: UInt32) throws -> Data {
         guard let cost = Int(exactly: N) else { throw CloudRestoreBackupListModule.RestoreError.invalidBackup }
         let result: [UInt8]
         #if DEBUG

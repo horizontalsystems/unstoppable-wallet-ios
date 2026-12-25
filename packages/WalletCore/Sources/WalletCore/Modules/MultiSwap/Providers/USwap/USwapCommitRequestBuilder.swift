@@ -82,13 +82,19 @@ public final class USwapCommitRequestBuilder {
                 return .eip1559(maxFeePerGas: String(maxFeePerGas), maxPriorityFeePerGas: String(maxPriorityFeePerGas))
             }
         case let .bitcoin(satoshiPerByte):
-            switch tokenIn.blockchainType {
-            case .bitcoin, .litecoin, .bitcoinCash, .dash, .zcash:
-                return .utxo(feeRate: satoshiPerByte)
-            default:
-                return nil
-            }
+            return utxoNetworkFee(tokenIn: tokenIn, satoshiPerByte: satoshiPerByte)
+        case let .chain(payload as UtxoFeeRatePayload):
+            return utxoNetworkFee(tokenIn: tokenIn, satoshiPerByte: payload.satoshiPerByte)
         case .bitcoinResend, .aa, .chain, .none:
+            return nil
+        }
+    }
+
+    private static func utxoNetworkFee(tokenIn: Token, satoshiPerByte: Int) -> USwapMultiSwapApi.NetworkFee? {
+        switch tokenIn.blockchainType {
+        case .bitcoin, .litecoin, .bitcoinCash, .dash, .zcash:
+            return .utxo(feeRate: satoshiPerByte)
+        default:
             return nil
         }
     }

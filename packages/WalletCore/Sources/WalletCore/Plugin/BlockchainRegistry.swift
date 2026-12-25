@@ -18,6 +18,7 @@ public final class BlockchainRegistry {
     public let walletConnectCapabilities: [WalletConnectCapability]
     public let paymentCapabilities: [PaymentCapability]
     public let settingsBackupCapabilities: [SettingsBackupCapability]
+    public let restoreModeBackupCapabilities: [RestoreModeBackupCapability]
 
     /// The host's UI providers of the accepted plugins, in registration order.
     public let chainUIs: [ChainUI]
@@ -36,6 +37,7 @@ public final class BlockchainRegistry {
     private let preSwapUIsByPluginId: [String: PreSwapUI]
     private let spendStepUIsByPluginId: [String: SpendStepUI]
     private let preSendSettingsUIsByPluginId: [String: PreSendSettingsUI]
+    private let resendUIsByPluginId: [String: ResendUI]
 
     private let descriptorsByType: [BlockchainType: BlockchainDescriptor]
     private let pluginsByType: [BlockchainType: BlockchainPlugin]
@@ -77,6 +79,7 @@ public final class BlockchainRegistry {
         addressCapabilities = accepted.compactMap { $0 as? AddressCapability }
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
+        restoreModeBackupCapabilities = accepted.compactMap { $0 as? RestoreModeBackupCapability }
 
         self.chainUIs = acceptedUIs
         spendStepUIs = Self.firstOfEachPlugin(acceptedUIs.compactMap { $0 as? SpendStepUI }) { $0.pluginId }
@@ -90,6 +93,7 @@ public final class BlockchainRegistry {
         preSwapUIsByPluginId = Self.firstByPluginId(acceptedUIs.compactMap { $0 as? PreSwapUI }) { $0.pluginId }
         spendStepUIsByPluginId = Self.firstByPluginId(spendStepUIs) { $0.pluginId }
         preSendSettingsUIsByPluginId = Self.firstByPluginId(preSendSettingsUIs) { $0.pluginId }
+        resendUIsByPluginId = Self.firstByPluginId(acceptedUIs.compactMap { $0 as? ResendUI }) { $0.pluginId }
 
         let (settingsBackupAccepted, settingsBackupConflicts) = Self.resolve(settingsBackupCapabilities: accepted.compactMap { $0 as? SettingsBackupCapability })
 
@@ -102,6 +106,12 @@ public final class BlockchainRegistry {
 
     public func descriptor(for type: BlockchainType) -> BlockchainDescriptor? {
         descriptorsByType[type]
+    }
+
+    /// The described blockchains of `family` (`BlockchainDescriptor.family`): registry order, then each plugin's
+    /// descriptor order.
+    public func blockchainTypes(family: String) -> [BlockchainType] {
+        supportedTypes.filter { descriptorsByType[$0]?.family == family }
     }
 
     public func plugin(for type: BlockchainType) -> BlockchainPlugin? {
@@ -156,6 +166,11 @@ public final class BlockchainRegistry {
     /// The fee settings provider of the plugin of `type`; the first registered wins.
     func feeSettingsUI(for type: BlockchainType) -> FeeSettingsUI? {
         pluginId(for: type).flatMap { feeSettingsUIsByPluginId[$0] }
+    }
+
+    /// The resend provider of the plugin of `type`; the first registered wins.
+    func resendUI(for type: BlockchainType) -> ResendUI? {
+        pluginId(for: type).flatMap { resendUIsByPluginId[$0] }
     }
 
     /// The pre-swap provider of the plugin of `type`; the first registered wins.

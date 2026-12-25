@@ -25,7 +25,7 @@ enum TransactionInfoModule {
         let actionEnabled = transactionRecord.source.blockchainType.resendable && !watchAccount
         let factory = TransactionInfoViewItemFactory(evmLabelManager: Core.shared.evmLabelManager, contactLabelService: contactLabelService, actionEnabled: actionEnabled, extraProviderFactory: Core.shared.transactionInfoExtraFactory, registry: Core.shared.registry, adapter: adapter)
 
-        return TransactionInfoViewModel(service: service, factory: factory, contactLabelService: contactLabelService, adapter: adapter)
+        return TransactionInfoViewModel(service: service, factory: factory, contactLabelService: contactLabelService, adapter: adapter, registry: Core.shared.registry)
     }
 }
 

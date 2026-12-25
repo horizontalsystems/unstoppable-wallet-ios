@@ -145,9 +145,17 @@ public extension IPreSendHandler {
 /// settings owns one optional payload; the rest leave everything nil.
 public struct PreSendSettingsSnapshot: Sendable {
     let bitcoin: BitcoinDepositSettings?
+    /// The settings of a chain plugin's handler: the handler matches its own type. Immutable, no key material.
+    public let payload: (any Sendable)?
 
     init(bitcoin: BitcoinDepositSettings? = nil) {
         self.bitcoin = bitcoin
+        payload = nil
+    }
+
+    public init(payload: (any Sendable)?) {
+        bitcoin = nil
+        self.payload = payload
     }
 }
 

@@ -1,8 +1,8 @@
 import HdWalletKit
 import MarketKit
 
-enum MnemonicDerivation: String, CaseIterable {
-    static let `default` = bip84
+public enum MnemonicDerivation: String, CaseIterable {
+    public static let `default` = bip84
 
     case bip44
     case bip49
@@ -27,7 +27,7 @@ enum MnemonicDerivation: String, CaseIterable {
         }
     }
 
-    var purpose: Purpose {
+    public var purpose: Purpose {
         switch self {
         case .bip44: return .bip44
         case .bip49: return .bip49
@@ -36,7 +36,7 @@ enum MnemonicDerivation: String, CaseIterable {
         }
     }
 
-    var derivation: TokenType.Derivation {
+    public var derivation: TokenType.Derivation {
         switch self {
         case .bip44: return .bip44
         case .bip49: return .bip49
@@ -59,7 +59,7 @@ enum MnemonicDerivation: String, CaseIterable {
     }
 }
 
-extension Purpose {
+public extension Purpose {
     var mnemonicDerivation: MnemonicDerivation {
         switch self {
         case .bip44: return .bip44

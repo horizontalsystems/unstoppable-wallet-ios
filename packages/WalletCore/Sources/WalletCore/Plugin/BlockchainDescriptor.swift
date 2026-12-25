@@ -47,6 +47,8 @@ public struct BlockchainDescriptor {
 
     /// The `family` of every EVM chain; `BlockchainType.isEvm` tests for it.
     public static let evmFamily = "evm"
+    /// The `family` of Bitcoin and the chains built like it: Bitcoin Cash, eCash, Litecoin and Dash.
+    public static let bitcoinFamily = "bitcoin"
 
     public let type: BlockchainType
     public let family: String

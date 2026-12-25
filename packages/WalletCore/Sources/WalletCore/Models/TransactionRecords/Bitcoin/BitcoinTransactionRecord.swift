@@ -44,10 +44,3 @@ class BitcoinTransactionRecord: TransactionRecord {
         return TransactionLockState(locked: locked, date: lockInfo.lockedUntil)
     }
 }
-
-public struct TransactionLockState {
-    public let locked: Bool
-    public let date: Date
-}
-
-extension TransactionLockState: Equatable {}

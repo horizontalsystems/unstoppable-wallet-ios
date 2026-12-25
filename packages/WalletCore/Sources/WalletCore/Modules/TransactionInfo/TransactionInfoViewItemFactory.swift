@@ -319,10 +319,19 @@ class TransactionInfoViewItemFactory {
         }
 
         if let summary {
-            /// a kind's sections: its own rows, then the raw transaction, then `extraFields`, then the memo, then `copyableFields`
-            func appendSections(kind: TransactionSummary.Kind, extraFields: [TransactionSummary.Field], copyableFields: [TransactionSummary.Field], showsRawTransaction: Bool) {
+            // the rows of the transaction itself, shown with its first action
+            var recordItems: [TransactionInfoModule.ViewItem] = summary.showsRawTransaction ? [.rawTransaction] : []
+            if let conflictingHash = summary.conflictingHash {
+                recordItems.append(.doubleSpend(txHash: record.transactionHash, conflictingTxHash: conflictingHash))
+            }
+            if let lockState = record.lockState(lastBlockTimestamp: item.lastBlockInfo?.timestamp) {
+                recordItems.append(.lockInfo(lockState: lockState))
+            }
+
+            // a kind's sections: its own rows, then `recordItems`, then `extraFields`, then the memo, then `copyableFields`
+            func appendSections(kind: TransactionSummary.Kind, recordItems: [TransactionInfoModule.ViewItem], extraFields: [TransactionSummary.Field], copyableFields: [TransactionSummary.Field]) {
                 func closing(memo: String?) -> [TransactionInfoModule.ViewItem] {
-                    (showsRawTransaction ? [.rawTransaction] : []) + extraFields.map { .value(title: $0.title, value: $0.value) }
+                    recordItems + extraFields.map { .value(title: $0.title, value: $0.value) }
                         + (memo.map { [.memo(text: $0)] } ?? []) + copyableFields.map { .copyableValue(title: $0.title, value: $0.value) }
                 }
 
@@ -530,9 +539,9 @@ class TransactionInfoViewItemFactory {
 
                 appendSections(
                     kind: kind,
+                    recordItems: index == 0 ? recordItems : [],
                     extraFields: index == 0 ? summary.extraFields : [],
-                    copyableFields: index == 0 ? summary.copyableFields : [],
-                    showsRawTransaction: index == 0 && summary.showsRawTransaction
+                    copyableFields: index == 0 ? summary.copyableFields : []
                 )
 
                 if summary.failedActions.contains(index), sections.count > sectionCount, let last = sections.popLast() {
@@ -765,6 +774,13 @@ class TransactionInfoViewItemFactory {
 
             default: ()
             }
+        }
+
+        if actionEnabled, summary?.showsResendOptions == true, registry.resendUI(for: record.source.blockchainType) != nil {
+            sections.append(.init([
+                .option(option: .resend(type: .speedUp)),
+                .option(option: .resend(type: .cancel)),
+            ], footer: "tx_info.resend_description".localized))
         }
 
         if let memo = summary?.memoSection {

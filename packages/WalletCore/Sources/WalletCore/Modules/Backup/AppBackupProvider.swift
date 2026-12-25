@@ -27,6 +27,7 @@ class AppBackupProvider {
     private let priceChangeModeManager: PriceChangeModeManager
     private let walletButtonHiddenManager: WalletButtonHiddenManager
     private let settingsBackupCapabilities: [SettingsBackupCapability]
+    private let restoreModeBackupCapabilities: [RestoreModeBackupCapability]
 
     init(accountManager: AccountManager,
          accountFactory: AccountFactory,
@@ -71,6 +72,7 @@ class AppBackupProvider {
         self.priceChangeModeManager = priceChangeModeManager
         self.walletButtonHiddenManager = walletButtonHiddenManager
         settingsBackupCapabilities = registry.settingsBackupCapabilities
+        restoreModeBackupCapabilities = registry.restoreModeBackupCapabilities
     }
 
     /// Parts of backups
@@ -93,6 +95,34 @@ class AppBackupProvider {
                     SettingsBackup.DefaultProvider(blockchainTypeId: blockchainType.uid, provider: $0.id)
                 }
             }
+    }
+
+    /// The plugins' `btc_modes` entries. A plugin owns a blockchain here only when it both supplies an entry for it and
+    /// describes it in its own `descriptors`; its entries for other blockchains are dropped.
+    private var pluginBtcModes: [BtcRestoreModeBackup] {
+        restoreModeBackupCapabilities.flatMap { capability in
+            let describedUids = Set(capability.descriptors.map(\.type.uid))
+            return capability.restoreModeBackup.filter { describedUids.contains($0.blockchainTypeUid) }
+        }
+    }
+
+    /// Routed per blockchain: the entries the plugins own, then the built-in manager's for every other blockchain.
+    /// `restore(btcModes:)` follows the same rule.
+    private var btcModes: [BtcRestoreModeBackup] {
+        let pluginModes = pluginBtcModes
+        let pluginUids = Set(pluginModes.map(\.blockchainTypeUid))
+
+        return pluginModes + btcBlockchainManager.backup.filter { !pluginUids.contains($0.blockchainTypeUid) }
+    }
+
+    private func restore(btcModes: [BtcRestoreModeBackup]) {
+        let pluginUids = Set(pluginBtcModes.map(\.blockchainTypeUid))
+
+        btcBlockchainManager.restore(backup: btcModes.filter { !pluginUids.contains($0.blockchainTypeUid) })
+
+        for capability in restoreModeBackupCapabilities {
+            capability.restore(restoreModeBackup: btcModes)
+        }
     }
 
     private func defaultSettings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup) -> SettingsBackup {
@@ -128,7 +158,7 @@ class AppBackupProvider {
     private func settings(evmSyncSources: EvmSyncSourceManager.SyncSourceBackup) -> SettingsBackup {
         SettingsBackup(
             evmSyncSources: evmSyncSources,
-            btcModes: btcBlockchainManager.backup,
+            btcModes: btcModes,
             remoteContactsSync: localStorage.remoteContactsSync,
             swapProviders: swapProviders,
             chartIndicators: chartRepository.backup,
@@ -301,7 +331,7 @@ extension AppBackupProvider {
         }
 
         if sections.contains(.preferences) {
-            btcBlockchainManager.restore(backup: raw.settings.btcModes)
+            restore(btcModes: raw.settings.btcModes)
             chartRepository.restore(backup: raw.settings.chartIndicators)
             localStorage.restore(backup: raw.settings)
             if let currency = currencyManager.currencies.first(where: { $0.code == raw.settings.baseCurrency }) {

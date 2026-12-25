@@ -3,7 +3,7 @@ import Foundation
 
 class SettingsBackup: Codable {
     let evmSyncSources: EvmSyncSourceManager.SyncSourceBackup
-    let btcModes: [BtcBlockchainManager.BtcRestoreModeBackup]
+    let btcModes: [BtcRestoreModeBackup]
 
     let remoteContactsSync: Bool?
     let swapProviders: [DefaultProvider]
@@ -48,7 +48,7 @@ class SettingsBackup: Codable {
 
     init(
         evmSyncSources: EvmSyncSourceManager.SyncSourceBackup,
-        btcModes: [BtcBlockchainManager.BtcRestoreModeBackup],
+        btcModes: [BtcRestoreModeBackup],
         remoteContactsSync: Bool?,
         swapProviders: [DefaultProvider],
         chartIndicators: ChartIndicatorsRepository.BackupIndicators,
@@ -93,7 +93,7 @@ class SettingsBackup: Codable {
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         evmSyncSources = (try? container.decode(EvmSyncSourceManager.SyncSourceBackup.self, forKey: .evmSyncSources)) ?? .init(selected: [], custom: [])
-        btcModes = (try? container.decode([BtcBlockchainManager.BtcRestoreModeBackup].self, forKey: .btcModes)) ?? []
+        btcModes = (try? container.decode([BtcRestoreModeBackup].self, forKey: .btcModes)) ?? []
         remoteContactsSync = try? container.decode(Bool.self, forKey: .remoteContactsSync)
         swapProviders = (try? container.decode([DefaultProvider].self, forKey: .swapProviders)) ?? []
         chartIndicators = (try? container.decode(ChartIndicatorsRepository.BackupIndicators.self, forKey: .chartIndicators)) ?? .init(ma: [], rsi: [], macd: [])
@@ -205,5 +205,24 @@ extension SettingsBackup {
             case blockchainTypeId = "blockchain_type_id"
             case provider
         }
+    }
+}
+
+/// An entry of the `btc_modes` list: a blockchain's restore source and transaction sort mode by their stored names.
+public struct BtcRestoreModeBackup: Codable {
+    public let blockchainTypeUid: String
+    public let restoreMode: String
+    public let sortMode: String
+
+    enum CodingKeys: String, CodingKey {
+        case blockchainTypeUid = "blockchain_type_id"
+        case restoreMode = "restore_mode"
+        case sortMode = "sort_mode"
+    }
+
+    public init(blockchainTypeUid: String, restoreMode: String, sortMode: String) {
+        self.blockchainTypeUid = blockchainTypeUid
+        self.restoreMode = restoreMode
+        self.sortMode = sortMode
     }
 }

@@ -45,7 +45,8 @@ open class TransactionRecord: Identifiable {
         return .pending
     }
 
-    func lockState(lastBlockTimestamp _: Int?) -> TransactionLockState? {
+    /// The time lock of the received or sent amount, as of the last block; nil when it has none. Pure; called on any thread.
+    open func lockState(lastBlockTimestamp _: Int?) -> TransactionLockState? {
         nil
     }
 
@@ -85,6 +86,18 @@ extension TransactionRecord: Comparable {
         lhs.uid == rhs.uid
     }
 }
+
+public struct TransactionLockState {
+    public let locked: Bool
+    public let date: Date
+
+    public init(locked: Bool, date: Date) {
+        self.locked = locked
+        self.date = date
+    }
+}
+
+extension TransactionLockState: Equatable {}
 
 public enum TransactionStatus {
     case failed

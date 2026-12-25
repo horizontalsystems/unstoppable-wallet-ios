@@ -5,12 +5,12 @@ public struct UsedAddressesView: View {
     let title: String
     let description: String
     let hasChangeAddresses: Bool
-    let usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]]
-    private let chains: [HDReceiveAddressViewModel.AddressChain]
+    let usedAddresses: [UsedAddressChain: [UsedAddress]]
+    private let chains: [UsedAddressChain]
     var onDismiss: (() -> Void)?
 
     public init(
-        coinName: String, title: String, description: String, hasChangeAddresses: Bool, usedAddresses: [HDReceiveAddressViewModel.AddressChain: [UsedAddress]],
+        coinName: String, title: String, description: String, hasChangeAddresses: Bool, usedAddresses: [UsedAddressChain: [UsedAddress]],
         onDismiss: (() -> Void)? = nil
     ) {
         self.coinName = coinName
@@ -22,7 +22,7 @@ public struct UsedAddressesView: View {
         self.onDismiss = onDismiss
     }
 
-    @State private var currentChain: HDReceiveAddressViewModel.AddressChain = .external
+    @State private var currentChain: UsedAddressChain = .external
 
     @Environment(\.presentationMode) private var presentationMode
 

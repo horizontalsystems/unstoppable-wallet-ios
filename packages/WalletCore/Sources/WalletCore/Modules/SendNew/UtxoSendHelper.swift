@@ -3,7 +3,7 @@ import Foundation
 import MarketKit
 
 public class UtxoSendHelper {
-    static func amountData(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AmountData? {
+    public static func amountData(fee: Decimal?, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) -> AmountData? {
         guard let fee else {
             return nil
         }

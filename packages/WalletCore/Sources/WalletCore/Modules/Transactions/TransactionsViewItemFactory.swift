@@ -311,6 +311,11 @@ class TransactionsViewItemFactory {
                 primaryValue = Value(text: coinString(from: value, signType: .never), type: .neutral)
                 secondaryValue = fiatValue
             }
+
+            doubleSpend = summary.conflictingHash != nil
+            if let lockState = item.transactionItem.lockState {
+                locked = lockState.locked
+            }
         } else {
             switch item.record {
             case let record as EvmIncomingTransactionRecord:

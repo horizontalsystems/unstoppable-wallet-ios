@@ -262,6 +262,11 @@ public struct SimpleValueField: SendFieldContent {
         self.value = value
     }
 
+    /// The row with an icon the host supplies.
+    public init(icon: SendFieldIcon, title: CustomStringConvertible, value: CustomStringConvertible, isPrimary: Bool = false) {
+        self.init(icon: icon.assetName, title: title, value: value, isPrimary: isPrimary)
+    }
+
     @MainActor public func listRow() -> some View {
         Cell(
             style: isPrimary ? .primary : .secondary,
@@ -581,6 +586,10 @@ public extension SendField {
 public extension SendField {
     static func simpleValue(icon: String? = nil, title: SendFieldTitle, value: CustomStringConvertible) -> SendField {
         .simpleValue(icon: icon, title: title.localized, value: value)
+    }
+
+    static func simpleValue(icon: SendFieldIcon, title: CustomStringConvertible, value: CustomStringConvertible) -> SendField {
+        .simpleValue(icon: icon.assetName, title: title, value: value)
     }
 
     static func simpleValue(title: SendFieldTitle, value: SendFieldValue) -> SendField {

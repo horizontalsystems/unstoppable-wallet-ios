@@ -17,14 +17,14 @@ extension TokenType {
         }
     }
 
-    var derivation: MnemonicDerivation? {
+    public var derivation: MnemonicDerivation? {
         switch self {
         case let .derived(derivation): return derivation.mnemonicDerivation
         default: return nil
         }
     }
 
-    var bitcoinCashCoinType: BitcoinCashCoinType? {
+    public var bitcoinCashCoinType: BitcoinCashCoinType? {
         switch self {
         case let .addressType(type): return type.bitcoinCashCoinType
         default: return nil

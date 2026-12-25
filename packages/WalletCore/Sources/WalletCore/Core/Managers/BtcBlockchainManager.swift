@@ -123,15 +123,5 @@ extension BtcBlockchainManager {
 }
 
 extension BtcBlockchainManager {
-    struct BtcRestoreModeBackup: Codable {
-        let blockchainTypeUid: String
-        let restoreMode: String
-        let sortMode: String
-
-        enum CodingKeys: String, CodingKey {
-            case blockchainTypeUid = "blockchain_type_id"
-            case restoreMode = "restore_mode"
-            case sortMode = "sort_mode"
-        }
-    }
+    typealias BtcRestoreModeBackup = WalletCore.BtcRestoreModeBackup
 }

@@ -278,7 +278,7 @@ class WatchViewModel: ObservableObject {
                 return nil
             }
 
-            tokenQueries = BtcBlockchainManager.blockchainTypes.map(\.nativeTokenQueries).flatMap { $0 }
+            tokenQueries = registry.blockchainTypes(family: BlockchainDescriptor.bitcoinFamily).flatMap(\.nativeTokenQueries)
 
         case let .btcAddress(_, blockchainType, tokenType):
             tokenQueries = [TokenQuery(blockchainType: blockchainType, tokenType: tokenType)]
@@ -418,7 +418,7 @@ extension WatchViewModel {
     /// plugins' chains at theirs, lower first; on a tie legacy chains go first, then plugins in registry order.
     static func watchParserEntries(pluginSupports: [WatchAddressSupport]) -> [WatchParserEntry] {
         let legacy = legacyWatchParsers.flatMap { group in group.entries.map { (priority: group.priority, entry: $0) } }
-        let plugins = pluginSupports.map { (priority: $0.priority, entry: WatchParserEntry(blockchainType: $0.blockchainType, withEns: true)) }
+        let plugins = pluginSupports.map { (priority: $0.priority, entry: WatchParserEntry(blockchainType: $0.blockchainType, withEns: $0.withEns)) }
 
         // the position in `legacy + plugins` breaks ties, so the sort is stable
         return (legacy + plugins)

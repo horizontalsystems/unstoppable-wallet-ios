@@ -4,11 +4,12 @@ import MarketKit
 
 struct ManageWalletsTokenFetcher {
     private let marketKit = Core.shared.marketKit
+    private let registry = Core.shared.registry
 
     private func tokenQueries(account: Account) -> [TokenQuery] {
         switch account.type {
         case .hdExtendedKey:
-            return BtcBlockchainManager.blockchainTypes.flatMap(\.nativeTokenQueries)
+            return registry.blockchainTypes(family: BlockchainDescriptor.bitcoinFamily).flatMap(\.nativeTokenQueries)
         default:
             return BlockchainType.supported.map(\.defaultTokenQuery)
         }

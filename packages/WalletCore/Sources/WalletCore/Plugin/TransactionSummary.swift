@@ -165,13 +165,22 @@ public struct TransactionSummary {
     /// What a received payment arrived at, in the chain's words, such as the kind of the account's address: the list
     /// reads "to <this>" when the payment names no sender. Nil for the kind's own line.
     public let receivedAt: String?
+    /// The hash of a transaction that spends the same funds as this one: the list marks the row as a double spend and
+    /// the info screen links the two transactions, after the raw transaction row. Nil for none.
+    public let conflictingHash: String?
+    /// The info screen offers to speed up and to cancel the transaction, before its date and status. The rows need a
+    /// `ResendUI` of the plugin and an account that can sign.
+    public let showsResendOptions: Bool
 
     public init(
         kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], copyableFields: [Field] = [],
         additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = [],
-        memoSection: String? = nil, showsRawTransaction: Bool = false, receivedAt: String? = nil
+        memoSection: String? = nil, showsRawTransaction: Bool = false, receivedAt: String? = nil,
+        conflictingHash: String? = nil, showsResendOptions: Bool = false
     ) {
         self.receivedAt = receivedAt
+        self.conflictingHash = conflictingHash
+        self.showsResendOptions = showsResendOptions
         self.kind = kind
         self.fee = fee
         self.signedByAccount = signedByAccount

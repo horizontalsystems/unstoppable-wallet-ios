@@ -20,7 +20,16 @@ public protocol AdapterCapability: BlockchainPlugin {
     /// Refreshes one wallet when the user asks for it. `adapter` is the wallet's adapter, nil when it has none.
     func refresh(wallet: Wallet, adapter: IAdapter?)
     /// Called before the adapters of `blockchainType` are recreated, so a kit shared by them can be rebuilt first.
+    /// Called whatever `recreatesAdapter(wallet:)` returns.
     func prepareAdapterRecreation(blockchainType: BlockchainType)
+    /// Whether the wallet's adapter is recreated when `adaptersInvalidated` emits its blockchain or
+    /// `AdapterManager.recreateAdapter(blockchainType:)` is called; the others keep running. Defaults to true. Pure,
+    /// called on a background queue of `AdapterManager`.
+    ///
+    /// The answer must depend only on the wallet, not on settings that can change: it is asked several times in one pass.
+    /// `prepareAdapterRecreation(blockchainType:)` is called first whatever this returns, so a plugin whose adapters share
+    /// a kit must not keep some of them.
+    func recreatesAdapter(wallet: Wallet) -> Bool
 }
 
 public extension AdapterCapability {
@@ -32,4 +41,8 @@ public extension AdapterCapability {
     }
 
     func prepareAdapterRecreation(blockchainType _: BlockchainType) {}
+
+    func recreatesAdapter(wallet _: Wallet) -> Bool {
+        true
+    }
 }

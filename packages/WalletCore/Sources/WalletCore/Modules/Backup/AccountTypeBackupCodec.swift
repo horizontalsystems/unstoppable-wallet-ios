@@ -193,7 +193,7 @@ extension AccountTypeBackupCodec {
 
         let blockchainType = BlockchainType(uid: blockchainTypeUid)
 
-        guard BtcBlockchainManager.blockchainTypes.contains(blockchainType), !address.isEmpty,
+        guard blockchainType.descriptor?.family == BlockchainDescriptor.bitcoinFamily, !address.isEmpty,
               let tokenType = TokenType(id: tokenTypeValue)
         else {
             return nil

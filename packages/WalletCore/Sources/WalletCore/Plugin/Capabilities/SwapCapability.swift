@@ -110,6 +110,15 @@ public protocol SwapCapability: BlockchainPlugin {
     /// the account alone is returned when the wallet does not run. nil when the plugin builds no such address.
     func swapAddress(token: Token, account: Account, receivers: [String], allowGenerated: Bool) async throws -> SwapBuiltAddress?
 
+    /// Every address that may fund a deposit from the wallet of `token`, for the sender check of a swap: on a UTXO chain
+    /// the address of each spendable output. Empty when the senders cannot be determined, which the check treats as
+    /// inconclusive. One output whose address is unknown means returning an empty list, never the known addresses alone;
+    /// the host also treats a list containing a blank entry as empty. nil when the plugin has no rule of its own for this
+    /// adapter, so the built-in rule applies: the receive address, except on a UTXO chain (the Bitcoin family), where it
+    /// yields no addresses and the swap is refused. A UTXO plugin must therefore implement this method. Called off the
+    /// main thread.
+    func swapSourceAddresses(token: Token, adapter: IAdapter) -> [String]?
+
     /// What `address` is on `blockchainType`, for the swap route checks; nil when it is not an address there.
     /// Pure; called on any thread.
     func swapRecipientDescription(blockchainType: BlockchainType, address: String) -> SwapRecipientDescription?
@@ -147,6 +156,10 @@ public extension SwapCapability {
     }
 
     func swapAddress(token _: Token, account _: Account, receivers _: [String], allowGenerated _: Bool) async throws -> SwapBuiltAddress? {
+        nil
+    }
+
+    func swapSourceAddresses(token _: Token, adapter _: IAdapter) -> [String]? {
         nil
     }
 

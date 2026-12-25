@@ -34,6 +34,16 @@ extension SendFieldValue {
     }
 }
 
+extension SendFieldIcon {
+    /// The name of the image in the asset catalog.
+    var assetName: String {
+        switch self {
+        case .outgoing: return "arrow_m_up"
+        case .lock: return "lock_filled"
+        }
+    }
+}
+
 extension CautionKind {
     var cautionNew: CautionNew {
         switch self {

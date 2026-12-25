@@ -5,7 +5,7 @@ import MarketKit
 /// of `BlockchainType.supported` before any chain moved out, so registering them in this order keeps it.
 enum BuiltInDescriptors {
     static let families: [(id: String, descriptors: [BlockchainDescriptor])] = [
-        (id: "bitcoin", descriptors: bitcoin),
+        (id: BlockchainDescriptor.bitcoinFamily, descriptors: bitcoin),
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
     ]
@@ -28,7 +28,7 @@ enum BuiltInDescriptors {
     /// A memo becomes an OP_RETURN output, broadcast in the clear (BitcoinCore OutputSetter): 80 bytes of data
     /// on Bitcoin, Litecoin and Dash, 220 on Bitcoin Cash and eCash.
     static let bitcoin: [BlockchainDescriptor] = {
-        let family = "bitcoin"
+        let family = BlockchainDescriptor.bitcoinFamily
         let bitcoinQueries = derivedQueries(.bitcoin)
         let litecoinQueries = derivedQueries(.litecoin)
 

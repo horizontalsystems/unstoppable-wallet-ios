@@ -26,6 +26,7 @@ public enum TransactionSettings {
     var satoshiPerByte: Int? {
         switch self {
         case let .bitcoin(satoshiPerByte): return satoshiPerByte
+        case let .chain(payload): return (payload as? UtxoFeeRatePayload)?.satoshiPerByte
         default: return nil
         }
     }

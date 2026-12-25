@@ -6,10 +6,13 @@ public struct WatchAddressSupport {
     public let blockchainType: BlockchainType
     /// Position among the watch screen's address parsers; lower is tried first.
     public let priority: Int
+    /// Whether the screen also resolves a domain name to an address of this blockchain.
+    public let withEns: Bool
 
-    public init(blockchainType: BlockchainType, priority: Int) {
+    public init(blockchainType: BlockchainType, priority: Int, withEns: Bool = true) {
         self.blockchainType = blockchainType
         self.priority = priority
+        self.withEns = withEns
     }
 }
 

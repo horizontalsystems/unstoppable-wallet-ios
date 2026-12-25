@@ -10,13 +10,15 @@ final class TransactionInfoViewModel: ObservableObject {
     private let service: TransactionInfoService
     private let factory: TransactionInfoViewItemFactory
     private let adapter: ITransactionsAdapter
+    private let registry: BlockchainRegistry
 
     @Published private(set) var sections: [TransactionInfoModule.SectionViewItem]
 
-    init(service: TransactionInfoService, factory: TransactionInfoViewItemFactory, contactLabelService: ContactLabelService, adapter: ITransactionsAdapter) {
+    init(service: TransactionInfoService, factory: TransactionInfoViewItemFactory, contactLabelService: ContactLabelService, adapter: ITransactionsAdapter, registry: BlockchainRegistry) {
         self.service = service
         self.factory = factory
         self.adapter = adapter
+        self.registry = registry
 
         sections = factory.items(item: service.item, balanceHidden: service.balanceHidden)
 
@@ -70,8 +72,17 @@ extension TransactionInfoViewModel {
         stat(page: .transactionInfo, event: .togglePrice)
     }
 
+    @MainActor
     func resend(type: ResendTransactionType) {
         do {
+            let record = transactionRecord
+            let blockchainType = record.source.blockchainType
+
+            if let resendUI = registry.resendUI(for: blockchainType), try resendUI.presentResend(record: record, adapter: adapter, type: type) {
+                stat(page: .transactionInfo, event: .openResend(chainUid: blockchainType.uid, type: type.rawValue))
+                return
+            }
+
             if let evmAdapter = adapter as? BaseEvmAdapter {
                 try EvmResendModule.present(adapter: adapter, type: type, transactionHash: transactionHash)
 
