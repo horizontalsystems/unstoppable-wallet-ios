@@ -117,8 +117,9 @@ enum MoneroWalletNotOpenError: PluginDescribedError, UserFacingError, Equatable 
     }
 }
 
-/// What the adapter does and reports when the kit has no open wallet. The kit does not recover by itself in three
-/// cases, and each needs a different call:
+/// What the adapter does and reports when the kit has no open wallet. A kit that reports "not started" has its start
+/// queued and opens the wallet by itself. The kit does not recover by itself in three cases, and each needs a
+/// different call:
 /// - an open that failed leaves it `notSynced`: `restart()`;
 /// - a restart can leave it stopped while it still reports its last state, `synced` included: `KitManager` never
 ///   forgets a kit that once waited for another, and `Kit._restart()` does not start again while one is remembered.
@@ -155,6 +156,10 @@ enum MoneroWalletRecovery {
         switch state {
         case .idle:
             return (.notSynced, .none)
+        case .notSynced(error: .notStarted):
+            // the start is queued, or was never asked for: `start()` does nothing in the first case, where a restart
+            // would open the wallet twice
+            return (.syncing, canRecover ? .start : .none)
         case .notSynced:
             if canRecover {
                 return (.syncing, .restart)

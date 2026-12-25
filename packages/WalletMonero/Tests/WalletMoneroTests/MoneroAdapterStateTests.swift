@@ -19,7 +19,11 @@ struct MoneroAdapterStateTests {
     }
 
     @Test func aKitWithoutItsDaemonIsNotSynced() {
-        #expect(MoneroAdapter.adapterState(kitState: .idle(daemonReachable: false)).isNotSynced)
+        #expect(MoneroAdapter.adapterState(kitState: .idle(daemonReachable: false)) == .notSynced(error: AppError.noConnection.localizedDescription))
+    }
+
+    @Test func aKitWhoseDaemonIsReachableWhileTheWalletOpensIsConnecting() {
+        #expect(MoneroAdapter.adapterState(kitState: .idle(daemonReachable: true)) == .connecting)
     }
 
     @Test func syncingNeverLooksFinished() {

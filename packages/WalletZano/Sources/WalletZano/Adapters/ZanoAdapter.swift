@@ -220,7 +220,12 @@ class ZanoAdapter {
             return .connecting
         case let .notSynced(error):
             return .notSynced(error: error.zanoMessage)
-        case .idle:
+        // The connection is there and the wallet is not open yet: the kit reports this when the connection comes (back)
+        // while it opens the wallet, at launch too, and leaves it when the open ends. A startup phase as well: an
+        // open that failed is reported again as its start error.
+        case .idle(daemonReachable: true):
+            return .connecting
+        case .idle(daemonReachable: false):
             return .notSynced(error: AppError.noConnection.localizedDescription)
         }
     }

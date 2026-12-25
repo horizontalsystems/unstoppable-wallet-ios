@@ -19,7 +19,11 @@ struct ZanoAdapterStateTests {
     }
 
     @Test func aKitWithoutItsDaemonIsNotSynced() {
-        #expect(ZanoAdapter.adapterState(kitState: .idle(daemonReachable: false)).isNotSynced)
+        #expect(ZanoAdapter.adapterState(kitState: .idle(daemonReachable: false)) == .notSynced(error: AppError.noConnection.localizedDescription))
+    }
+
+    @Test func aKitWhoseDaemonIsReachableWhileTheWalletOpensIsConnecting() {
+        #expect(ZanoAdapter.adapterState(kitState: .idle(daemonReachable: true)) == .connecting)
     }
 
     @Test func syncingNeverLooksFinished() {
