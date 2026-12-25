@@ -494,12 +494,3 @@ extension BitcoinBaseAdapter {
         }
     }
 }
-
-struct SendInfo {
-    static let empty: Self = .init(unspentOutputs: [], fee: 0, changeValue: nil, changeAddress: nil)
-
-    let unspentOutputs: [UnspentOutputInfo]
-    let fee: Decimal
-    let changeValue: Decimal?
-    let changeAddress: String?
-}

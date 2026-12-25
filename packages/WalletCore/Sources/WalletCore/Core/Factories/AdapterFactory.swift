@@ -1,4 +1,3 @@
-import BitcoinCore
 import EvmKit
 import HsToolKit
 import MarketKit
@@ -8,7 +7,6 @@ import RxSwift
 public class AdapterFactory {
     private let evmBlockchainManager: EvmBlockchainManager
     private let evmSyncSourceManager: EvmSyncSourceManager
-    private let btcBlockchainManager: BtcBlockchainManager
     private let tronKitManager: TronKitManager
     private let registry: BlockchainRegistry
     private let restoreSettingsManager: RestoreSettingsManager
@@ -17,13 +15,12 @@ public class AdapterFactory {
     private let evmLabelManager: EvmLabelManager
 
     public init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager,
-                btcBlockchainManager: BtcBlockchainManager, tronKitManager: TronKitManager,
+                tronKitManager: TronKitManager,
                 registry: BlockchainRegistry, restoreSettingsManager: RestoreSettingsManager, coinManager: CoinManager,
                 spamWrapper: SpamWrapper, evmLabelManager: EvmLabelManager)
     {
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
-        self.btcBlockchainManager = btcBlockchainManager
         self.tronKitManager = tronKitManager
         self.registry = registry
         self.restoreSettingsManager = restoreSettingsManager
@@ -126,26 +123,6 @@ extension AdapterFactory {
         }
 
         switch (wallet.token.type, wallet.token.blockchain.type) {
-        case (.derived, .bitcoin):
-            let syncMode = btcBlockchainManager.syncMode(blockchainType: .bitcoin, accountOrigin: wallet.account.origin)
-            return try? BitcoinAdapter(wallet: wallet, syncMode: syncMode)
-
-        case (.addressType, .bitcoinCash):
-            let syncMode = btcBlockchainManager.syncMode(blockchainType: .bitcoinCash, accountOrigin: wallet.account.origin)
-            return try? BitcoinCashAdapter(wallet: wallet, syncMode: syncMode)
-
-        case (.native, .ecash):
-            let syncMode = btcBlockchainManager.syncMode(blockchainType: .ecash, accountOrigin: wallet.account.origin)
-            return try? ECashAdapter(wallet: wallet, syncMode: syncMode)
-
-        case (.derived, .litecoin):
-            let syncMode = btcBlockchainManager.syncMode(blockchainType: .litecoin, accountOrigin: wallet.account.origin)
-            return try? LitecoinAdapter(wallet: wallet, syncMode: syncMode)
-
-        case (.native, .dash):
-            let syncMode = btcBlockchainManager.syncMode(blockchainType: .dash, accountOrigin: wallet.account.origin)
-            return try? DashAdapter(wallet: wallet, syncMode: syncMode)
-
         case (.native, .ethereum), (.native, .binanceSmartChain), (.native, .polygon), (.native, .avalanche), (.native, .optimism), (.native, .arbitrumOne), (.native, .gnosis), (.native, .fantom), (.native, .base), (.native, .zkSync), (.native, .robinhood), (.native, .arc):
             return evmAdapter(wallet: wallet)
 

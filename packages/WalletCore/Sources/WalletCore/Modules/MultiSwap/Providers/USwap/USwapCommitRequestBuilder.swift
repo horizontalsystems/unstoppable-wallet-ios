@@ -81,11 +81,9 @@ public final class USwapCommitRequestBuilder {
             case let .eip1559(maxFeePerGas, maxPriorityFeePerGas):
                 return .eip1559(maxFeePerGas: String(maxFeePerGas), maxPriorityFeePerGas: String(maxPriorityFeePerGas))
             }
-        case let .bitcoin(satoshiPerByte):
-            return utxoNetworkFee(tokenIn: tokenIn, satoshiPerByte: satoshiPerByte)
         case let .chain(payload as UtxoFeeRatePayload):
             return utxoNetworkFee(tokenIn: tokenIn, satoshiPerByte: payload.satoshiPerByte)
-        case .bitcoinResend, .aa, .chain, .none:
+        case .aa, .chain, .none:
             return nil
         }
     }

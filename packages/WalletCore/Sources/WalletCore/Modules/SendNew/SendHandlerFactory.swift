@@ -74,8 +74,6 @@ public extension SendHandlerFactory {
         CrossPayHandlerProvider.self,
         EvmSendHandler.self,
         EvmResendHandler.self,
-        BitcoinResendHandler.self,
-        BitcoinSendHandler.self,
         TronSendHandler.self,
         MultiSwapSendHandler.self,
         SplitSwapSendHandler.self,
@@ -83,7 +81,6 @@ public extension SendHandlerFactory {
 
     static let unstoppablePreSendHandlers: [PreSendHandler.Type] = [
         EvmPreSendHandler.self,
-        BitcoinPreSendHandler.self,
         TronPreSendHandler.self,
     ]
 }

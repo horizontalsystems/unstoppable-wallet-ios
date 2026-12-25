@@ -1,4 +1,4 @@
-import BitcoinCore
+import Foundation
 import MarketKit
 
 open class Address: Equatable {
@@ -19,17 +19,5 @@ open class Address: Equatable {
     public static func == (lhs: Address, rhs: Address) -> Bool {
         lhs.raw == rhs.raw &&
             lhs.domain == rhs.domain && lhs.blockchainType == rhs.blockchainType
-    }
-}
-
-class BitcoinAddress: Address {
-    let tokenType: TokenType
-    let scriptType: ScriptType
-
-    init(raw: String, domain: String? = nil, blockchainType: BlockchainType, tokenType: TokenType, scriptType: ScriptType) {
-        self.tokenType = tokenType
-        self.scriptType = scriptType
-
-        super.init(raw: raw, domain: domain, blockchainType: blockchainType)
     }
 }

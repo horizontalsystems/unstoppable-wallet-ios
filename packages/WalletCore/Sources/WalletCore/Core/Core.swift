@@ -113,7 +113,6 @@ public class Core {
     let amountRoundingManager: AmountRoundingManager
     let recentAddressManager: RecentAddressManager
 
-    let btcBlockchainManager: BtcBlockchainManager
     public let evmSyncSourceManager: EvmSyncSourceManager
     let restoreStateManager: RestoreStateManager
     public let evmBlockchainManager: EvmBlockchainManager
@@ -124,7 +123,6 @@ public class Core {
     let predefinedBlockchainService: PredefinedBlockchainService
 
     let feeCoinProvider: FeeCoinProvider
-    let feeRateProviderFactory: FeeRateProviderFactory
 
     let walletConnect: WCManager?
 
@@ -284,7 +282,6 @@ public class Core {
 
         let blockchainSettingRecordStorage = try BlockchainSettingRecordStorage(dbPool: dbPool)
         let blockchainSettingsStorage = BlockchainSettingsStorage(storage: blockchainSettingRecordStorage)
-        btcBlockchainManager = BtcBlockchainManager(marketKit: marketKit, storage: blockchainSettingsStorage)
 
         let evmSyncSourceStorage = EvmSyncSourceStorage(dbPool: dbPool)
         evmSyncSourceManager = EvmSyncSourceManager(testNetManager: testNetManager, blockchainSettingsStorage: blockchainSettingsStorage, evmSyncSourceStorage: evmSyncSourceStorage)
@@ -309,7 +306,6 @@ public class Core {
         predefinedBlockchainService = PredefinedBlockchainService(restoreSettingsManager: restoreSettingsManager)
 
         feeCoinProvider = FeeCoinProvider(marketKit: marketKit)
-        feeRateProviderFactory = FeeRateProviderFactory()
 
         let scannedTransactionStorage = try ScannedTransactionStorage(dbPool: dbPool)
         spamWrapper = SpamWrapper(
@@ -347,7 +343,6 @@ public class Core {
         let adapterFactory = AdapterFactory(
             evmBlockchainManager: evmBlockchainManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            btcBlockchainManager: btcBlockchainManager,
             tronKitManager: tronKitManager,
             registry: registry,
             restoreSettingsManager: restoreSettingsManager,
@@ -360,8 +355,7 @@ public class Core {
             walletManager: walletManager,
             evmBlockchainManager: evmBlockchainManager,
             tronKitManager: tronKitManager,
-            registry: registry,
-            btcBlockchainManager: btcBlockchainManager
+            registry: registry
         )
         pluginContext.attach(adapterManager: adapterManager)
         transactionAdapterManager = TransactionAdapterManager(
@@ -380,7 +374,6 @@ public class Core {
             walletManager: walletManager,
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,
-            btcBlockchainManager: btcBlockchainManager,
             restoreSettingsManager: restoreSettingsManager,
             chartRepository: chartRepository,
             localStorage: localStorage,

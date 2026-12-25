@@ -4,7 +4,7 @@ import SwiftUI
 
 class BalanceErrorBottomViewModel: ObservableObject {
     private let adapterManager = Core.shared.adapterManager
-    private let btcBlockchainManager = Core.shared.btcBlockchainManager
+    private let btcBlockchainManager = BitcoinPlugin.shared.blockchainManager
     private let evmBlockchainManager = Core.shared.evmBlockchainManager
     private let reachabilityManager = Core.shared.reachabilityManager
     private let registry = Core.shared.registry

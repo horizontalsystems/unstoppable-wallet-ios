@@ -17,10 +17,6 @@ public extension KitCleaner {
         let lifecycleCapabilities = registry.lifecycleCapabilities
 
         DispatchQueue.global(qos: .background).async {
-            try? BitcoinAdapter.clear(except: accountIds)
-            try? LitecoinAdapter.clear(except: accountIds)
-            try? BitcoinCashAdapter.clear(except: accountIds)
-            try? DashAdapter.clear(except: accountIds)
             try? EvmAdapter.clear(except: accountIds)
             try? TronAdapter.clear(except: accountIds)
             for capability in lifecycleCapabilities {

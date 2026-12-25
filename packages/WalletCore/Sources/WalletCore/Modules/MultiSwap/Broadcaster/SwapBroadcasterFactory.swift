@@ -30,7 +30,6 @@ public enum SwapBroadcasterFactory {
 public extension SwapBroadcasterFactory {
     static let unstoppableBroadcasters: [ISwapBroadcasterType.Type] = [
         EvmSwapBroadcaster.self,
-        UtxoSwapBroadcaster.self,
         TronSwapBroadcaster.self,
     ]
 }

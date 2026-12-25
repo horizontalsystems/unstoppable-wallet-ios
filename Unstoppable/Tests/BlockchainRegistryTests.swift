@@ -122,8 +122,10 @@ struct BlockchainRegistryTests {
     }
 
     @Test func watchParserOrderEqualsLegacyOrder() {
-        let btcTypes = BtcBlockchainManager.blockchainTypes.map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: false) }
-        let head = [WatchViewModel.WatchParserEntry(blockchainType: .ethereum, withEns: true)] + btcTypes
+        let bitcoinTypes: [BlockchainType] = [.bitcoin, .bitcoinCash, .ecash, .litecoin, .dash]
+        let ethereum = WatchViewModel.WatchParserEntry(blockchainType: .ethereum, withEns: true)
+        let head = [ethereum] + bitcoinTypes.map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: false) }
+        let bitcoin = BitcoinPlugin().watchAddressSupports
         let ton = WatchAddressSupport(blockchainType: .ton, priority: 400)
         let thorChain = WatchAddressSupport(blockchainType: .thorChain, priority: 500)
         let mayaChain = WatchAddressSupport(blockchainType: .mayaChain, priority: 600)
@@ -133,11 +135,11 @@ struct BlockchainRegistryTests {
         let near = WatchAddressSupport(blockchainType: .near, priority: 1000)
         let monero = WatchAddressSupport(blockchainType: .monero, priority: 1100)
 
-        let withPlugins = WatchViewModel.watchParserEntries(pluginSupports: [monero, thorChain, mayaChain, xrp, near, solana, stellar, ton])
+        let withPlugins = WatchViewModel.watchParserEntries(pluginSupports: [monero, thorChain, mayaChain, xrp, near, solana, stellar, ton] + bitcoin)
         let withoutPlugins = WatchViewModel.watchParserEntries(pluginSupports: [])
 
         #expect(withPlugins == head + ([.tron, .ton, .thorChain, .mayaChain, .solana, .stellar, .xrp, .near, .monero] as [BlockchainType]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
-        #expect(withoutPlugins == head + ([.tron] as [BlockchainType]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
+        #expect(withoutPlugins == [ethereum] + ([.tron] as [BlockchainType]).map { WatchViewModel.WatchParserEntry(blockchainType: $0, withEns: true) })
     }
 
     private func ids(_ plugins: [BlockchainPlugin]) -> [String] {
