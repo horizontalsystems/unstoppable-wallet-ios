@@ -19,6 +19,7 @@ class ZanoAdapter {
     private let queue: DispatchQueue
 
     private let balanceStateRelay: BehaviorRelay<AdapterState>
+    private let lastBlockUpdatedSubject = PublishSubject<Void>()
     private let balanceDataSubject = PublishSubject<BalanceData>()
     let transactionRecordsSubject = PublishSubject<[ZanoTransactionRecord]>()
     private let depositAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
@@ -63,9 +64,11 @@ class ZanoAdapter {
 
         zanoKitManager.walletStateSubject
             .observeOn(scheduler)
-            .subscribe(onNext: { [weak self] state in
-                self?.balanceStateRelay.accept(Self.adapterState(kitState: state))
-                self?.reportReceiveAddressIfAppeared()
+            .subscribe(onNext: { [weak self] _ in
+                guard let self else { return }
+                syncStateFromKit()
+                // The kit also sends an unchanged state when only a block height moved.
+                lastBlockUpdatedSubject.onNext(())
             })
             .disposed(by: disposeBag)
 
@@ -87,6 +90,11 @@ class ZanoAdapter {
                 }
             })
             .disposed(by: disposeBag)
+
+        // Catches up with a state that changed after the relay was seeded and before the subscription above.
+        queue.async { [weak self] in
+            self?.syncStateFromKit()
+        }
     }
 
     // MARK: – Convenience inits
@@ -116,6 +124,16 @@ class ZanoAdapter {
     }
 
     // MARK: – Private helpers
+
+    /// Runs on `queue`. Reads the kit's current state: an event's own value may be older than the state by the time it
+    /// is delivered here, and an event sent before this adapter subscribed never arrives.
+    private func syncStateFromKit() {
+        let state = Self.adapterState(kitState: kit.walletState)
+        if balanceStateRelay.value != state {
+            balanceStateRelay.accept(state)
+        }
+        reportReceiveAddressIfAppeared()
+    }
 
     /// Runs on `queue`. The address appears once the wallet opens, which a state change follows.
     private func reportReceiveAddressIfAppeared() {
@@ -197,6 +215,9 @@ class ZanoAdapter {
             return .synced
         case let .syncing(progress, remainingBlockCount):
             return .syncing(progress: min(99, progress), remaining: max(1, remainingBlockCount), lastBlockDate: nil)
+        // The manager queues the kit's start before it hands the kit out: not started yet is a startup phase.
+        case .notSynced(error: .notStarted):
+            return .connecting
         case let .notSynced(error):
             return .notSynced(error: error.zanoMessage)
         case .idle:
@@ -268,7 +289,7 @@ extension ZanoAdapter: ITransactionsAdapter {
     }
 
     var lastBlockUpdatedObservable: Observable<Void> {
-        balanceStateRelay.asObservable().map { _ in () }
+        lastBlockUpdatedSubject.asObservable()
     }
 
     var additionalTokenQueries: [TokenQuery] {
