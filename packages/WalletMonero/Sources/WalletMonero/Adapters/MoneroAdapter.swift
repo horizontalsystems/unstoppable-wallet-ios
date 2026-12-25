@@ -21,7 +21,7 @@ class MoneroAdapter {
     let transactionRecordsSubject = PublishSubject<[MoneroTransactionRecord]>()
     private let depositAddressSubject = PassthroughSubject<DataStatus<DepositAddress>, Never>()
 
-    // Written from the adapter manager's queue (start) and the kit's event queue, read from any thread.
+    // Written from the kit's event queue only, once init has set them, read from any thread.
     private let stateLock = NSLock()
     private var _balanceState: AdapterState
     private var _syncing = true
@@ -112,7 +112,7 @@ class MoneroAdapter {
         accountId = wallet.account.id
         self.activeAccountStorage = activeAccountStorage
 
-        _balanceState = .notSynced(error: AppError.unknownError.localizedDescription)
+        _balanceState = .connecting
         kit.delegate = self
     }
 
@@ -181,9 +181,11 @@ class MoneroAdapter {
     }
 
     private func adapterStateFromKit() -> AdapterState {
-        let state = kit.walletState
+        Self.adapterState(kitState: kit.walletState)
+    }
 
-        switch state {
+    static func adapterState(kitState: WalletState) -> AdapterState {
+        switch kitState {
         case .connecting:
             return .connecting
 
@@ -192,6 +194,10 @@ class MoneroAdapter {
 
         case let .syncing(progress, remainingBlockCount):
             return .syncing(progress: min(99, progress), remaining: max(1, remainingBlockCount), lastBlockDate: nil)
+
+        // A kit that has not run its start yet: a startup phase, not a failure.
+        case .notSynced(error: .notStarted):
+            return .connecting
 
         case let .notSynced(error):
             return .notSynced(error: error.moneroMessage)
@@ -290,9 +296,10 @@ extension MoneroAdapter: IAdapter {
         ""
     }
 
+    /// The state is `.connecting` since init, and every later one comes from `walletStateDidChange`, on the kit's serial
+    /// event queue. Reading the kit here would race that callback, and could put an older state over a newer one.
     func start() {
         kit.start()
-        setBalanceState(adapterStateFromKit())
     }
 
     func stop() {
