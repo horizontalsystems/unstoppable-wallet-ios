@@ -1,4 +1,3 @@
-import BitcoinCore
 import Crypto
 import EvmKit
 import Foundation
@@ -119,11 +118,6 @@ public enum AccountType: Identifiable {
         switch self {
         case .mnemonic:
             switch (token.blockchainType, token.type) {
-            case (.bitcoin, .derived): return true
-            case (.bitcoinCash, .addressType): return true
-            case (.ecash, .native): return true
-            case (.litecoin, .derived): return true
-            case (.dash, .native): return true
             case (.monero, .native): return true
             case (.zano, .native): return true
             case (.zano, .zanoAsset): return true
@@ -141,23 +135,6 @@ public enum AccountType: Identifiable {
             case (.arc, .native), (.arc, .eip20): return true
             case (.tron, .native), (.tron, .eip20): return true
             default: return false
-            }
-        case let .hdExtendedKey(key):
-            switch token.blockchainType {
-            case .bitcoin, .litecoin:
-                guard let derivation = token.type.derivation, key.purposes.contains(where: { $0.mnemonicDerivation == derivation }) else {
-                    return false
-                }
-
-                if token.blockchainType == .bitcoin {
-                    return key.coinTypes.contains(where: { $0 == .bitcoin })
-                }
-
-                return key.coinTypes.contains(where: { $0 == .litecoin })
-            case .bitcoinCash, .ecash, .dash:
-                return key.purposes.contains(where: { $0 == .bip44 })
-            default:
-                return false
             }
         case .passkeyOwned:
             return AccountTokenSupport.supports(accountType: self, token: token) ?? false
@@ -184,8 +161,9 @@ public enum AccountType: Identifiable {
             }
         case .tonAddress, .stellarSecretKey, .solanaAddress, .stellarAccount, .xrpAddress, .nearAddress, .thorChainAddress, .mayaChainAddress:
             return false
-        case let .btcAddress(_, blockchainType, tokenType):
-            return token.blockchainType == blockchainType && token.type == tokenType
+        case .hdExtendedKey, .btcAddress:
+            // only the Bitcoin plugin's wallets
+            return false
         case .moneroWatchAccount:
             return token.blockchainType == .monero
         case .zcashViewingKey:

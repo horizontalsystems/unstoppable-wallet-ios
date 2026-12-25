@@ -1,9 +1,8 @@
 import BitcoinCore
+import Combine
 import MarketKit
-import RxRelay
-import RxSwift
 
-public class BtcBlockchainManager {
+class BtcBlockchainManager {
     static let blockchainTypes: [BlockchainType] = [
         .bitcoin,
         .bitcoinCash,
@@ -17,15 +16,19 @@ public class BtcBlockchainManager {
         .litecoin,
     ]
 
+    // stored records: the keys must not change
+    private static let keyRestoreMode = "btc-restore"
+    private static let keyTransactionSortMode = "btc-transaction-sort"
+    private static let keyTransactionRbf = "btc-transaction-rbf"
+
     private let marketKit: MarketKit.Kit
     private let storage: BlockchainSettingsStorage
 
-    private let restoreModeUpdatedRelay = PublishRelay<BlockchainType>()
-    private let transactionSortModeUpdatedRelay = PublishRelay<BlockchainType>()
+    private let restoreModeUpdatedSubject = PassthroughSubject<BlockchainType, Never>()
 
     let allBlockchains: [Blockchain]
 
-    public init(marketKit: MarketKit.Kit, storage: BlockchainSettingsStorage) {
+    init(marketKit: MarketKit.Kit, storage: BlockchainSettingsStorage) {
         self.marketKit = marketKit
         self.storage = storage
 
@@ -46,16 +49,12 @@ extension BtcBlockchainManager {
         allBlockchains.first(where: { token.blockchain == $0 })
     }
 
-    var restoreModeUpdatedObservable: Observable<BlockchainType> {
-        restoreModeUpdatedRelay.asObservable()
-    }
-
-    var transactionSortModeUpdatedObservable: Observable<BlockchainType> {
-        transactionSortModeUpdatedRelay.asObservable()
+    var restoreModeUpdatedPublisher: AnyPublisher<BlockchainType, Never> {
+        restoreModeUpdatedSubject.eraseToAnyPublisher()
     }
 
     func restoreMode(blockchainType: BlockchainType) -> BtcRestoreMode {
-        storage.btcRestoreMode(blockchainType: blockchainType) ?? fastestSyncMode(blockchainType: blockchainType)
+        storage.value(blockchainType: blockchainType, key: Self.keyRestoreMode).flatMap { BtcRestoreMode(rawValue: $0) } ?? fastestSyncMode(blockchainType: blockchainType)
     }
 
     func syncMode(blockchainType: BlockchainType, accountOrigin: AccountOrigin) -> BitcoinCore.SyncMode {
@@ -71,16 +70,16 @@ extension BtcBlockchainManager {
     }
 
     func save(restoreMode: BtcRestoreMode, blockchainType: BlockchainType) {
-        storage.save(btcRestoreMode: restoreMode, blockchainType: blockchainType)
-        restoreModeUpdatedRelay.accept(blockchainType)
+        storage.save(value: restoreMode.rawValue, blockchainType: blockchainType, key: Self.keyRestoreMode)
+        restoreModeUpdatedSubject.send(blockchainType)
     }
 
     func transactionSortMode(blockchainType: BlockchainType) -> TransactionDataSortMode {
-        storage.btcTransactionSortMode(blockchainType: blockchainType) ?? .shuffle
+        storage.value(blockchainType: blockchainType, key: Self.keyTransactionSortMode).flatMap { TransactionDataSortMode(rawValue: $0) } ?? .shuffle
     }
 
     func transactionRbfEnabled(blockchainType: BlockchainType) -> Bool {
-        storage.btcTransactionRbfEnabled(blockchainType: blockchainType) ?? true
+        storage.value(blockchainType: blockchainType, key: Self.keyTransactionRbf).flatMap { Bool($0) } ?? true
     }
 
     func transactionRbfAllowed(blockchainType: BlockchainType) -> Bool {
@@ -88,12 +87,11 @@ extension BtcBlockchainManager {
     }
 
     func save(transactionSortMode: TransactionDataSortMode, blockchainType: BlockchainType) {
-        storage.save(btcTransactionSortMode: transactionSortMode, blockchainType: blockchainType)
-        transactionSortModeUpdatedRelay.accept(blockchainType)
+        storage.save(value: transactionSortMode.rawValue, blockchainType: blockchainType, key: Self.keyTransactionSortMode)
     }
 
     func save(rbfEnabled: Bool, blockchainType: BlockchainType) {
-        storage.save(btcRbfEnabled: rbfEnabled, blockchainType: blockchainType)
+        storage.save(value: String(rbfEnabled), blockchainType: blockchainType, key: Self.keyTransactionRbf)
     }
 }
 
@@ -111,6 +109,9 @@ extension BtcBlockchainManager {
     func restore(backup: [BtcRestoreModeBackup]) {
         for backup in backup {
             let type = BlockchainType(uid: backup.blockchainTypeUid)
+            guard Self.blockchainTypes.contains(type) else {
+                continue
+            }
 
             if let mode = BtcRestoreMode(rawValue: backup.restoreMode) {
                 save(restoreMode: mode, blockchainType: type)
@@ -120,8 +121,4 @@ extension BtcBlockchainManager {
             }
         }
     }
-}
-
-extension BtcBlockchainManager {
-    typealias BtcRestoreModeBackup = WalletCore.BtcRestoreModeBackup
 }

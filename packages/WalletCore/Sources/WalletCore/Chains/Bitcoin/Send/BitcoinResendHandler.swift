@@ -19,9 +19,9 @@ class BitcoinResendHandler: SendHandler {
     }
 
     override class func instance(sendData: SendData) -> ISendHandler? {
-        guard case let .bitcoinResend(request) = sendData,
+        guard let request = sendData.bitcoinResendPayload?.request,
               [.bitcoin, .litecoin].contains(request.token.blockchainType),
-              let adapter = Core.shared.adapterManager.adapter(for: request.token) as? BitcoinBaseAdapter
+              let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: request.token) as? BitcoinBaseAdapter
         else { return nil }
 
         return BitcoinResendHandler(request: request) { minFee in
@@ -41,17 +41,17 @@ extension BitcoinResendHandler: ISendHandler {
     }
 
     func sendData(transactionSettings: TransactionSettings?) async throws -> ISendData {
-        guard case let .bitcoinResend(minFee, recommendedFee) = transactionSettings else {
+        guard let settings = transactionSettings?.bitcoinResendSettings else {
             return BitcoinResendData(record: lastRecord, type: request.type)
         }
 
         do {
-            let (replacement, record) = try buildReplacement(minFee)
+            let (replacement, record) = try buildReplacement(settings.minFee)
             guard let record = record as? BitcoinOutgoingTransactionRecord else {
                 throw ReplacementTransactionBuildError.unableToReplace
             }
             lastRecord = record
-            return BitcoinResendData(record: record, type: request.type, recommendedFee: recommendedFee, replacement: replacement)
+            return BitcoinResendData(record: record, type: request.type, recommendedFee: settings.recommendedFee, replacement: replacement)
         } catch {
             // Keep the form and inline fee editor available when the kit rejects a fee.
             return BitcoinResendData(record: lastRecord, type: request.type, transactionError: error)

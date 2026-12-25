@@ -1,5 +1,4 @@
 import BigInt
-import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
@@ -76,9 +75,4 @@ public struct TronTransferIntent {
         self.receiver = receiver
         self.value = value
     }
-}
-
-public struct UtxoExecutable: ISwapExecutable {
-    public let token: Token
-    public let sendParameters: SendParameters?
 }

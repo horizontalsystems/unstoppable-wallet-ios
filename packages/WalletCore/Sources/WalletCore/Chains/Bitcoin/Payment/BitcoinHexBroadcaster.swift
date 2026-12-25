@@ -14,7 +14,7 @@ class BitcoinHexBroadcaster: IOpenCryptoPayBroadcaster {
         guard let btcData = data as? BitcoinSendHandler.SendData else {
             throw OpenCryptoPayBroadcastError.dataMismatch
         }
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? BitcoinBaseAdapter else {
+        guard let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: token) as? BitcoinBaseAdapter else {
             throw OpenCryptoPayBroadcastError.noAdapter
         }
         let fullTransaction = try adapter.signedTransaction(params: btcData.params)

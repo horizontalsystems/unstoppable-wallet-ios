@@ -12,10 +12,10 @@ class FeeSettingsViewFactory {
 
         switch transactionService {
         case let service as UtxoTransactionService:
-            if case let .bitcoin(params) = feeData {
+            if let payload = feeData.bitcoinPayload {
                 let view = UtxoFeeSettingsView(
                     service: service,
-                    params: params,
+                    params: payload.params,
                     feeToken: feeToken,
                     currency: currency,
                     feeTokenRate: feeTokenRate

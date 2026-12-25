@@ -1,4 +1,3 @@
-import BitcoinCore
 import Combine
 import EvmKit
 import Foundation
@@ -191,14 +190,7 @@ class WatchViewModel: ObservableObject {
 
         do {
             let accountType: AccountType
-            if let bitcoinAddress = address as? BitcoinAddress, let blockchainType = bitcoinAddress.blockchainType {
-                // the Bitcoin Cash and eCash kits watch only P2PKH addresses; a P2SH watch account would have no adapter
-                if [.bitcoinCash, .ecash].contains(blockchainType), bitcoinAddress.scriptType != .p2pkh {
-                    throw ResolveError.notSupported
-                }
-
-                accountType = .btcAddress(address: bitcoinAddress.raw, blockchainType: blockchainType, tokenType: bitcoinAddress.tokenType)
-            } else if let type = address.blockchainType, let pluginAccountType = try registry.accountCapability(for: type)?.watchAccountType(address: address) {
+            if let type = address.blockchainType, let pluginAccountType = try registry.accountCapability(for: type)?.watchAccountType(address: address) {
                 accountType = pluginAccountType
             } else {
                 switch address.blockchainType {
@@ -410,7 +402,6 @@ extension WatchViewModel {
 
     private static let legacyWatchParsers: [(priority: Int, entries: [WatchParserEntry])] = [
         (100, [WatchParserEntry(blockchainType: .ethereum, withEns: true)]),
-        (200, BtcBlockchainManager.blockchainTypes.map { WatchParserEntry(blockchainType: $0, withEns: false) }),
         (300, [WatchParserEntry(blockchainType: .tron, withEns: true)]),
     ]
 

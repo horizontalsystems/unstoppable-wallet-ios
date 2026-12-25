@@ -1,10 +1,8 @@
 import Alamofire
-import BitcoinCore
 import Eip20Kit
 import EvmKit
 import Foundation
 import HdWalletKit
-import Hodler
 import HsToolKit
 
 // use convertedError to convert user relevant errors from kits to show them localized in UI
@@ -77,18 +75,6 @@ extension EvmKit.Kit.SyncError: ConvertibleError {
 }
 
 extension EvmKit.Address.ValidationError: ConvertibleError {
-    public var convertedError: Error {
-        AppError.addressInvalid
-    }
-}
-
-extension HodlerPluginError: ConvertibleError {
-    public var convertedError: Error {
-        AppError.notSupportedByHodler
-    }
-}
-
-extension BitcoinCoreErrors.AddressConversionErrors: ConvertibleError {
     public var convertedError: Error {
         AppError.addressInvalid
     }

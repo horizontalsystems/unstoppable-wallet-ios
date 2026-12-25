@@ -25,3 +25,16 @@ public enum BtcRestoreMode: String, CaseIterable, Identifiable, Codable {
         }
     }
 }
+
+extension BlockchainType {
+    func supports(restoreMode: BtcRestoreMode) -> Bool {
+        guard case .blockchair = restoreMode else {
+            return true
+        }
+
+        switch self {
+        case .bitcoin, .bitcoinCash, .litecoin: return true
+        default: return false
+        }
+    }
+}

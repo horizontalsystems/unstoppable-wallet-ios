@@ -17,10 +17,10 @@ class UtxoSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
         guard let adapter = adapterManager.adapter(for: executable.token) as? BitcoinBaseAdapter else {
-            throw MultiSwapSendHandler.SendError.noBitcoinAdapter
+            throw BitcoinSwapError.noBitcoinAdapter
         }
         guard let sendParameters = executable.sendParameters else {
-            throw MultiSwapSendHandler.SendError.noSendParameters
+            throw BitcoinSwapError.noSendParameters
         }
 
         let fullTransaction = try adapter.send(params: sendParameters)
@@ -35,6 +35,6 @@ extension UtxoSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return UtxoSwapBroadcaster(adapterManager: Core.shared.adapterManager)
+        return UtxoSwapBroadcaster(adapterManager: BitcoinPlugin.shared.adapterManager)
     }
 }

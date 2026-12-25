@@ -114,9 +114,9 @@ public protocol SwapCapability: BlockchainPlugin {
     /// the address of each spendable output. Empty when the senders cannot be determined, which the check treats as
     /// inconclusive. One output whose address is unknown means returning an empty list, never the known addresses alone;
     /// the host also treats a list containing a blank entry as empty. nil when the plugin has no rule of its own for this
-    /// adapter, so the built-in rule applies: the receive address, except on a UTXO chain (the Bitcoin family), where it
-    /// yields no addresses and the swap is refused. A UTXO plugin must therefore implement this method. Called off the
-    /// main thread.
+    /// adapter, so the built-in rule applies: the receive address, except on a UTXO chain (the Bitcoin family), where the
+    /// check is inconclusive and a route that requires it is refused. A UTXO plugin must therefore implement this method.
+    /// Called off the main thread.
     func swapSourceAddresses(token: Token, adapter: IAdapter) -> [String]?
 
     /// What `address` is on `blockchainType`, for the swap route checks; nil when it is not an address there.

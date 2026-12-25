@@ -1,4 +1,3 @@
-import BitcoinCore
 import Combine
 import Foundation
 import MarketKit
@@ -26,7 +25,6 @@ class BlockchainSettingsViewModel: ObservableObject {
         self.registry = registry
         self.marketKit = marketKit
 
-        subscribe(MainScheduler.instance, disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] _ in self?.syncBtcItems() }
         subscribe(MainScheduler.instance, disposeBag, evmSyncSourceManager.syncSourceObservable) { [weak self] blockchainType in
             if blockchainType == .tron {
                 self?.syncTronItem()

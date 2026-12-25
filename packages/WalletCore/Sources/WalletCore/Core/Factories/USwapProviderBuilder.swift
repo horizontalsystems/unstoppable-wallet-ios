@@ -49,7 +49,6 @@ enum USwapProviderBuilder {
                 evmFeeEstimator: EvmFeeEstimator(),
                 adapterManager: adapterManager
             ),
-            USwapUtxoFinalQuoteBuilder(adapterManager: adapterManager),
         ]
         var vaultDepositChains = Set<BlockchainType>()
         // A plugin that takes the built-in Tron entry's place builds Tron's final quotes itself: both would match a Tron

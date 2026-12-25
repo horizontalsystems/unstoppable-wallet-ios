@@ -66,11 +66,8 @@ struct BitcoinResendTests {
         #expect(service.recommendedFee == 600)
         #expect(rateRequests == 1)
         #expect(service.minFee == 1234)
-        guard case let .bitcoinResend(minFee, _) = service.transactionSettings else {
-            Issue.record("Expected absolute replacement fee settings")
-            return
-        }
-        #expect(minFee == 1234)
+        let settings = try #require(service.transactionSettings?.bitcoinResendSettings, "Expected absolute replacement fee settings")
+        #expect(settings.minFee == 1234)
         #expect(service.transactionSettings?.satoshiPerByte == nil)
     }
 

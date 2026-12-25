@@ -5,11 +5,11 @@ import SwiftUI
 
 class UtxoTransactionService: TransactionService {
     override class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings _: InitialTransactionSettings?) -> ITransactionService? {
-        if case .bitcoinResend = sendData {
+        if sendData.bitcoinResendPayload != nil {
             return nil
         }
         guard BtcBlockchainManager.blockchainTypes.contains(baseToken.blockchainType),
-              let adapter = Core.shared.adapterManager.adapter(for: baseToken) as? BitcoinBaseAdapter
+              let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: baseToken) as? BitcoinBaseAdapter
         else { return nil }
         return UtxoTransactionService(blockchainType: baseToken.blockchainType, adapter: adapter)
     }
@@ -31,7 +31,7 @@ class UtxoTransactionService: TransactionService {
     init(blockchainType: BlockchainType, adapter: BitcoinBaseAdapter) {
         self.blockchainType = blockchainType
         self.adapter = adapter
-        feeRateProvider = Core.shared.feeRateProviderFactory.provider(blockchainType: blockchainType)
+        feeRateProvider = BitcoinPlugin.shared.feeRateProviderFactory.provider(blockchainType: blockchainType)
     }
 
     private func validate() {

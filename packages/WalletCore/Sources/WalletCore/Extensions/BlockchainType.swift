@@ -151,17 +151,6 @@ extension BlockchainType {
         descriptor?.nativeTokenQueries ?? [TokenQuery(blockchainType: self, tokenType: .native)]
     }
 
-    func supports(restoreMode: BtcRestoreMode) -> Bool {
-        guard case .blockchair = restoreMode else {
-            return true
-        }
-
-        switch self {
-        case .bitcoin, .bitcoinCash, .litecoin: return true
-        default: return false
-        }
-    }
-
     public var blockTime: TimeInterval? {
         descriptor?.blockTime
     }

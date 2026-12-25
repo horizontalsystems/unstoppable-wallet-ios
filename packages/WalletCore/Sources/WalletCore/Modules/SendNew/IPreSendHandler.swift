@@ -141,20 +141,12 @@ public extension IPreSendHandler {
     func set(address _: String?) {}
 }
 
-/// Chain-agnostic, immutable carrier for deposit-relevant send settings. Each chain with such
-/// settings owns one optional payload; the rest leave everything nil.
+/// Chain-agnostic, immutable carrier for deposit-relevant send settings.
 public struct PreSendSettingsSnapshot: Sendable {
-    let bitcoin: BitcoinDepositSettings?
     /// The settings of a chain plugin's handler: the handler matches its own type. Immutable, no key material.
     public let payload: (any Sendable)?
 
-    init(bitcoin: BitcoinDepositSettings? = nil) {
-        self.bitcoin = bitcoin
-        payload = nil
-    }
-
     public init(payload: (any Sendable)?) {
-        bitcoin = nil
         self.payload = payload
     }
 }

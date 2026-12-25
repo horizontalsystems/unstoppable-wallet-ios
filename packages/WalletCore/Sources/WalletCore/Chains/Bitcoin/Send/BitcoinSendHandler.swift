@@ -5,15 +5,15 @@ import MarketKit
 
 class BitcoinSendHandler: SendHandler {
     override class func instance(sendData: WalletCore.SendData) -> ISendHandler? {
-        guard case let .bitcoin(token, params) = sendData else { return nil }
-        return instance(token: token, params: params)
+        guard let payload = sendData.bitcoinPayload else { return nil }
+        return instance(token: payload.token, params: payload.params)
     }
 
     private let token: Token
     private var params: SendParameters
     private var adapter: BitcoinBaseAdapter
 
-    private let blockchainManager = Core.shared.btcBlockchainManager
+    private let blockchainManager = BitcoinPlugin.shared.blockchainManager
 
     init(token: Token, params: SendParameters, adapter: BitcoinBaseAdapter) {
         self.token = token
@@ -160,7 +160,7 @@ extension BitcoinSendHandler {
             var fields = [SendField]()
 
             if let memo = params.memo {
-                fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+                fields.append(.simpleValue(title: .memo, value: memo))
             }
 
             if let timeLock {
@@ -199,7 +199,7 @@ extension BitcoinSendHandler {
 
 extension BitcoinSendHandler {
     static func instance(token: Token, params: SendParameters) -> BitcoinSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: token) as? BitcoinBaseAdapter else {
+        guard let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: token) as? BitcoinBaseAdapter else {
             return nil
         }
 

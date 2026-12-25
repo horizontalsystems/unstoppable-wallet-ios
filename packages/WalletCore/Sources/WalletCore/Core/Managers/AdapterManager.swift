@@ -25,8 +25,7 @@ public class AdapterManager {
     private var evmKitRetryWorkItems = [BlockchainType: DispatchWorkItem]()
 
     init(adapterFactory: AdapterFactory, walletManager: WalletManager, evmBlockchainManager: EvmBlockchainManager,
-         tronKitManager: TronKitManager, registry: BlockchainRegistry,
-         btcBlockchainManager: BtcBlockchainManager)
+         tronKitManager: TronKitManager, registry: BlockchainRegistry)
     {
         self.adapterFactory = adapterFactory
         self.walletManager = walletManager
@@ -54,7 +53,6 @@ public class AdapterManager {
             })
             .disposed(by: disposeBag)
 
-        subscribe(disposeBag, btcBlockchainManager.restoreModeUpdatedObservable) { [weak self] in self?.handleUpdatedRestoreMode(blockchainType: $0) }
         subscribe(disposeBag, tronKitManager.tronKitUpdatedObservable) { [weak self] in self?.handleUpdatedEvmKit(blockchainType: .tron) }
         for capability in registry.adapterCapabilities {
             capability.adaptersInvalidated
@@ -284,22 +282,6 @@ public class AdapterManager {
             // A new kit for the chain: its failures start afresh.
             _resetEvmKitRetry(blockchainType: blockchainType)
             _initAdaptersForRetry(blockchainType: blockchainType, generation: generation)
-        }
-    }
-
-    private func handleUpdatedRestoreMode(blockchainType: BlockchainType) {
-        refreshAdapters {
-            $0.token.blockchain.type == blockchainType && $0.account.origin == .restored
-        }
-    }
-
-    /// Removes and creates again in one block on `lifecycleQueue`. The wallets are chosen there, so adapters created by a
-    /// block queued before this one are refreshed as well.
-    private func refreshAdapters(where isIncluded: @escaping (Wallet) -> Bool) {
-        guard let generation = walletManager.activeGeneration else { return }
-        lifecycleQueue.async { [weak self] in
-            guard let self, walletManager.activeGeneration == generation, _removeAdapters(where: isIncluded) else { return }
-            initAdapters(generation: generation)
         }
     }
 

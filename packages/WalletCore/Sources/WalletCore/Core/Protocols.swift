@@ -1,6 +1,5 @@
 import Alamofire
 import BigInt
-import BitcoinCore
 import Combine
 import EvmKit
 import GRDB
@@ -75,10 +74,6 @@ public protocol IDepositAdapter: IBaseAdapter {
     var receiveAddressPublisher: AnyPublisher<DataStatus<DepositAddress>, Never> { get }
 }
 
-protocol IHDDepositAdapter: IDepositAdapter {
-    func usedAddresses(change: Bool) -> [UsedAddress]
-}
-
 public extension IDepositAdapter {
     var receiveAddressStatus: DataStatus<DepositAddress> {
         .completed(receiveAddress)
@@ -105,30 +100,6 @@ public protocol ITransactionsAdapter {
     func transactionsSingle(paginationData: String?, token: MarketKit.Token?, filter: TransactionTypeFilter, address: String?, limit: Int) -> Single<[TransactionRecord]>
     func allTransactionsAfter(paginationData: String?) -> Single<[TransactionRecord]>
     func rawTransaction(hash: String) -> String?
-}
-
-protocol ISendBitcoinAdapter {
-    var blockchainType: BlockchainType { get }
-    var balanceData: BalanceData { get }
-    func availableBalance(params: SendParameters) -> Decimal
-    func maximumSendAmount(pluginData: [UInt8: IBitcoinPluginData]) -> Decimal?
-    func minimumSendAmount(params: SendParameters) -> Decimal
-    func validate(address: String, pluginData: [UInt8: IPluginData]) throws
-    /// Empty when the outputs cannot be read: callers that must tell "none" from "unreadable" use `unspentOutputsResult(filters:)`.
-    func unspentOutputs(filters: UtxoFilters) -> [UnspentOutputInfo]
-    func unspentOutputsResult(filters: UtxoFilters) throws -> [UnspentOutputInfo]
-    func sendInfo(params: SendParameters) throws -> SendInfo
-    func sendSingle(params: SendParameters, logger: HsToolKit.Logger) -> Single<Void>
-    func convertToSatoshi(value: Decimal) -> Int
-    func convertToKitSortMode(sort: TransactionDataSortMode) -> TransactionDataSortType
-}
-
-protocol ISendDashAdapter {
-    func availableBalance(address: String?) -> Decimal
-    func minimumSendAmount(address: String?) -> Decimal
-    func validate(address: String) throws
-    func fee(amount: Decimal, address: String?) -> Decimal
-    func sendSingle(amount: Decimal, address: String, sortMode: TransactionDataSortMode, logger: HsToolKit.Logger) -> Single<Void>
 }
 
 protocol ISendEthereumAdapter {
@@ -158,10 +129,6 @@ enum BlockParameter {
 
 protocol IApproveDataProvider {
     func approveSendData(token: MarketKit.Token, spenderAddress: Address, amount: BigUInt) throws -> SendData
-}
-
-protocol IFeeRateProvider {
-    func feeRates() async throws -> FeeRateProvider.FeeRates
 }
 
 protocol IAppManager {

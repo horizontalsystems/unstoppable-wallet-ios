@@ -1,11 +1,9 @@
-import BitcoinCore
 import Foundation
 import MarketKit
 import TronKit
 
 public enum FeeData {
     case evm(evmFeeData: EvmFeeData)
-    case bitcoin(params: SendParameters)
     case tron(fees: [Fee])
     case aa(amount: Decimal, token: Token, sponsored: Bool)
     /// A chain plugin's fee data: the plugin's fee settings screen matches its own payload type.

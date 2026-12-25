@@ -9,7 +9,7 @@ import SwiftUI
 
 class BitcoinPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
-        guard let adapter = Core.shared.adapterManager.adapter(for: wallet) as? BitcoinBaseAdapter else { return nil }
+        guard let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: wallet) as? BitcoinBaseAdapter else { return nil }
         return BitcoinPreSendHandler(token: wallet.token, adapter: adapter)
     }
 
@@ -71,7 +71,7 @@ class BitcoinPreSendHandler: PreSendHandler {
         self.adapter = adapter
 
         let blockchainType = token.blockchainType
-        blockchainManager = Core.shared.btcBlockchainManager
+        blockchainManager = BitcoinPlugin.shared.blockchainManager
 
         defaultSortMode = blockchainManager.transactionSortMode(blockchainType: blockchainType)
         sortMode = defaultSortMode
@@ -129,7 +129,7 @@ class BitcoinPreSendHandler: PreSendHandler {
         do {
             try adapter.validate(address: address, pluginData: pluginData)
         } catch {
-            return .invalid(cautions: [CautionNew(title: error.title, text: error.convertedError.localizedDescription, type: .error)])
+            return .invalid(cautions: [CautionNew(convertedError: error)])
         }
 
         let params = SendParameters(
@@ -214,11 +214,11 @@ extension BitcoinPreSendHandler: IPreSendHandler {
     /// The time lock is never part of the snapshot and plugin data is always empty: a deposit address
     /// must receive a plain, immediately spendable transfer.
     var depositSettingsSnapshot: PreSendSettingsSnapshot? {
-        PreSendSettingsSnapshot(bitcoin: currentDepositSettings)
+        PreSendSettingsSnapshot(payload: currentDepositSettings)
     }
 
     func depositSendData(amount: Decimal, address: String, memo: String?, settings: PreSendSettingsSnapshot?) -> SendDataResult {
-        buildSendData(amount: amount, address: address, memo: memo, pluginData: [:], settings: settings?.bitcoin ?? currentDepositSettings)
+        buildSendData(amount: amount, address: address, memo: memo, pluginData: [:], settings: settings?.payload as? BitcoinDepositSettings ?? currentDepositSettings)
     }
 }
 

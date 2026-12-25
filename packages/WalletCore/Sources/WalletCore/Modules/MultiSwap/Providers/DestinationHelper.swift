@@ -1,4 +1,3 @@
-import BitcoinCore
 import EvmKit
 import Foundation
 import MarketKit
@@ -123,16 +122,6 @@ public enum DestinationHelper {
 
         let address: String
         switch blockchainType {
-        case .bitcoin:
-            address = try BitcoinAdapter.firstAddress(accountType: account.type, tokenType: token.type)
-        case .bitcoinCash:
-            address = try BitcoinCashAdapter.firstAddress(accountType: account.type, tokenType: token.type)
-        case .ecash:
-            address = try ECashAdapter.firstAddress(accountType: account.type)
-        case .dash:
-            address = try DashAdapter.firstAddress(accountType: account.type)
-        case .litecoin:
-            address = try LitecoinAdapter.firstAddress(accountType: account.type, tokenType: token.type)
         case .tron:
             address = try AccountAddress.tronAddress(account: account).base58
         default:
@@ -157,18 +146,6 @@ public enum DestinationHelper {
             }
 
             return addresses
-        }
-
-        if let adapter = adapter as? ISendBitcoinAdapter {
-            let outputs = adapter.unspentOutputs(filters: UtxoFilters())
-
-            // An output whose address is unknown (missing or blank) could fund the deposit unchecked: the set is then
-            // undeterminable, which the precheck treats as inconclusive (fails closed).
-            guard outputs.allSatisfy({ !($0.address?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "").isEmpty }) else {
-                return []
-            }
-
-            return Array(Set(outputs.compactMap(\.address))).sorted()
         }
 
         // A Bitcoin-family wallet whose outputs nobody listed (its plugin has no `swapSourceAddresses`): other outputs than

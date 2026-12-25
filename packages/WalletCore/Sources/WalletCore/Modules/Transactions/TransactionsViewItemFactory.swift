@@ -396,30 +396,6 @@ class TransactionsViewItemFactory {
                 tokens = [chainToken(source: record.source, text: "transactions.contract_creation".localized)]
                 completedSubtitle = "transactions.completed".localized
 
-            case let record as BitcoinIncomingTransactionRecord:
-                kind = .receive
-                tokens = [token(value: record.value)]
-                completedSubtitle = receiveSubtitle(from: record.from, to: record.to, blockchainType: blockchainType)
-                primaryValue = incomingValue(record.value)
-                secondaryValue = fiatValue
-
-                doubleSpend = record.conflictingHash != nil
-                if let lockState = item.transactionItem.lockState {
-                    locked = lockState.locked
-                }
-
-            case let record as BitcoinOutgoingTransactionRecord:
-                kind = sendKind(sentToSelf: record.sentToSelf)
-                tokens = [token(value: record.value)]
-                completedSubtitle = sendSubtitle(to: record.to, sentToSelf: record.sentToSelf)
-                primaryValue = outgoingValue(record.value, sentToSelf: record.sentToSelf)
-                secondaryValue = fiatValue
-
-                doubleSpend = record.conflictingHash != nil
-                if let lockState = item.transactionItem.lockState {
-                    locked = lockState.locked
-                }
-
             case let record as TronIncomingTransactionRecord:
                 kind = .receive
                 tokens = [token(value: record.value)]
