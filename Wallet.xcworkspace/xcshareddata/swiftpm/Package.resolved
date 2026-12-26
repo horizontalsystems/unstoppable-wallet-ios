@@ -1,5 +1,5 @@
 {
-  "originHash" : "ff6fd589816b50b27e9b41ad24b470a4e8e70c82bcfc8100333e40c4bac253d7",
+  "originHash" : "42b9661175be531221a7f2d06f2bdab863508bf54ff33dd8be4bb06aa8b15c65",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -267,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/MoneroKit.Swift",
       "state" : {
-        "revision" : "704f15ebc0e01fe4c57614c175d0ffc809e1ea03",
-        "version" : "0.2.14"
+        "revision" : "c4675aa2b755bb22264c247a4775e7b326caf77a",
+        "version" : "0.2.15"
       }
     },
     {
