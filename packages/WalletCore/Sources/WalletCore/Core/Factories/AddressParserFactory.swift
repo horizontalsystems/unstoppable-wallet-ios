@@ -1,9 +1,3 @@
-import BitcoinCashKit
-import BitcoinCore
-import BitcoinKit
-import DashKit
-import ECashKit
-import LitecoinKit
 import MarketKit
 
 public enum AddressParserFactory {
@@ -17,48 +11,6 @@ public enum AddressParserFactory {
         }
 
         switch blockchainType {
-        case .bitcoin, .dash, .litecoin, .bitcoinCash, .ecash:
-            let scriptConverter = ScriptConverter()
-
-            let specificAddressConverter: IAddressConverter?
-            let network: INetwork
-            switch blockchainType {
-            case .dash:
-                network = DashKit.MainNet()
-                specificAddressConverter = nil
-            case .litecoin:
-                network = LitecoinKit.MainNet()
-                specificAddressConverter = SegWitBech32AddressConverter(prefix: network.bech32PrefixPattern, scriptConverter: scriptConverter)
-            case .bitcoinCash:
-                network = BitcoinCashKit.MainNet()
-                specificAddressConverter = CashBech32AddressConverter(prefix: network.bech32PrefixPattern)
-            case .ecash:
-                network = ECashKit.MainNet()
-                specificAddressConverter = CashBech32AddressConverter(prefix: network.bech32PrefixPattern)
-            default:
-                network = BitcoinKit.MainNet()
-                specificAddressConverter = SegWitBech32AddressConverter(prefix: network.bech32PrefixPattern, scriptConverter: scriptConverter)
-            }
-            let base58AddressConverter = Base58AddressConverter(addressVersion: network.pubKeyHash, addressScriptVersion: network.scriptHash)
-
-            let addressConverterChain = AddressConverterChain()
-            addressConverterChain.prepend(addressConverter: base58AddressConverter)
-            if let specificAddressConverter {
-                addressConverterChain.prepend(addressConverter: specificAddressConverter)
-            }
-
-            let bitcoinTypeParserItem = BitcoinAddressParserItem(blockchainType: blockchainType, parserType: .converter(addressConverterChain))
-
-            var handlers = [IAddressParserItem]()
-            handlers.append(bitcoinTypeParserItem)
-            if withEns,
-               let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: .ethereum),
-               let ensAddressParserItem = EnsAddressParserItem(rpcSource: rpcSource, rawAddressParserItem: bitcoinTypeParserItem)
-            {
-                handlers.append(ensAddressParserItem)
-            }
-
-            return handlers
         case .ethereum, .gnosis, .fantom, .polygon, .arbitrumOne, .avalanche, .optimism, .binanceSmartChain, .base, .zkSync, .robinhood, .arc:
             let evmAddressParserItem = EvmAddressParser(blockchainType: blockchainType)
 
@@ -74,7 +26,7 @@ public enum AddressParserFactory {
             return handlers
         case .tron:
             return [TronAddressParser()]
-        case .zcash, .monero, .zano, .ton, .solana, .stellar, .xrp, .near, .thorChain, .mayaChain, .unsupported: return []
+        case .bitcoin, .bitcoinCash, .ecash, .litecoin, .dash, .zcash, .monero, .zano, .ton, .solana, .stellar, .xrp, .near, .thorChain, .mayaChain, .unsupported: return []
         }
     }
 

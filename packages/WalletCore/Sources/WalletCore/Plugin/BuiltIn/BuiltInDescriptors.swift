@@ -1,109 +1,21 @@
 import Foundation
 import MarketKit
 
-/// The descriptors of the chains still inside `WalletCore`, one list per family. `families` is in the order
-/// of `BlockchainType.supported` before any chain moved out, so registering them in this order keeps it.
+/// The descriptors of the families inside `WalletCore` without a plugin of their own yet, and the table of every built-in
+/// chain. `families` is in the order of `BlockchainType.supported` before any chain moved out, so registering them in
+/// this order keeps it.
 enum BuiltInDescriptors {
     static let families: [(id: String, descriptors: [BlockchainDescriptor])] = [
-        (id: BlockchainDescriptor.bitcoinFamily, descriptors: bitcoin),
         (id: BlockchainDescriptor.evmFamily, descriptors: evm),
         (id: "tron", descriptors: tron),
     ]
 
-    static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(
-        families.flatMap { $0.descriptors.map { ($0.type, $0) } },
-        uniquingKeysWith: { first, _ in first }
-    )
+    /// Every built-in chain, those of `BitcoinPlugin` included, for the reads before `Core.instance` is set.
+    private static let all: [BlockchainDescriptor] = BuiltInPlugins.all().flatMap(\.descriptors)
 
-    static let supportedTypes: [BlockchainType] = families.flatMap { $0.descriptors.map(\.type) }
+    static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(all.map { ($0.type, $0) }, uniquingKeysWith: { first, _ in first })
 
-    /// The derivations and address types a mnemonic restores; the default is the one a new wallet gets.
-    private static func derivedQueries(_ type: BlockchainType) -> (native: [TokenQuery], defaultQuery: TokenQuery) {
-        (
-            TokenType.Derivation.allCases.map { TokenQuery(blockchainType: type, tokenType: .derived(derivation: $0)) },
-            TokenQuery(blockchainType: type, tokenType: .derived(derivation: MnemonicDerivation.default.derivation))
-        )
-    }
-
-    /// A memo becomes an OP_RETURN output, broadcast in the clear (BitcoinCore OutputSetter): 80 bytes of data
-    /// on Bitcoin, Litecoin and Dash, 220 on Bitcoin Cash and eCash.
-    static let bitcoin: [BlockchainDescriptor] = {
-        let family = BlockchainDescriptor.bitcoinFamily
-        let bitcoinQueries = derivedQueries(.bitcoin)
-        let litecoinQueries = derivedQueries(.litecoin)
-
-        return [
-            BlockchainDescriptor(
-                type: .bitcoin,
-                family: family,
-                order: 0,
-                nativeTokenQueries: bitcoinQueries.native,
-                defaultTokenQuery: bitcoinQueries.defaultQuery,
-                memo: MemoPolicy(type: .onChainPublic, maxBytes: 80, ridesOpReturn: true),
-                uriScheme: "bitcoin",
-                feePriceScale: .satoshi,
-                blockTime: 600,
-                description: "BTC (BIP44, BIP49, BIP84, BIP86)",
-                removesUriScheme: true,
-                flags: [.appStatusVisible]
-            ),
-            // BCH and eCash keep the scheme prefix as part of the canonical address form
-            BlockchainDescriptor(
-                type: .bitcoinCash,
-                family: family,
-                order: 19,
-                nativeTokenQueries: TokenType.AddressType.allCases.map {
-                    TokenQuery(blockchainType: .bitcoinCash, tokenType: .addressType(type: $0))
-                },
-                defaultTokenQuery: TokenQuery(blockchainType: .bitcoinCash, tokenType: .addressType(type: BitcoinCashCoinType.default.addressType)),
-                memo: MemoPolicy(type: .onChainPublic, maxBytes: 220, ridesOpReturn: true),
-                uriScheme: "bitcoincash",
-                feePriceScale: .satoshi,
-                blockTime: 600,
-                description: "BCH (Legacy, CashAddress)",
-                removesUriScheme: false,
-                flags: [.appStatusVisible]
-            ),
-            BlockchainDescriptor(
-                type: .ecash,
-                family: family,
-                order: 22,
-                memo: MemoPolicy(type: .onChainPublic, maxBytes: 220, ridesOpReturn: true),
-                uriScheme: "ecash",
-                feePriceScale: .satoshi,
-                blockTime: 600,
-                description: "XEC",
-                removesUriScheme: false,
-                flags: [.appStatusVisible]
-            ),
-            BlockchainDescriptor(
-                type: .litecoin,
-                family: family,
-                order: 18,
-                nativeTokenQueries: litecoinQueries.native,
-                defaultTokenQuery: litecoinQueries.defaultQuery,
-                memo: MemoPolicy(type: .onChainPublic, maxBytes: 80, ridesOpReturn: true),
-                uriScheme: "litecoin",
-                feePriceScale: .satoshi,
-                blockTime: 150,
-                description: "LTC (BIP44, BIP49, BIP84, BIP86)",
-                removesUriScheme: true,
-                flags: [.appStatusVisible]
-            ),
-            BlockchainDescriptor(
-                type: .dash,
-                family: family,
-                order: 17,
-                memo: MemoPolicy(type: .onChainPublic, maxBytes: 80, ridesOpReturn: true),
-                uriScheme: "dash",
-                feePriceScale: .satoshi,
-                blockTime: 150,
-                description: "DASH",
-                removesUriScheme: true,
-                flags: [.appStatusVisible]
-            ),
-        ]
-    }()
+    static let supportedTypes: [BlockchainType] = all.map(\.type)
 
     /// EvmPreSendHandler ignores the memo entirely. Sequencer-run chains (optimism, arbitrumOne, base, zkSync,
     /// robinhood, arc) are not resendable: replacing a pending transaction by nonce does not apply there.

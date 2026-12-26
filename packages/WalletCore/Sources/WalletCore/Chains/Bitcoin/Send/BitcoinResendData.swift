@@ -47,7 +47,7 @@ struct BitcoinResendData: ISendData {
         let amount = abs(record.value.value)
         let amountFields: [SendField] = [
             SendField(SimpleValueField(
-                icon: "arrow_m_up",
+                icon: .outgoing,
                 title: ComponentText(text: "send.confirmation.you_send".localized, colorStyle: .primary),
                 value: ComponentText(text: baseToken.coin.name, colorStyle: .secondary), isPrimary: true
             )),
@@ -56,22 +56,22 @@ struct BitcoinResendData: ISendData {
         ]
         var fields = [SendField]()
         if let address = record.to {
-            fields.append(.recipient(title: (record.sentToSelf ? "send.confirmation.own" : "send.confirmation.to").localized,
+            fields.append(.recipient(title: record.sentToSelf ? .custom("send.confirmation.own".localized) : .to,
                                      value: address, copyable: true, blockchainType: baseToken.blockchainType))
         }
         if let memo = record.memo {
-            fields.append(.simpleValue(title: "send.confirmation.memo".localized, value: memo))
+            fields.append(.simpleValue(title: .memo, value: memo))
         }
         if let lockInfo = record.lockInfo {
-            fields.append(.simpleValue(icon: "lock_filled", title: "send.confirmation.time_lock".localized,
+            fields.append(.simpleValue(icon: .lock, title: "send.confirmation.time_lock".localized,
                                        value: HodlerPlugin.LockTimeInterval.title(lockTimeInterval: lockInfo.lockTimeInterval)))
         }
         fields.append(.simpleValue(title: "send.confirmation.replaced_transactions".localized, value: "\(replacedTransactionCount)"))
         let fee = canSend ? record.fee?.value : nil
-        let feeField = SendField(FeeField(
-            title: ComponentInformedTitle("fee_settings.network_fee".localized, info: .fee),
+        let feeField = SendField.fee(
+            title: .networkFee,
             amountData: UtxoSendHelper.amountData(fee: fee, feeToken: baseToken, currency: currency, feeTokenRate: rates[baseToken.coin.uid])
-        ))
+        )
         return [
             .init(amountFields, isFlow: true),
             .init(fields, isMain: false),

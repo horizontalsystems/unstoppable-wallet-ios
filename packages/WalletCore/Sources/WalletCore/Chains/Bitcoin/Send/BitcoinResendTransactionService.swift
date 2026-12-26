@@ -21,11 +21,11 @@ class BitcoinResendTransactionService: TransactionService, ObservableObject {
     }
 
     override class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings _: InitialTransactionSettings?) -> ITransactionService? {
-        guard case let .bitcoinResend(request) = sendData,
-              let adapter = Core.shared.adapterManager.adapter(for: baseToken) as? BitcoinBaseAdapter,
+        guard let request = sendData.bitcoinResendPayload?.request,
+              let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: baseToken) as? BitcoinBaseAdapter,
               let (size, range) = replacementInfo(adapter: adapter, request: request), !range.isEmpty
         else { return nil }
-        guard let provider = Core.shared.feeRateProviderFactory.provider(blockchainType: baseToken.blockchainType) else { return nil }
+        guard let provider = BitcoinPlugin.shared.feeRateProviderFactory.provider(blockchainType: baseToken.blockchainType) else { return nil }
         return BitcoinResendTransactionService(originalSize: size, feeRange: range) {
             try await provider.feeRates().recommended
         }
@@ -84,7 +84,7 @@ extension BitcoinResendTransactionService: ITransactionService {
     var cautions: [CautionNew] {
         guard let minFee, feeRange.contains(minFee) else {
             let message = (minFee.map { $0 >= feeRange.upperBound } ?? false) ? "alert.unable_to_replace" : "alert.fee_too_low"
-            return [.init(title: "alert.error".localized, text: message.localized, type: .error)]
+            return [CautionNew(.error(message.localized))]
         }
         return []
     }

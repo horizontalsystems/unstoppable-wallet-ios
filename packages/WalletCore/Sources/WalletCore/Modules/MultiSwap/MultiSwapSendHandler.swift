@@ -468,8 +468,6 @@ extension MultiSwapSendHandler {
         case invalidTransactionData
         case noGasLimit
         case noGasPrice
-        case noBitcoinAdapter
-        case noSendParameters
         case noActiveAccount
 
         case unsupportedTokenIn

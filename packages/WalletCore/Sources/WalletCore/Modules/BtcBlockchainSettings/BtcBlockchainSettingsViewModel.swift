@@ -2,7 +2,7 @@ import Combine
 import MarketKit
 
 class BtcBlockchainSettingsViewModel: ObservableObject {
-    private let btcBlockchainManager = Core.shared.btcBlockchainManager
+    private let btcBlockchainManager = BitcoinPlugin.shared.blockchainManager
 
     let blockchain: Blockchain
     let restoreModes: [BtcRestoreMode]

@@ -32,6 +32,5 @@ extension OpenCryptoPayBroadcasterFactory {
     static let unstoppableBroadcasters: [IOpenCryptoPayBroadcasterType.Type] = [
         EvmHexBroadcaster.self,
         TronHashBroadcaster.self,
-        BitcoinHexBroadcaster.self,
     ]
 }

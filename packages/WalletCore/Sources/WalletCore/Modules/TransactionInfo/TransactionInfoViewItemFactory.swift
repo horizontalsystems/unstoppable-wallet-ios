@@ -283,25 +283,6 @@ class TransactionInfoViewItemFactory {
         return viewItems
     }
 
-    private func bitcoinViewItems(record: BitcoinTransactionRecord, lastBlockInfo: LastBlockInfo?) -> [TransactionInfoModule.ViewItem] {
-        var viewItems = [TransactionInfoModule.ViewItem]()
-
-        if record.showRawTransaction {
-            viewItems.append(.rawTransaction)
-        }
-        if let conflictingHash = record.conflictingHash {
-            viewItems.append(.doubleSpend(txHash: record.transactionHash, conflictingTxHash: conflictingHash))
-        }
-        if let lockState = record.lockState(lastBlockTimestamp: lastBlockInfo?.timestamp) {
-            viewItems.append(.lockInfo(lockState: lockState))
-        }
-        if let memo = record.memo {
-            viewItems.append(.memo(text: memo))
-        }
-
-        return viewItems
-    }
-
     func items(item: TransactionInfoService.Item, balanceHidden: Bool) -> [TransactionInfoModule.SectionViewItem] {
         func _rate(_ coin: Coin?) -> CurrencyValue? {
             coin.flatMap { item.rates[$0] }
@@ -740,43 +721,13 @@ class TransactionInfoViewItemFactory {
                     .actionTitle(icon: .blockchain(record.source.blockchainType), title: record.transaction.contract?.label ?? "transactions.contract_call".localized, subTitle: ""),
                 ]))
 
-            case let record as BitcoinIncomingTransactionRecord:
-                sections.append(.init(receiveSection(appValue: record.value, from: record.from, rates: item.rates, to: record.to, balanceHidden: balanceHidden)))
-
-                let additionalViewItems = bitcoinViewItems(record: record, lastBlockInfo: item.lastBlockInfo)
-                if !additionalViewItems.isEmpty {
-                    sections.append(.init(additionalViewItems))
-                }
-
-            case let record as BitcoinOutgoingTransactionRecord:
-                sections.append(.init(sendSection(appValue: record.value, to: record.to, rates: item.rates, sentToSelf: record.sentToSelf, balanceHidden: balanceHidden)))
-
-                var additionalViewItems = bitcoinViewItems(record: record, lastBlockInfo: item.lastBlockInfo)
-
-                if record.sentToSelf {
-                    additionalViewItems.insert(.sentToSelf, at: 0)
-                }
-
-                if !additionalViewItems.isEmpty {
-                    sections.append(.init(additionalViewItems))
-                }
-
-                if let fee = record.fee {
-                    feeViewItem = .fee(title: "tx_info.fee".localized, value: feeString(appValue: fee, rate: _rate(fee.coin)))
-                }
-
-                if actionEnabled, record.replaceable {
-                    sections.append(.init([
-                        .option(option: .resend(type: .speedUp)),
-                        .option(option: .resend(type: .cancel)),
-                    ], footer: "tx_info.resend_description".localized))
-                }
-
             default: ()
             }
         }
 
-        if actionEnabled, summary?.showsResendOptions == true, registry.resendUI(for: record.source.blockchainType) != nil {
+        // Until the host has a `ResendUI` for the Bitcoin family, `TransactionInfoViewModel.resend(type:)` presents its resend itself.
+        let hasResendScreen = registry.resendUI(for: record.source.blockchainType) != nil || record is BitcoinOutgoingTransactionRecord
+        if actionEnabled, summary?.showsResendOptions == true, hasResendScreen {
             sections.append(.init([
                 .option(option: .resend(type: .speedUp)),
                 .option(option: .resend(type: .cancel)),
