@@ -211,4 +211,15 @@ extension MoneroPreSendHandler: IPreSendHandler {
 
         return .valid(sendData: .monero(token: token, amount: moneroAmount, address: address, memo: memo, selectedKeyImages: customOutputs.map { $0.map(\.keyImage) }))
     }
+
+    /// A deposit to a provider is always an exact amount, never a send of everything: the provider was told the
+    /// amount, and a send of everything delivers what the fee leaves of it. A deposit of the whole balance is
+    /// therefore refused for want of funds, by the estimate or by the build.
+    func depositSendData(amount: Decimal, address: String, memo: String?) -> SendDataResult {
+        if !MoneroKit.Kit.isValid(address: address, networkType: MoneroAdapter.networkType) {
+            return .invalid(cautions: [CautionNew(.invalidAddress)])
+        }
+
+        return .valid(sendData: .monero(token: token, amount: .value(amount), address: address, memo: memo, selectedKeyImages: customOutputs.map { $0.map(\.keyImage) }))
+    }
 }

@@ -135,8 +135,45 @@ struct MoneroSwapAmountTests {
         try MoneroSwapAmount.checkFunds(amount: Self.decimal("0.4"), reserve: Self.decimal("0.0003"), available: 1)
     }
 
-    /// An amount that reached the funds check without being lowered (the wallet could not be asked before the
-    /// preview): refused, never swept.
+    // MARK: - From the quote to the deposit
+
+    /// The amount the quote was lowered to is the one the order is created for, the one the deposit is built with
+    /// as an exact value, and the one the built deposit must pay: ten outputs of 0.1 XMR, 0.99995 entered.
+    @Test func theLoweredAmountIsTheOneTheDepositIsBuiltAndCheckedFor() throws {
+        let coinRate = Decimal(1_000_000_000_000)
+        let reserve = MoneroSwapAmount.feeReserve(fee: Self.decimal("0.00003"), outputs: 10)
+        let quoted = try #require(MoneroSwapAmount.sellAmount(requested: Self.decimal("0.99995"), available: 1, reserve: reserve))
+
+        // the confirmation's funds check passes for it, and it is not lowered a second time
+        try MoneroSwapAmount.checkFunds(amount: quoted, reserve: reserve, available: 1)
+        #expect(MoneroSwapAmount.sellAmount(requested: quoted, available: 1, reserve: reserve) == nil)
+
+        // the deposit is asked for that exact number of piconero
+        let requested = try MoneroSwapAmount.piconero(amount: .value(quoted), coinRate: coinRate)
+        #expect(requested == 999_820_000_000)
+
+        func deposit(amount: UInt64, fee: UInt64, isSweep: Bool = false) -> MoneroPreparedTransaction {
+            MoneroPreparedTransaction(
+                id: UUID(), amount: amount, fee: fee, transactionCount: 1, isSweep: isSweep,
+                owner: MoneroPreparedSendOwner(adapterId: UUID(), accountId: "account")
+            )
+        }
+
+        // built with it, at any fee the reserve covers: sent
+        try MoneroSwapAmount.verify(prepared: deposit(amount: requested, fee: 130_000_000), requested: requested)
+        #expect(Decimal(requested + 130_000_000) / coinRate <= 1)
+
+        // built with the entered amount, or as what the fee leaves of the balance: not sent
+        #expect(throws: MoneroSwapError.depositMismatch) {
+            try MoneroSwapAmount.verify(prepared: deposit(amount: 999_950_000_000, fee: 30_000_000), requested: requested)
+        }
+        #expect(throws: MoneroSwapError.depositMismatch) {
+            try MoneroSwapAmount.verify(prepared: deposit(amount: requested, fee: 180_000_000, isSweep: true), requested: requested)
+        }
+    }
+
+    /// An amount that reached the funds check without being lowered (the entered one stood because the balance read
+    /// before the preview was larger): refused, never swept.
     @Test(arguments: ["1", "0.9998"])
     func amountThatWasNotLoweredIsRefused(amount: String) {
         #expect { try MoneroSwapAmount.checkFunds(amount: Self.decimal(amount), reserve: Self.decimal("0.0003"), available: 1) } throws: {

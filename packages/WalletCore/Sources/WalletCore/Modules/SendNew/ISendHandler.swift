@@ -17,6 +17,9 @@ public protocol ISendHandler {
     /// Only an explicit user action may authenticate while preparing a refreshed operation.
     func sendData(transactionSettings: TransactionSettings?, interactive: Bool) async throws -> ISendData
     func send(data: ISendData) async throws
+    /// The send screen went away while a send it started has not returned. A handler whose send has not begun to
+    /// broadcast may call it off; one that is broadcasting lets it finish.
+    func sendScreenClosed()
 }
 
 /// An error the handler has already surfaced to the user itself (toast, re-quote); the send screen
@@ -27,6 +30,8 @@ public extension ISendHandler {
     func sendData(transactionSettings: TransactionSettings?, interactive _: Bool) async throws -> ISendData {
         try await sendData(transactionSettings: transactionSettings)
     }
+
+    func sendScreenClosed() {}
 
     var syncingText: String? {
         nil

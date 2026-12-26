@@ -2,10 +2,13 @@ import Foundation
 import MoneroKit
 import WalletCore
 
-/// Thrown by the swap broadcaster when the token has no Monero adapter. A plain `Error`, as the swap send handler's own
-/// error was: `Error.smartDescription` renders the case name, "noMoneroAdapter".
+/// Thrown by the swap broadcaster. A plain `Error`, as the swap send handler's own error was: `Error.smartDescription`
+/// renders the case name.
 enum MoneroSwapError: Error {
+    /// The token has no Monero adapter.
     case noMoneroAdapter
+    /// The deposit the wallet built does not pay the amount the order was created for. It was not sent.
+    case depositMismatch
 }
 
 /// Thrown by the swap quote builder when the token has no Monero adapter. A `UserFacingError` with no description, as
@@ -44,6 +47,31 @@ enum MoneroWalletError: PluginDescribedError {
 struct MoneroTransactionMaybeSentError: PluginDescribedError, MaybeSentError, UserFacingError {
     var pluginErrorDescription: PluginErrorDescription {
         .custom(String(localized: "monero.error.transaction_commit_failed", bundle: .module))
+    }
+}
+
+/// Why a slide sent nothing. A plain `Error` without a text of its own: the send screen presents it with its generic
+/// copy, and `Error.smartDescription` renders the case name.
+enum MoneroPreparedSendError: Error, Equatable {
+    /// The prepared transaction was no longer valid (too old, the funds or the chain changed, the wallet was reopened)
+    /// and was never broadcast. A new one is built, and the confirmation shows its amount and fee.
+    case outdated
+    /// The node could not be reached, and nothing was broadcast. The prepared transaction is kept, and the same slide
+    /// sends it.
+    case nodeUnreachable
+    /// Another slide of the same confirmation is being sent. Says nothing about that one.
+    case sendInProgress
+}
+
+extension PreparedSendError: @retroactive ConvertibleError {
+    public var convertedError: Error {
+        switch self {
+        case .superseded, .discarded, .walletClosed, .expired, .fundsChanged, .chainReorganized: return MoneroPreparedSendError.outdated
+        case .nodeUnreachable: return MoneroPreparedSendError.nodeUnreachable
+        // A payment may exist: the node that refused it may have passed it on before, an earlier try of it may have
+        // spent the inputs, or the kit does not know what became of it.
+        case .inputsAlreadySpent, .rejectedByNode, .outcomeUnknown: return MoneroTransactionMaybeSentError()
+        }
     }
 }
 
@@ -200,6 +228,54 @@ enum MoneroWalletOpenWait {
                 }
 
                 try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            }
+        }
+    }
+}
+
+/// Repeats a fee estimate that fails for a reason that passes: the kit reports the wallet's leftover error of an
+/// earlier call, such as a refresh that failed a moment ago, as the failure of the estimate
+/// (`transactionEstimationFailed`). That error is thrown when it is still there at the deadline. Every other error is
+/// thrown at once: an amount or an address that is not valid stays so, short funds are the answer, and a wallet that
+/// is not open was waited for by `MoneroWalletOpenWait` already.
+enum MoneroEstimateRetry {
+    static let timeout: TimeInterval = 10
+    static let interval: TimeInterval = 0.5
+
+    static func isRetryable(_ error: Error) -> Bool {
+        if case MoneroKit.MoneroCoreError.transactionEstimationFailed = error {
+            return true
+        }
+        return false
+    }
+
+    /// Seconds on a clock that only runs forward: a change of the device's date neither ends the retries early nor
+    /// keeps them going.
+    static func uptime() -> TimeInterval {
+        ProcessInfo.processInfo.systemUptime
+    }
+
+    static func pause(_ seconds: TimeInterval) async throws {
+        try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+    }
+
+    /// `now` and `sleep` are the clock and the wait between two tries; tests pass their own.
+    static func run<T>(
+        timeout: TimeInterval = timeout, interval: TimeInterval = interval,
+        now: () -> TimeInterval = uptime, sleep: (TimeInterval) async throws -> Void = pause,
+        attempt: () async throws -> T
+    ) async throws -> T {
+        let deadline = now() + timeout
+
+        while true {
+            do {
+                return try await attempt()
+            } catch {
+                guard isRetryable(error), now() + interval <= deadline else {
+                    throw error
+                }
+
+                try await sleep(interval)
             }
         }
     }

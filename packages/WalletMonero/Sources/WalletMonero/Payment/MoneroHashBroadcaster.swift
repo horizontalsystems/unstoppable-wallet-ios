@@ -14,15 +14,8 @@ class MoneroHashBroadcaster: IOpenCryptoPayBroadcaster {
         guard let moneroData = data as? MoneroSendHandler.SendData else {
             throw OpenCryptoPayBroadcastError.dataMismatch
         }
-        guard let adapter = MoneroPlugin.shared.adapterManager.adapter(for: token) as? MoneroAdapter else {
-            throw OpenCryptoPayBroadcastError.noAdapter
-        }
-        let hashes = try adapter.send(
-            to: moneroData.address,
-            amount: moneroData.amount,
-            priority: moneroData.priority,
-            memo: moneroData.memo
-        )
+        // The transaction the confirmation showed, as it was built: nothing is built again here.
+        let hashes = try await moneroData.commit()
         guard let hash = hashes.first else {
             throw OpenCryptoPayBroadcastError.missingTxId
         }

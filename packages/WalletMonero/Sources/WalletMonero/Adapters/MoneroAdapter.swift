@@ -41,6 +41,8 @@ class MoneroAdapter {
     let birthdayHeight: Int
     private let transactionSource: TransactionSource
     private let accountId: String
+    /// Tells this adapter from the one that replaces it for the same wallet: a prepared transaction belongs to one.
+    private let instanceId = UUID()
     private let activeAccountStorage: MoneroActiveAccountStorage
     private let accountsSubject = PassthroughSubject<[MoneroKit.AccountInfo], Never>()
 
@@ -470,6 +472,16 @@ extension MoneroAdapter {
         }
     }
 
+    /// Builds and signs the transaction and keeps it in the kit, which holds one at a time: a newer one, or a `send`,
+    /// replaces it. Talks to the node for seconds - never call from the main thread.
+    func prepareSend(to address: String, amount: MoneroSendAmount, priority: MoneroKit.SendPriority, memo: String?, selectedKeyImages: [String]? = nil) throws -> MoneroPreparedTransaction {
+        let handle = try withOpenWallet {
+            try kit.prepareSend(to: address, amount: convertToPiconero(amount: amount), priority: priority, memo: memo, selectedKeyImages: selectedKeyImages)
+        }
+
+        return MoneroPreparedTransaction(handle: handle, owner: preparedSendOwner)
+    }
+
     /// Takes the wallet mutex - never call from the main thread.
     func unspentOutputs() throws -> [MoneroKit.UnspentOutput] {
         try withOpenWallet { try kit.unspentOutputs() }
@@ -508,6 +520,33 @@ extension MoneroAdapter {
 
             return .value(piconeroValue)
         }
+    }
+}
+
+extension MoneroAdapter: MoneroPreparedSendBackend {
+    var preparedSendOwner: MoneroPreparedSendOwner {
+        MoneroPreparedSendOwner(adapterId: instanceId, accountId: accountId)
+    }
+
+    func prepare(_ request: MoneroSendRequest) throws -> MoneroPreparedTransaction {
+        try prepareSend(to: request.address, amount: request.amount, priority: request.priority, memo: request.memo, selectedKeyImages: request.selectedKeyImages)
+    }
+
+    /// Broadcasts the transaction as it was built. Only one this adapter prepared: the kit of another adapter does not
+    /// know it, and would report its outcome as unknown. The kit's errors are thrown as they are
+    /// (`MoneroPreparedSendRules.failureAction`); a kit that was stopped meanwhile reports `walletClosed`.
+    /// Waits for the wallet and the node - never call from the main thread.
+    func commit(_ prepared: MoneroPreparedTransaction) throws -> [String] {
+        try kit.commit(prepared.handle(for: preparedSendOwner))
+    }
+
+    /// Frees a prepared transaction that will not be sent. Returns at once.
+    func discard(_ prepared: MoneroPreparedTransaction) {
+        guard let handle = try? prepared.handle(for: preparedSendOwner) else {
+            return
+        }
+
+        kit.discard(handle)
     }
 }
 
@@ -641,7 +680,7 @@ extension MoneroAdapter {
     }
 }
 
-enum MoneroSendAmount {
+enum MoneroSendAmount: Equatable {
     case value(Decimal)
     case all(Decimal)
 

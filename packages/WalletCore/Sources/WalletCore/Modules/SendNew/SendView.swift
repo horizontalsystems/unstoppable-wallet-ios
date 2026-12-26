@@ -71,6 +71,10 @@ public struct SendView: View {
         }
         .onDisappear {
             viewModel.stopAutoQuoting()
+
+            if viewModel.sending {
+                viewModel.handler?.sendScreenClosed()
+            }
         }
         .onReceive(viewModel.errorPublisher) { error in
             if let onSendError {
