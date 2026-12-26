@@ -13,10 +13,12 @@ extension ZcashNode {
         ZcashNode(name: "sa.zec.rocks", url: URL(string: "https://sa.zec.rocks:443")!),
         ZcashNode(name: "eu.zec.rocks", url: URL(string: "https://eu.zec.rocks:443")!),
         ZcashNode(name: "ap.zec.rocks", url: URL(string: "https://ap.zec.rocks:443")!),
+        ZcashNode(name: "zero.zec.rocks", url: URL(string: "https://zero.zec.rocks:443")!),
         ZcashNode(name: "us.zec.stardust.rest", url: URL(string: "https://us.zec.stardust.rest:443")!),
         ZcashNode(name: "eu.zec.stardust.rest", url: URL(string: "https://eu.zec.stardust.rest:443")!),
         ZcashNode(name: "eu2.zec.stardust.rest", url: URL(string: "https://eu2.zec.stardust.rest:443")!),
         ZcashNode(name: "jp.zec.stardust.rest", url: URL(string: "https://jp.zec.stardust.rest:443")!),
+        ZcashNode(name: "shield.fastz.cash", url: URL(string: "https://shield.fastz.cash:443")!),
     ]
 
     static let defaultTestnetNodes = [
