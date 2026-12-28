@@ -10,8 +10,8 @@ enum BuiltInDescriptors {
         (id: "tron", descriptors: tron),
     ]
 
-    /// Every built-in chain, those of `BitcoinPlugin` included, for the reads before `Core.instance` is set.
-    private static let all: [BlockchainDescriptor] = BuiltInPlugins.all().flatMap(\.descriptors)
+    /// Every built-in chain, for the reads before `Core.instance` is set.
+    private static let all: [BlockchainDescriptor] = families.flatMap(\.descriptors)
 
     static let byType: [BlockchainType: BlockchainDescriptor] = Dictionary(all.map { ($0.type, $0) }, uniquingKeysWith: { first, _ in first })
 

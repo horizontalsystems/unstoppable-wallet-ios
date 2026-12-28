@@ -1,5 +1,6 @@
 import MarketKit
 import SwiftUI
+import WalletBitcoin
 import WalletCore
 
 struct BtcBlockchainSettingsView: View {

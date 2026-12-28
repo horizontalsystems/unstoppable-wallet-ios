@@ -1,3 +1,4 @@
+import WalletBitcoin
 import WalletCore
 
 extension StatPage {

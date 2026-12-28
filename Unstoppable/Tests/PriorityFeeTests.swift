@@ -132,12 +132,4 @@ struct PriorityFeeTests {
         #expect(EvmTransactionService.eip1559Priority(feePriority: .standard) == .standard)
         #expect(EvmTransactionService.eip1559Priority(feePriority: .priority) == .high)
     }
-
-    // MARK: Bitcoin
-
-    @Test func bitcoinRecommendedRate() {
-        #expect(BitcoinFeeRateProvider.recommendedRate(fastest: 20, halfHour: 10) == 20)
-        #expect(BitcoinFeeRateProvider.recommendedRate(fastest: 0, halfHour: 10) == 10)
-        #expect(BitcoinFeeRateProvider.recommendedRate(fastest: 8, halfHour: 10) == 10)
-    }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import MarketKit
+import WalletBitcoin
 import WalletCore
 import WalletMonero
 import WalletNear

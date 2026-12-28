@@ -1,4 +1,5 @@
 import SwiftUI
+import WalletBitcoin
 import WalletCore
 
 struct ExtendedKeyView: View {

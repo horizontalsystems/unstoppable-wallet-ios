@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import WalletBitcoin
 import WalletCore
 
 class BitcoinSendSettingsViewModel: ObservableObject {

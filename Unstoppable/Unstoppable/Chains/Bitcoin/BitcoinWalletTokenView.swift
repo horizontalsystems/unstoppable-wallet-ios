@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WalletBitcoin
 import WalletCore
 
 struct BitcoinWalletTokenView: View {

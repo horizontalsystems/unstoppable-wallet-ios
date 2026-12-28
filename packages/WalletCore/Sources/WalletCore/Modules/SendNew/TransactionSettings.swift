@@ -21,7 +21,8 @@ public enum TransactionSettings {
         }
     }
 
-    var satoshiPerByte: Int? {
+    /// The fee rate of a UTXO chain's plugin (`UtxoFeeRatePayload`); nil for any other setting.
+    public var satoshiPerByte: Int? {
         switch self {
         case let .chain(payload): return (payload as? UtxoFeeRatePayload)?.satoshiPerByte
         default: return nil

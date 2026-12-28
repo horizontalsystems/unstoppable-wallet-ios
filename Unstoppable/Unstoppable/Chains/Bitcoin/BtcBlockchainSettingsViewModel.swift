@@ -1,5 +1,6 @@
 import Combine
 import MarketKit
+import WalletBitcoin
 import WalletCore
 
 class BtcBlockchainSettingsViewModel: ObservableObject {

@@ -21,8 +21,4 @@ public extension Date {
         let year = calendar.component(.year, from: date)
         return year == calendar.component(.year, from: Date())
     }
-
-    internal func isSameDay(as date: Date) -> Bool {
-        Calendar.current.compare(self, to: date, toGranularity: .day) == .orderedSame
-    }
 }

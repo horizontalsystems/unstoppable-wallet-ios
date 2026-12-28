@@ -1,6 +1,7 @@
 import Foundation
 import MarketKit
 import Testing
+@testable import WalletBitcoin
 @testable import WalletCore
 
 /// Freezes the static facts of every supported blockchain as read through the public-facing members,

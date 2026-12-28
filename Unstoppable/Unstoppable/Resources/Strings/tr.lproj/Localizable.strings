@@ -85,8 +85,6 @@
 "alert.change_wallet" = "Cüzdan değiştirin";
 "alert.not_founded" = "Bulunamadı.";
 
-"alert.fee_too_low" = "Ücret Çok Düşük";
-"alert.rbf_not_Enabled" = "RBF (Ücretle Değiştir) etkin değil";
 "alert.unable_to_replace" = "Değiştirilemiyor";
 "alert.already_replaced" = "Zaten değiştirildi";
 
@@ -327,7 +325,6 @@
 "balance.hide_coin" = "Coin’i Gizle";
 "balance.rate_per_coin" = "%@ = 1 %@";
 "balance.syncing" = "Eşitleniyor...";
-"balance.searching" = "İşlemler aranıyor ...";
 "balance.connecting" = "Bağlanıyor...";
 "balance.stopped" = "Durduruldu";
 "balance.downloading_sapling" = "İndiriliyor…";
@@ -338,7 +335,6 @@
 "balance.no_tokens" = "Burada token yok. Başlamak için bir tane ekleyin.";
 "balance.no_wallets" = "Cüzdan yok. Aşağıdan bir tane ekleyin.";
 
-"balance.searching.count" = "%@ işlem";
 "balance.remaining" = "Kalan Bloklar - %@";
 "balance.synced_through" = "%@ kadar";
 
@@ -482,10 +478,6 @@
 "send.error.invalid_token" = "Geçersiz Jeton";
 "send.error.address" = "Adres";
 "send.hodler_locktime" = "TiemLock";
-"send.hodler_locktime_hour" = "1 saat";
-"send.hodler_locktime_month" = "1 ay";
-"send.hodler_locktime_half_year" = "6 ay";
-"send.hodler_locktime_year" = "1 yıl";
 "send.hodler_locktime_off" = "Kapat";
 "send.hodler_error.unsupported_address" = "Zaman kilitleme sadece P2PKH adresleriyle çalışır (1 ile başlayan)";
 "send.fee_info.title" = "Ücret oranı";
@@ -502,10 +494,8 @@
 "send.balance.max" = "MAKS";
 
 "send.confirmation.title" = "Gönderimi Onayla";
-"send.confirmation.you_send" = "Gönderdiğiniz";
 "send.confirmation.transfer" = "Aktar";
 "send.confirmation.to" = "Alan";
-"send.confirmation.own" = "Kendi";
 "send.confirmation.contact_name" = "Kişi Adı";
 "send.confirmation.memo" = "Not";
 "send.confirmation.memo_placeholder" = "Not";
@@ -524,9 +514,6 @@
 "send.fee.max_required" = "Maksimum gerekli";
 "send.fee.includes_activation_approval" = "Tek seferlik cüzdan aktivasyonu ve paymaster onayı dahildir";
 "send.fee.includes_approval" = "Paymaster onayı dahildir";
-"send.confirmation.time_lock" = "TimeLock";
-"send.confirmation.replace_by_fee" = "Ücretle Değiştir";
-"send.confirmation.replaced_transactions" = "Değiştirilmiş İşlemler";
 "send.confirmation.input" = "Giriş";
 "send.confirmation.send_to_own" = "İşlem kendi adresinize gönderilecek";
 
@@ -552,7 +539,6 @@
 "send.confirmation.cancel" = "İşlemi İptal Et";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "Yöntem";
-"send.confirmation.replace_by_fee.disabled" = "Etkisizleştirildi";
 "send.amount_error.balance" = "Yetersiz bakiye";
 "send.address_error.own_address" = "%@’ı kendi adresinize göndermenize izin verilmiyor. Lütfen farklı bir alıcı adresi girin.";
 "send.amount_error.maximum_amount" = "Maksimum miktar %@";
@@ -564,10 +550,6 @@
 "send.fee_settings.amount_error.balance.title" = "Yetersiz Bakiye";
 "send.fee_settings.amount_error.balance" = "Mevcut %@ bakiyesi, işlem ücreti dahil bu işlemi gerçekleştirmek için gereken miktarın altında.";
 
-"send.fee_settings.stuck_warning.title" = "Takılma riski";
-"send.fee_settings.stuck_warning" = "İşlem takılabilir veya başarısız olabilir.";
-"send.fee_settings.fee_error.title" = "Ücret Hatası";
-"send.fee_settings.too_low" = "Ücret Oranı çok düşük.";
 "send.fee_settings.fee_rate_unavailable" = "Ücret Oranı mevcut değil. Lütfen ücret oranlarını manuel olarak kontrol edin";
 
 "send.unspent_outputs" = "UTxOs";

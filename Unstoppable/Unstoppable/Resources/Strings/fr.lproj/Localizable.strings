@@ -85,8 +85,6 @@
 "alert.change_wallet" = "Changez de portefeuille";
 "alert.not_founded" = "Non Trouvé.";
 
-"alert.fee_too_low" = "Frais trop bas";
-"alert.rbf_not_Enabled" = "RBF(Remplacer par frais) non activé";
 "alert.unable_to_replace" = "Impossible de remplacer";
 "alert.already_replaced" = "Déjà remplacé";
 
@@ -327,7 +325,6 @@
 "balance.hide_coin" = "Masquer la monnaie";
 "balance.rate_per_coin" = "%@ par %@";
 "balance.syncing" = "Synchronisation...";
-"balance.searching" = "Recherche des transactions…...";
 "balance.connecting" = "Connexion en cours...";
 "balance.stopped" = "Arrêté";
 "balance.downloading_sapling" = "Téléchargement en cours...";
@@ -338,7 +335,6 @@
 "balance.no_tokens" = "Aucun token ici. Ajoutez-en un pour commencer.";
 "balance.no_wallets" = "Aucun portefeuille. Ajoutez-en un ci-dessous.";
 
-"balance.searching.count" = "%@ tx";
 "balance.remaining" = "Blocs restants - %@";
 "balance.synced_through" = "jusqu'à: %@";
 
@@ -482,10 +478,6 @@
 "send.error.invalid_token" = "Jeton invalide";
 "send.error.address" = "Adresses";
 "send.hodler_locktime" = "TimeLock";
-"send.hodler_locktime_hour" = "1 heure";
-"send.hodler_locktime_month" = "1 mois";
-"send.hodler_locktime_half_year" = "6 mois";
-"send.hodler_locktime_year" = "1 an";
 "send.hodler_locktime_off" = "Désactivé";
 "send.hodler_error.unsupported_address" = "Time lock ne fonctionne qu'avec les adresses P2PKH (commençant par 1)";
 "send.fee_info.title" = "Taux de frais";
@@ -502,10 +494,8 @@
 "send.balance.max" = "MAX";
 
 "send.confirmation.title" = "Confirmer l’envoi";
-"send.confirmation.you_send" = "Vous envoyez";
 "send.confirmation.transfer" = "Transfert";
 "send.confirmation.to" = "À";
-"send.confirmation.own" = "Propriétaire";
 "send.confirmation.contact_name" = "Nom du contact";
 "send.confirmation.memo" = "Memo";
 "send.confirmation.memo_placeholder" = "Memo";
@@ -524,9 +514,6 @@
 "send.fee.max_required" = "Maximum requis";
 "send.fee.includes_activation_approval" = "Inclut l'activation unique du portefeuille et l'approbation du paymaster";
 "send.fee.includes_approval" = "Inclut l'approbation du paymaster";
-"send.confirmation.time_lock" = "TimeLock";
-"send.confirmation.replace_by_fee" = "Remplacer par frais";
-"send.confirmation.replaced_transactions" = "Transactions remplacées";
 "send.confirmation.input" = "Entrées";
 "send.confirmation.send_to_own" = "La transaction sera envoyée à votre propre adresse";
 
@@ -552,7 +539,6 @@
 "send.confirmation.cancel" = "Annuler la transaction";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "Méthode";
-"send.confirmation.replace_by_fee.disabled" = "Désactivé";
 "send.amount_error.balance" = "Solde insuffisant";
 "send.address_error.own_address" = "L’envoi de %@ vers votre propre adresse n’est pas autorisé. Veuillez saisir une autre adresse de destinataire.";
 "send.amount_error.maximum_amount" = "Montant maximum %@";
@@ -564,10 +550,6 @@
 "send.fee_settings.amount_error.balance.title" = "Solde insuffisant";
 "send.fee_settings.amount_error.balance" = "Le solde actuel des %@ est inférieur au montant requis pour traiter cette transaction, frais de transaction compris.";
 
-"send.fee_settings.stuck_warning.title" = "Risque de blocage";
-"send.fee_settings.stuck_warning" = "La transaction risque d'être bloquée ou d'échouer.";
-"send.fee_settings.fee_error.title" = "Erreur de frais";
-"send.fee_settings.too_low" = "Le taux de frais est trop faible.";
 "send.fee_settings.fee_rate_unavailable" = "Taux de frais indisponible. Veuillez vérifier les taux de frais manuellement";
 
 "send.unspent_outputs" = "UTxOs";

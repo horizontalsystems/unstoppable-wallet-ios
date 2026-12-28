@@ -16,10 +16,7 @@ public enum AddressParserFactory {
 
             var handlers = [IAddressParserItem]()
             handlers.append(evmAddressParserItem)
-            if withEns,
-               let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: .ethereum),
-               let ensAddressParserItem = EnsAddressParserItem(rpcSource: rpcSource, rawAddressParserItem: evmAddressParserItem)
-            {
+            if withEns, let ensAddressParserItem = ensParserItem(rawAddressParserItem: evmAddressParserItem) {
                 handlers.append(ensAddressParserItem)
             }
 
@@ -45,6 +42,16 @@ public enum AddressParserFactory {
 }
 
 public extension AddressParserFactory {
+    /// The parser of ENS names, which hands the address a name resolves to over to the chain's own parser; nil without an
+    /// Ethereum RPC source over HTTP. Called after launch, on any thread.
+    static func ensParserItem(rawAddressParserItem: IAddressParserItem) -> IAddressParserItem? {
+        guard let rpcSource = Core.shared.evmSyncSourceManager.httpRpcSource(blockchainType: .ethereum) else {
+            return nil
+        }
+
+        return EnsAddressParserItem(rpcSource: rpcSource, rawAddressParserItem: rawAddressParserItem)
+    }
+
     /// The kinds of address a field accepts on a chain with transparent and shielded addresses; a parser of another
     /// chain ignores it.
     enum ParserFilter: Equatable {

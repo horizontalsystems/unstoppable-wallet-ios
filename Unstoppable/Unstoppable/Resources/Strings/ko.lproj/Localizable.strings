@@ -85,8 +85,6 @@
 "alert.change_wallet" = "지갑을 변경하세요";
 "alert.not_founded" = "찾을 수 없습니다.";
 
-"alert.fee_too_low" = "수수료가 너무 낮음";
-"alert.rbf_not_Enabled" = "RBF(수수료 변경)가 활성화되지 않았습니다";
 "alert.unable_to_replace" = "교체할 수 없음";
 "alert.already_replaced" = "이미 교체했습니다";
 
@@ -327,7 +325,6 @@
 "balance.hide_coin" = "코인 숨기기";
 "balance.rate_per_coin" = "%@ 당 %@";
 "balance.syncing" = "동기화 중입니다...";
-"balance.searching" = "거래 검색 중...";
 "balance.connecting" = "연결 중...";
 "balance.stopped" = "은행 정지";
 "balance.downloading_sapling" = "다운로드 중...";
@@ -338,7 +335,6 @@
 "balance.no_tokens" = "토큰이 없습니다. 하나를 추가하여 시작하세요.";
 "balance.no_wallets" = "지갑이 없습니다. 아래에서 추가하세요.";
 
-"balance.searching.count" = "%@ tx";
 "balance.remaining" = "남은 블록 수 - %@";
 "balance.synced_through" = "%@ 까지";
 
@@ -482,10 +478,6 @@
 "send.error.invalid_token" = "잘못된 토큰";
 "send.error.address" = "주소";
 "send.hodler_locktime" = "시간 자물쇠";
-"send.hodler_locktime_hour" = "1시간";
-"send.hodler_locktime_month" = "1 개월";
-"send.hodler_locktime_half_year" = "6개월";
-"send.hodler_locktime_year" = "1 년";
 "send.hodler_locktime_off" = "끄기";
 "send.hodler_error.unsupported_address" = "P2PKH (1으로 시작하는) 주소만 시간 잠금이 가능합니다.";
 "send.fee_info.title" = "수수료율";
@@ -502,10 +494,8 @@
 "send.balance.max" = "최대";
 
 "send.confirmation.title" = "전송 확인";
-"send.confirmation.you_send" = "보냅니다";
 "send.confirmation.transfer" = "전송";
 "send.confirmation.to" = "에게";
-"send.confirmation.own" = "아군";
 "send.confirmation.contact_name" = "담당자 이름";
 "send.confirmation.memo" = "Memo";
 "send.confirmation.memo_placeholder" = "Memo";
@@ -524,9 +514,6 @@
 "send.fee.max_required" = "최대 필요량";
 "send.fee.includes_activation_approval" = "일회성 지갑 활성화 및 페이마스터 승인 포함";
 "send.fee.includes_approval" = "페이마스터 승인 포함";
-"send.confirmation.time_lock" = "TimeLock";
-"send.confirmation.replace_by_fee" = "수수료로 대체";
-"send.confirmation.replaced_transactions" = "대체된 거래";
 "send.confirmation.input" = "입력";
 "send.confirmation.send_to_own" = "交易将发送至自己的地址";
 
@@ -552,7 +539,6 @@
 "send.confirmation.cancel" = "거래 취소";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "메소드";
-"send.confirmation.replace_by_fee.disabled" = "비활성화됨";
 "send.amount_error.balance" = "잔고 부족";
 "send.address_error.own_address" = "%@을(를) 본인 주소로 전송할 수 없습니다. 다른 수신자 주소를 입력하세요.";
 "send.amount_error.maximum_amount" = "최대 %@ 금액";
@@ -564,10 +550,6 @@
 "send.fee_settings.amount_error.balance.title" = "잔액 부족";
 "send.fee_settings.amount_error.balance" = "현재 %@ 잔액은 거래 수수료를 포함하여이 거래를 처리하는 데 필요한 금액보다 적습니다.";
 
-"send.fee_settings.stuck_warning.title" = "갇힐 위험";
-"send.fee_settings.stuck_warning" = "트랜잭션이 중단되거나 실패할 수 있습니다.";
-"send.fee_settings.fee_error.title" = "수수료 오류";
-"send.fee_settings.too_low" = "요금이 너무 낮습니다.";
 "send.fee_settings.fee_rate_unavailable" = "수수료 비율을 사용할 수 없습니다. 수수료 요율을 수동으로 확인하십시오.";
 
 "send.unspent_outputs" = "UTxOs";

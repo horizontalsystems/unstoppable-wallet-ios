@@ -1,4 +1,5 @@
 import Combine
+import WalletBitcoin
 import WalletCore
 
 class ExtendedKeyViewModel: ObservableObject {

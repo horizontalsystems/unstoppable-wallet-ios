@@ -85,8 +85,6 @@
 "alert.change_wallet" = "请切换钱包";
 "alert.not_founded" = "未找到。";
 
-"alert.fee_too_low" = "费用过低";
-"alert.rbf_not_Enabled" = "RBF(替换交易) 未启用";
 "alert.unable_to_replace" = "无法替换";
 "alert.already_replaced" = "已经替换";
 
@@ -327,7 +325,6 @@
 "balance.hide_coin" = "隐藏币种";
 "balance.rate_per_coin" = "%@ / %@";
 "balance.syncing" = "正在同步...";
-"balance.searching" = "正在搜索交易…...";
 "balance.connecting" = "正在连接...";
 "balance.stopped" = "已停止";
 "balance.downloading_sapling" = "正在下载...";
@@ -338,7 +335,6 @@
 "balance.no_tokens" = "这里没有代币。添加一个以开始。";
 "balance.no_wallets" = "没有钱包。请在下方添加。";
 
-"balance.searching.count" = "%@ tx";
 "balance.remaining" = "剩余区块数 - %@";
 "balance.synced_through" = "直到 %@";
 
@@ -482,10 +478,6 @@
 "send.error.invalid_token" = "无效代币";
 "send.error.address" = "地址";
 "send.hodler_locktime" = "TimeLock";
-"send.hodler_locktime_hour" = "1 小时";
-"send.hodler_locktime_month" = "1 个月";
-"send.hodler_locktime_half_year" = "6 个月";
-"send.hodler_locktime_year" = "1 年";
 "send.hodler_locktime_off" = "关";
 "send.hodler_error.unsupported_address" = "时间锁定只能和P2PKH地址（以1开头）一起使用";
 "send.fee_info.title" = "费率";
@@ -502,10 +494,8 @@
 "send.balance.max" = "最大";
 
 "send.confirmation.title" = "确认发送";
-"send.confirmation.you_send" = "您发送";
 "send.confirmation.transfer" = "转帐";
 "send.confirmation.to" = "接收人";
-"send.confirmation.own" = "自有";
 "send.confirmation.contact_name" = "联系人姓名";
 "send.confirmation.memo" = "备忘录";
 "send.confirmation.memo_placeholder" = "备忘录";
@@ -524,9 +514,6 @@
 "send.fee.max_required" = "最大所需";
 "send.fee.includes_activation_approval" = "包含一次性钱包激活和 Paymaster 授权";
 "send.fee.includes_approval" = "包含 Paymaster 授权";
-"send.confirmation.time_lock" = "TimeLock";
-"send.confirmation.replace_by_fee" = "替换交易";
-"send.confirmation.replaced_transactions" = "已替换的交易";
 "send.confirmation.input" = "输入";
 "send.confirmation.send_to_own" = "交易将发送至自己的地址";
 
@@ -552,7 +539,6 @@
 "send.confirmation.cancel" = "取消交易";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "方法";
-"send.confirmation.replace_by_fee.disabled" = "已禁用";
 "send.amount_error.balance" = "余额不足";
 "send.address_error.own_address" = "不允许将 %@ 发送到您自己的地址。请输入其他收款地址。";
 "send.amount_error.maximum_amount" = "最大金额 %@";
@@ -564,10 +550,6 @@
 "send.fee_settings.amount_error.balance.title" = "可用额度不足";
 "send.fee_settings.amount_error.balance" = "當前%@餘額低於處理此交易所需的金額，包括交易費用。";
 
-"send.fee_settings.stuck_warning.title" = "有被卡的风险";
-"send.fee_settings.stuck_warning" = "交易可能被卡或失败。";
-"send.fee_settings.fee_error.title" = "手续费错误";
-"send.fee_settings.too_low" = "费用率太低。";
 "send.fee_settings.fee_rate_unavailable" = "费用率不可用。请手动检查费率。";
 
 "send.unspent_outputs" = "UTxOs";

@@ -2,6 +2,7 @@ import Foundation
 import HdWalletKit
 import MarketKit
 import Testing
+import WalletBitcoin
 @testable import WalletCore
 
 /// Zcash view-only accounts opened from a Unified Full Viewing Key (Android `AccountType.ZcashViewingKey`): the account
@@ -76,7 +77,7 @@ struct ZcashViewingKeyAccountTests {
         #expect(viewingKey.showZcashViewingKey)
         #expect(!viewingKey.showEvmAddress)
         #expect(!viewingKey.showTronAddress)
-        #expect(BitcoinExtendedKeyService.modes(accountType: .zcashViewingKey(ufvk: Self.ufvk)).isEmpty)
+        #expect(BitcoinPlugin().extendedKeyModes(accountType: .zcashViewingKey(ufvk: Self.ufvk)).isEmpty)
         #expect(viewingKey.pluginItems.isEmpty)
         #expect(viewingKey.endPluginItems.isEmpty)
 

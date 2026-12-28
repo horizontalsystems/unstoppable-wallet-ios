@@ -1,6 +1,7 @@
 import Foundation
 import MarketKit
 import SwiftUI
+import WalletBitcoin
 import WalletCore
 
 /// The Bitcoin-family screens: the token page with the locked balance, the receive screen with used addresses, the

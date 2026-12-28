@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import RxSwift
+import WalletBitcoin
 import WalletCore
 
 class BitcoinWalletTokenViewModel: ObservableObject {

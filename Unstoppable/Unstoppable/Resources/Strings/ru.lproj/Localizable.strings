@@ -85,8 +85,6 @@
 "alert.change_wallet" = "Смените кошелёк";
 "alert.not_founded" = "Не найдено.";
 
-"alert.fee_too_low" = "Комиссия слишком низкая";
-"alert.rbf_not_Enabled" = "RBF (Replace-By-Fee) не активирован";
 "alert.unable_to_replace" = "Не удается заменить";
 "alert.already_replaced" = "Уже заменены";
 
@@ -327,7 +325,6 @@
 "balance.hide_coin" = "Скрыть";
 "balance.rate_per_coin" = "%@ за %@";
 "balance.syncing" = "Идет синхронизация...";
-"balance.searching" = "Поиск транзакций...";
 "balance.connecting" = "Подключение...";
 "balance.stopped" = "Остановлено";
 "balance.downloading_sapling" = "Загрузка...";
@@ -338,7 +335,6 @@
 "balance.no_tokens" = "Здесь нет токенов. Добавьте один, чтобы начать.";
 "balance.no_wallets" = "Нет кошельков. Добавьте ниже.";
 
-"balance.searching.count" = "%@ tx";
 "balance.remaining" = "Осталось блоков - %@";
 "balance.synced_through" = "до %@";
 
@@ -482,10 +478,6 @@
 "send.error.invalid_token" = "Недействительный токен";
 "send.error.address" = "Адрес";
 "send.hodler_locktime" = "TimeLock";
-"send.hodler_locktime_hour" = "1 час";
-"send.hodler_locktime_month" = "1 месяц";
-"send.hodler_locktime_half_year" = "6 месяцев";
-"send.hodler_locktime_year" = "1 год";
 "send.hodler_locktime_off" = "Выкл.";
 "send.hodler_error.unsupported_address" = "TimeLock работает только при отправке на платёжные адреса, начинающиеся с 1... (также известных как BIP44 адреса)";
 "send.fee_info.title" = "Комиссия";
@@ -502,10 +494,8 @@
 "send.balance.max" = "МАКС";
 
 "send.confirmation.title" = "Подтвердить отправку";
-"send.confirmation.you_send" = "Вы отправляете";
 "send.confirmation.transfer" = "Перевод";
 "send.confirmation.to" = "Кому";
-"send.confirmation.own" = "Свой";
 "send.confirmation.contact_name" = "Имя контакта";
 "send.confirmation.memo" = "Мемо";
 "send.confirmation.memo_placeholder" = "Мемо";
@@ -524,9 +514,6 @@
 "send.fee.max_required" = "Максимально необходимо";
 "send.fee.includes_activation_approval" = "Включает разовую активацию кошелька и одобрение paymaster";
 "send.fee.includes_approval" = "Включает одобрение paymaster";
-"send.confirmation.time_lock" = "TimeLock";
-"send.confirmation.replace_by_fee" = "Изменить комиссию";
-"send.confirmation.replaced_transactions" = "Замененные транзакции";
 "send.confirmation.input" = "Ввод";
 "send.confirmation.send_to_own" = "Транзакция будет отправлена на собственный адрес";
 
@@ -552,7 +539,6 @@
 "send.confirmation.cancel" = "Отменить транзакцию";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "Метод";
-"send.confirmation.replace_by_fee.disabled" = "Выкл.";
 "send.amount_error.balance" = "Недостаточно средств";
 "send.address_error.own_address" = "Отправка %@ на собственный адрес не разрешена. Пожалуйста, введите другой адрес получателя.";
 "send.amount_error.maximum_amount" = "Максимальная сумма %@";
@@ -564,10 +550,6 @@
 "send.fee_settings.amount_error.balance.title" = "Недостаточный баланс";
 "send.fee_settings.amount_error.balance" = "Текущий баланс %@ ниже суммы, необходимой для обработки этой транзакции, включая комиссию за транзакцию.";
 
-"send.fee_settings.stuck_warning.title" = "Внимание! Транзакция может застрять в сети";
-"send.fee_settings.stuck_warning" = "Транзакция может застрять в сети или будет отклонена.";
-"send.fee_settings.fee_error.title" = "Ошибка комиссии";
-"send.fee_settings.too_low" = "Ставка комиссии слишком низкая.";
 "send.fee_settings.fee_rate_unavailable" = "Ставка комиссии недоступна. Пожалуйста, проверьте ставки комиссии вручную";
 
 "send.unspent_outputs" = "UTxOs";

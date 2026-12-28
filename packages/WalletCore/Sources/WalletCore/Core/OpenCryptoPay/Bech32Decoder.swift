@@ -2,10 +2,9 @@ import Foundation
 
 /// LUD-01 bech32 decoder. BIP-173 algorithm with the LUD-01 relaxation: no 90-byte length cap.
 ///
-/// `BitcoinCore.Bech32` (already transitively imported via the Bitcoin adapters) implements the same
-/// gen polynomial / charset / polymod / expandHrp, but `Bech32.decode()` enforces the BIP-173
-/// 90-byte input cap which LUD-01 explicitly drops (LNURLs are typically 150–2000 bytes).
-/// No way to bypass the cap through the public API, hence this dedicated decoder.
+/// Self-contained: WalletCore does not depend on BitcoinCore. `BitcoinCore.Bech32` would not fit
+/// anyway, as its `decode()` enforces the BIP-173 90-byte input cap which LUD-01 explicitly drops
+/// (LNURLs are typically 150–2000 bytes).
 ///
 /// Verified against the LUD-01 example vector:
 ///   lnurl1dp68gurn8ghj7um9wfmxjcm99e3k7mf0v9cxj0m385ekvcenxc6r2c35xvukxefcv5mkvv34x5ekzd3ev56nyd3hxqurzepexejxxepnxscrvwfnv9nxzcn9xq6xyefhvgcxxcmyxymnserxfq

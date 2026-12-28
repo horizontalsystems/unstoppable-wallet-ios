@@ -85,8 +85,6 @@
 "alert.change_wallet" = "Wallet wechseln";
 "alert.not_founded" = "Nicht gefunden.";
 
-"alert.fee_too_low" = "Gebühr zu niedrig";
-"alert.rbf_not_Enabled" = "RBF(Ersetzen durch Gebühr) nicht aktiviert";
 "alert.unable_to_replace" = "Nicht möglich zu ersetzen";
 "alert.already_replaced" = "Bereits ersetzt";
 
@@ -327,7 +325,6 @@
 "balance.hide_coin" = "Ocultar moneda";
 "balance.rate_per_coin" = "%@ pro %@";
 "balance.syncing" = "Synchronisieren...";
-"balance.searching" = "Transaktionen werden gesucht...";
 "balance.connecting" = "Verbinde...";
 "balance.stopped" = "Stoppen";
 "balance.downloading_sapling" = "Wird heruntergeladen...";
@@ -338,7 +335,6 @@
 "balance.no_tokens" = "Keine Token vorhanden. Fügen Sie einen hinzu, um zu beginnen.";
 "balance.no_wallets" = "Keine Wallets. Unten hinzufügen.";
 
-"balance.searching.count" = "%@ tx";
 "balance.remaining" = "Verbleibende Blöcke – %@";
 "balance.synced_through" = "bis %@";
 
@@ -482,10 +478,6 @@
 "send.error.invalid_token" = "Ungültiges Token";
 "send.error.address" = "Adresse";
 "send.hodler_locktime" = "TimeLock";
-"send.hodler_locktime_hour" = "1 Stunde";
-"send.hodler_locktime_month" = "1 Monat";
-"send.hodler_locktime_half_year" = "6 Monate";
-"send.hodler_locktime_year" = "1 Jahr";
 "send.hodler_locktime_off" = "Aus";
 "send.hodler_error.unsupported_address" = "Zeitsperre funktioniert nur mit P2PKH-Adressen (beginnend mit 1) ";
 "send.fee_info.title" = "Gebührenrate";
@@ -502,10 +494,8 @@
 "send.balance.max" = "MAX";
 
 "send.confirmation.title" = "Senden bestätigen";
-"send.confirmation.you_send" = "Sie Senden";
 "send.confirmation.transfer" = "Überweisung";
 "send.confirmation.to" = "An";
-"send.confirmation.own" = "Eigene";
 "send.confirmation.contact_name" = "Kontaktname";
 "send.confirmation.memo" = "Memo";
 "send.confirmation.memo_placeholder" = "Memo";
@@ -524,9 +514,6 @@
 "send.fee.max_required" = "Maximal erforderlich";
 "send.fee.includes_activation_approval" = "Beinhaltet einmalige Wallet-Aktivierung und Paymaster-Genehmigung";
 "send.fee.includes_approval" = "Beinhaltet Paymaster-Genehmigung";
-"send.confirmation.time_lock" = "TimeLock";
-"send.confirmation.replace_by_fee" = "Ersetzen durch Gebühr";
-"send.confirmation.replaced_transactions" = "Ersetzte Transaktionen";
 "send.confirmation.input" = "Eingabe";
 "send.confirmation.send_to_own" = "Transaktion wird an eigene Adresse gesendet";
 
@@ -552,7 +539,6 @@
 "send.confirmation.cancel" = "Transaktion abbrechen";
 "send.confirmation.nonce" = "Nonce";
 "send.confirmation.method" = "Methode";
-"send.confirmation.replace_by_fee.disabled" = "Deaktiviert";
 "send.amount_error.balance" = "Nicht genügend Guthaben";
 "send.address_error.own_address" = "Das Senden von %@ an die eigene Adresse ist nicht erlaubt. Bitte geben Sie eine andere Empfängeradresse ein.";
 "send.amount_error.maximum_amount" = "Maximaler Betrag %@";
@@ -564,10 +550,6 @@
 "send.fee_settings.amount_error.balance.title" = "Unzureichendes Guthaben";
 "send.fee_settings.amount_error.balance" = "Das aktuelle %@-Guthaben liegt unter dem für die Abwicklung dieser Transaktion erforderlichen Betrag einschließlich der Transaktionsgebühr.";
 
-"send.fee_settings.stuck_warning.title" = "Gefahr des Festklemmens";
-"send.fee_settings.stuck_warning" = "Die Transaktion kann festklemmen oder fehlschlagen.";
-"send.fee_settings.fee_error.title" = "Gebührenfehler";
-"send.fee_settings.too_low" = "Die Gebühr ist zu niedrig.";
 "send.fee_settings.fee_rate_unavailable" = "Gebührensatz nicht verfügbar. Bitte überprüfen Sie die Gebührensätze manuell";
 
 "send.unspent_outputs" = "UTxOs";

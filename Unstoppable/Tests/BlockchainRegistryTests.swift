@@ -1,6 +1,7 @@
 import Combine
 import MarketKit
 import Testing
+import WalletBitcoin
 @testable import WalletCore
 
 struct BlockchainRegistryTests {
