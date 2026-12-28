@@ -9,9 +9,10 @@ extension ThorChainPlugin: TransactionPresentationCapability {
             return nil
         }
 
-        let memo = record.transaction.memo.flatMap { $0.isEmpty ? nil : $0 }
+        var memo = record.transaction.memo.flatMap { $0.isEmpty ? nil : $0 }
         let kind: TransactionSummary.Kind
         let fee: AppValue?
+        var completedSubtitle: String?
 
         switch record {
         case let record as ThorChainIncomingTransactionRecord:
@@ -20,6 +21,21 @@ extension ThorChainPlugin: TransactionPresentationCapability {
         case let record as ThorChainOutgoingTransactionRecord:
             kind = .outgoingTransfer(value: record.value, to: record.to, sentToSelf: record.sentToSelf)
             fee = record.fee
+            if record.whitelistRequest {
+                completedSubtitle = String(localized: "thorchain.transaction.whitelist_request", bundle: .module)
+            }
+        case let record as ThorChainBondTransactionRecord:
+            kind = .bond(
+                value: record.value,
+                direction: record.action == .bond ? .bond : .unbond,
+                texts: record.action.transactionTexts,
+                node: record.nodeAddress,
+                recipient: record.recipient,
+                memo: memo
+            )
+            fee = record.fee
+            // shown with the action's own rows
+            memo = nil
         default:
             kind = .chainAction(
                 title: record.transaction.type.capitalized,
@@ -34,7 +50,8 @@ extension ThorChainPlugin: TransactionPresentationCapability {
             signedByAccount: false,
             notProcessed: false,
             spamAddresses: TransactionSummary.SpamAddresses(outgoing: nil, counterparties: []),
-            memoSection: memo
+            memoSection: memo,
+            completedSubtitle: completedSubtitle
         )
     }
 }

@@ -18,7 +18,7 @@ enum AppRegistry {
     private static let bitcoin = BitcoinPlugin()
     /// The one THORChain plugin instance of the process, created lazily on first use: `plugins()` and `chainUIs()` both
     /// use it, so `ThorChainUI` acts on the plugin `Core` bootstraps.
-    private static let thorChain = ThorChainPlugin()
+    private static let thorChain = ThorChainPlugin(runebondApiKey: infoPlistString(key: "RunebondApiKey"))
     /// The one XRP plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
     private static let xrp = XrpPlugin()
     /// The one Stellar plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.

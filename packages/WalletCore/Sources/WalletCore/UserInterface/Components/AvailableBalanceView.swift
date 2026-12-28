@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The balance row above an amount box: the wallet icon with the balance (or, with `title`, a plain title), and the
 /// percent / MAX chips, replaced by Clear once an amount is entered.
-struct AvailableBalanceView: View {
+public struct AvailableBalanceView: View {
     /// nil when the balance is unavailable
     let balance: Decimal?
     let token: Token?
@@ -13,13 +13,37 @@ struct AvailableBalanceView: View {
     /// called with 25 / 50 / 75 for the percent chips and with 100 for MAX
     let onSelect: (Int) -> Void
     let onClear: () -> Void
-    var percents: [Int] = [25, 50, 75]
-    var showsMax = true
+    let percents: [Int]
+    let showsMax: Bool
     /// replaces the wallet icon and the balance, for a form whose amount is not spent from a balance
-    var title: String?
-    var identifiers = Identifiers()
+    let title: String?
+    let identifiers: Identifiers
 
-    var body: some View {
+    public init(
+        balance: Decimal?,
+        token: Token?,
+        maxEnabled: Bool,
+        amountEntered: Bool,
+        onSelect: @escaping (Int) -> Void,
+        onClear: @escaping () -> Void,
+        percents: [Int] = [25, 50, 75],
+        showsMax: Bool = true,
+        title: String? = nil,
+        identifiers: Identifiers = Identifiers()
+    ) {
+        self.balance = balance
+        self.token = token
+        self.maxEnabled = maxEnabled
+        self.amountEntered = amountEntered
+        self.onSelect = onSelect
+        self.onClear = onClear
+        self.percents = percents
+        self.showsMax = showsMax
+        self.title = title
+        self.identifiers = identifiers
+    }
+
+    public var body: some View {
         HStack(spacing: .margin8) {
             leading()
                 .accessibilityElement(children: .combine)
@@ -99,12 +123,19 @@ struct AvailableBalanceView: View {
     }
 }
 
-extension AvailableBalanceView {
+public extension AvailableBalanceView {
     struct Identifiers {
-        var balance: String?
-        var percent: ((Int) -> String)?
-        var max: String?
-        var clear: String?
+        let balance: String?
+        let percent: ((Int) -> String)?
+        let max: String?
+        let clear: String?
+
+        public init(balance: String? = nil, percent: ((Int) -> String)? = nil, max: String? = nil, clear: String? = nil) {
+            self.balance = balance
+            self.percent = percent
+            self.max = max
+            self.clear = clear
+        }
     }
 }
 

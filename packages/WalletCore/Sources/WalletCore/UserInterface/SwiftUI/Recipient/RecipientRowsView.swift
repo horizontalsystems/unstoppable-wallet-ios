@@ -3,8 +3,11 @@ import SwiftUI
 
 struct AddressRowsView: View {
     @StateObject var viewModel: RecipientRowsViewModel
+    private let title: String?
 
-    init(value: String, blockchainType: BlockchainType) {
+    /// `title` names the address above it; nil for the address or its contact alone.
+    init(value: String, title: String? = nil, blockchainType: BlockchainType) {
+        self.title = title
         _viewModel = StateObject(wrappedValue: RecipientRowsViewModel(address: value, blockchainType: blockchainType))
     }
 
@@ -15,7 +18,11 @@ struct AddressRowsView: View {
                     .padding(4)
             },
             middle: {
-                MultiText(eyebrow: ComponentText(text: viewModel.item.title, colorStyle: .primary), subtitle: viewModel.item.subtitle)
+                if let title {
+                    MultiText(eyebrow: title, subtitle: ComponentText(text: viewModel.item.title, colorStyle: .primary), description: viewModel.item.subtitle)
+                } else {
+                    MultiText(eyebrow: ComponentText(text: viewModel.item.title, colorStyle: .primary), subtitle: viewModel.item.subtitle)
+                }
             }
         )
     }

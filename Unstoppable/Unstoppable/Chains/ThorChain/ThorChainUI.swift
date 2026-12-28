@@ -3,8 +3,9 @@ import SwiftUI
 import WalletCore
 import WalletThorChain
 
-/// The THORChain and Maya endpoint screens: the Blockchain settings rows and the screen the sync error sheet offers.
-final class ThorChainUI: NetworkSettingsUI {
+/// The THORChain and Maya endpoint screens (the Blockchain settings rows and the screen the sync error sheet offers), and
+/// the RUNE token page with the way into bonding.
+final class ThorChainUI: NetworkSettingsUI, TokenPageUI {
     private let plugin: ThorChainPlugin
 
     init(plugin: ThorChainPlugin) {
@@ -52,6 +53,15 @@ final class ThorChainUI: NetworkSettingsUI {
         return { isPresented in
             AnyView(ThorChainNetworkView(blockchain: blockchain, endpointSelection: endpointSelection, isPresented: isPresented))
         }
+    }
+
+    /// The page of RUNE on THORChain; Maya and the other THORChain tokens are not bonded and have the generic one.
+    func tokenPageView(wallet: Wallet, adapter: IAdapter) -> AnyView? {
+        guard let service = plugin.bondService(wallet: wallet, adapter: adapter) else {
+            return nil
+        }
+
+        return AnyView(ThorChainWalletTokenView(wallet: wallet, service: service))
     }
 
     /// "Auto" in Auto-Select mode, else the family in use.

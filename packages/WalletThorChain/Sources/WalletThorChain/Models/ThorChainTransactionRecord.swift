@@ -35,7 +35,7 @@ class ThorChainTransactionRecord: TransactionRecord {
     /// Midgard reports a transaction that was included but failed to execute as a `failed`
     /// action whose status is still `success`; the `failed` status is set only by the kit for
     /// a send the node rejected.
-    private static func isFailed(_ transaction: ThorChainKit.Transaction) -> Bool {
+    static func isFailed(_ transaction: ThorChainKit.Transaction) -> Bool {
         transaction.status.caseInsensitiveCompare("failed") == .orderedSame
             || transaction.type.caseInsensitiveCompare("failed") == .orderedSame
     }
@@ -77,11 +77,37 @@ class ThorChainOutgoingTransactionRecord: ThorChainTransactionRecord {
     let to: String?
     let value: AppValue
     let sentToSelf: Bool
+    /// A payment to RUNEBond asking a node operator to add this account as a bond provider.
+    let whitelistRequest: Bool
 
-    init(source: TransactionSource, transaction: ThorChainKit.Transaction, baseToken: Token, uid: String, to: String?, value: AppValue, sentToSelf: Bool) {
+    init(source: TransactionSource, transaction: ThorChainKit.Transaction, baseToken: Token, uid: String, to: String?, value: AppValue, sentToSelf: Bool, whitelistRequest: Bool = false) {
         self.to = to
         self.value = value
         self.sentToSelf = sentToSelf
+        self.whitelistRequest = whitelistRequest
+
+        super.init(source: source, transaction: transaction, baseToken: baseToken, uid: uid)
+    }
+
+    override var mainValue: AppValue? {
+        value
+    }
+}
+
+/// RUNE bonded to a node, or returned from it.
+final class ThorChainBondTransactionRecord: ThorChainTransactionRecord {
+    let action: ThorChainBondAction
+    let nodeAddress: String
+    /// Negative for a bond, as for a send.
+    let value: AppValue
+    /// The provider an operator unbonded, when it is not this account: the RUNE went to that address.
+    let recipient: String?
+
+    init(source: TransactionSource, transaction: ThorChainKit.Transaction, baseToken: Token, uid: String, action: ThorChainBondAction, nodeAddress: String, value: AppValue, recipient: String?) {
+        self.action = action
+        self.nodeAddress = nodeAddress
+        self.value = value
+        self.recipient = recipient
 
         super.init(source: source, transaction: transaction, baseToken: baseToken, uid: uid)
     }

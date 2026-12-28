@@ -208,7 +208,7 @@ class TransactionsViewItemFactory {
             case let .outgoingTransfer(value, to, sentToSelf):
                 kind = sendKind(sentToSelf: sentToSelf)
                 tokens = [token(value: value)]
-                completedSubtitle = sendSubtitle(to: to, sentToSelf: sentToSelf)
+                completedSubtitle = summary.completedSubtitle ?? sendSubtitle(to: to, sentToSelf: sentToSelf)
                 primaryValue = outgoingValue(value, sentToSelf: sentToSelf)
                 secondaryValue = singleValueSecondaryValue(value: value, currencyValue: item.currencyValue)
             case let .swap(_, valueIn, valueOut):
@@ -309,6 +309,26 @@ class TransactionsViewItemFactory {
 
                 tokens = [token(value: value)]
                 primaryValue = Value(text: coinString(from: value, signType: .never), type: .neutral)
+                secondaryValue = fiatValue
+            case let .bond(value, direction, texts, _, recipient, _):
+                kind = .bond(direction: direction, texts: texts)
+                tokens = [token(value: value)]
+                completedSubtitle = recipient.map { "transactions.to".localized(mapped(address: $0, blockchainType: blockchainType)) } ?? texts.completed
+
+                if recipient != nil {
+                    // the coins went from the node to another address: neither spent nor received by the account
+                    primaryValue = Value(text: coinString(from: value, signType: .never), type: .neutral)
+                } else {
+                    switch direction {
+                    case .bond: primaryValue = outgoingValue(value)
+                    case .unbond:
+                        // a failed one returned nothing
+                        primaryValue = item.transactionItem.status == .failed
+                            ? Value(text: coinString(from: value, signType: .never), type: .neutral)
+                            : incomingValue(value)
+                    }
+                }
+
                 secondaryValue = fiatValue
             }
 
@@ -579,6 +599,10 @@ extension TransactionsViewItemFactory {
 
         static var unknown: Kind {
             Kind(glyph: "warning", pendingText: "transactions.pending.generic".localized, failedText: "transactions.failed.transaction".localized)
+        }
+
+        static func bond(direction: TransactionSummary.BondDirection, texts: TransactionSummary.BondTexts) -> Kind {
+            Kind(glyph: direction.iconName, pendingText: texts.pending, failedText: texts.failed)
         }
 
         /// A contract interaction; one that moved a single value reads as a transfer in that direction

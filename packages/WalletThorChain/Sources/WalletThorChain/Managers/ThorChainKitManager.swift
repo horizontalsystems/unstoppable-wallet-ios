@@ -1,3 +1,4 @@
+import BigInt
 import Combine
 import Foundation
 import MarketKit
@@ -97,6 +98,20 @@ final class ThorChainKitWrapper {
 
     func quote(to recipient: ThorChainKit.Address, amount: ThorChainKit.SendAmount, memo: String?, denom: ThorChainKit.Denom) async throws -> ThorChainKit.SendQuote {
         try await thorChainKit.quote(to: recipient, amount: amount, memo: memo, denom: denom)
+    }
+
+    func bondQuote(node: ThorChainKit.Address, amount: BigUInt) async throws -> ThorChainKit.SendQuote {
+        try await thorChainKit.bondQuote(node: node, amount: amount)
+    }
+
+    /// `amount` 0 returns the whole bond.
+    func unbondQuote(node: ThorChainKit.Address, amount: BigUInt) async throws -> ThorChainKit.SendQuote {
+        try await thorChainKit.unbondQuote(node: node, amount: amount)
+    }
+
+    /// False for a watch account.
+    var canSign: Bool {
+        signer != nil
     }
 
     func send(quote: ThorChainKit.SendQuote) async throws -> ThorChainKit.SendSubmission {

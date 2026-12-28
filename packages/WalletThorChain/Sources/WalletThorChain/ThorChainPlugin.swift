@@ -15,6 +15,9 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
         let mayaChainKitManager: ThorChainKitManager
         let adaptersInvalidatedSubject: PassthroughSubject<BlockchainType, Never>
         let endpointUpdatedSubject: PassthroughSubject<Void, Never>
+        let runebond: RunebondProvider
+        let hiddenNodesStorage: ThorChainHiddenNodesStorage
+        let bootstrappedAt: Date
         let disposeBag: DisposeBag
     }
 
@@ -38,14 +41,18 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
     ]
 
     // Handler lists are constants, independent of `bootstrap` (tests read them unbootstrapped); `Core.init` reads them after it.
-    public let sendHandlers: [SendHandler.Type] = [ThorChainSendHandler.self]
+    public let sendHandlers: [SendHandler.Type] = [ThorChainSendHandler.self, ThorChainBondSendHandler.self]
     public let preSendHandlers: [PreSendHandler.Type] = [ThorChainPreSendHandler.self]
     public let swapBroadcasters: [ISwapBroadcasterType.Type] = [ThorChainSwapBroadcaster.self]
     public let nodeNetworkHandlers: [NodeNetworkHandlerProvider.Type] = []
 
+    private let runebondApiKey: String?
     private var state: State?
 
-    public init() {}
+    /// `runebondApiKey`: the key of RUNEBond's integrators API, which lists the nodes open to bond providers.
+    public init(runebondApiKey: String? = nil) {
+        self.runebondApiKey = runebondApiKey
+    }
 
     private var bootstrapped: State {
         guard let state else {
@@ -60,6 +67,22 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
 
     var coinManager: CoinManager {
         bootstrapped.context.coinManager
+    }
+
+    /// One for the app, so its short-lived answers are shared by the bonding screens.
+    var runebond: RunebondProvider {
+        bootstrapped.runebond
+    }
+
+    func makeBondService(wallet: Wallet, adapter: ThorChainAdapter) -> ThorChainBondService {
+        ThorChainBondService(
+            wallet: wallet,
+            adapter: adapter,
+            runebond: runebond,
+            hiddenNodesStorage: bootstrapped.hiddenNodesStorage,
+            marketKit: bootstrapped.context.marketKit,
+            currencyManager: bootstrapped.context.currencyManager
+        )
     }
 
     var thorChainEndpointManager: ThorChainEndpointManager {
@@ -131,6 +154,9 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
             mayaChainKitManager: mayaChainKitManager,
             adaptersInvalidatedSubject: adaptersInvalidatedSubject,
             endpointUpdatedSubject: endpointUpdatedSubject,
+            runebond: RunebondProvider(api: RunebondApi(networkManager: context.networkManager, apiKey: runebondApiKey)),
+            hiddenNodesStorage: ThorChainHiddenNodesStorage(userDefaultsStorage: context.userDefaultsStorage),
+            bootstrappedAt: Date(),
             disposeBag: disposeBag
         )
     }
@@ -196,5 +222,28 @@ extension ThorChainPlugin: AdapterCapability {
     /// A new endpoint selection drops the network's kit, which recreates the network's adapters.
     public var adaptersInvalidated: AnyPublisher<BlockchainType, Never> {
         bootstrapped.adaptersInvalidatedSubject.eraseToAnyPublisher()
+    }
+
+    public func refreshAll() {
+        bootstrapped.thorChainKitManager.thorChainKitWrapper?.thorChainKit.refresh()
+        bootstrapped.mayaChainKitManager.thorChainKitWrapper?.thorChainKit.refresh()
+    }
+
+    /// The adapters of a network refresh through the kit they share.
+    public func refresh(wallet: Wallet, adapter _: IAdapter?) {
+        kitManager(blockchainType: wallet.token.blockchainType).thorChainKitWrapper?.thorChainKit.refresh()
+    }
+}
+
+extension ThorChainPlugin: LifecycleCapability {
+    public func didEnterBackground() {}
+
+    public func willEnterForeground() {}
+
+    /// Deletes the kit databases and the hidden nodes of removed accounts. Called on a background queue, some time after
+    /// the ids were collected: a database created since the app started may be of an account added since, and is kept.
+    public func clear(exceptAccountIds: [String]) throws {
+        bootstrapped.hiddenNodesStorage.clear(exceptAccountIds: exceptAccountIds)
+        try ThorChainKit.Kit.clear(exceptWalletIds: exceptAccountIds, createdBefore: bootstrapped.bootstrappedAt)
     }
 }

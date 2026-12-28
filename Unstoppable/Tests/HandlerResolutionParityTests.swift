@@ -31,6 +31,7 @@ struct HandlerResolutionParityTests {
         "MigrationSendHandler",
         "TronSendHandler",
         "ThorChainSendHandler",
+        "ThorChainBondSendHandler",
         "TonSendHandler",
         "StellarSendHandler",
         "SolanaSendHandler",

@@ -213,7 +213,8 @@ class TransactionInfoViewItemFactory {
         return condition ? trueType : (falseType ?? trueType)
     }
 
-    private func receiveSection(appValue: AppValue, from: String?, rates: [Coin: CurrencyValue], to: String? = nil, memo: String? = nil, status: TransactionStatus? = nil, balanceHidden: Bool) -> [TransactionInfoModule.ViewItem] {
+    /// `amountType`: that of the amount when it did not come in, as in a failed action.
+    private func receiveSection(appValue: AppValue, from: String?, rates: [Coin: CurrencyValue], to: String? = nil, memo: String? = nil, status: TransactionStatus? = nil, amountType: TransactionInfoModule.AmountType = .incoming, balanceHidden: Bool) -> [TransactionInfoModule.ViewItem] {
         var viewItems = [TransactionInfoModule.ViewItem]()
 
         let mint = from == zeroAddress
@@ -225,7 +226,7 @@ class TransactionInfoViewItemFactory {
                 nftAmount(
                     title: mint ? "transactions.mint".localized : "transactions.receive".localized,
                     appValue: appValue,
-                    type: type(appValue: appValue, .incoming),
+                    type: type(appValue: appValue, amountType),
                     balanceHidden: balanceHidden
                 )
             )
@@ -238,7 +239,7 @@ class TransactionInfoViewItemFactory {
                     subtitle: fullBadge(appValue: appValue),
                     appValue: appValue,
                     rate: rate,
-                    type: type(appValue: appValue, .incoming),
+                    type: type(appValue: appValue, amountType),
                     balanceHidden: balanceHidden
                 )
             )
@@ -511,6 +512,26 @@ class TransactionInfoViewItemFactory {
                     sections.append(.init([.actionTitle(icon: .image(name: direction.txIconName), title: direction.txTitle, subTitle: nil)]))
                     sections.append(.init(sendSection(appValue: value, to: nil, rates: item.rates, sentToSelf: true, balanceHidden: balanceHidden)))
                     sections.append(.init([.sentToSelf] + closing(memo: memo)))
+
+                case let .bond(value, direction, texts, node, recipient, memo):
+                    sections.append(.init([.actionTitle(icon: .image(name: direction.iconName), title: texts.title, subTitle: nil)]))
+
+                    let viewItems: [TransactionInfoModule.ViewItem]
+
+                    if let recipient {
+                        // the coins went from the node to another address: neither spent nor received by the account
+                        viewItems = sendSection(appValue: value, to: recipient, rates: item.rates, sentToSelf: true, balanceHidden: balanceHidden)
+                    } else {
+                        switch direction {
+                        case .bond: viewItems = sendSection(appValue: value, to: node, rates: item.rates, balanceHidden: balanceHidden)
+                        case .unbond:
+                            // a failed one returned nothing
+                            let amountType: TransactionInfoModule.AmountType = status == .failed ? .neutral : .incoming
+                            viewItems = receiveSection(appValue: value, from: node, rates: item.rates, amountType: amountType, balanceHidden: balanceHidden)
+                        }
+                    }
+
+                    sections.append(.init(viewItems + closing(memo: memo)))
                 }
             }
 

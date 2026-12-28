@@ -244,6 +244,8 @@
 	<string>${WALLET_CONNECT_V2_PROJECT_KEY}</string>
 	<key>USwapApiKey</key>
 	<string>${USWAP_API_KEY}</string>
+	<key>RunebondApiKey</key>
+	<string>${RUNEBOND_API_KEY}</string>
 	<key>JupiterApiKey</key>
 	<string>${JUPITER_API_KEY}</string>
 </dict>

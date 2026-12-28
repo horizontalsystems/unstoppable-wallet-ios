@@ -30,11 +30,8 @@ class ThorChainTransactionsAdapter {
     }
 
     private func matches(record: ThorChainTransactionRecord, token: Token?, filter: TransactionTypeFilter, address: String?) -> Bool {
-        switch filter {
-        case .all: break
-        case .incoming: guard record is ThorChainIncomingTransactionRecord else { return false }
-        case .outgoing: guard record is ThorChainOutgoingTransactionRecord else { return false }
-        default: return false
+        guard Self.matches(record: record, filter: filter) else {
+            return false
         }
 
         // One action yields a record per user-side asset, so an action can carry both
@@ -49,6 +46,7 @@ class ThorChainTransactionsAdapter {
             switch record {
             case let record as ThorChainIncomingTransactionRecord: counterparty = record.from
             case let record as ThorChainOutgoingTransactionRecord: counterparty = record.to
+            case let record as ThorChainBondTransactionRecord: counterparty = record.nodeAddress
             default: counterparty = nil
             }
 
@@ -58,6 +56,28 @@ class ThorChainTransactionsAdapter {
         }
 
         return true
+    }
+}
+
+extension ThorChainTransactionsAdapter {
+    /// A bond leaves the account and an unbond returns to it. One paid to another provider does neither.
+    static func matches(record: ThorChainTransactionRecord, filter: TransactionTypeFilter) -> Bool {
+        switch filter {
+        case .all:
+            return true
+        case .incoming:
+            if let record = record as? ThorChainBondTransactionRecord {
+                return record.action == .unbond && record.recipient == nil
+            }
+
+            return record is ThorChainIncomingTransactionRecord
+        case .outgoing:
+            if let record = record as? ThorChainBondTransactionRecord {
+                return record.action == .bond
+            }
+
+            return record is ThorChainOutgoingTransactionRecord
+        }
     }
 }
 

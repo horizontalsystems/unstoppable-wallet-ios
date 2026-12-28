@@ -57,6 +57,11 @@ final class ThorChainAdapter: IAdapter, IBalanceAdapter, IDepositAdapter {
         denom == nativeDenom
     }
 
+    /// RUNE only: other denoms are not bonded, and Maya, which shares this adapter, bonds liquidity units.
+    var bondingSupported: Bool {
+        isNativeCoin && thorChainKitWrapper.thorChainKit.network.supportsBonding
+    }
+
     var isMainNet: Bool {
         thorChainKitWrapper.thorChainKit.network.environment == .mainnet
     }
@@ -87,6 +92,7 @@ final class ThorChainAdapter: IAdapter, IBalanceAdapter, IDepositAdapter {
         feeTask = nil
     }
 
+    /// The kit is shared by the account's adapters: `ThorChainPlugin` refreshes it, once for all of them.
     func refresh() {}
 
     var balanceState: AdapterState {
@@ -100,13 +106,34 @@ final class ThorChainAdapter: IAdapter, IBalanceAdapter, IDepositAdapter {
     }
 
     var balanceData: BalanceData {
-        balanceData(baseUnits: thorChainKitWrapper.thorChainKit.balance(denom: denom))
+        balanceData(bank: thorChainKitWrapper.thorChainKit.balance(denom: denom), bonded: thorChainKitWrapper.thorChainKit.totalBonded)
     }
 
     var balanceDataUpdatedObservable: Observable<BalanceData> {
-        thorChainKitWrapper.thorChainKit.balancePublisher(denom: denom).asObservable().map { [weak self] in
-            self?.balanceData(baseUnits: $0) ?? BalanceData(balance: 0)
+        let kit = thorChainKitWrapper.thorChainKit
+        let bankPublisher = kit.balancePublisher(denom: denom)
+
+        guard bondingSupported else {
+            return bankPublisher.asObservable().map { [weak self] in
+                self?.balanceData(bank: $0, bonded: 0) ?? BalanceData(balance: 0)
+            }
         }
+
+        // both from the events: the kit's current values may already be of the next one
+        return bankPublisher.combineLatest(kit.bondsPublisher).asObservable().map { [weak self] bank, bonds in
+            self?.balanceData(bank: bank, bonded: bonds.reduce(BigUInt(0)) { $0 + $1.amount }) ?? BalanceData(balance: 0)
+        }
+    }
+
+    /// Bonded RUNE belongs to the account but cannot be spent, so it counts in the total only.
+    func balanceData(bank: BigUInt, bonded: BigUInt) -> BalanceData {
+        let available = balanceData(baseUnits: bank).available
+
+        guard bondingSupported else {
+            return BalanceData(balance: available)
+        }
+
+        return BalanceData(total: available + balanceData(baseUnits: bonded).available, available: available)
     }
 
     var receiveAddress: DepositAddress {

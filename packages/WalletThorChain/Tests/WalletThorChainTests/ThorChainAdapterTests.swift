@@ -57,7 +57,38 @@ struct ThorChainAdapterTests {
         #expect(!labels.contains("accountId"))
     }
 
-    private static func adapter() throws -> ThorChainAdapter {
+    /// bonded RUNE belongs to the account but cannot be spent
+    @Test func bondedRuneCountsInTheTotalOnly() throws {
+        let adapter = try Self.adapter()
+        let balanceData = adapter.balanceData(bank: 100_000_000, bonded: 250_000_000)
+
+        #expect(adapter.bondingSupported)
+        #expect(balanceData.available == 1)
+        #expect(balanceData.total == 3.5)
+    }
+
+    @Test func bondsDoNotCountForOtherTokensAndMaya() throws {
+        let tcy = try Self.adapter(denom: ThorChainKit.Denom(rawValue: "tcy"))
+        let tcyBalance = tcy.balanceData(bank: 100_000_000, bonded: 250_000_000)
+
+        #expect(!tcy.bondingSupported)
+        #expect(tcyBalance.total == 1)
+        #expect(tcyBalance.available == 1)
+
+        let cacao = try ThorChainAdapter(
+            thorChainKitWrapper: ThorChainKitWrapper(
+                thorChainKit: BondTestSupport.kit(address: "maya1gldel9ltf7tlmfrtuual8f05z20ds00kwk90gd", network: .mayaMainnet), signer: nil
+            ),
+            denom: .cacao
+        )
+        let cacaoBalance = cacao.balanceData(bank: 10_000_000_000, bonded: 250_000_000)
+
+        #expect(!cacao.bondingSupported)
+        #expect(cacaoBalance.total == 1)
+        #expect(cacaoBalance.available == 1)
+    }
+
+    private static func adapter(denom: ThorChainKit.Denom = .rune) throws -> ThorChainAdapter {
         let address = try ThorChainKit.Address(
             "thor1x0jkvqdh2hlpeztd5zyyk70n3efx6mhudkmnn2",
             network: .mainnet
@@ -70,6 +101,6 @@ struct ThorChainAdapterTests {
             ),
         ])
         let kit = try ThorChainKit.Kit.instance(address: address, walletId: "adapter-\(UUID().uuidString)", endpoints: endpoints)
-        return try ThorChainAdapter(thorChainKitWrapper: ThorChainKitWrapper(thorChainKit: kit, signer: nil))
+        return try ThorChainAdapter(thorChainKitWrapper: ThorChainKitWrapper(thorChainKit: kit, signer: nil), denom: denom)
     }
 }

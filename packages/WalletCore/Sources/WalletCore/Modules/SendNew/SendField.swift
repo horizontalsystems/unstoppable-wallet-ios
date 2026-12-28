@@ -287,18 +287,21 @@ public struct SimpleValueField: SendFieldContent {
 
 public struct AddressField: SendFieldContent {
     public let value: String
+    public let title: String?
     public let blockchainType: BlockchainType
     public let identifier: String?
 
-    public init(value: String, blockchainType: BlockchainType, identifier: String? = nil) {
+    /// `title` names the address, such as "Node", above it.
+    public init(value: String, title: String? = nil, blockchainType: BlockchainType, identifier: String? = nil) {
         self.value = value
+        self.title = title
         self.blockchainType = blockchainType
         self.identifier = identifier
     }
 
     @ViewBuilder @MainActor public func listRow() -> some View {
         // the row's view model is built from the address once per identity, so a new address needs a new identity
-        let row = AddressRowsView(value: value, blockchainType: blockchainType)
+        let row = AddressRowsView(value: value, title: title, blockchainType: blockchainType)
 
         if let identifier {
             row
@@ -549,8 +552,8 @@ public extension SendField {
         SendField(SimpleValueField(icon: icon, title: title, value: value))
     }
 
-    static func address(value: String, blockchainType: BlockchainType, identifier: String? = nil) -> SendField {
-        SendField(AddressField(value: value, blockchainType: blockchainType, identifier: identifier))
+    static func address(value: String, title: String? = nil, blockchainType: BlockchainType, identifier: String? = nil) -> SendField {
+        SendField(AddressField(value: value, title: title, blockchainType: blockchainType, identifier: identifier))
     }
 
     static func recipient(title: String, value: String, copyable: Bool, blockchainType: BlockchainType) -> SendField {

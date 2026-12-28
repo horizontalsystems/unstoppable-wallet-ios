@@ -28,10 +28,13 @@ public enum WalletInfoView {
     public enum ValueFormatStyle {
         case hiddenAmount
         case fullAmount(AppValue)
+        /// the amount has not been read yet
+        case unknown
 
         public var formatted: String {
             switch self {
             case .hiddenAmount: return BalanceHiddenManager.placeholder
+            case .unknown: return .placeholder
             case let .fullAmount(appValue):
                 return ValueFormatter.instance.formatFull(value: appValue.value, decimalCount: appValue.decimals ?? 8, symbol: appValue.code) ?? .placeholder
             }

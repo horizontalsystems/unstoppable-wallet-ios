@@ -2,7 +2,7 @@ import MarketKit
 import SwiftUI
 import UIKit
 
-struct SendInputView<FocusField: Hashable>: View {
+public struct SendInputView<FocusField: Hashable>: View {
     let token: Token?
     let amountDecimals: Int
     @Binding var amountString: String
@@ -12,12 +12,42 @@ struct SendInputView<FocusField: Hashable>: View {
     var focusedField: FocusState<FocusField?>.Binding
     let amountField: FocusField
     let fiatField: FocusField
-    var amountIdentifier: String?
-    var tokenIdentifier: String?
-    var fiatIdentifier: String?
-    var onSelectToken: (() -> Void)?
+    let amountIdentifier: String?
+    let tokenIdentifier: String?
+    let fiatIdentifier: String?
+    let onSelectToken: (() -> Void)?
 
-    var body: some View {
+    public init(
+        token: Token?,
+        amountDecimals: Int,
+        amountString: Binding<String>,
+        fiatAmountString: Binding<String>,
+        coinPrice: CoinPrice?,
+        currency: Currency,
+        focusedField: FocusState<FocusField?>.Binding,
+        amountField: FocusField,
+        fiatField: FocusField,
+        amountIdentifier: String? = nil,
+        tokenIdentifier: String? = nil,
+        fiatIdentifier: String? = nil,
+        onSelectToken: (() -> Void)? = nil
+    ) {
+        self.token = token
+        self.amountDecimals = amountDecimals
+        _amountString = amountString
+        _fiatAmountString = fiatAmountString
+        self.coinPrice = coinPrice
+        self.currency = currency
+        self.focusedField = focusedField
+        self.amountField = amountField
+        self.fiatField = fiatField
+        self.amountIdentifier = amountIdentifier
+        self.tokenIdentifier = tokenIdentifier
+        self.fiatIdentifier = fiatIdentifier
+        self.onSelectToken = onSelectToken
+    }
+
+    public var body: some View {
         AmountBoxLayout(amountContentWidth: AmountInputStyle.contentWidth(amount: amountString, fiatWidth: fiatWidth)) {
             let selector = TokenSelectorButton(token: token, action: onSelectToken)
 

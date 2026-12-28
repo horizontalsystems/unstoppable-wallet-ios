@@ -61,6 +61,41 @@ public struct TransactionSummary {
         /// glyph and texts and a neutral amount, the info screen the direction's title and icon, the amount with no
         /// recipient and the sent-to-self note.
         case shielding(value: AppValue, direction: ShieldingDirection, memo: String?)
+        /// Coins the account bonded to a validator `node`, or took back from it: the list shows the direction's glyph
+        /// and the plugin's `texts`, the info screen a title of its own and the node. The amount reads as a send's for a
+        /// bond, whose `value` is negative, and as a receipt's for an unbond. `recipient` is set when the returned coins
+        /// went to another address than the account's: the amount is then neutral.
+        case bond(value: AppValue, direction: BondDirection, texts: BondTexts, node: String, recipient: String?, memo: String?)
+    }
+
+    /// The direction of a `Kind.bond` action.
+    public enum BondDirection {
+        case bond
+        case unbond
+
+        var iconName: String {
+            switch self {
+            case .bond: return "lock"
+            case .unbond: return "unlock"
+            }
+        }
+    }
+
+    /// The plugin's words for a `Kind.bond` action, already localized.
+    public struct BondTexts {
+        /// The info screen's title of the action.
+        public let title: String
+        /// The list's subtitles once completed, while pending and once failed.
+        public let completed: String
+        public let pending: String
+        public let failed: String
+
+        public init(title: String, completed: String, pending: String, failed: String) {
+            self.title = title
+            self.completed = completed
+            self.pending = pending
+            self.failed = failed
+        }
     }
 
     /// The direction of a `Kind.shielding` move.
@@ -171,16 +206,20 @@ public struct TransactionSummary {
     /// The info screen offers to speed up and to cancel the transaction, before its date and status. The rows need a
     /// `ResendUI` of the plugin and an account that can sign.
     public let showsResendOptions: Bool
+    /// The list's subtitle of a completed `.outgoingTransfer`, already localized, for a payment the plugin names by
+    /// its purpose; nil for the recipient's line.
+    public let completedSubtitle: String?
 
     public init(
         kind: Kind, fee: AppValue?, signedByAccount: Bool, notProcessed: Bool, extraFields: [Field] = [], copyableFields: [Field] = [],
         additionalKinds: [Kind] = [], spamAddresses: SpamAddresses? = nil, listKind: Kind? = nil, failedActions: Set<Int> = [],
         memoSection: String? = nil, showsRawTransaction: Bool = false, receivedAt: String? = nil,
-        conflictingHash: String? = nil, showsResendOptions: Bool = false
+        conflictingHash: String? = nil, showsResendOptions: Bool = false, completedSubtitle: String? = nil
     ) {
         self.receivedAt = receivedAt
         self.conflictingHash = conflictingHash
         self.showsResendOptions = showsResendOptions
+        self.completedSubtitle = completedSubtitle
         self.kind = kind
         self.fee = fee
         self.signedByAccount = signedByAccount

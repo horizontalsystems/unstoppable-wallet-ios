@@ -3,23 +3,31 @@ import Foundation
 /// The amount / fiat input of a form as one value: the typed texts, the values parsed from them and whether the
 /// fiat field leads. Typing in one field rewrites the other; a text is rewritten only when its value differs, so a
 /// half-typed `0.` or a lone separator stays as typed. Shared by the Send tabs and the CrossPay tab of Swap.
-struct AmountInputState: Equatable {
-    struct Context {
+public struct AmountInputState: Equatable {
+    public struct Context {
         /// the coin price in the base currency; nil is "no rate"
-        let rate: Decimal?
+        public let rate: Decimal?
         /// fraction digits for percent and fiat-derived amounts; nil leaves them unrounded
-        let decimals: Int?
+        public let decimals: Int?
         /// applied to a typed amount before it is compared with and assigned to `amount`
-        let roundInput: (Decimal?) -> Decimal?
+        public let roundInput: (Decimal?) -> Decimal?
+
+        public init(rate: Decimal?, decimals: Int?, roundInput: @escaping (Decimal?) -> Decimal?) {
+            self.rate = rate
+            self.decimals = decimals
+            self.roundInput = roundInput
+        }
     }
 
-    private(set) var amount: Decimal?
-    private(set) var amountString = ""
-    private(set) var fiatAmount: Decimal?
-    private(set) var fiatAmountString = ""
-    private(set) var enteringFiat = false
+    public private(set) var amount: Decimal?
+    public private(set) var amountString = ""
+    public private(set) var fiatAmount: Decimal?
+    public private(set) var fiatAmountString = ""
+    public private(set) var enteringFiat = false
 
-    mutating func setAmountString(_ string: String, context: Context) {
+    public init() {}
+
+    public mutating func setAmountString(_ string: String, context: Context) {
         amountString = string
 
         let amount = context.roundInput(Self.amount(from: string))
@@ -32,7 +40,7 @@ struct AmountInputState: Equatable {
         apply(amount: amount, context: context)
     }
 
-    mutating func setFiatAmountString(_ string: String, context: Context) {
+    public mutating func setFiatAmountString(_ string: String, context: Context) {
         fiatAmountString = string
 
         let fiatAmount = Self.fiatAmount(from: string)
@@ -46,7 +54,7 @@ struct AmountInputState: Equatable {
     }
 
     /// A value set by code (predefined amount, percent / MAX); `tokenMode: true` leaves fiat mode first
-    mutating func setAmount(_ amount: Decimal?, tokenMode: Bool, context: Context) {
+    public mutating func setAmount(_ amount: Decimal?, tokenMode: Bool, context: Context) {
         if tokenMode {
             enteringFiat = false
         }
@@ -55,7 +63,7 @@ struct AmountInputState: Equatable {
     }
 
     /// Call after the rate changed or disappeared
-    mutating func rateChanged(context: Context) {
+    public mutating func rateChanged(context: Context) {
         // the rate is gone while the fiat amount is typed: switch to the token amount and keep its last value;
         // the sync below then empties the fiat amount without touching the amount
         if context.rate == nil, enteringFiat {
@@ -73,14 +81,14 @@ struct AmountInputState: Equatable {
     /// Call after the base currency changed, with the new currency's rate (nil until it is known): the token amount
     /// stays and leads, and the fiat amount is its value in the new currency. A fiat amount typed in the old currency is
     /// not carried over as a number in the new one
-    mutating func currencyChanged(context: Context) {
+    public mutating func currencyChanged(context: Context) {
         enteringFiat = false
         rateChanged(context: context)
     }
 
     /// Clears the field being typed in: the fiat amount in fiat mode (which clears the amount through the sync),
     /// the amount otherwise
-    mutating func clear(context: Context) {
+    public mutating func clear(context: Context) {
         if enteringFiat {
             setFiatAmountString("", context: context)
         } else {
@@ -98,7 +106,7 @@ struct AmountInputState: Equatable {
     }
 
     /// Back to token mode with both amounts empty: unlike `clear`, fiat mode is never kept
-    mutating func reset(context: Context) {
+    public mutating func reset(context: Context) {
         enteringFiat = false
         setAmountString("", context: context)
         apply(fiatAmount: nil, context: context)
@@ -108,7 +116,7 @@ struct AmountInputState: Equatable {
     /// Takes over another form's input, as typed: its text and mode where this form can follow them, its amount
     /// otherwise. Afterwards this form shows what the other shows for that amount: in fiat mode its fiat text, in
     /// token mode its amount text with the fiat at the current rate
-    mutating func adopt(_ other: AmountInputState, context: Context) {
+    public mutating func adopt(_ other: AmountInputState, context: Context) {
         if other.amount == nil, other.amountString.isEmpty, other.fiatAmountString.isEmpty {
             reset(context: context)
         } else if other.enteringFiat, context.rate != nil {
