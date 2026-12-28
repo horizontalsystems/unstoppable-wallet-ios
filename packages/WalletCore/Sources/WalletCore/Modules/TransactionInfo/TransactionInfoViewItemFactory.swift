@@ -725,9 +725,7 @@ class TransactionInfoViewItemFactory {
             }
         }
 
-        // Until the host has a `ResendUI` for the Bitcoin family, `TransactionInfoViewModel.resend(type:)` presents its resend itself.
-        let hasResendScreen = registry.resendUI(for: record.source.blockchainType) != nil || record is BitcoinOutgoingTransactionRecord
-        if actionEnabled, summary?.showsResendOptions == true, hasResendScreen {
+        if actionEnabled, summary?.showsResendOptions == true, registry.resendUI(for: record.source.blockchainType) != nil {
             sections.append(.init([
                 .option(option: .resend(type: .speedUp)),
                 .option(option: .resend(type: .cancel)),

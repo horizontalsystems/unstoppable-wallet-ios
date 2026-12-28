@@ -14,84 +14,84 @@ struct KeyDerivationTests {
     private static let bip44AccountPublicKey = "xpub6BosfCnifzxcFwrSzQiqu2DBVTshkCXacvNsWGYJVVhhawA7d4R5WSWGFNbi8Aw6ZRc1brxMyWMzG3DSSSSoekkudhUd9yLb6qx39T9nMdj"
     private static let bip44AccountPrivateKey = "xprv9xpXFhFpqdQK3TmytPBqXtGSwS3DLjojFhTGht8gwAAii8py5X6pxeBnQ6ehJiyJ6nDjWGJfZ95WxByFXVkDxHXrqu53WCRGypk2ttuqncb"
 
-    // MARK: ExtendedKeyViewModel
+    // MARK: BitcoinExtendedKeyService
 
     @Test func bip32RootKey() {
-        let viewModel = ExtendedKeyViewModel(mode: .bip32RootKey, accountType: Self.mnemonic)
+        let service = BitcoinExtendedKeyService(mode: .bip32RootKey, accountType: Self.mnemonic)
 
-        #expect(viewModel.item.key == Self.bip32RootKey)
-        #expect(viewModel.item.blockchain == nil)
-        #expect(viewModel.item.account == nil)
-        #expect(viewModel.item.keyIsPrivate)
+        #expect(service.key == Self.bip32RootKey)
+        #expect(service.blockchain == nil)
+        #expect(service.account == nil)
+        #expect(service.keyIsPrivate)
     }
 
-    @Test func bip84AccountExtendedPublicKey() throws {
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
-        try viewModel.onSelectDerivation(index: #require(MnemonicDerivation.allCases.firstIndex(of: .bip84)))
+    @Test func bip84AccountExtendedPublicKey() {
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
+        service.set(derivation: .bip84)
 
-        #expect(viewModel.item.blockchain == .bitcoin)
-        #expect(viewModel.item.account == 0)
-        #expect(viewModel.item.key == Self.bip84AccountPublicKey)
-        #expect(!viewModel.item.keyIsPrivate)
+        #expect(service.blockchain == .bitcoin)
+        #expect(service.account == 0)
+        #expect(service.key == Self.bip84AccountPublicKey)
+        #expect(!service.keyIsPrivate)
     }
 
     @Test func bip44AccountExtendedPublicKey() {
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
 
-        #expect(viewModel.item.derivation == .bip44)
-        #expect(viewModel.item.blockchain == .bitcoin)
-        #expect(viewModel.item.account == 0)
-        #expect(viewModel.item.key == Self.bip44AccountPublicKey)
+        #expect(service.derivation == .bip44)
+        #expect(service.blockchain == .bitcoin)
+        #expect(service.account == 0)
+        #expect(service.key == Self.bip44AccountPublicKey)
     }
 
     @Test func bip44AccountExtendedPrivateKey() {
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPrivateKey, accountType: Self.mnemonic)
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPrivateKey, accountType: Self.mnemonic)
 
-        #expect(viewModel.item.key == Self.bip44AccountPrivateKey)
-        #expect(viewModel.item.keyIsPrivate)
+        #expect(service.key == Self.bip44AccountPrivateKey)
+        #expect(service.keyIsPrivate)
     }
 
     @Test func accountChangesKey() {
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
 
-        viewModel.onSelectAccount(index: 1)
-        #expect(viewModel.item.account == 1)
-        #expect(viewModel.item.key != nil)
-        #expect(viewModel.item.key != Self.bip44AccountPublicKey)
+        service.set(account: 1)
+        #expect(service.account == 1)
+        #expect(service.key != nil)
+        #expect(service.key != Self.bip44AccountPublicKey)
 
-        viewModel.onSelectAccount(index: 0)
-        #expect(viewModel.item.key == Self.bip44AccountPublicKey)
+        service.set(account: 0)
+        #expect(service.key == Self.bip44AccountPublicKey)
     }
 
-    @Test func supportedBlockchainsFollowDerivation() throws {
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
-        #expect(viewModel.supportedBlockchains == [.bitcoin, .bitcoinCash, .litecoin, .dash])
+    @Test func supportedBlockchainsFollowDerivation() {
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
+        #expect(service.supportedBlockchains == [.bitcoin, .bitcoinCash, .litecoin, .dash])
 
-        try viewModel.onSelectDerivation(index: #require(MnemonicDerivation.allCases.firstIndex(of: .bip84)))
-        #expect(viewModel.supportedBlockchains == [.bitcoin, .litecoin])
+        service.set(derivation: .bip84)
+        #expect(service.supportedBlockchains == [.bitcoin, .litecoin])
     }
 
-    @Test func unsupportedBlockchainFallsBackOnDerivationChange() throws {
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
+    @Test func unsupportedBlockchainFallsBackOnDerivationChange() {
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: Self.mnemonic)
 
-        try viewModel.onSelectBlockchain(index: #require(viewModel.supportedBlockchains.firstIndex(of: .dash)))
-        #expect(viewModel.item.blockchain == .dash)
+        service.set(blockchain: .dash)
+        #expect(service.blockchain == .dash)
 
-        try viewModel.onSelectDerivation(index: #require(MnemonicDerivation.allCases.firstIndex(of: .bip84)))
-        #expect(viewModel.item.blockchain == .bitcoin)
+        service.set(derivation: .bip84)
+        #expect(service.blockchain == .bitcoin)
     }
 
     @Test func derivationSwitchableOnlyForMnemonic() throws {
-        #expect(ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: Self.mnemonic).item.derivationSwitchable)
+        #expect(BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: Self.mnemonic).derivationSwitchable)
 
         let key = try HDExtendedKey(extendedKey: Self.bip84AccountPublicKey)
-        let viewModel = ExtendedKeyViewModel(mode: .accountExtendedPublicKey, accountType: .hdExtendedKey(key: key))
+        let service = BitcoinExtendedKeyService(mode: .accountExtendedPublicKey, accountType: .hdExtendedKey(key: key))
 
-        #expect(!viewModel.item.derivationSwitchable)
-        #expect(viewModel.item.derivation == .bip84)
-        #expect(viewModel.item.blockchain == nil)
-        #expect(viewModel.item.account == nil)
-        #expect(viewModel.item.key == Self.bip84AccountPublicKey)
+        #expect(!service.derivationSwitchable)
+        #expect(service.derivation == .bip84)
+        #expect(service.blockchain == nil)
+        #expect(service.account == nil)
+        #expect(service.key == Self.bip84AccountPublicKey)
     }
 
     // MARK: SecretKeyKind

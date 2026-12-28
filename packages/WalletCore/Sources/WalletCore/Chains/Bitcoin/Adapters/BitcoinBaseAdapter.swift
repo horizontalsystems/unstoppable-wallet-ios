@@ -470,7 +470,7 @@ extension BitcoinBaseAdapter: ITransactionsAdapter {
     }
 }
 
-extension BitcoinBaseAdapter: IDepositAdapter, IHDDepositAdapter {
+extension BitcoinBaseAdapter: IDepositAdapter {
     var receiveAddress: DepositAddress {
         DepositAddress(abstractKit.receiveAddress())
     }

@@ -8,10 +8,8 @@ public protocol IPreSendHandler {
     /// screen. nil asks every provider.
     var blockchainType: BlockchainType? { get }
     func title(_ code: String) -> String
+    /// The screen for them comes from a host's `PreSendSettingsUI`: without one the settings button is hidden.
     var hasSettings: Bool { get }
-    /// `settingsView(onChangeSettings:)` is the handler's own screen. false for a handler whose screen a host's
-    /// `PreSendSettingsUI` supplies: without one the settings button is hidden.
-    var hasBuiltInSettingsView: Bool { get }
     var state: AdapterState { get }
     var statePublisher: AnyPublisher<AdapterState, Never> { get }
     var balance: Decimal { get }
@@ -19,7 +17,6 @@ public protocol IPreSendHandler {
     var settingsModified: Bool { get }
     var settingsModifiedPublisher: AnyPublisher<Bool, Never> { get }
     func memoType(address: String?) -> MemoType
-    func settingsView(onChangeSettings: @escaping () -> Void) -> AnyView
     func sendData(amount: Decimal, address: String, memo: String?) -> SendDataResult
     /// Builds a transfer to a swap-provider deposit address (Private Send / Cross Pay). Recipient-only
     /// extras such as the Bitcoin time lock are never applied.
@@ -42,21 +39,16 @@ public protocol IPreSendHandler {
     func set(address: String?)
 }
 
-/// The settings screen of a pre-send handler: the host's `PreSendSettingsUI` first, then the handler's own.
-/// Called on the main thread.
+/// The settings screen of a pre-send handler, from the host's `PreSendSettingsUI`. Called on the main thread.
 enum PreSendSettingsScreen {
-    /// The handler has settings and a screen for them: its own, or one a host's `PreSendSettingsUI` supplies.
+    /// The handler has settings and a host's `PreSendSettingsUI` supplies a screen for them.
     static func isAvailable(handler: IPreSendHandler) -> Bool {
-        guard handler.hasSettings else {
-            return false
-        }
-
-        return handler.hasBuiltInSettingsView || Core.shared.registry.hasPreSendSettingsView(handler: handler)
+        handler.hasSettings && Core.shared.registry.hasPreSendSettingsView(handler: handler)
     }
 
-    static func view(handler: IPreSendHandler, onChangeSettings: @escaping () -> Void) -> AnyView {
+    /// nil when no provider has a screen for the handler.
+    static func view(handler: IPreSendHandler, onChangeSettings: @escaping () -> Void) -> AnyView? {
         Core.shared.registry.preSendSettingsView(handler: handler, onChangeSettings: onChangeSettings)
-            ?? handler.settingsView(onChangeSettings: onChangeSettings)
     }
 }
 
@@ -82,16 +74,8 @@ public extension IPreSendHandler {
         false
     }
 
-    var hasBuiltInSettingsView: Bool {
-        hasSettings
-    }
-
     func memoType(address _: String?) -> MemoType {
         .none
-    }
-
-    func settingsView(onChangeSettings _: @escaping () -> Void) -> AnyView {
-        AnyView(EmptyView())
     }
 
     var settingsModified: Bool {

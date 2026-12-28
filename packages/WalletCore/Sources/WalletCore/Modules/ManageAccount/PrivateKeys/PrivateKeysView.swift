@@ -25,21 +25,6 @@ struct PrivateKeysView: View {
                 }
 
                 pluginOptions(items: viewModel.pluginItems)
-
-                if viewModel.showBip32RootKey {
-                    option(title: "private_keys.bip32_root_key".localized, description: "private_keys.bip32_root_key.description".localized) {
-                        ExtendedKeyView(mode: .bip32RootKey, accountType: viewModel.accountType)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .bip32RootKey)) }
-                    }
-                }
-
-                if viewModel.showAccountExtendedPrivateKey {
-                    option(title: "private_keys.account_extended_private_key".localized, description: "private_keys.account_extended_private_key.description".localized) {
-                        ExtendedKeyView(mode: .accountExtendedPrivateKey, accountType: viewModel.accountType)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .accountExtendedPrivateKey)) }
-                    }
-                }
-
                 pluginOptions(items: viewModel.endPluginItems)
                 pluginOptions(items: viewModel.lastPluginItems)
             }

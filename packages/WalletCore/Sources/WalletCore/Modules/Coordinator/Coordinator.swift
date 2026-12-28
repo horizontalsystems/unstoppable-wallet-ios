@@ -208,7 +208,7 @@ extension Coordinator {
         }
     }
 
-    func present(info: InfoDescription) {
+    public func present(info: InfoDescription) {
         present(type: .bottomSheet) { isPresented in
             BottomSheetView(
                 items: [

@@ -1,12 +1,9 @@
-import BitcoinCore
-import EvmKit
 import Foundation
-import MarketKit
 import SwiftUI
+import WalletCore
 
 class UtxoFeeSettingsViewModel: ObservableObject {
-    private let service: UtxoTransactionService
-    private let params: SendParameters
+    private let service: BitcoinFeeSettingsService
 
     @Published var satoshiPerByteCautionState: FieldCautionState = .none
     @Published var applyEnabled = false
@@ -31,9 +28,8 @@ class UtxoFeeSettingsViewModel: ObservableObject {
         )
     }
 
-    init(service: UtxoTransactionService, params: SendParameters) {
+    init(service: BitcoinFeeSettingsService) {
         self.service = service
-        self.params = params
         satoshiPerByte = service.currentSatoshiPerByte
 
         if let satoshiPerByte {
@@ -42,9 +38,9 @@ class UtxoFeeSettingsViewModel: ObservableObject {
     }
 
     private func sync() {
-        fee = try? service.resolveFee(params: params, satoshiPerByte: satoshiPerByte)
+        fee = service.fee(satoshiPerByte: satoshiPerByte)
 
-        cautions = UtxoTransactionService.validate(actualFeeRates: service.actualFeeRates, satoshiPerByte: satoshiPerByte)
+        cautions = service.cautions(satoshiPerByte: satoshiPerByte)
 
         applyEnabled = service.currentSatoshiPerByte != satoshiPerByte && !cautions.contains(where: { $0.type == .error })
         resetEnabled = service.recommendedSatoshiPerByte != satoshiPerByte

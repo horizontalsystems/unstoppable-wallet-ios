@@ -1,16 +1,9 @@
-enum TransactionDataSortMode: String, CaseIterable, Identifiable {
+/// The order of a transaction's inputs and outputs. The raw values are stored.
+public enum TransactionDataSortMode: String, CaseIterable, Identifiable {
     case shuffle
     case bip69
 
-    var title: String {
-        "btc_transaction_sort_mode.\(self)".localized
-    }
-
-    var description: String {
-        "btc_transaction_sort_mode.\(self).description".localized
-    }
-
-    var id: Self {
+    public var id: Self {
         self
     }
 }

@@ -4,7 +4,6 @@ import SwiftUI
 
 class BalanceErrorBottomViewModel: ObservableObject {
     private let adapterManager = Core.shared.adapterManager
-    private let btcBlockchainManager = BitcoinPlugin.shared.blockchainManager
     private let evmBlockchainManager = Core.shared.evmBlockchainManager
     private let reachabilityManager = Core.shared.reachabilityManager
     private let registry = Core.shared.registry
@@ -16,8 +15,6 @@ class BalanceErrorBottomViewModel: ObservableObject {
 
         if let destination = registry.networkSettingsUI(for: wallet.token.blockchainType)?.changeSourceDestination(wallet: wallet) {
             sourceType = .plugin(destination: destination)
-        } else if let blockchain = btcBlockchainManager.blockchain(token: wallet.token) {
-            sourceType = .btc(blockchain: blockchain)
         } else if let blockchain = evmBlockchainManager.blockchain(token: wallet.token) {
             sourceType = .evm(blockchain: blockchain)
         } else if wallet.token.blockchainType == .tron {
@@ -44,7 +41,6 @@ extension BalanceErrorBottomViewModel {
     }
 
     enum SourceType {
-        case btc(blockchain: Blockchain)
         case evm(blockchain: Blockchain)
         case plugin(destination: (Binding<Bool>) -> AnyView)
     }

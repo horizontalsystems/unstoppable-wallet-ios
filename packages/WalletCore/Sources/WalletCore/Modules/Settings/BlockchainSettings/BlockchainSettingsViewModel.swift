@@ -5,7 +5,6 @@ import RxRelay
 import RxSwift
 
 class BlockchainSettingsViewModel: ObservableObject {
-    private let btcBlockchainManager: BtcBlockchainManager
     private let evmBlockchainManager: EvmBlockchainManager
     private let evmSyncSourceManager: EvmSyncSourceManager
     private let registry: BlockchainRegistry
@@ -14,12 +13,11 @@ class BlockchainSettingsViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     @Published var evmItems: [Item] = []
-    @Published var btcItems: [Item] = []
+    @Published var standardItems: [Item] = []
     @Published var tronItem: Item?
     @Published var afterSyncSourcesItems: [Item] = []
 
-    init(btcBlockchainManager: BtcBlockchainManager, evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
-        self.btcBlockchainManager = btcBlockchainManager
+    init(evmBlockchainManager: EvmBlockchainManager, evmSyncSourceManager: EvmSyncSourceManager, registry: BlockchainRegistry, marketKit: MarketKit.Kit) {
         self.evmBlockchainManager = evmBlockchainManager
         self.evmSyncSourceManager = evmSyncSourceManager
         self.registry = registry
@@ -36,35 +34,30 @@ class BlockchainSettingsViewModel: ObservableObject {
             capability.networkSettingsUpdated
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] in
-                    self?.syncBtcItems()
+                    self?.syncPluginItems()
                 }
                 .store(in: &cancellables)
         }
 
-        syncBtcItems()
+        syncPluginItems()
         syncEvmItems()
         syncTronItem()
     }
 
-    private func syncBtcItems() {
-        var items = btcBlockchainManager.allBlockchains
-            .map { blockchain in
-                let restoreMode = btcBlockchainManager.restoreMode(blockchainType: blockchain.type)
-                return Item(blockchain: blockchain, type: .btc(restoreMode: restoreMode))
-            }
-
+    private func syncPluginItems() {
+        var standardItems = [Item]()
         var afterSyncSourcesItems = [Item]()
 
         for item in registry.networkSettingsItems() {
             if let blockchain = try? marketKit.blockchain(uid: item.blockchainType.uid) {
                 switch item.placement {
-                case .standard: items.append(.init(blockchain: blockchain, type: .plugin(item)))
+                case .standard: standardItems.append(.init(blockchain: blockchain, type: .plugin(item)))
                 case .afterSyncSources: afterSyncSourcesItems.append(.init(blockchain: blockchain, type: .plugin(item)))
                 }
             }
         }
 
-        btcItems = items.sorted { $0.blockchain.type.order < $1.blockchain.type.order }
+        self.standardItems = standardItems.sorted { $0.blockchain.type.order < $1.blockchain.type.order }
         self.afterSyncSourcesItems = afterSyncSourcesItems
     }
 
@@ -94,7 +87,6 @@ extension BlockchainSettingsViewModel {
         var title: String {
             switch type {
             case let .evm(syncSource, autoSelect): return autoSelect ? "evm_network.auto".localized : syncSource.name
-            case let .btc(restoreMode): return restoreMode.title(blockchain: blockchain)
             case let .plugin(item): return item.title
             }
         }
@@ -102,7 +94,6 @@ extension BlockchainSettingsViewModel {
 
     enum ItemType {
         case evm(syncSource: EvmSyncSource, autoSelect: Bool)
-        case btc(restoreMode: BtcRestoreMode)
         case plugin(NetworkSettingsItem)
     }
 }

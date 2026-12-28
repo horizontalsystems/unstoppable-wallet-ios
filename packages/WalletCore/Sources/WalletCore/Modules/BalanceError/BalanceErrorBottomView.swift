@@ -35,10 +35,6 @@ struct BalanceErrorBottomView: View {
                     isPresented = false
 
                     switch sourceType {
-                    case let .btc(blockchain):
-                        Coordinator.shared.present { isPresented in
-                            BtcBlockchainSettingsView(blockchain: blockchain, isPresented: isPresented)
-                        }
                     case let .evm(blockchain):
                         Coordinator.shared.present { isPresented in
                             EvmNetworkView(blockchain: blockchain, isPresented: isPresented)

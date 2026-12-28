@@ -1,7 +1,7 @@
 import BitcoinCore
 import Combine
+import Foundation
 import MarketKit
-import SwiftUI
 
 class UtxoTransactionService: TransactionService {
     override class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings _: InitialTransactionSettings?) -> ITransactionService? {

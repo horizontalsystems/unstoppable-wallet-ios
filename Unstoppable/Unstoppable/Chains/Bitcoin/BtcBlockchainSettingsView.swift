@@ -1,13 +1,13 @@
-import Kingfisher
 import MarketKit
 import SwiftUI
+import WalletCore
 
 struct BtcBlockchainSettingsView: View {
     @StateObject private var viewModel: BtcBlockchainSettingsViewModel
     @Binding private var isPresented: Bool
 
-    init(blockchain: Blockchain, isPresented: Binding<Bool>) {
-        _viewModel = .init(wrappedValue: BtcBlockchainSettingsViewModel(blockchain: blockchain))
+    init(blockchain: Blockchain, service: BitcoinRestoreSettingsService, isPresented: Binding<Bool>) {
+        _viewModel = .init(wrappedValue: BtcBlockchainSettingsViewModel(blockchain: blockchain, service: service))
         _isPresented = isPresented
     }
 

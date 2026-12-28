@@ -137,7 +137,6 @@ extension ReceiveAddressModule {
 
     @ViewBuilder private static func legacyInstance(wallet: Wallet, onDismiss: (() -> Void)?) -> some View {
         switch wallet.token.blockchainType {
-        case .bitcoin, .bitcoinCash, .litecoin, .dash, .ecash: HDReceiveAddressView(wallet: wallet, onDismiss: onDismiss)
         case .tron: TronReceiveAddressView(wallet: wallet, onDismiss: onDismiss)
         default:
             let service = BaseReceiveAddressService(wallet: wallet)

@@ -1,8 +1,9 @@
 import Combine
 import MarketKit
+import WalletCore
 
 class BtcBlockchainSettingsViewModel: ObservableObject {
-    private let btcBlockchainManager = BitcoinPlugin.shared.blockchainManager
+    private let service: BitcoinRestoreSettingsService
 
     let blockchain: Blockchain
     let restoreModes: [BtcRestoreMode]
@@ -16,18 +17,19 @@ class BtcBlockchainSettingsViewModel: ObservableObject {
 
     @Published var saveEnabled = false
 
-    init(blockchain: Blockchain) {
+    init(blockchain: Blockchain, service: BitcoinRestoreSettingsService) {
         self.blockchain = blockchain
+        self.service = service
 
-        restoreModes = BtcRestoreMode.allCases.filter { blockchain.type.supports(restoreMode: $0) }
-        currentRestoreMode = btcBlockchainManager.restoreMode(blockchainType: blockchain.type)
+        restoreModes = service.supportedModes(blockchainType: blockchain.type)
+        currentRestoreMode = service.restoreMode(blockchainType: blockchain.type)
         selectedRestoreMode = currentRestoreMode
     }
 }
 
 extension BtcBlockchainSettingsViewModel {
     func save() {
-        btcBlockchainManager.save(restoreMode: selectedRestoreMode, blockchainType: blockchain.type)
+        service.save(restoreMode: selectedRestoreMode, blockchainType: blockchain.type)
         stat(page: .blockchainSettingsBtc, event: .switchBtcSource(chainUid: blockchain.uid, type: selectedRestoreMode))
     }
 }

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import GRDB
 import MarketKit
@@ -87,6 +88,28 @@ struct BitcoinSettingsStorageTests {
 
         #expect(manager.restoreMode(blockchainType: .dash) == .blockchain)
         #expect(manager.transactionSortMode(blockchainType: .dash) == .bip69)
+    }
+
+    @Test func restoreModeOfAnotherFamilyIsIgnored() throws {
+        var emitted = [BlockchainType]()
+        let cancellable = manager.restoreModeUpdatedPublisher.sink { emitted.append($0) }
+        defer { cancellable.cancel() }
+
+        manager.save(restoreMode: .blockchain, blockchainType: .solana)
+
+        #expect(try storedValue(.solana, key: "btc-restore") == nil)
+        #expect(emitted.isEmpty)
+    }
+
+    @Test func unsupportedRestoreModeIsIgnoredByService() throws {
+        var emitted = [BlockchainType]()
+        let cancellable = manager.restoreModeUpdatedPublisher.sink { emitted.append($0) }
+        defer { cancellable.cancel() }
+
+        BitcoinRestoreSettingsService(blockchainManager: manager).save(restoreMode: .blockchair, blockchainType: .dash)
+
+        #expect(try storedValue(.dash, key: "btc-restore") == nil)
+        #expect(emitted.isEmpty)
     }
 
     private func storedValue(_ blockchainType: BlockchainType, key: String) throws -> String? {

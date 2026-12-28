@@ -13,6 +13,8 @@ import WalletZcash
 
 /// The one file of the app that names blockchain plugins and gives each its chain-specific configuration.
 enum AppRegistry {
+    /// The one Bitcoin-family plugin instance of the process, shared by `plugins()` and `chainUIs()` as `thorChain` is.
+    private static let bitcoin = BitcoinPlugin()
     /// The one THORChain plugin instance of the process, created lazily on first use: `plugins()` and `chainUIs()` both
     /// use it, so `ThorChainUI` acts on the plugin `Core` bootstraps.
     private static let thorChain = ThorChainPlugin()
@@ -33,7 +35,7 @@ enum AppRegistry {
     static func plugins() -> [BlockchainPlugin] {
         let builtIn = Dictionary(uniqueKeysWithValues: BuiltInPlugins.all().map { ($0.id, $0) })
         let ordered: [BlockchainPlugin?] = [
-            builtIn[BlockchainDescriptor.bitcoinFamily], zcash, monero, zano, builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
+            bitcoin, zcash, monero, zano, builtIn[BlockchainDescriptor.evmFamily], builtIn["tron"],
             thorChain,
             TonPlugin(),
             stellar,
@@ -129,6 +131,7 @@ enum AppRegistry {
     /// no entry runs with the generic screens.
     static func chainUIs() -> [ChainUI] {
         [
+            BitcoinUI(plugin: bitcoin),
             ThorChainUI(plugin: thorChain),
             XrpUI(plugin: xrp),
             StellarUI(plugin: stellar),

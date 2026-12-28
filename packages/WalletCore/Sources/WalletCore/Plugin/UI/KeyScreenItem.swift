@@ -4,11 +4,9 @@ import SwiftUI
 public struct KeyScreenItem {
     /// Where the row sits on its screen.
     public enum Placement {
-        /// After the built-in rows that precede the plugin rows: the EVM and Tron rows on Private Keys, the account
-        /// extended public key row on Public Keys.
+        /// After the built-in rows, those of EVM and Tron.
         case standard
-        /// After every `.standard` plugin row: at the end of Private Keys (after the account extended private key
-        /// row), and before the `.last` rows on Public Keys.
+        /// After every `.standard` plugin row, before the `.last` ones.
         case end
         /// After every `.end` plugin row, at the end of its screen.
         case last

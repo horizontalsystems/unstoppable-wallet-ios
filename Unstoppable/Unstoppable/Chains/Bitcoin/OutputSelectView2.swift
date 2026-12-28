@@ -1,12 +1,13 @@
 import SwiftUI
+import WalletCore
 
 struct OutputSelectorView2: View {
     @StateObject var viewModel: OutputSelectorViewModel2
 
     @Environment(\.presentationMode) private var presentationMode
 
-    init(handler: BitcoinPreSendHandler) {
-        _viewModel = StateObject(wrappedValue: OutputSelectorViewModel2(handler: handler))
+    init(service: BitcoinSendSettingsService) {
+        _viewModel = StateObject(wrappedValue: OutputSelectorViewModel2(service: service))
     }
 
     var body: some View {

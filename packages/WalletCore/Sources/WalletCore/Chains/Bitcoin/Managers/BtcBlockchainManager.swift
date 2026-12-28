@@ -70,6 +70,11 @@ extension BtcBlockchainManager {
     }
 
     func save(restoreMode: BtcRestoreMode, blockchainType: BlockchainType) {
+        // the emission restarts the adapters of the emitted blockchain, whichever family it is of
+        guard Self.blockchainTypes.contains(blockchainType) else {
+            return
+        }
+
         storage.save(value: restoreMode.rawValue, blockchainType: blockchainType, key: Self.keyRestoreMode)
         restoreModeUpdatedSubject.send(blockchainType)
     }

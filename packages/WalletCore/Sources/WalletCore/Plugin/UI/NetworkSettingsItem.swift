@@ -24,7 +24,7 @@ public struct NetworkSettingsItem {
 
 public extension NetworkSettingsItem {
     enum Placement {
-        /// In the first section, with the Bitcoin-family and Zcash rows, sorted by blockchain order.
+        /// In the first section, sorted by blockchain order.
         case standard
         /// In the second section, which holds the built-in sync-source rows (the EVM chains, then Tron): after those rows,
         /// in the order the plugins return them.

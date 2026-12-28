@@ -1,6 +1,7 @@
-import BitcoinCore
+import Foundation
 import MarketKit
 import SwiftUI
+import WalletCore
 
 struct UtxoFeeSettingsView: View {
     @StateObject private var viewModel: UtxoFeeSettingsViewModel
@@ -12,8 +13,8 @@ struct UtxoFeeSettingsView: View {
     @Environment(\.presentationMode) private var presentationMode
     @FocusState private var isFocused: Bool
 
-    init(service: UtxoTransactionService, params: SendParameters, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) {
-        _viewModel = .init(wrappedValue: UtxoFeeSettingsViewModel(service: service, params: params))
+    init(service: BitcoinFeeSettingsService, feeToken: Token, currency: Currency, feeTokenRate: Decimal?) {
+        _viewModel = .init(wrappedValue: UtxoFeeSettingsViewModel(service: service))
         self.feeToken = feeToken
         self.currency = currency
         self.feeTokenRate = feeTokenRate
@@ -44,7 +45,7 @@ struct UtxoFeeSettingsView: View {
                                     title: "fee_settings.fee_rate".localized + " (Sat/Byte)".localized,
                                     infoDescription: .init(
                                         title: "send.fee_info.title".localized,
-                                        description: "send.fee_info.description".localized(AppConfig.appName)
+                                        description: "send.fee_info.description".localized(BitcoinStrings.appName)
                                     )
                                 )
 

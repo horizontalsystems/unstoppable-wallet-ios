@@ -19,7 +19,7 @@ public enum WalletInfoView {
         )
     }
 
-    static func infoView(title: String, info: InfoDescription, value: ValueFormatStyle) -> some View {
+    public static func infoView(title: String, info: InfoDescription, value: ValueFormatStyle) -> some View {
         infoView(title: title, value: value, action: {
             Coordinator.shared.present(info: info)
         })

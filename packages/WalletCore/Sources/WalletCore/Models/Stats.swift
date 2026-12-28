@@ -8,8 +8,6 @@ public struct StatPage: RawRepresentable, Hashable, Sendable {
     }
 
     public static let aboutApp = StatPage(rawValue: "about_app")
-    public static let accountExtendedPrivateKey = StatPage(rawValue: "account_extended_private_key")
-    public static let accountExtendedPublicKey = StatPage(rawValue: "account_extended_public_key")
     public static let addToken = StatPage(rawValue: "add_token")
     public static let addWallet = StatPage(rawValue: "add_wallet")
     public static let advancedSearch = StatPage(rawValue: "advanced_search")
@@ -20,10 +18,8 @@ public struct StatPage: RawRepresentable, Hashable, Sendable {
     public static let backupRequired = StatPage(rawValue: "backup_required")
     public static let balance = StatPage(rawValue: "balance")
     public static let baseCurrency = StatPage(rawValue: "base_currency")
-    public static let bip32RootKey = StatPage(rawValue: "bip32_root_key")
     public static let birthdayInput = StatPage(rawValue: "birthday_input")
     public static let blockchainSettings = StatPage(rawValue: "blockchain_settings")
-    public static let blockchainSettingsBtc = StatPage(rawValue: "blockchain_settings_btc")
     public static let blockchainSettingsEvm = StatPage(rawValue: "blockchain_settings_evm")
     public static let blockchainSettingsEvmAdd = StatPage(rawValue: "blockchain_settings_evm_add")
     public static let blockchainSettingsTron = StatPage(rawValue: "blockchain_settings_tron")
@@ -206,7 +202,6 @@ public enum StatEvent {
     case importFull
     case open(page: StatPage)
     case openArticle(relativeUrl: String)
-    case openBlockchainSettingsBtc(chainUid: String)
     case openBlockchainSettingsEvm(chainUid: String)
     case openBlockchainSettingsTron
     case openBlockchainSettingsEvmAdd(chainUid: String)
@@ -245,7 +240,6 @@ public enum StatEvent {
     case subscribePremium(from: StatPremiumTrigger)
     case switchBaseCurrency(code: String)
     case switchBlockchains(uids: [String])
-    case switchBtcSource(chainUid: String, type: BtcRestoreMode)
     case switchChartPeriod(period: StatPeriod)
     case switchEvmSource(chainUid: String, name: String)
     case switchField(field: StatField)
@@ -298,7 +292,7 @@ public enum StatEvent {
         case .importFull: return "import_full"
         case .importWallet: return "import_wallet"
         case .open, .openCategory, .openCoin, .openPlatform, .openReceive, .openResend, .openSector, .openSend, .openSendTokenList, .openTokenPage,
-             .openBlockchainSettingsBtc, .openBlockchainSettingsEvm, .openBlockchainSettingsTron,
+             .openBlockchainSettingsEvm, .openBlockchainSettingsTron,
              .openBlockchainSettingsEvmAdd, .openBlockchainSettingsTronAdd: return "open_page"
         case .openPremium: return "open_premium_from"
         case .openTokenInfo: return "open_token_info"
@@ -328,7 +322,6 @@ public enum StatEvent {
         case .subscribePremium: return "subscribe_premium_from"
         case .switchBaseCurrency: return "switch_base_currency"
         case .switchBlockchains: return "switch_blockchains"
-        case .switchBtcSource: return "switch_btc_source"
         case .switchChartPeriod: return "switch_chart_period"
         case .switchEvmSource: return "switch_evm_source"
         case .switchTronRpcSource: return "switch_tron_rpc_source"
@@ -376,7 +369,6 @@ public enum StatEvent {
         case let .hideBalanceButtons(hide): return [.shown: hide]
         case let .importWallet(walletType): return [.walletType: walletType]
         case let .open(page): return [.page: page.rawValue]
-        case let .openBlockchainSettingsBtc(chainUid: chainUid): return [.page: StatPage.blockchainSettingsBtc.rawValue, .chainUid: chainUid]
         case let .openBlockchainSettingsEvm(chainUid: chainUid): return [.page: StatPage.blockchainSettingsEvm.rawValue, .chainUid: chainUid]
         case .openBlockchainSettingsTron: return [.page: StatPage.blockchainSettingsTron.rawValue]
         case let .openBlockchainSettingsEvmAdd(chainUid: chainUid): return [.page: StatPage.blockchainSettingsEvmAdd.rawValue, .chainUid: chainUid]
@@ -417,7 +409,6 @@ public enum StatEvent {
         case let .subscribePremium(trigger): return [.trigger: trigger.rawValue].merging(trialExpired) { $1 }
         case let .switchBaseCurrency(code): return [.currencyCode: code]
         case let .switchBlockchains(uids): return [.uids: uids]
-        case let .switchBtcSource(chainUid, type): return [.chainUid: chainUid, .type: type.rawValue]
         case let .switchChartPeriod(period): return [.period: period.rawValue]
         case let .switchEvmSource(chainUid, name): return [.chainUid: chainUid, .type: name]
         case let .switchField(field): return [.field: field.rawValue]

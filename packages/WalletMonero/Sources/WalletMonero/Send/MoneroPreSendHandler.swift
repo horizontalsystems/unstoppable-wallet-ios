@@ -160,11 +160,6 @@ extension MoneroPreSendHandler: IPreSendHandler {
         true
     }
 
-    /// The host's `PreSendSettingsUI` supplies the output selection screen.
-    var hasBuiltInSettingsView: Bool {
-        false
-    }
-
     var state: AdapterState {
         adapter.balanceState
     }

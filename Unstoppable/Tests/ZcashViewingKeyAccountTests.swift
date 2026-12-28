@@ -76,7 +76,7 @@ struct ZcashViewingKeyAccountTests {
         #expect(viewingKey.showZcashViewingKey)
         #expect(!viewingKey.showEvmAddress)
         #expect(!viewingKey.showTronAddress)
-        #expect(!viewingKey.showAccountExtendedPublicKey)
+        #expect(BitcoinExtendedKeyService.modes(accountType: .zcashViewingKey(ufvk: Self.ufvk)).isEmpty)
         #expect(viewingKey.pluginItems.isEmpty)
         #expect(viewingKey.endPluginItems.isEmpty)
 

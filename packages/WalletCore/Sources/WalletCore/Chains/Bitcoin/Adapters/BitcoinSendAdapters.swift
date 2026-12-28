@@ -4,10 +4,6 @@ import HsToolKit
 import MarketKit
 import RxSwift
 
-protocol IHDDepositAdapter: IDepositAdapter {
-    func usedAddresses(change: Bool) -> [UsedAddress]
-}
-
 protocol ISendBitcoinAdapter {
     var blockchainType: BlockchainType { get }
     var balanceData: BalanceData { get }

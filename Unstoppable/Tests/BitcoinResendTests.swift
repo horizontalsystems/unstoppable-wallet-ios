@@ -5,6 +5,7 @@ import MarketKit
 import SwiftUI
 import Testing
 import UIKit
+@testable import Unstoppable
 @testable import WalletCore
 
 struct BitcoinResendTests {

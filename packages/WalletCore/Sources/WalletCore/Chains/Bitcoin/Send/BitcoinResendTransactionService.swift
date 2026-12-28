@@ -3,7 +3,9 @@ import Combine
 import Foundation
 import MarketKit
 
-class BitcoinResendTransactionService: TransactionService, ObservableObject {
+/// The absolute fee of a replacement transaction, in satoshis. The host's resend screen observes it and edits the fee, on
+/// the main thread.
+public final class BitcoinResendTransactionService: TransactionService, ObservableObject {
     let feeRange: Range<Int>
     private let originalSize: Int
     private let recommendedFeeRate: () async throws -> Int
@@ -11,7 +13,8 @@ class BitcoinResendTransactionService: TransactionService, ObservableObject {
     private var edited = false
     private let updateSubject = PassthroughSubject<Void, Never>()
 
-    @Published private(set) var minFeeText = ""
+    /// The fee as typed; may be no valid number.
+    @Published public private(set) var minFeeText = ""
     @Published private(set) var recommendedFee: Int?
 
     init(originalSize: Int, feeRange: Range<Int>, recommendedFeeRate: @escaping () async throws -> Int) {
@@ -20,7 +23,7 @@ class BitcoinResendTransactionService: TransactionService, ObservableObject {
         self.recommendedFeeRate = recommendedFeeRate
     }
 
-    override class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings _: InitialTransactionSettings?) -> ITransactionService? {
+    override public class func instance(sendData: SendData, baseToken: Token, initialTransactionSettings _: InitialTransactionSettings?) -> ITransactionService? {
         guard let request = sendData.bitcoinResendPayload?.request,
               let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: baseToken) as? BitcoinBaseAdapter,
               let (size, range) = replacementInfo(adapter: adapter, request: request), !range.isEmpty
@@ -47,13 +50,14 @@ class BitcoinResendTransactionService: TransactionService, ObservableObject {
         return min(max(recommended, range.lowerBound), range.upperBound - 1)
     }
 
-    func set(minFeeText: String) {
+    public func set(minFeeText: String) {
         edited = true
         self.minFeeText = minFeeText
         updateSubject.send()
     }
 
-    func step(_ direction: StepChangeButtonsViewDirection) {
+    /// Moves the fee by one satoshi within the range the kit accepts.
+    public func step(_ direction: StepChangeButtonsViewDirection) {
         guard !feeRange.isEmpty else { return }
         let current = minFee ?? feeRange.lowerBound
         let next: Int
@@ -68,20 +72,20 @@ class BitcoinResendTransactionService: TransactionService, ObservableObject {
 }
 
 extension BitcoinResendTransactionService: ITransactionService {
-    var transactionSettings: TransactionSettings? {
+    public var transactionSettings: TransactionSettings? {
         guard let minFee, feeRange.contains(minFee) else { return nil }
         return .bitcoinResend(minFee: minFee, recommendedFee: recommendedFee)
     }
 
-    var modified: Bool {
+    public var modified: Bool {
         edited
     }
 
-    var updatePublisher: AnyPublisher<Void, Never> {
+    public var updatePublisher: AnyPublisher<Void, Never> {
         updateSubject.eraseToAnyPublisher()
     }
 
-    var cautions: [CautionNew] {
+    public var cautions: [CautionNew] {
         guard let minFee, feeRange.contains(minFee) else {
             let message = (minFee.map { $0 >= feeRange.upperBound } ?? false) ? "alert.unable_to_replace" : "alert.fee_too_low"
             return [CautionNew(.error(message.localized))]
@@ -89,7 +93,7 @@ extension BitcoinResendTransactionService: ITransactionService {
         return []
     }
 
-    func sync() async throws {
+    public func sync() async throws {
         // Like the old replacement service, load the recommendation once. Editing an
         // absolute fee and the send VM's periodic rebuild need no fee-rate request.
         guard !initialized else { return }

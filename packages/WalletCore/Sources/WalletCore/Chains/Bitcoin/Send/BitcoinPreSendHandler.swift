@@ -5,7 +5,6 @@ import Foundation
 import Hodler
 import MarketKit
 import RxSwift
-import SwiftUI
 
 class BitcoinPreSendHandler: PreSendHandler {
     override class func instance(wallet: Wallet, address _: ResolvedAddress?) -> IPreSendHandler? {
@@ -31,8 +30,14 @@ class BitcoinPreSendHandler: PreSendHandler {
         }
     }
 
+    /// Stays false where the blockchain does not allow it.
     var rbfEnabled: Bool {
         didSet {
+            guard rbfAllowed else {
+                rbfEnabled = false
+                return
+            }
+
             blockchainManager.save(rbfEnabled: rbfEnabled, blockchainType: token.blockchainType)
             settingsModifiedSubject.send(settingsModified)
         }
@@ -41,8 +46,14 @@ class BitcoinPreSendHandler: PreSendHandler {
     let rbfAllowed: Bool
     let lockTimeSupported: Bool
 
+    /// Stays nil where the blockchain does not support it.
     var lockTimeInterval: HodlerPlugin.LockTimeInterval? {
         didSet {
+            guard lockTimeSupported || lockTimeInterval == nil else {
+                lockTimeInterval = nil
+                return
+            }
+
             settingsModifiedSubject.send(settingsModified)
         }
     }
@@ -193,14 +204,6 @@ extension BitcoinPreSendHandler: IPreSendHandler {
     /// OP_RETURN output (.onChainPublic).
     func memoType(address _: String?) -> MemoType {
         token.blockchainType.memoType
-    }
-
-    func settingsView(onChangeSettings: @escaping () -> Void) -> AnyView {
-        let view = ThemeNavigationStack {
-            BitcoinSendSettingsView(handler: self, onChangeSettings: onChangeSettings)
-        }
-
-        return AnyView(view)
     }
 
     func sendData(amount: Decimal, address: String, memo: String?) -> SendDataResult {

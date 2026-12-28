@@ -17,10 +17,14 @@ public struct ComponentText: CustomStringConvertible {
     }
 }
 
-struct AttibutedComponentText: CustomStringConvertible {
+public struct AttibutedComponentText: CustomStringConvertible {
     let text: AttributedString
 
-    var description: String {
+    public init(text: AttributedString) {
+        self.text = text
+    }
+
+    public var description: String {
         text.description
     }
 }

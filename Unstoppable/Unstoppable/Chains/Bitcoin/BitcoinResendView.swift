@@ -1,8 +1,10 @@
 import SwiftUI
+import WalletCore
 
 struct BitcoinResendView: View {
     @StateObject var viewModel: SendViewModel
     let type: ResendTransactionType
+    let feeService: BitcoinResendTransactionService
     let onSuccess: () -> Void
 
     private var showSlider: Bool {
@@ -40,8 +42,7 @@ struct BitcoinResendView: View {
     }
 
     private var feeInput: AnyView? {
-        guard let service = viewModel.transactionService as? BitcoinResendTransactionService else { return nil }
-        return AnyView(BitcoinResendFeeView(service: service, cautionType: viewModel.cautions.first?.type).disabled(viewModel.sending))
+        AnyView(BitcoinResendFeeView(service: feeService, cautionType: viewModel.cautions.first?.type).disabled(viewModel.sending))
     }
 }
 

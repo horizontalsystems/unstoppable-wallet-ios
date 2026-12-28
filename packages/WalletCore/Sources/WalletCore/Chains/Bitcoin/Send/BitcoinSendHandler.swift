@@ -91,7 +91,7 @@ extension BitcoinSendHandler {
 
         private var timeLock: String? {
             if let data = params.pluginData[HodlerPlugin.id] as? HodlerData {
-                return HodlerPlugin.LockTimeInterval.title(lockTimeInterval: data.lockTimeInterval)
+                return BitcoinLockTimeInterval(data.lockTimeInterval).title
             }
 
             return nil

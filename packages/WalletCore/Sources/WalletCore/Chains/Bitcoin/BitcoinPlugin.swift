@@ -43,6 +43,14 @@ public final class BitcoinPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.adapterManager
     }
 
+    var currencyManager: CurrencyManager {
+        bootstrapped.context.currencyManager
+    }
+
+    var marketKit: MarketKit.Kit {
+        bootstrapped.context.marketKit
+    }
+
     public func bootstrap(context: PluginContext) throws {
         state = State(
             context: context,
@@ -53,7 +61,7 @@ public final class BitcoinPlugin: BlockchainPlugin, SendCapability {
 }
 
 extension BitcoinPlugin {
-    /// For the static handler factories and, until they move to the app, the family's screens, which run after launch.
+    /// For the static handler factories, which run after launch.
     static var shared: BitcoinPlugin {
         guard let plugin = Core.shared.registry.plugin(BitcoinPlugin.self) else {
             preconditionFailure("BitcoinPlugin is not registered")

@@ -1,12 +1,14 @@
+import Foundation
 import SwiftUI
+import WalletCore
 
 struct BitcoinWalletTokenView: View {
     @StateObject var viewModel: BitcoinWalletTokenViewModel
 
     private let wallet: Wallet
 
-    init(wallet: Wallet, adapter: BitcoinBaseAdapter) {
-        _viewModel = StateObject(wrappedValue: BitcoinWalletTokenViewModel(adapter: adapter))
+    init(wallet: Wallet, service: BitcoinTokenPageService) {
+        _viewModel = StateObject(wrappedValue: BitcoinWalletTokenViewModel(service: service))
         self.wallet = wallet
     }
 
@@ -17,7 +19,7 @@ struct BitcoinWalletTokenView: View {
                 content: {
                     Group {
                         WalletTokenTopView(viewModel: walletTokenViewModel).themeListTopView()
-                        view(locked: viewModel.bitcoinBalanceData.locked)
+                        view(locked: viewModel.balance.locked)
                     }
                 },
                 transactionList: {
@@ -58,6 +60,6 @@ struct BitcoinWalletTokenView: View {
     private func infoAmount(value: Decimal) -> WalletInfoView.ValueFormatStyle {
         viewModel.balanceHidden
             ? .hiddenAmount
-            : .fullAmount(.init(kind: .token(token: wallet.token), value: value))
+            : .fullAmount(AppValue(token: wallet.token, value: value))
     }
 }

@@ -1,9 +1,10 @@
-class HDReceiveAddressService: BaseReceiveAddressService {
-    var hdAdapter: IHDDepositAdapter? {
-        super.adapter as? IHDDepositAdapter
+/// Receive state for a wallet of the Bitcoin family: the address, with the addresses of each chain the wallet has used.
+public final class HDReceiveAddressService: BaseReceiveAddressService {
+    private var hdAdapter: BitcoinBaseAdapter? {
+        super.adapter as? BitcoinBaseAdapter
     }
 
-    override func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
+    override public func dataStatus(_ dataStatus: DataStatus<DepositAddress>, isMainNet: Bool) -> DataStatus<ReceiveAddress> {
         var usedAddresses = [UsedAddressChain: [UsedAddress]]()
         if let used = hdAdapter?.usedAddresses(change: false), !used.isEmpty {
             usedAddresses[.external] = used
@@ -24,9 +25,10 @@ class HDReceiveAddressService: BaseReceiveAddressService {
     }
 }
 
-extension HDReceiveAddressService {
-    class HDAssetReceiveAddress: AssetReceiveAddress {
-        let usedAddresses: [UsedAddressChain: [UsedAddress]]?
+public extension HDReceiveAddressService {
+    final class HDAssetReceiveAddress: AssetReceiveAddress {
+        /// The used addresses by chain; a chain with none is absent.
+        public let usedAddresses: [UsedAddressChain: [UsedAddress]]?
 
         init(usedAddresses: [UsedAddressChain: [UsedAddress]]?, _ receive: AssetReceiveAddress) {
             self.usedAddresses = usedAddresses

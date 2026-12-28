@@ -25,16 +25,8 @@ struct PublicKeysView: View {
                     }
                 }
 
-                if viewModel.showAccountExtendedPublicKey {
-                    option(title: "public_keys.account_extended_public_key".localized, description: "public_keys.account_extended_public_key.description".localized) {
-                        ExtendedKeyView(mode: .accountExtendedPublicKey, accountType: viewModel.accountType)
-                            .onFirstAppear { stat(page: .publicKeys, event: .open(page: .accountExtendedPublicKey)) }
-                    }
-                }
-
                 pluginOptions(items: viewModel.pluginItems)
                 pluginOptions(items: viewModel.endPluginItems)
-
                 pluginOptions(items: viewModel.lastPluginItems)
             }
             .padding(EdgeInsets(top: .margin12, leading: .margin16, bottom: .margin32, trailing: .margin16))

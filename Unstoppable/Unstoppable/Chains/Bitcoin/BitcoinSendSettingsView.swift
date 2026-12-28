@@ -1,6 +1,6 @@
 import Foundation
-import Hodler
 import SwiftUI
+import WalletCore
 
 struct BitcoinSendSettingsView: View {
     @StateObject var viewModel: BitcoinSendSettingsViewModel
@@ -10,8 +10,8 @@ struct BitcoinSendSettingsView: View {
 
     @Environment(\.presentationMode) private var presentationMode
 
-    init(handler: BitcoinPreSendHandler, onChangeSettings: @escaping () -> Void) {
-        _viewModel = .init(wrappedValue: BitcoinSendSettingsViewModel(handler: handler))
+    init(service: BitcoinSendSettingsService, onChangeSettings: @escaping () -> Void) {
+        _viewModel = .init(wrappedValue: BitcoinSendSettingsViewModel(service: service))
         self.onChangeSettings = onChangeSettings
     }
 
@@ -58,13 +58,13 @@ struct BitcoinSendSettingsView: View {
                                             OptionAlertView(
                                                 title: "fee_settings.time_lock".localized,
                                                 viewItems: [.init(text: "send.hodler_locktime_off".localized, selected: viewModel.lockTimeInterval == nil)] +
-                                                    HodlerPlugin.LockTimeInterval.allCases.map {
-                                                        AlertViewItem(text: HodlerPlugin.LockTimeInterval.title(lockTimeInterval: $0), selected: viewModel.lockTimeInterval == $0)
+                                                    BitcoinLockTimeInterval.allCases.map {
+                                                        AlertViewItem(text: $0.title, selected: viewModel.lockTimeInterval == $0)
                                                     },
                                                 onSelect: { index in
                                                     switch index {
                                                     case 0: viewModel.lockTimeInterval = nil
-                                                    default: viewModel.lockTimeInterval = HodlerPlugin.LockTimeInterval.allCases[index - 1]
+                                                    default: viewModel.lockTimeInterval = BitcoinLockTimeInterval.allCases[index - 1]
                                                     }
                                                 },
                                                 isPresented: isPresented
@@ -90,7 +90,7 @@ struct BitcoinSendSettingsView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .outputSelector:
-                    OutputSelectorView2(handler: viewModel.handler)
+                    OutputSelectorView2(service: viewModel.service)
                 }
             }
             .toolbar {

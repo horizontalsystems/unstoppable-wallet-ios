@@ -1,10 +1,11 @@
 import Combine
 import Foundation
+import WalletCore
 
-public class HDReceiveAddressViewModel: BaseReceiveAddressViewModel {
+class HDReceiveAddressViewModel: BaseReceiveAddressViewModel {
     private var cancellables = Set<AnyCancellable>()
 
-    @Published private(set) var usedAddresses: DataStatus<[AddressChain: [UsedAddress]]?> = .loading
+    @Published private(set) var usedAddresses: DataStatus<[UsedAddressChain: [UsedAddress]]?> = .loading
 
     init(service: HDReceiveAddressService, viewItemFactory: ReceiveAddressViewItemFactory) {
         super.init(service: service, viewItemFactory: viewItemFactory)
@@ -28,8 +29,4 @@ public class HDReceiveAddressViewModel: BaseReceiveAddressViewModel {
             return address.usedAddresses
         }
     }
-}
-
-public extension HDReceiveAddressViewModel {
-    typealias AddressChain = UsedAddressChain
 }

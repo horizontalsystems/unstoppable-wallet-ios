@@ -1,4 +1,5 @@
 import SwiftUI
+import WalletCore
 
 struct HDReceiveAddressView: View {
     @StateObject var viewModel: HDReceiveAddressViewModel
@@ -6,9 +7,8 @@ struct HDReceiveAddressView: View {
 
     @Environment(\.presentationMode) private var presentationMode
 
-    init(wallet: Wallet, onDismiss: (() -> Void)? = nil) {
+    init(service: HDReceiveAddressService, onDismiss: (() -> Void)? = nil) {
         self.onDismiss = onDismiss
-        let service = HDReceiveAddressService(wallet: wallet)
 
         _viewModel = StateObject(
             wrappedValue: HDReceiveAddressViewModel(

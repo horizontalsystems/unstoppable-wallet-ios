@@ -9,7 +9,7 @@ struct BlockchainSettingsView: View {
         ScrollableThemeView {
             VStack(spacing: .margin32) {
                 ListSection {
-                    ForEach(viewModel.btcItems, id: \.blockchain.uid) { item in
+                    ForEach(viewModel.standardItems, id: \.blockchain.uid) { item in
                         ItemView(item: item)
                     }
                 }
@@ -47,12 +47,6 @@ struct BlockchainSettingsView: View {
                         }
 
                         stat(page: .blockchainSettings, event: .openBlockchainSettingsEvm(chainUid: item.blockchain.uid))
-                    case .btc:
-                        Coordinator.shared.present { isPresented in
-                            BtcBlockchainSettingsView(blockchain: item.blockchain, isPresented: isPresented)
-                        }
-
-                        stat(page: .blockchainSettings, event: .openBlockchainSettingsBtc(chainUid: item.blockchain.uid))
                     case let .plugin(pluginItem):
                         Coordinator.shared.present { isPresented in
                             pluginItem.destination(item.blockchain, isPresented)

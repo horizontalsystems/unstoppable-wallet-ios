@@ -4,8 +4,7 @@ struct PublicKeysViewModel {
     let account: Account
     let showEvmAddress: Bool
     let showTronAddress: Bool
-    let showAccountExtendedPublicKey: Bool
-    /// The plugins' `.standard` rows, shown after the account extended public key row
+    /// The plugins' `.standard` rows, shown after the Tron row
     let pluginItems: [KeyScreenItem]
     /// The plugins' `.end` rows, shown after the `.standard` ones
     let endPluginItems: [KeyScreenItem]
@@ -26,18 +25,9 @@ struct PublicKeysViewModel {
         default: showTronAddress = false
         }
 
-        switch account.type {
-        case .mnemonic, .hdExtendedKey: showAccountExtendedPublicKey = true
-        default: showAccountExtendedPublicKey = false
-        }
-
         let allPluginItems = Core.shared.registry.publicKeyItems(account: account)
         pluginItems = allPluginItems.filter { $0.placement == .standard }
         endPluginItems = allPluginItems.filter { $0.placement == .end }
         lastPluginItems = allPluginItems.filter { $0.placement == .last }
-    }
-
-    var accountType: AccountType {
-        account.type
     }
 }

@@ -1,10 +1,13 @@
 import SwiftUI
+import WalletCore
 
 struct ExtendedKeyView: View {
     @StateObject private var viewModel: ExtendedKeyViewModel
 
-    init(mode: ExtendedKeyViewModel.Mode, accountType: AccountType) {
-        _viewModel = StateObject(wrappedValue: ExtendedKeyViewModel(mode: mode, accountType: accountType))
+    /// `service` is created with the screen's state: the key rows build this view before it is opened, and no key is
+    /// derived until then.
+    init(service: @autoclosure @escaping () -> BitcoinExtendedKeyService) {
+        _viewModel = StateObject(wrappedValue: ExtendedKeyViewModel(service: service()))
     }
 
     var body: some View {
@@ -18,7 +21,7 @@ struct ExtendedKeyView: View {
         ) {
             VStack(spacing: 0) {
                 if viewItem.keyIsPrivate {
-                    AlertCardView(.init(text: "recovery_phrase.warning".localized(AppConfig.appName), type: .caution, style: .inline))
+                    AlertCardView(.init(text: "recovery_phrase.warning".localized(BitcoinStrings.appName), type: .caution, style: .inline))
                         .padding(.bottom, .margin12)
                 }
 

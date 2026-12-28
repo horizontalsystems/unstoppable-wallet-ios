@@ -1,6 +1,5 @@
 import BitcoinCore
 import Foundation
-import Hodler
 import MarketKit
 
 struct BitcoinResendData: ISendData {
@@ -64,7 +63,7 @@ struct BitcoinResendData: ISendData {
         }
         if let lockInfo = record.lockInfo {
             fields.append(.simpleValue(icon: .lock, title: "send.confirmation.time_lock".localized,
-                                       value: HodlerPlugin.LockTimeInterval.title(lockTimeInterval: lockInfo.lockTimeInterval)))
+                                       value: BitcoinLockTimeInterval(lockInfo.lockTimeInterval).title))
         }
         fields.append(.simpleValue(title: "send.confirmation.replaced_transactions".localized, value: "\(replacedTransactionCount)"))
         let fee = canSend ? record.fee?.value : nil

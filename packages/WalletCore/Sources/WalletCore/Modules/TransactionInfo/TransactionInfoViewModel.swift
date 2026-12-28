@@ -87,10 +87,6 @@ extension TransactionInfoViewModel {
                 try EvmResendModule.present(adapter: adapter, type: type, transactionHash: transactionHash)
 
                 stat(page: .transactionInfo, event: .openResend(chainUid: evmAdapter.evmKitWrapper.blockchainType.uid, type: type.rawValue))
-            } else if let btcAdapter = adapter as? BitcoinBaseAdapter, let transactionRecord = transactionRecord as? BitcoinOutgoingTransactionRecord {
-                try ResendBitcoinModule.present(adapter: btcAdapter, type: type, transactionRecord: transactionRecord)
-
-                stat(page: .transactionInfo, event: .openResend(chainUid: btcAdapter.token.blockchainType.uid, type: type.rawValue))
             }
         } catch {
             HudHelper.instance.show(banner: .error(string: error.localizedDescription))

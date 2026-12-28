@@ -11,18 +11,6 @@ class FeeSettingsViewFactory {
         }
 
         switch transactionService {
-        case let service as UtxoTransactionService:
-            if let payload = feeData.bitcoinPayload {
-                let view = UtxoFeeSettingsView(
-                    service: service,
-                    params: payload.params,
-                    feeToken: feeToken,
-                    currency: currency,
-                    feeTokenRate: feeTokenRate
-                )
-
-                return AnyView(view)
-            }
         case let service as EvmTransactionService:
             if case let .evm(evmFeeData) = feeData {
                 if service.isEIP1559Supported {
