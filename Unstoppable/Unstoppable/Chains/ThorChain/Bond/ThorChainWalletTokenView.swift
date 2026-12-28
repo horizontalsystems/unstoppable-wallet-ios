@@ -19,10 +19,12 @@ struct ThorChainWalletTokenView: View {
             ViewWithTransactionList(
                 transactionListStatus: transactionsViewModel.transactionListStatus,
                 content: {
-                    Group {
-                        WalletTokenTopView(viewModel: walletTokenViewModel).themeListTopView()
+                    // one row: the list fills the space above its top row, and would take a second one for the top as well
+                    VStack(spacing: 0) {
+                        WalletTokenTopView(viewModel: walletTokenViewModel)
                         bondedView()
                     }
+                    .bondListRow()
                 },
                 transactionList: {
                     TransactionsView(viewModel: transactionsViewModel, statPage: .tokenPage)
@@ -51,7 +53,6 @@ struct ThorChainWalletTokenView: View {
 
             HorizontalDivider()
         }
-        .bondListRow()
     }
 
     private var bondedValue: WalletInfoView.ValueFormatStyle {
