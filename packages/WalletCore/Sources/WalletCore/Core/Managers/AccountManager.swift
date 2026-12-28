@@ -12,6 +12,11 @@ public class AccountManager {
     private let accountUpdatedSubject = PassthroughSubject<Account, Never>()
     private let accountDeletedSubject = PassthroughSubject<Account, Never>()
 
+    /// Set by `Core` before any account is saved; `nil` for a manager built without it.
+    var publicKeyManager: AccountPublicKeyManager?
+    /// Set and `nil` as `publicKeyManager`.
+    var pendingSecretRequestStore: PendingSecretRequestStore?
+
     private(set) var lastCreatedAccount: Account?
 
     @PostPublished var lostAccountRecords: [AccountRecord]?
@@ -171,6 +176,9 @@ public extension AccountManager {
             return true
         }
 
+        // a failure is logged and does not fail the save: the backfill of the next launch tries again
+        publicKeyManager?.backfillIfNeeded(accounts: accounts)
+
         accountsSubject.send(self.accounts)
         if activeChanged {
             activeAccountSubject.send(activeAccount)
@@ -185,11 +193,14 @@ public extension AccountManager {
         let activeChanged = try AccountStorage.withWrite {
             let wasActive = account == storage.activeAccount
             try storage.delete(account: account)
+            publicKeyManager?.remove(accountId: account.id)
             if wasActive {
                 storage.set(activeAccountId: storage.accounts.first?.id)
             }
             return wasActive
         }
+
+        pendingSecretRequestStore?.remove(accountId: account.id)
 
         accountsSubject.send(accounts)
         accountDeletedSubject.send(account)
@@ -202,9 +213,13 @@ public extension AccountManager {
         let activeChanged = try AccountStorage.withWrite {
             let hadActiveAccount = storage.activeAccount != nil
             try storage.clear()
+            // a failure is logged and does not fail the wipe of the accounts: the next launch deletes what is left
+            publicKeyManager?.clear()
             storage.set(activeAccountId: nil)
             return hadActiveAccount
         }
+
+        pendingSecretRequestStore?.clear()
 
         accountsSubject.send(accounts)
         if activeChanged {
@@ -219,6 +234,8 @@ public extension AccountManager {
             pendingDuressLevel = nil
         }
         handleLevelChange()
+        // the accounts are hidden from the backfill of the launch while the invalidation is pending, and here too
+        publicKeyManager?.startBackfill(accounts: allAccounts)
     }
 
     internal func handleLaunch() {
@@ -260,6 +277,7 @@ public extension AccountManager {
             pendingDuressLevel = nil
         }
         guard let newlyLost = result else { return reconciled }
+        publicKeyManager?.startBackfill(accounts: allAccounts)
         if !reconciled {
             emitAccounts()
         }

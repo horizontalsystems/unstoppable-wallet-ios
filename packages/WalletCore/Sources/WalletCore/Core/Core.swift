@@ -20,6 +20,8 @@ public class Core {
         let core = try Core(config: config, plugins: plugins, chainUIs: chainUIs, widgetRefresher: widgetRefresher)
         instance = core
 
+        core.accountPublicKeyManager.startBackfill(accounts: core.accountManager.allAccounts)
+
         core.handlerRegistrations.install(blockchainTypes: core.registry.supportedTypes)
         core.registry.chainUIs.forEach { $0.start() }
         if let walletConnect = core.walletConnect {
@@ -103,6 +105,9 @@ public class Core {
     let contactManager: ContactBookManager
 
     public let accountManager: AccountManager
+    public let accountPublicKeyManager: AccountPublicKeyManager
+    public let signerProvider: any ISignerProvider
+    public let secretExporter: any IAccountSecretExporter
     let accountRestoreWarningManager: AccountRestoreWarningManager
     public let accountFactory: AccountFactory
     let backupManager: BackupManager
@@ -272,6 +277,26 @@ public class Core {
         // no dependencies: built before the managers that need it, bootstrapped below once its context exists
         let registry = BlockchainRegistry(plugins: plugins, chainUIs: chainUIs)
 
+        accountPublicKeyManager = try AccountPublicKeyManager(
+            storage: AccountPublicKeyStorage(database: dbPool),
+            logger: logger,
+            publicKeyRequests: { registry.publicKeyRequests(account: $0) },
+            accountExists: { [weak accountManager] id in accountManager?.allRecordIds.contains(id) ?? false },
+            isBlocked: { PasscodeLockManager.invalidationPending }
+        )
+        accountManager.publicKeyManager = accountPublicKeyManager
+
+        let pendingSecretRequestStore = PendingSecretRequestStore()
+        accountManager.pendingSecretRequestStore = pendingSecretRequestStore
+
+        let secretReader = SecretReader(
+            source: KeychainSecretSource(keychainStorage: keychainStorage, recordStorage: accountRecordStorage),
+            pendingRequestStore: pendingSecretRequestStore,
+            isBlocked: { PasscodeLockManager.invalidationPending }
+        )
+        signerProvider = SignerProvider(secretReader: secretReader, publicKeyManager: accountPublicKeyManager)
+        secretExporter = KeychainSecretExporter(secretReader: secretReader)
+
         let enabledWalletStorage = EnabledWalletStorage(dbPool: dbPool)
         let walletStorage = WalletStorage(marketKit: marketKit, storage: enabledWalletStorage, registry: registry)
         walletManager = WalletManager(accountManager: accountManager, storage: walletStorage)
@@ -334,7 +359,10 @@ public class Core {
             logger: logger,
             reachabilityManager: reachabilityManager,
             balanceHiddenManager: balanceHiddenManager,
-            currencyManager: currencyManager
+            currencyManager: currencyManager,
+            signerProvider: signerProvider,
+            accountPublicKeys: accountPublicKeyManager,
+            secretExporter: secretExporter
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry

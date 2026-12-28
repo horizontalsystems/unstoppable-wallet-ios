@@ -31,6 +31,12 @@ public final class PluginContext {
     public let reachabilityManager: ReachabilityManager
     public let balanceHiddenManager: BalanceHiddenManager
     public let currencyManager: CurrencyManager
+    /// Signs with the keys of an account without handing them out.
+    public let signerProvider: any ISignerProvider
+    /// The stored public keys of the accounts, which a plugin declares through `SigningCapability`.
+    public let accountPublicKeys: AccountPublicKeyManager
+    /// The raw secret, for a kit that signs inside its own native wallet.
+    public let secretExporter: any IAccountSecretExporter
 
     private weak var attachedAdapterManager: AdapterManager?
     private weak var attachedAppManager: AppManager?
@@ -41,7 +47,8 @@ public final class PluginContext {
         restoreSettingsManager: RestoreSettingsManager, testNetManager: TestNetManager, blockchainSettingsStorage: BlockchainSettingsStorage,
         spamWrapper: SpamWrapper, autoEnableTokensOnReceive: Bool, appLabel: String, dbPool: DatabasePool, networkManager: NetworkManager,
         userDefaultsStorage: UserDefaultsStorage, logger: Logger, reachabilityManager: ReachabilityManager, balanceHiddenManager: BalanceHiddenManager,
-        currencyManager: CurrencyManager
+        currencyManager: CurrencyManager, signerProvider: any ISignerProvider, accountPublicKeys: AccountPublicKeyManager,
+        secretExporter: any IAccountSecretExporter
     ) {
         self.marketKit = marketKit
         self.walletManager = walletManager
@@ -61,6 +68,9 @@ public final class PluginContext {
         self.reachabilityManager = reachabilityManager
         self.balanceHiddenManager = balanceHiddenManager
         self.currencyManager = currencyManager
+        self.signerProvider = signerProvider
+        self.accountPublicKeys = accountPublicKeys
+        self.secretExporter = secretExporter
     }
 
     /// Not available inside `bootstrap(context:)`: `Core` creates the adapter manager after the plugins are

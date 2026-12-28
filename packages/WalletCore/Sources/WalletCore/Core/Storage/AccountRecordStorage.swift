@@ -16,6 +16,12 @@ extension AccountRecordStorage {
         }
     }
 
+    func record(id: String) throws -> AccountRecord? {
+        try dbPool.read { db in
+            try AccountRecord.filter(AccountRecord.Columns.id == id).fetchOne(db)
+        }
+    }
+
     func hasRecords() throws -> Bool {
         try dbPool.read { db in
             try AccountRecord.fetchCount(db) > 0

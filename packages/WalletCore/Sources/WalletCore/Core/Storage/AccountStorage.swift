@@ -41,9 +41,7 @@ public class AccountStorage {
                 return nil
             }
 
-            let compliant = record.bip39Compliant ?? (
-                Mnemonic.seed(mnemonic: words, passphrase: salt) == Mnemonic.seedNonStandard(mnemonic: words, passphrase: salt)
-            )
+            let compliant = record.bip39Compliant ?? Self.bip39Compliant(words: words, salt: salt)
 
             type = .mnemonic(words: words, salt: salt, bip39Compliant: compliant)
         case .passkeyOwned:
@@ -298,7 +296,7 @@ public class AccountStorage {
     }
 
     private func secureKey(id: String, typeName: TypeName, keyName: KeyName) -> String {
-        "\(typeName.rawValue)_\(id)_\(keyName.rawValue)"
+        Self.secureKey(id: id, typeName: typeName, keyName: keyName)
     }
 
     private func store(stringArray: [String], id: String, typeName: TypeName, keyName: KeyName, createdKeys: inout [String: SHA256.Digest]) throws -> String {
@@ -467,7 +465,16 @@ extension AccountStorage {
 }
 
 extension AccountStorage {
-    private enum TypeName: String {
+    static func secureKey(id: String, typeName: TypeName, keyName: KeyName) -> String {
+        "\(typeName.rawValue)_\(id)_\(keyName.rawValue)"
+    }
+
+    /// The flag of a record saved before it was stored: whether both seeds of the words are the same.
+    static func bip39Compliant(words: [String], salt: String) -> Bool {
+        Mnemonic.seed(mnemonic: words, passphrase: salt) == Mnemonic.seedNonStandard(mnemonic: words, passphrase: salt)
+    }
+
+    enum TypeName: String {
         case mnemonic
         case passkeyOwned
         case evmPrivateKey
@@ -489,7 +496,7 @@ extension AccountStorage {
         case moneroMnemonic
     }
 
-    private enum KeyName: String {
+    enum KeyName: String {
         case words
         case salt
         case data

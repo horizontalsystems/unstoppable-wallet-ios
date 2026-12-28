@@ -19,6 +19,7 @@ public final class BlockchainRegistry {
     public let paymentCapabilities: [PaymentCapability]
     public let settingsBackupCapabilities: [SettingsBackupCapability]
     public let restoreModeBackupCapabilities: [RestoreModeBackupCapability]
+    public let signingCapabilities: [SigningCapability]
 
     /// The host's UI providers of the accepted plugins, in registration order.
     public let chainUIs: [ChainUI]
@@ -80,6 +81,7 @@ public final class BlockchainRegistry {
         walletConnectCapabilities = accepted.compactMap { $0 as? WalletConnectCapability }
         paymentCapabilities = accepted.compactMap { $0 as? PaymentCapability }
         restoreModeBackupCapabilities = accepted.compactMap { $0 as? RestoreModeBackupCapability }
+        signingCapabilities = accepted.compactMap { $0 as? SigningCapability }
 
         self.chainUIs = acceptedUIs
         spendStepUIs = Self.firstOfEachPlugin(acceptedUIs.compactMap { $0 as? SpendStepUI }) { $0.pluginId }
@@ -259,6 +261,16 @@ public final class BlockchainRegistry {
     /// The actions the plugin of the record's blockchain offers on it, in its order.
     func transactionActions(record: TransactionRecord, adapter: ITransactionsAdapter?) -> [TransactionAction] {
         (pluginsByType[record.source.blockchainType] as? TransactionPresentationCapability)?.transactionActions(record: record, adapter: adapter) ?? []
+    }
+
+    /// The public keys to store for the account: those of the core chains among the registered ones, then each plugin's, in
+    /// plugin order.
+    func publicKeyRequests(account: Account) -> [PublicKeyRequest] {
+        var seen = Set<PublicKeyRequest>()
+        let requests = CoreKeyRefs.publicKeyRequests(accountType: account.type, blockchainTypes: supportedTypes)
+            + signingCapabilities.flatMap { $0.publicKeyRequests(account: account) }
+
+        return requests.filter { seen.insert($0).inserted }
     }
 
     /// The watch account the first plugin, in registry order, opens with `viewingKey`.
