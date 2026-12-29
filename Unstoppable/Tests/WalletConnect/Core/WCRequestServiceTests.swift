@@ -102,6 +102,19 @@ struct WCRequestServiceTests {
         #expect(error.code == -32602)
     }
 
+    @Test func requestOfAWalletThatIsNotReadyIsRejectedWith32002() async throws {
+        parsers.register(StubParser(kind: .transaction, sendData: nil, error: WCEvmTransactionParser.ParsingError.walletNotReady))
+
+        let request = try WCTestFixtures.request()
+        let outcome = await service().process(request: request, context: nil, session: session)
+
+        guard case .rejected(.walletNotReady) = outcome else {
+            Issue.record("expected rejected outcome")
+            return
+        }
+        #expect(client.calls.map(\.response) == [.error(JSONRPCError(code: -32002, message: "Wallet is not ready, try again"))])
+    }
+
     @Test func relayFailureDuringRejectStillYieldsRejected() async throws {
         client.error = RelayDown()
 

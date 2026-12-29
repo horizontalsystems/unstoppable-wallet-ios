@@ -42,7 +42,16 @@ public class AdapterManager {
                 subscribe(ConcurrentDispatchQueueScheduler(qos: .userInitiated), disposeBag, manager.evmKitCreationFailedObservable) { [weak self] in
                     self?.handleFailedEvmKit(blockchainType: blockchain.type, accountId: $0)
                 }
+                subscribe(ConcurrentDispatchQueueScheduler(qos: .userInitiated), disposeBag, manager.publicKeyStoredObservable) { [weak self] in
+                    self?.handleStoredPublicKey(blockchainType: blockchain.type, accountId: $0)
+                }
             }
+        }
+        subscribe(ConcurrentDispatchQueueScheduler(qos: .userInitiated), disposeBag, tronKitManager.tronKitCreationFailedObservable) { [weak self] in
+            self?.handleFailedEvmKit(blockchainType: .tron, accountId: $0)
+        }
+        subscribe(ConcurrentDispatchQueueScheduler(qos: .userInitiated), disposeBag, tronKitManager.publicKeyStoredObservable) { [weak self] in
+            self?.handleStoredPublicKey(blockchainType: .tron, accountId: $0)
         }
 
         walletManager.activeWalletDataUpdatedObservable
@@ -178,6 +187,8 @@ public class AdapterManager {
         evmKitRetryState.reset(blockchainType: blockchainType)
     }
 
+    /// Also used for the Tron kit, which reports only a failure to get its signing key, usually a public key that is not stored
+    /// yet, and not a failure to open the kit.
     private func handleFailedEvmKit(blockchainType: BlockchainType, accountId: String) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
@@ -187,6 +198,19 @@ public class AdapterManager {
 
             evmKitRetryState.recordFailure(blockchainType: blockchainType)
             _scheduleEvmKitRetry(blockchainType: blockchainType, generation: generation)
+        }
+    }
+
+    /// Creates the adapters whose kit was waiting for the public key of the account, without waiting for the scheduled retry.
+    private func handleStoredPublicKey(blockchainType: BlockchainType, accountId: String) {
+        guard let generation = walletManager.activeGeneration else { return }
+        lifecycleQueue.async { [weak self] in
+            guard let self, walletManager.activeGeneration == generation, walletManager.activeWalletData.account?.id == accountId else {
+                return
+            }
+
+            _resetEvmKitRetry(blockchainType: blockchainType)
+            _initAdaptersForRetry(blockchainType: blockchainType, generation: generation)
         }
     }
 
@@ -259,6 +283,7 @@ public class AdapterManager {
         }
 
         for blockchainType in blockchainTypes {
+            // Tron has no EVM manager and no cooldown.
             try? evmBlockchainManager.evmKitManager(blockchainType: blockchainType).resetOpenFailure()
         }
 
@@ -268,7 +293,7 @@ public class AdapterManager {
 
     /// Also creates the adapters of a chain whose kit could not be opened before, such as after a sync source change, and then
     /// clears the other failed chains that have recovered as well. Creates the adapters of this chain only: the other failed
-    /// chains wait for their own retries. Used for Tron too, which never has EVM retry state, so its reset below does nothing.
+    /// chains wait for their own retries. Used for Tron too.
     private func handleUpdatedEvmKit(blockchainType: BlockchainType) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
@@ -412,14 +437,14 @@ public extension AdapterManager {
 }
 
 extension AdapterManager {
-    /// Per chain: whether its EVM kit could not be opened for the active account, and how many automatic retries it has used.
+    /// Per chain, Tron included: whether its manager reported a failed kit creation for the active account, and how many automatic retries it has used.
     ///
     /// Each chain has its own attempts, so the failures of one chain cannot use up the retries of another. They stay bounded:
     /// an attempt is not given back when a kit opens, because a kit that no adapter holds is opened again on each retry.
     /// They are given back only when every active wallet of the chain has an adapter after a retry: then the adapters hold
     /// the kit, and a later failure needs a new kit, created by an account, wallet or sync source change.
     struct EvmKitRetryState {
-        /// Delays before creating the missing adapters again after an EVM kit could not open its databases.
+        /// Delays before creating the missing adapters again after a kit could not be created.
         static let delays: [TimeInterval] = [2, 5, 15]
 
         private(set) var failedBlockchainTypes = Set<BlockchainType>()

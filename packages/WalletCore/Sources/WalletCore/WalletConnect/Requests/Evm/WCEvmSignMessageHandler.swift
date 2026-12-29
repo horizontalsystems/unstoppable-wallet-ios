@@ -21,19 +21,21 @@ class WCEvmSignMessageHandler: IWCSignMessageHandler {
         guard let payload = request.payload as? WCEvmSignMessagePayload, let message = payload.message else {
             throw SignError.invalidPayload
         }
-        guard let chainId = Int(payload.chainId.reference), let signer = signerProvider.signer(chainId: chainId) else {
+        guard let chainId = Int(payload.chainId.reference), let signer = try signerProvider.signer(chainId: chainId, purpose: payload.typedData == nil ? .message : .typedData) else {
             throw SignError.noSigner
         }
 
         let signature: Data
         if let typedData = payload.typedData {
-            signature = try signer.sign(eip712TypedData: typedData)
+            signature = try await signer.sign(eip712TypedData: typedData)
         } else {
             // legacy eth_sign passes an already prefixed keccak hash: sign it as is
             let isLegacy = payload.method == WCEvmSignMessagePayload.ethSignMethod && message.count == 32
-            signature = try signer.signed(message: message, isLegacy: isLegacy)
+            signature = try await signer.signed(message: message, isLegacy: isLegacy)
         }
 
+        // the signer may have waited for the user
+        try request.checkExpiration()
         try await responder.respond(request: payload, result: AnyCodable(signature.hs.hexString))
     }
 }

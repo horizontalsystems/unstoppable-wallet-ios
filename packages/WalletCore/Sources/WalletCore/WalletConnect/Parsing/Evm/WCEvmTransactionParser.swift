@@ -30,8 +30,16 @@ class WCEvmTransactionParser: IWCParser {
         }
 
         let transaction = try WCEvmTransaction.parse(params: request.params)
-        let kitWrapper = accountManager.activeAccount.flatMap { evmBlockchainManager.kitWrapper(chainId: chainId, account: $0) }
-        let swapInfo = kitWrapper.flatMap { Self.swapInfo(decoration: $0.evmKit.decorate(transactionData: transaction.transactionData)) }
+
+        // Without the kit a swap is not recognized and its verifiers would skip the request. The verdict is not computed again
+        // when the kit appears, so the request is refused and the dApp has to send it again.
+        guard let account = accountManager.activeAccount,
+              let kitWrapper = evmBlockchainManager.kitWrapper(chainId: chainId, account: account)
+        else {
+            throw ParsingError.walletNotReady
+        }
+
+        let swapInfo = Self.swapInfo(decoration: kitWrapper.evmKit.decorate(transactionData: transaction.transactionData))
 
         return WCEvmTransactionPayload(request: request, transaction: transaction, blockchainType: blockchain.type, baseToken: baseToken, swapInfo: swapInfo)
     }
@@ -67,5 +75,7 @@ class WCEvmTransactionParser: IWCParser {
 extension WCEvmTransactionParser {
     enum ParsingError: Error, Equatable {
         case unsupportedChain(String)
+        /// There is no active account, or its kit is not available, usually because its public key is not stored yet.
+        case walletNotReady
     }
 }

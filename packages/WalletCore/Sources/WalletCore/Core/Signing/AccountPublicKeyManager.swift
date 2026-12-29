@@ -159,6 +159,29 @@ extension AccountPublicKeyManager {
         try save(records: records, accountId: accountId)
     }
 
+    /// Reads a public key that is not stored, or stored with an invalid value, from the signer of the account and stores it.
+    /// Returns whether the value read is stored now. A failure is logged, also when the signer returns anything but one valid key.
+    ///
+    /// It is usually not triggered by the user but by `AdapterManager`: at launch, on a timed retry or in the foreground. The
+    /// read is still a `.user` one, which is harmless while no secret source prompts. Before one that does is added, these
+    /// reads must become `.background`, and `onStored` of `AccountSigningKeys` must also be called when a parked read is served.
+    func load(key: KeyRef, signer: any IAccountSigner, context: SigningContext) async -> Bool {
+        let request = PublicKeyRequest(key: key, kind: .publicKey)
+
+        do {
+            let values = try await signer.publicKeys(for: [request], context: context, initiation: .user)
+            guard values.count == 1, key.isValid(publicKey: values[0]) else {
+                throw AccountSigningKeys.KeyError.invalidPublicKey
+            }
+            try store(accountId: context.accountId, requests: [request], values: values)
+            // nothing is saved for an account that was deleted meanwhile
+            return try storedPublicKey(accountId: context.accountId, key: key) == values[0]
+        } catch {
+            log(accountId: context.accountId, error: error)
+            return false
+        }
+    }
+
     /// Called inside the `AccountStorage.withWrite` that deletes the account.
     func remove(accountId: String) {
         do {

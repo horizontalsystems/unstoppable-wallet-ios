@@ -52,7 +52,7 @@ class EvmSwapBroadcaster: ISwapBroadcaster {
 extension EvmSwapBroadcaster: ISwapBroadcasterType {
     static func make(blockchainType: BlockchainType, account _: Account) -> ISwapBroadcaster? {
         guard let evmKitWrapper = try? Core.shared.evmBlockchainManager.evmKitManager(blockchainType: blockchainType).evmKitWrapper,
-              evmKitWrapper.signer != nil
+              evmKitWrapper.canSign
         else {
             return nil
         }

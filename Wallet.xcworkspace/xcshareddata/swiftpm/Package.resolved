@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/EvmKit.Swift",
       "state" : {
-        "revision" : "8651cff5d8b30e2657959c8755922a80f88f80fe",
-        "version" : "3.0.2"
+        "revision" : "39135fd18ffa6e0db5911d5f83e647a2c7e4de46",
+        "version" : "3.1.0"
       }
     },
     {
@@ -609,8 +609,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/TronKit.Swift.git",
       "state" : {
-        "revision" : "bcd1aa9abd0673d8da3e0cf87119e64c1a4b042a",
-        "version" : "1.10.0"
+        "revision" : "7dceb44ba56d16407d4910e77f79a0e9f5905fbe",
+        "version" : "1.11.0"
       }
     },
     {

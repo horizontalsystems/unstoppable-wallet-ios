@@ -52,6 +52,24 @@ public enum CoreKeyRefs {
 }
 
 extension CoreKeyRefs {
+    /// The key the account signs with on an EVM chain of `coinType`, `nil` for an account that has none.
+    static func evm(accountType: AccountType, coinType: UInt32) -> KeyRef? {
+        switch accountType {
+        case .mnemonic: return evm(coinType: coinType)
+        case .evmPrivateKey: return secp256k1AccountKey
+        default: return nil
+        }
+    }
+
+    /// The key the account signs with on Tron, `nil` for an account that has none.
+    static func tron(accountType: AccountType) -> KeyRef? {
+        switch accountType {
+        case .mnemonic: return tron
+        case .trcPrivateKey: return secp256k1AccountKey
+        default: return nil
+        }
+    }
+
     /// The public keys of the account for those of `blockchainTypes` that are core chains.
     static func publicKeyRequests(accountType: AccountType, blockchainTypes: [BlockchainType]) -> [PublicKeyRequest] {
         let hasEvm = blockchainTypes.contains { BuiltInDescriptors.byType[$0]?.family == BlockchainDescriptor.evmFamily }

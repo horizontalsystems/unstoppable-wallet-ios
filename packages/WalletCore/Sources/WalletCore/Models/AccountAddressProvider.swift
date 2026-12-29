@@ -1,55 +1,45 @@
 import EvmKit
+import Foundation
 import MarketKit
 import TronKit
 
 class AccountAddressProvider: IAccountAddressProvider {
     func evmAddress(account: Account, blockchainType: BlockchainType) throws -> EvmKit.Address? {
-        switch account.type {
-        case .mnemonic:
-            guard let seed = account.type.mnemonicSeed else {
-                throw AdapterError.unsupportedAccount
-            }
-            let chain = try Core.shared.evmBlockchainManager.chain(blockchainType: blockchainType)
-            return try EvmKit.Signer.address(seed: seed, chain: chain)
-
-        case let .evmPrivateKey(data):
-            return try EvmKit.Signer.address(privateKey: data)
-
-        case let .evmAddress(address):
+        if case let .evmAddress(address) = account.type {
             return address
+        }
 
-        default:
+        let coinType = try Core.shared.evmBlockchainManager.chain(blockchainType: blockchainType).coinType
+
+        guard let key = CoreKeyRefs.evm(accountType: account.type, coinType: coinType) else {
             return nil
         }
+
+        return try EvmKit.Signer.address(publicKey: publicKey(account: account, key: key))
     }
 
     func tronAddress(account: Account) throws -> TronKit.Address? {
-        switch account.type {
-        case .mnemonic:
-            guard let seed = account.type.mnemonicSeed else {
-                throw AdapterError.unsupportedAccount
-            }
-            return try TronKit.Signer.address(seed: seed)
-
-        case let .trcPrivateKey(data):
-            // TronKit does not check the key. Accounts saved earlier may contain an invalid one.
-            guard Secp256k1PrivateKey.isValid(data) else {
-                throw AddressError.invalidPrivateKey
-            }
-
-            return try TronKit.Signer.address(privateKey: data)
-
-        case let .tronAddress(address):
+        if case let .tronAddress(address) = account.type {
             return address
+        }
 
-        default:
+        guard let key = CoreKeyRefs.tron(accountType: account.type) else {
             return nil
         }
-    }
-}
 
-extension AccountAddressProvider {
-    enum AddressError: Error {
-        case invalidPrivateKey
+        return try TronKit.Signer.address(publicKey: publicKey(account: account, key: key))
+    }
+
+    /// The stored public key. Until the backfill has stored it, or when the stored value is not a valid key, it is derived from the secret `AccountType` still carries.
+    private func publicKey(account: Account, key: KeyRef) throws -> Data {
+        if let publicKey = Core.shared.accountPublicKeyManager.publicKey(account: account, key: key), key.isValid(publicKey: publicKey) {
+            return publicKey
+        }
+
+        guard let secret = AccountSecret(accountType: account.type) else {
+            throw AdapterError.unsupportedAccount
+        }
+
+        return try SoftwareKeyDeriver(secret: secret).publicKey(PublicKeyRequest(key: key, kind: .publicKey))
     }
 }

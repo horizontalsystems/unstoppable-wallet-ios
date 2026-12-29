@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import HdWalletKit
 import MarketKit
 import RxRelay
 import RxSwift
@@ -12,19 +11,23 @@ public class TronKitManager {
     private let disposeBag = DisposeBag()
     private let testNetManager: TestNetManager
     private let evmSyncSourceManager: EvmSyncSourceManager
+    private let signingKeys: AccountSigningKeys
 
     private weak var _tronKitWrapper: TronKitWrapper?
 
     private let tronKitCreatedRelay = PublishRelay<Void>()
     private let tronKitCreatedSubject = PassthroughSubject<Void, Never>()
     private let tronKitUpdatedRelay = PublishRelay<Void>()
+    private let tronKitCreationFailedRelay = PublishRelay<String>()
+    private let publicKeyStoredRelay = PublishRelay<String>()
     private var currentAccount: Account?
 
     private let queue = DispatchQueue(label: "\(AppConfig.label).tron-kit-manager", qos: .userInitiated)
 
-    public init(testNetManager: TestNetManager, evmSyncSourceManager: EvmSyncSourceManager) {
+    public init(testNetManager: TestNetManager, evmSyncSourceManager: EvmSyncSourceManager, signingKeys: AccountSigningKeys) {
         self.testNetManager = testNetManager
         self.evmSyncSourceManager = evmSyncSourceManager
+        self.signingKeys = signingKeys
 
         subscribe(disposeBag, evmSyncSourceManager.syncSourceObservable) { [weak self] blockchainType in
             self?.handleUpdatedSyncSource(blockchainType: blockchainType)
@@ -40,33 +43,38 @@ public class TronKitManager {
         }
     }
 
+    /// The signer of the account, `nil` for the accounts that have a kit without one, and the address of the kit. Any failure
+    /// to get them for an account that signs is reported, so that `AdapterManager` tries again. When the public key was
+    /// missing, `publicKeyStoredObservable` tells when it is there.
+    private func signerAndAddress(account: Account) throws -> (TronSignerAdapter?, TronKit.Address) {
+        guard let key = CoreKeyRefs.tron(accountType: account.type) else {
+            switch account.type {
+            // A passkey account is in watch mode: its address comes from the registered provider (see AccountAddress.tronAddress)
+            // and its sends do not go through TronKit.send
+            case .tronAddress, .passkeyOwned: return try (nil, AccountAddress.tronAddress(account: account))
+            default: throw AdapterError.unsupportedAccount
+            }
+        }
+
+        do {
+            let accountId = account.id
+            let signingKey = try signingKeys.signingKey(account: account, key: key, blockchainUid: BlockchainType.tron.uid) { [weak self] in
+                self?.publicKeyStoredRelay.accept(accountId)
+            }
+            return try (TronSignerAdapter(signingKey: signingKey), AccountAddress.tronAddress(account: account, publicKey: signingKey.publicKey))
+        } catch {
+            tronKitCreationFailedRelay.accept(account.id)
+            throw error
+        }
+    }
+
     private func _tronKitWrapper(account: Account) throws -> TronKitWrapper {
         if let _tronKitWrapper, let currentAccount, currentAccount == account {
             return _tronKitWrapper
         }
 
         let network: Network = testNetManager.testNetEnabled ? .nileTestnet : .mainNet
-        let address = try AccountAddress.tronAddress(account: account)
-        var signer: Signer?
-
-        switch account.type {
-        case .mnemonic:
-            guard let seed = account.type.mnemonicSeed else {
-                throw KitWrapperError.mnemonicNoSeed
-            }
-            signer = try Signer.instance(seed: seed)
-        case let .trcPrivateKey(data):
-            // Checked by `tronAddress` above, also for a saved account.
-            signer = try Signer.instance(privateKey: data)
-        case .tronAddress:
-            ()
-        case .passkeyOwned:
-            // Watch-mode: address comes from GasFreeProfile (see AccountAddress.tronAddress).
-            // Sends go via GasFree submitTransfer, not TronKit.send — signer stays nil.
-            ()
-        default:
-            throw AdapterError.unsupportedAccount
-        }
+        let (signer, address) = try signerAndAddress(account: account)
         let gaslessAccount = gaslessAccountProvider.gasless(account: account)
         let rpcSource = TronRpcSourceFactory.rpcSource(
             evmRpcSource: evmSyncSourceManager.kitRpcSource(blockchainType: .tron),
@@ -114,6 +122,17 @@ extension TronKitManager {
         tronKitUpdatedRelay.asObservable()
     }
 
+    /// Emits the account id when its signing key or address could not be obtained, usually because the public key is not
+    /// stored yet. A failure to open the kit itself is not reported.
+    var tronKitCreationFailedObservable: Observable<String> {
+        tronKitCreationFailedRelay.asObservable()
+    }
+
+    /// Emits the account id when the public key its kit could not be created without is stored.
+    var publicKeyStoredObservable: Observable<String> {
+        publicKeyStoredRelay.asObservable()
+    }
+
     public var tronKitWrapper: TronKitWrapper? {
         queue.sync {
             _tronKitWrapper
@@ -129,13 +148,14 @@ extension TronKitManager {
 
 public class TronKitWrapper {
     public let tronKit: TronKit.Kit
-    let signer: Signer?
+    /// `nil` when the account cannot sign.
+    let signer: TronSignerAdapter?
     /// True when this wrapper serves an account that pays network fees in tokens. UI uses it to bypass
     /// the on-chain `accountActive == false` cosmetic ("not activated") for accounts whose wallet
     /// contract is not yet deployed on chain.
     let gasTokenPayment: Bool
 
-    init(tronKit: TronKit.Kit, signer: Signer?, gasTokenPayment: Bool) {
+    init(tronKit: TronKit.Kit, signer: TronSignerAdapter?, gasTokenPayment: Bool) {
         self.tronKit = tronKit
         self.signer = signer
         self.gasTokenPayment = gasTokenPayment
@@ -161,12 +181,6 @@ public class TronKitWrapper {
         }
 
         try await tronKit.send(createdTransaction: createdTranaction, signer: signer)
-    }
-}
-
-extension TronKitManager {
-    enum KitWrapperError: Error {
-        case mnemonicNoSeed
     }
 }
 

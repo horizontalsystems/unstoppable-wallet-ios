@@ -315,6 +315,24 @@ struct AccountTypeBackupCodecTests {
         }
     }
 
+    /// The words are stored joined by commas, so a word with one would be read back as two.
+    @Test func rejectsNonCompliantMnemonicWithACommaInAWord() throws {
+        func data(_ words: [String]) -> Data {
+            AccountTypeBackupCodec.data(accountType: .mnemonic(words: words, salt: "salt", bip39Compliant: false), watchHeight: 0)
+        }
+
+        let error = #expect(throws: AppError.self) {
+            try AccountTypeBackupCodec.validatedDecode(data: data(["first", "sec,ond", "third"]), type: .mnemonic)
+        }
+        guard case .wordsChecksum? = error else {
+            Issue.record("not the checksum error")
+            return
+        }
+
+        let words = ["first", "second", "third"]
+        #expect(try decoded(data(words), .mnemonic).accountType == .mnemonic(words: words, salt: "salt", bip39Compliant: false))
+    }
+
     @Test func skipsPasskey() {
         #expect(AccountTypeBackupCodec.decode(data: Data(repeating: 1, count: 16), type: .passkeyOwned) == nil)
     }

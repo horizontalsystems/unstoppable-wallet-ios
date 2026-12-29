@@ -40,7 +40,7 @@ struct EvmResendHandlerTests {
         let kit = try kit()
         let original = try transaction()
         try kit.transactionManager.handle(transactions: [original])
-        let wrapper = EvmKitWrapper(blockchainType: .ethereum, evmKit: kit, merkleTransactionAdapter: nil, signer: nil)
+        let wrapper = EvmKitWrapper(blockchainType: .ethereum, evmKit: kit, merkleTransactionAdapter: nil, signingKey: nil)
         let handler = EvmResendHandler(baseToken: baseToken, evmKitWrapper: wrapper, transaction: original, type: .speedUp)
         let prices = GasPriceData(recommended: .legacy(gasPrice: 10), userDefined: .legacy(gasPrice: 15))
 
@@ -61,7 +61,7 @@ struct EvmResendHandlerTests {
         let kit = try kit()
         let original = try transaction()
         try kit.transactionManager.handle(transactions: [original])
-        let wrapper = EvmKitWrapper(blockchainType: .ethereum, evmKit: kit, merkleTransactionAdapter: nil, signer: nil)
+        let wrapper = EvmKitWrapper(blockchainType: .ethereum, evmKit: kit, merkleTransactionAdapter: nil, signingKey: nil)
         let handler = EvmResendHandler(baseToken: baseToken, evmKitWrapper: wrapper, transaction: original, type: .speedUp)
         let replacement = try prepare(original)
         let data = try EvmSendData(

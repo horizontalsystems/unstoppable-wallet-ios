@@ -32,6 +32,8 @@ extension WCResponder {
         case unsupportedMethod
         case invalidParams(reason: String)
         case unrecognizedChain
+        /// Nothing is wrong with the request: the dApp may send it again.
+        case walletNotReady
 
         var rpcError: JSONRPCError {
             switch self {
@@ -40,6 +42,7 @@ extension WCResponder {
             case .unsupportedMethod: return JSONRPCError(code: 5101, message: "Unsupported wallet method.")
             case let .invalidParams(reason): return JSONRPCError(code: -32602, message: "Invalid params: \(reason)")
             case .unrecognizedChain: return JSONRPCError(code: 4902, message: "Unrecognized chain ID")
+            case .walletNotReady: return JSONRPCError(code: -32002, message: "Wallet is not ready, try again")
             }
         }
     }

@@ -1,3 +1,4 @@
+import EvmKit
 import Foundation
 
 public enum SigningCurve: String, Hashable, Sendable, Codable {
@@ -44,6 +45,17 @@ public extension KeyRef {
         case accountDefault
         /// Always the standard BIP39 seed.
         case bip39Standard
+    }
+}
+
+extension KeyRef {
+    /// Whether `publicKey` has the form the public keys of this curve are stored in. A secp256k1 value that is not a point on
+    /// the curve has no address and would fail every kit creation.
+    func isValid(publicKey: Data) -> Bool {
+        switch curve {
+        case .secp256k1: return publicKey.count == 33 && (try? EvmKit.Signer.address(publicKey: publicKey)) != nil
+        case .ed25519: return publicKey.count == 32
+        }
     }
 }
 

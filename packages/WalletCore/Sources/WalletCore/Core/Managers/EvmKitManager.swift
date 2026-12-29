@@ -3,7 +3,6 @@ import Eip20Kit
 import EvmKit
 import Foundation
 import GRDB
-import HdWalletKit
 import MarketKit
 import RxRelay
 import RxSwift
@@ -17,6 +16,7 @@ public class EvmKitManager {
     private let blockchainType: BlockchainType
     let chain: Chain
     private let syncSourceManager: EvmSyncSourceManager
+    private let signingKeys: AccountSigningKeys
     private let disposeBag = DisposeBag()
 
     private weak var _evmKitWrapper: EvmKitWrapper?
@@ -24,15 +24,17 @@ public class EvmKitManager {
     private let evmKitCreatedRelay = PublishRelay<Void>()
     private let evmKitUpdatedRelay = PublishRelay<Void>()
     private let evmKitCreationFailedRelay = PublishRelay<String>()
+    private let publicKeyStoredRelay = PublishRelay<String>()
     private(set) var currentAccount: Account?
     private var lastOpenFailure: (accountId: String, uptime: TimeInterval)?
 
     private let queue = DispatchQueue(label: "\(AppConfig.label).ethereum-kit-manager", qos: .userInitiated)
 
-    init(blockchainType: BlockchainType, chain: Chain, syncSourceManager: EvmSyncSourceManager) {
+    init(blockchainType: BlockchainType, chain: Chain, syncSourceManager: EvmSyncSourceManager, signingKeys: AccountSigningKeys) {
         self.blockchainType = blockchainType
         self.chain = chain
         self.syncSourceManager = syncSourceManager
+        self.signingKeys = signingKeys
 
         subscribe(disposeBag, syncSourceManager.syncSourceObservable) { [weak self] blockchainType in
             self?.handleUpdatedSyncSource(blockchainType: blockchainType)
@@ -81,6 +83,29 @@ public class EvmKitManager {
         }
     }
 
+    /// The key the account signs with, `nil` for the accounts that have a kit without a signer, and the address of the kit.
+    /// Any failure to get them for an account that signs is reported, so that `AdapterManager` tries again. When the public
+    /// key was missing, `publicKeyStoredObservable` tells when it is there.
+    private func signingKeyAndAddress(account: Account) throws -> (SigningKey?, EvmKit.Address) {
+        guard let key = CoreKeyRefs.evm(accountType: account.type, coinType: chain.coinType) else {
+            switch account.type {
+            case .evmAddress, .passkeyOwned: return try (nil, AccountAddress.evmAddress(account: account, blockchainType: blockchainType))
+            default: throw AdapterError.unsupportedAccount
+            }
+        }
+
+        do {
+            let accountId = account.id
+            let signingKey = try signingKeys.signingKey(account: account, key: key, blockchainUid: blockchainType.uid) { [weak self] in
+                self?.publicKeyStoredRelay.accept(accountId)
+            }
+            return try (signingKey, AccountAddress.evmAddress(account: account, blockchainType: blockchainType, publicKey: signingKey.publicKey))
+        } catch {
+            evmKitCreationFailedRelay.accept(account.id)
+            throw error
+        }
+    }
+
     private func _evmKitWrapper(account: Account, blockchainType: BlockchainType) throws -> EvmKitWrapper {
         if let _evmKitWrapper, let currentAccount, currentAccount == account {
             return _evmKitWrapper
@@ -88,22 +113,7 @@ public class EvmKitManager {
 
         let syncSource = syncSourceManager.syncSource(blockchainType: blockchainType)
 
-        let address = try AccountAddress.evmAddress(account: account, blockchainType: blockchainType)
-        var signer: Signer?
-
-        switch account.type {
-        case .mnemonic:
-            guard let seed = account.type.mnemonicSeed else {
-                throw KitWrapperError.mnemonicNoSeed
-            }
-            signer = try Signer.instance(seed: seed, chain: chain)
-        case let .evmPrivateKey(data):
-            signer = try Signer.instance(privateKey: data, chain: chain)
-        case .evmAddress, .passkeyOwned:
-            ()
-        default:
-            throw AdapterError.unsupportedAccount
-        }
+        let (signingKey, address) = try signingKeyAndAddress(account: account)
 
         let rpcSource = syncSourceManager.kitRpcSource(blockchainType: blockchainType)
         // The Merkle storage is opened as a part of the kit: without it a pending protected transaction would have no nonce
@@ -118,7 +128,7 @@ public class EvmKitManager {
                 minLogLevel: .error
             )
 
-            let merkleTransactionAdapter = try signer == nil ? nil : MerkleTransactionAdapter(
+            let merkleTransactionAdapter = try signingKey == nil ? nil : MerkleTransactionAdapter(
                 transactionManager: evmKit.transactionManager,
                 address: address,
                 chain: chain,
@@ -144,7 +154,7 @@ public class EvmKitManager {
             blockchainType: blockchainType,
             evmKit: evmKit,
             merkleTransactionAdapter: merkleTransactionAdapter,
-            signer: signer
+            signingKey: signingKey
         )
 
         _evmKitWrapper = wrapper
@@ -165,9 +175,15 @@ extension EvmKitManager {
         evmKitUpdatedRelay.asObservable()
     }
 
-    /// Emits the account id when the databases of its kit could not be opened.
+    /// Emits the account id when its kit could not be created and a retry may help: its databases could not be opened, or
+    /// its signing key or address could not be obtained, usually because the public key is not stored yet.
     var evmKitCreationFailedObservable: Observable<String> {
         evmKitCreationFailedRelay.asObservable()
+    }
+
+    /// Emits the account id when the public key its kit could not be created without is stored.
+    var publicKeyStoredObservable: Observable<String> {
+        publicKeyStoredRelay.asObservable()
     }
 
     var evmKitWrapper: EvmKitWrapper? {
@@ -197,13 +213,13 @@ public class EvmKitWrapper {
     let blockchainType: BlockchainType
     public let evmKit: EvmKit.Kit
     let merkleTransactionAdapter: MerkleTransactionAdapter?
-    let signer: Signer?
+    private let signingKey: SigningKey?
 
-    init(blockchainType: BlockchainType, evmKit: EvmKit.Kit, merkleTransactionAdapter: MerkleTransactionAdapter?, signer: Signer?) {
+    init(blockchainType: BlockchainType, evmKit: EvmKit.Kit, merkleTransactionAdapter: MerkleTransactionAdapter?, signingKey: SigningKey?) {
         self.blockchainType = blockchainType
         self.evmKit = evmKit
         self.merkleTransactionAdapter = merkleTransactionAdapter
-        self.signer = signer
+        self.signingKey = signingKey
     }
 
     deinit {
@@ -217,25 +233,13 @@ public class EvmKitWrapper {
         merkleTransactionAdapter != nil
     }
 
-    func sendSingle(transactionData: TransactionData, gasPrice: GasPrice, gasLimit: Int, privateSend: Bool, nonce: Int? = nil) -> Single<FullTransaction> {
-        guard !privateSend else { return Single.error(MevProtectionError.unavailable) }
-        guard let signer else {
-            return Single.error(SignerError.signerNotSupported)
-        }
+    var canSign: Bool {
+        signingKey != nil
+    }
 
-        return evmKit.rawTransaction(transactionData: transactionData, gasPrice: gasPrice, gasLimit: gasLimit, nonce: nonce)
-            .flatMap { [weak self] rawTransaction in
-                guard let strongSelf = self else {
-                    return Single.error(AppError.weakReference)
-                }
-
-                do {
-                    let signature = try signer.signature(rawTransaction: rawTransaction)
-                    return strongSelf.evmKit.sendSingle(rawTransaction: rawTransaction, signature: signature)
-                } catch {
-                    return Single.error(error)
-                }
-            }
+    /// `purpose` is what the user is asked to approve. `nil` when the account cannot sign.
+    func externalSigner(purpose: SigningContext.Purpose) throws -> ExternalSigner? {
+        try signingKey.map { try ExternalSigner(chain: evmKit.chain, signer: EvmSignerAdapter(signingKey: $0, purpose: purpose)) }
     }
 
     func sendCancel(hash: Data) async throws -> Bool {
@@ -246,8 +250,17 @@ public class EvmKitWrapper {
         return try await merkleTransactionAdapter.cancel(hash: hash)
     }
 
-    func send(transactionData: TransactionData, gasPrice: GasPrice, gasLimit: Int, privateSend: Bool, nonce: Int? = nil) async throws -> FullTransaction {
-        guard let signer else {
+    /// `beforeBroadcast` runs after the signature returned, which may have waited for the user. When it throws, nothing is sent.
+    func send(
+        transactionData: TransactionData,
+        gasPrice: GasPrice,
+        gasLimit: Int,
+        privateSend: Bool,
+        nonce: Int? = nil,
+        purpose: SigningContext.Purpose = .transaction,
+        beforeBroadcast: () throws -> Void = {}
+    ) async throws -> FullTransaction {
+        guard let signer = try externalSigner(purpose: purpose) else {
             throw SignerError.signerNotSupported
         }
 
@@ -263,7 +276,10 @@ public class EvmKitWrapper {
         }
 
         let rawTransaction = try await evmKit.fetchRawTransaction(transactionData: transactionData, gasPrice: gasPrice, gasLimit: gasLimit, nonce: nonce)
-        let signature = try signer.signature(rawTransaction: rawTransaction)
+        let signature = try await signer.signature(rawTransaction: rawTransaction)
+
+        try Task.checkCancellation()
+        try beforeBroadcast()
 
         if let privateSendAdapter {
             return try await privateSendAdapter.send(rawTransaction: rawTransaction, signature: signature)
@@ -275,7 +291,6 @@ public class EvmKitWrapper {
 
 extension EvmKitManager {
     enum KitWrapperError: Error {
-        case mnemonicNoSeed
         case databaseUnavailable
     }
 }

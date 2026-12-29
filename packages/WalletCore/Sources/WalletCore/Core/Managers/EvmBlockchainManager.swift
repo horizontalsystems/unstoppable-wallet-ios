@@ -23,6 +23,7 @@ public class EvmBlockchainManager {
     private let testNetManager: TestNetManager
     private let marketKit: MarketKit.Kit
     private let accountManagerFactory: EvmAccountManagerFactory
+    private let signingKeys: AccountSigningKeys
 
     let allBlockchains: [Blockchain]
 
@@ -31,11 +32,12 @@ public class EvmBlockchainManager {
 
     private let queue = DispatchQueue(label: "\(AppConfig.label).evm_blockchain_manager", qos: .userInitiated)
 
-    public init(syncSourceManager: EvmSyncSourceManager, testNetManager: TestNetManager, marketKit: MarketKit.Kit, accountManagerFactory: EvmAccountManagerFactory) {
+    public init(syncSourceManager: EvmSyncSourceManager, testNetManager: TestNetManager, marketKit: MarketKit.Kit, accountManagerFactory: EvmAccountManagerFactory, signingKeys: AccountSigningKeys) {
         self.syncSourceManager = syncSourceManager
         self.testNetManager = testNetManager
         self.marketKit = marketKit
         self.accountManagerFactory = accountManagerFactory
+        self.signingKeys = signingKeys
 
         do {
             allBlockchains = try marketKit.blockchains(uids: Self.blockchainTypes.map(\.uid))
@@ -50,7 +52,7 @@ public class EvmBlockchainManager {
                 return (evmKitManager, evmAccountManager)
             }
 
-            let evmKitManager = try EvmKitManager(blockchainType: blockchainType, chain: chain(blockchainType: blockchainType), syncSourceManager: syncSourceManager)
+            let evmKitManager = try EvmKitManager(blockchainType: blockchainType, chain: chain(blockchainType: blockchainType), syncSourceManager: syncSourceManager, signingKeys: signingKeys)
             let evmAccountManager = accountManagerFactory.evmAccountManager(blockchainType: blockchainType, evmKitManager: evmKitManager)
 
             evmKitManagerMap[blockchainType] = evmKitManager

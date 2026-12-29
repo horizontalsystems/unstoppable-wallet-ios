@@ -21,6 +21,8 @@ class WCRequestService {
             payload = try parsers.parse(request: request)
         } catch let error as WCParserRegistry.ParsingError {
             return await reject(request: request, reason: .unsupportedMethod, error: error)
+        } catch let error as WCEvmTransactionParser.ParsingError where error == .walletNotReady {
+            return await reject(request: request, reason: .walletNotReady, error: error)
         } catch {
             return await reject(request: request, reason: .invalidParams(reason: "\(error)"), error: error)
         }

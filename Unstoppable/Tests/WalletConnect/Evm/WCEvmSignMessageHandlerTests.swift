@@ -10,9 +10,9 @@ struct WCEvmSignMessageHandlerTests {
     private static let privateKey = Data(repeating: 0x11, count: 32)
     private static let chain = Chain(id: 1, coinType: 60, syncInterval: 15, isEIP1559Supported: true)
 
-    private var signer: EvmKit.Signer {
+    private var signer: ExternalSigner {
         get throws {
-            try EvmKit.Signer.instance(privateKey: Self.privateKey, chain: Self.chain)
+            try ExternalSigner(chain: Self.chain, signer: KitSignerAdapterTests.Environment(accountType: .evmPrivateKey(data: Self.privateKey)).evmAdapter())
         }
     }
 
@@ -90,13 +90,13 @@ struct WCEvmSignMessageHandlerTests {
 }
 
 private final class StubSignerProvider: IWCEvmSignerProvider {
-    private let stubSigner: EvmKit.Signer?
+    private let stubSigner: ExternalSigner?
 
-    init(signer: EvmKit.Signer?) {
+    init(signer: ExternalSigner?) {
         stubSigner = signer
     }
 
-    func signer(chainId _: Int) -> EvmKit.Signer? {
+    func signer(chainId _: Int, purpose _: SigningContext.Purpose) -> ExternalSigner? {
         stubSigner
     }
 }

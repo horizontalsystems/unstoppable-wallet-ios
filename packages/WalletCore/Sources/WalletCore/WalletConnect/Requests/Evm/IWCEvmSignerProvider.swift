@@ -1,7 +1,7 @@
 import EvmKit
 
 protocol IWCEvmSignerProvider: AnyObject {
-    func signer(chainId: Int) -> EvmKit.Signer?
+    func signer(chainId: Int, purpose: SigningContext.Purpose) throws -> ExternalSigner?
 }
 
 class WCEvmSignerProvider: IWCEvmSignerProvider {
@@ -13,7 +13,7 @@ class WCEvmSignerProvider: IWCEvmSignerProvider {
         self.accountManager = accountManager
     }
 
-    func signer(chainId: Int) -> EvmKit.Signer? {
-        accountManager.activeAccount.flatMap { evmBlockchainManager.kitWrapper(chainId: chainId, account: $0)?.signer }
+    func signer(chainId: Int, purpose: SigningContext.Purpose) throws -> ExternalSigner? {
+        try accountManager.activeAccount.flatMap { try evmBlockchainManager.kitWrapper(chainId: chainId, account: $0)?.externalSigner(purpose: purpose) }
     }
 }

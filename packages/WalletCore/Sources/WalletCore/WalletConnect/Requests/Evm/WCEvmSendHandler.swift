@@ -115,14 +115,14 @@ extension WCEvmSendHandler: ISendHandler {
         }
 
         if payload.isSignOnly {
-            guard let signer = evmKitWrapper.signer else {
+            guard let signer = try evmKitWrapper.externalSigner(purpose: .walletConnect) else {
                 throw SendError.noSigner
             }
             guard let nonce = data.nonce ?? payload.transaction.nonce else {
                 throw SendError.noNonce
             }
 
-            let signedTransaction = try signer.signedTransaction(
+            let signedTransaction = try await signer.signedTransaction(
                 address: transactionData.to,
                 value: transactionData.value,
                 transactionInput: transactionData.input,
@@ -130,6 +130,8 @@ extension WCEvmSendHandler: ISendHandler {
                 gasLimit: gasLimit,
                 nonce: nonce
             )
+            // the signer may have waited for the user
+            try request.checkExpiration()
             try await responder.respond(request: payload, result: AnyCodable(signedTransaction.hs.hexString))
         } else {
             let fullTransaction = try await evmKitWrapper.send(
@@ -137,7 +139,9 @@ extension WCEvmSendHandler: ISendHandler {
                 gasPrice: gasPrice,
                 gasLimit: gasLimit,
                 privateSend: false,
-                nonce: data.nonce
+                nonce: data.nonce,
+                purpose: .walletConnect,
+                beforeBroadcast: { try request.checkExpiration() }
             )
             try await responder.respond(request: payload, result: AnyCodable(fullTransaction.transaction.hash.hs.hexString))
         }

@@ -27,7 +27,7 @@ class EvmHexBroadcaster: IOpenCryptoPayBroadcaster {
         guard let wrapper = try? Core.shared.evmBlockchainManager.evmKitManager(blockchainType: blockchainType).evmKitWrapper else {
             throw OpenCryptoPayBroadcastError.noWrapper
         }
-        guard let signer = wrapper.signer else {
+        guard let signer = try wrapper.externalSigner(purpose: .transaction) else {
             throw OpenCryptoPayBroadcastError.noSigner
         }
 
@@ -37,7 +37,7 @@ class EvmHexBroadcaster: IOpenCryptoPayBroadcaster {
             gasLimit: gasLimit,
             nonce: evmData.nonce
         )
-        let signature = try signer.signature(rawTransaction: rawTransaction)
+        let signature = try await signer.signature(rawTransaction: rawTransaction)
         let encoded = TransactionBuilder.encode(
             rawTransaction: rawTransaction,
             signature: signature,
