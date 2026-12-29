@@ -26,7 +26,10 @@ class WCSolanaSignMessageHandler: IWCSignMessageHandler {
             throw SignError.noSigner
         }
 
-        let signature = try signer.sign(data: message)
+        let signature = try await SolanaKit.Kit.sign(message: message, signer: signer)
+
+        // the signer may have waited for the user
+        try request.checkExpiration()
         try await responder.respond(request: payload, result: AnyCodable(any: ["signature": HsCryptoKit.Base58.encode(signature)]))
     }
 }

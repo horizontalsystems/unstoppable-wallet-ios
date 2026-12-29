@@ -364,7 +364,8 @@ public class Core {
             currencyManager: currencyManager,
             signerProvider: signerProvider,
             accountPublicKeys: accountPublicKeyManager,
-            secretExporter: secretExporter
+            secretExporter: secretExporter,
+            signingKeys: signingKeys
         )
         try registry.bootstrap(context: pluginContext)
         self.registry = registry

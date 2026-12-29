@@ -66,9 +66,9 @@ struct WCSolanaSignMessageTests {
 }
 
 private final class StubSignerProvider: IWCSolanaSignerProvider {
-    let signer: SolanaKit.Signer?
+    let signer: (any SolanaKit.ISigner)?
 
-    init(signer: SolanaKit.Signer?) {
+    init(signer: (any SolanaKit.ISigner)?) {
         self.signer = signer
     }
 }

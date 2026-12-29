@@ -17,12 +17,12 @@ class WCSolanaSendHandlerFactory: IWCSendHandlerFactory {
         guard let payload = request.payload as? WCSolanaTransactionPayload,
               let account = accountManager.activeAccount,
               let solanaKit = try? solanaKitManager.solanaKit(account: account),
-              let signer = try? SolanaKitManager.signer(accountType: account.type),
+              SolanaKeyRefs.key(accountType: account.type) != nil,
               let baseToken = try? coinManager.token(query: .init(blockchainType: .solana, tokenType: .native))
         else {
             return nil
         }
 
-        return WCSolanaSendHandler(payload: payload, request: request, baseToken: baseToken, solanaKit: solanaKit, signer: signer, responder: responder, accountName: account.name)
+        return WCSolanaSendHandler(payload: payload, request: request, baseToken: baseToken, solanaKit: solanaKit, signerProvider: { [solanaKitManager] in try solanaKitManager.signer(account: account, purpose: .walletConnect) }, responder: responder, accountName: account.name)
     }
 }

@@ -11,6 +11,6 @@ extension SolanaPlugin: SwapCapability {
             return nil
         }
 
-        return try SolanaKitManager.address(accountType: account.type)
+        return try kitManager.address(account: account)
     }
 }

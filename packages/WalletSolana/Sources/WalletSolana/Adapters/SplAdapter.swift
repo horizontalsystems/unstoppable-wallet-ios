@@ -111,17 +111,17 @@ extension SplAdapter: ISendSolanaAdapter {
         SolanaKit.Kit.fee
     }
 
-    func sendSol(toAddress: String, amount: Decimal, signer: SolanaKit.Signer) async throws -> FullTransaction {
+    func sendSol(toAddress: String, amount: Decimal, signer: any SolanaKit.ISigner) async throws -> FullTransaction {
         let lamports = SolanaAdapter.lamports(from: amount)
         return try await solanaKit.sendSol(toAddress: toAddress, amount: lamports, signer: signer)
     }
 
-    func sendSpl(mintAddress: String, toAddress: String, amount: Decimal, decimals: Int, signer: SolanaKit.Signer) async throws -> FullTransaction {
+    func sendSpl(mintAddress: String, toAddress: String, amount: Decimal, decimals: Int, signer: any SolanaKit.ISigner) async throws -> FullTransaction {
         let rawAmount = SolanaAdapter.rawAmount(from: amount, decimals: decimals)
         return try await solanaKit.sendSpl(mintAddress: mintAddress, toAddress: toAddress, amount: rawAmount, signer: signer)
     }
 
-    func sendRawTransaction(rawTransaction: Data, signer: SolanaKit.Signer) async throws -> FullTransaction {
+    func sendRawTransaction(rawTransaction: Data, signer: any SolanaKit.ISigner) async throws -> FullTransaction {
         try await solanaKit.sendRawTransaction(rawTransaction: rawTransaction, signer: signer)
     }
 

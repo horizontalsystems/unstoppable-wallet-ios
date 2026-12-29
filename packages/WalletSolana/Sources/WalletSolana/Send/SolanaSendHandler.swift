@@ -10,7 +10,8 @@ class SolanaSendHandler: SendHandler {
     }
 
     private let solanaKit: SolanaKit.Kit
-    private let signer: SolanaKit.Signer
+    private let account: Account
+    private let kitManager: SolanaKitManager
     private let token: Token
     let baseToken: Token
     private let adapter: ISendSolanaAdapter & IBalanceAdapter
@@ -18,9 +19,10 @@ class SolanaSendHandler: SendHandler {
     private let address: String
     private let memo: String?
 
-    init(solanaKit: SolanaKit.Kit, signer: SolanaKit.Signer, token: Token, baseToken: Token, adapter: ISendSolanaAdapter & IBalanceAdapter, amount: Decimal, address: String, memo: String?) {
+    init(solanaKit: SolanaKit.Kit, account: Account, kitManager: SolanaKitManager, token: Token, baseToken: Token, adapter: ISendSolanaAdapter & IBalanceAdapter, amount: Decimal, address: String, memo: String?) {
         self.solanaKit = solanaKit
-        self.signer = signer
+        self.account = account
+        self.kitManager = kitManager
         self.token = token
         self.baseToken = baseToken
         self.adapter = adapter
@@ -81,6 +83,8 @@ extension SolanaSendHandler: ISendHandlerRefCapturing {
             throw SendError.invalidData
         }
 
+        // the key is not read here: the adapter signs when the kit asks
+        let signer = try kitManager.signer(account: account)
         let fullTransaction: FullTransaction
 
         if token.type.isNative {
@@ -233,14 +237,15 @@ extension SolanaSendHandler {
     static func instance(token: Token, amount: Decimal, address: String, memo: String?) -> SolanaSendHandler? {
         guard let baseToken = try? SolanaPlugin.shared.coinManager.token(query: .init(blockchainType: .solana, tokenType: .native)), let adapter = SolanaPlugin.shared.adapterManager.adapter(for: token) as? ISendSolanaAdapter & IBalanceAdapter, let solanaKit = SolanaPlugin.shared.kitManager.solanaKit,
               let account = SolanaPlugin.shared.accountManager.activeAccount,
-              let signer = try? SolanaKitManager.signer(accountType: account.type)
+              SolanaKeyRefs.key(accountType: account.type) != nil
         else {
             return nil
         }
 
         return SolanaSendHandler(
             solanaKit: solanaKit,
-            signer: signer,
+            account: account,
+            kitManager: SolanaPlugin.shared.kitManager,
             token: token,
             baseToken: baseToken,
             adapter: adapter,

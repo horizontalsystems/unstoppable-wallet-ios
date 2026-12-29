@@ -10,7 +10,7 @@ class SolanaHashBroadcaster: IOpenCryptoPayBroadcaster {
             throw OpenCryptoPayBroadcastError.dataMismatch
         }
         guard let account = SolanaPlugin.shared.accountManager.activeAccount,
-              let signer = try? SolanaKitManager.signer(accountType: account.type)
+              let signer = try? SolanaPlugin.shared.kitManager.signer(account: account)
         else {
             throw OpenCryptoPayBroadcastError.noSigner
         }

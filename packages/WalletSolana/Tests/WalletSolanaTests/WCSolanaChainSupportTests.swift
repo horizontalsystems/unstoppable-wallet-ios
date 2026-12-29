@@ -4,7 +4,8 @@ import WalletConnectUtils
 @testable import WalletSolana
 
 struct WCSolanaChainSupportTests {
-    private let support = WCSolanaChainSupport()
+    private static let address = "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk"
+    private let support = WCSolanaChainSupport(address: { _ in address })
 
     @Test func offersMainnetForMnemonicAccount() throws {
         let chains = support.supportedChains(account: WCChainSupportFixtures.walletAccount)
@@ -12,8 +13,7 @@ struct WCSolanaChainSupportTests {
 
         let account = try #require(support.account(chain: chains[0], account: WCChainSupportFixtures.walletAccount))
         #expect(account.namespace == "solana")
-        let expectedAddress = try SolanaKitManager.address(accountType: WCChainSupportFixtures.walletAccount.type)
-        #expect(account.address == expectedAddress)
+        #expect(account.address == Self.address)
     }
 
     @Test func rejectsWatchAccount() throws {

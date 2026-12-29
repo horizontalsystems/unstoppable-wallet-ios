@@ -6,10 +6,12 @@ import WalletCore
 class SolanaSwapBroadcaster: ISwapBroadcaster {
     private let account: Account
     private let adapterManager: AdapterManager
+    private let kitManager: SolanaKitManager
 
-    init(account: Account, adapterManager: AdapterManager) {
+    init(account: Account, adapterManager: AdapterManager, kitManager: SolanaKitManager) {
         self.account = account
         self.adapterManager = adapterManager
+        self.kitManager = kitManager
     }
 
     func prepare(_ executable: ISwapExecutable) async throws -> IPrepared {
@@ -21,7 +23,7 @@ class SolanaSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
 
-        let signer = try SolanaKitManager.signer(accountType: account.type)
+        let signer = try kitManager.signer(account: account)
 
         guard let adapter = adapterManager.adapter(for: executable.token) as? ISendSolanaAdapter else {
             throw SolanaSwapError.noSolanaAdapter
@@ -63,6 +65,6 @@ extension SolanaSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return SolanaSwapBroadcaster(account: account, adapterManager: SolanaPlugin.shared.adapterManager)
+        return SolanaSwapBroadcaster(account: account, adapterManager: SolanaPlugin.shared.adapterManager, kitManager: SolanaPlugin.shared.kitManager)
     }
 }

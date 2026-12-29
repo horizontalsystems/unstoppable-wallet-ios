@@ -72,7 +72,8 @@ public final class SolanaPlugin: BlockchainPlugin, SendCapability {
         let rpcSourceManager = SolanaRpcSourceManager(blockchainSettingsStorage: context.blockchainSettingsStorage, alchemyApiKeys: alchemyApiKeys)
         let kitManager = SolanaKitManager(
             rpcSourceManager: rpcSourceManager, restoreStateManager: context.restoreStateManager, marketKit: context.marketKit, walletManager: context.walletManager,
-            appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
+            appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .solana) }
         )
 
         state = State(context: context, kitManager: kitManager)
@@ -144,6 +145,11 @@ extension SolanaPlugin: LifecycleCapability {
     }
 
     public func willEnterForeground() {
+        // the public key may not have been readable while the device was locked
+        if kitManager.isWaitingForSigningKey {
+            adapterManager.initMissingAdapters()
+        }
+
         kitManager.solanaKit?.resume()
         kitManager.solanaKit?.refresh()
     }
@@ -153,3 +159,9 @@ extension SolanaPlugin: LifecycleCapability {
 }
 
 extension SolanaPlugin: PaymentCapability {}
+
+extension SolanaPlugin: SigningCapability {
+    public func publicKeyRequests(account: Account) -> [PublicKeyRequest] {
+        SolanaKeyRefs.key(accountType: account.type).map { [PublicKeyRequest(key: $0, kind: .publicKey)] } ?? []
+    }
+}

@@ -9,19 +9,19 @@ class WCSolanaSendHandler {
     private let payload: WCSolanaTransactionPayload
     private let request: WCRequest
     private let solanaKit: SolanaKit.Kit
-    private let signer: SolanaKit.Signer
+    private let signerProvider: () throws -> any SolanaKit.ISigner
     private let responder: WCResponder
     private let accountName: String?
 
     let baseToken: Token
 
-    init(payload: WCSolanaTransactionPayload, request: WCRequest, baseToken: Token, solanaKit: SolanaKit.Kit, signer: SolanaKit.Signer, responder: WCResponder, accountName: String?) {
+    init(payload: WCSolanaTransactionPayload, request: WCRequest, baseToken: Token, solanaKit: SolanaKit.Kit, signerProvider: @escaping () throws -> any SolanaKit.ISigner, responder: WCResponder, accountName: String?) {
         self.accountName = accountName
         self.payload = payload
         self.request = request
         self.baseToken = baseToken
         self.solanaKit = solanaKit
-        self.signer = signer
+        self.signerProvider = signerProvider
         self.responder = responder
     }
 }
@@ -49,17 +49,23 @@ extension WCSolanaSendHandler: ISendHandler {
     func send(data _: ISendData) async throws {
         try request.checkExpiration()
         guard !request.isBlocked else { throw SendError.blocked }
+        // the key is not read here: the adapter signs when the kit asks
+        let signer = try signerProvider()
+
         switch payload.method {
         case WCSolanaTransactionPayload.signMethod:
             guard let raw = payload.rawTransactions.first else {
                 throw SendError.invalidData
             }
-            let signed = try SolanaKit.Kit.sign(rawTransaction: raw, signer: signer)
+            let signed = try await SolanaKit.Kit.sign(rawTransaction: raw, with: signer)
             let result = ["transaction": signed.transaction.base64EncodedString(), "signature": HsCryptoKit.Base58.encode(signed.signature)]
+
+            // the signer may have waited for the user
+            try request.checkExpiration()
             try await responder.respond(request: payload, result: AnyCodable(any: result))
 
         case WCSolanaTransactionPayload.signAllMethod:
-            let signed = try payload.rawTransactions.map { try SolanaKit.Kit.sign(rawTransaction: $0, signer: signer).transaction.base64EncodedString() }
+            let signed = try await Self.signAll(rawTransactions: payload.rawTransactions, signer: signer) { [request] in try request.checkExpiration() }
             try await responder.respond(request: payload, result: AnyCodable(any: ["transactions": signed]))
 
         case WCSolanaTransactionPayload.signAndSendMethod:
@@ -67,15 +73,33 @@ extension WCSolanaSendHandler: ISendHandler {
                 throw SendError.invalidData
             }
             // the kit's broadcast path signs the fee-payer slot only
-            guard payload.requiredSigners.first?.first == signer.address.base58 else {
+            guard try payload.requiredSigners.first?.first == SolanaKit.Signer.address(publicKey: signer.publicKey).base58 else {
                 throw SendError.walletIsNotFeePayer
             }
-            let fullTransaction = try await solanaKit.sendRawTransaction(rawTransaction: raw, signer: signer)
+            // the signer may have waited for the user: an expired request is not broadcast
+            let checkedSigner = WCSolanaCheckedSigner(signer: signer) { [request] in try request.checkExpiration() }
+            let fullTransaction = try await solanaKit.sendRawTransaction(rawTransaction: raw, signer: checkedSigner)
             try await responder.respond(request: payload, result: AnyCodable(any: ["signature": fullTransaction.transaction.hash]))
 
         default:
             throw SendError.invalidData
         }
+    }
+}
+
+extension WCSolanaSendHandler {
+    /// Signs the transactions of a batch one by one, as base64. `check` runs before each signature and after the last one:
+    /// the signer may have waited for the user, and nothing more is signed for a request that expired meanwhile.
+    static func signAll(rawTransactions: [Data], signer: any SolanaKit.ISigner, check: () throws -> Void) async throws -> [String] {
+        var signed = [String]()
+
+        for raw in rawTransactions {
+            try check()
+            try await signed.append(SolanaKit.Kit.sign(rawTransaction: raw, with: signer).transaction.base64EncodedString())
+        }
+
+        try check()
+        return signed
     }
 }
 

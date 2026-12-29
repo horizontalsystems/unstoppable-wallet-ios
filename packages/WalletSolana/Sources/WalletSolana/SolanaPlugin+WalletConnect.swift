@@ -7,15 +7,15 @@ extension SolanaPlugin: WalletConnectCapability {
 
         return WalletConnectContribution(
             parsers: [
-                WCSolanaTransactionParser(accountProvider: WCSolanaAccountProvider(accountManager: accountManager)),
+                WCSolanaTransactionParser(accountProvider: WCSolanaAccountProvider(accountManager: accountManager, kitManager: kitManager)),
                 WCSolanaSignMessageParser(),
             ],
             verifiers: [WCSolanaSignMessageVerifier()],
-            chainSupports: [WCSolanaChainSupport()],
+            chainSupports: [WCSolanaChainSupport(address: { [kitManager] in try? kitManager.address(account: $0) })],
             sendHandlerFactories: [
                 WCSolanaSendHandlerFactory(solanaKitManager: kitManager, accountManager: accountManager, coinManager: dependencies.coinManager, responder: responder),
             ],
-            signMessageHandlers: [WCSolanaSignMessageHandler(signerProvider: WCSolanaSignerProvider(accountManager: accountManager), responder: responder)]
+            signMessageHandlers: [WCSolanaSignMessageHandler(signerProvider: WCSolanaSignerProvider(accountManager: accountManager, kitManager: kitManager), responder: responder)]
         )
     }
 }

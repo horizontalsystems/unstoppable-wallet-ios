@@ -38,6 +38,8 @@ public final class PluginContext {
     /// The raw secret, for a kit that signs inside its own native wallet.
     public let secretExporter: any IAccountSecretExporter
 
+    private let signingKeys: AccountSigningKeys
+
     private weak var attachedAdapterManager: AdapterManager?
     private weak var attachedAppManager: AppManager?
     private weak var attachedBackgroundTaskManager: BackgroundTaskManager?
@@ -48,7 +50,7 @@ public final class PluginContext {
         spamWrapper: SpamWrapper, autoEnableTokensOnReceive: Bool, appLabel: String, dbPool: DatabasePool, networkManager: NetworkManager,
         userDefaultsStorage: UserDefaultsStorage, logger: Logger, reachabilityManager: ReachabilityManager, balanceHiddenManager: BalanceHiddenManager,
         currencyManager: CurrencyManager, signerProvider: any ISignerProvider, accountPublicKeys: AccountPublicKeyManager,
-        secretExporter: any IAccountSecretExporter
+        secretExporter: any IAccountSecretExporter, signingKeys: AccountSigningKeys
     ) {
         self.marketKit = marketKit
         self.walletManager = walletManager
@@ -71,6 +73,21 @@ public final class PluginContext {
         self.signerProvider = signerProvider
         self.accountPublicKeys = accountPublicKeys
         self.secretExporter = secretExporter
+        self.signingKeys = signingKeys
+    }
+
+    /// The key an account signs with on a chain of the plugin, and its stored public key, which the address of the kit comes
+    /// from. `key` is the one the plugin declares through `SigningCapability`, so that the signer checks each signature
+    /// against the stored public key.
+    ///
+    /// Throws when the account has no signer, or when the public key is not stored yet or its stored value is not a valid
+    /// key. The key is then read from the signer, and the missing adapters are created once it is stored
+    /// (`AdapterManager.initMissingAdapters`). Nothing follows a read that failed: a later call reads again. Safe to call
+    /// from any thread.
+    public func signingKey(account: Account, key: KeyRef, blockchainType: BlockchainType) throws -> SigningKey {
+        try signingKeys.signingKey(account: account, key: key, blockchainUid: blockchainType.uid) { [weak self] in
+            self?.attachedAdapterManager?.initMissingAdapters()
+        }
     }
 
     /// Not available inside `bootstrap(context:)`: `Core` creates the adapter manager after the plugins are

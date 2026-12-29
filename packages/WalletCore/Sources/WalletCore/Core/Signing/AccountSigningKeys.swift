@@ -98,16 +98,18 @@ extension AccountSigningKeys {
     }
 }
 
-/// A key of an account and the signer that holds it: what the signer adapter of a kit is made of.
-struct SigningKey {
+/// A key of an account and the signer that holds it: what the signer adapter of a kit is made of. A chain package gets one
+/// from `PluginContext.signingKey(account:key:blockchainType:)`.
+public struct SigningKey: Sendable {
     let signer: any IAccountSigner
     let key: KeyRef
     /// 33 bytes compressed for secp256k1, 32 bytes for ed25519.
-    let publicKey: Data
+    public let publicKey: Data
     let accountId: String
     let blockchainUid: String
 
-    func sign(_ payload: Data, scheme: SignatureScheme, purpose: SigningContext.Purpose) async throws -> Data {
+    /// One payload is one call to the account's signer, which refuses a key that does not match `publicKey`.
+    public func sign(_ payload: Data, scheme: SignatureScheme, purpose: SigningContext.Purpose) async throws -> Data {
         let request = SigningRequest(key: key, scheme: scheme, payload: payload, expectedPublicKey: publicKey)
         let context = SigningContext(accountId: accountId, blockchainUid: blockchainUid, purpose: purpose)
         let signatures = try await signer.sign([request], context: context)

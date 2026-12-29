@@ -1,5 +1,5 @@
 {
-  "originHash" : "82683b41ad2e28bae5a9c14ad36062092920f6518f137803c4815bdc1742925b",
+  "originHash" : "8412c5ae84d21d7248f8ef2195cae1dd06822648ad0dff40555d29eae5146632",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -348,8 +348,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/solana-kit-ios.git",
       "state" : {
-        "revision" : "7f16b52f56d26b01cff967124e2326e91639e56f",
-        "version" : "1.1.0"
+        "revision" : "2ad50f67f5129468dbd54d011cd14f7bc2cb9b35",
+        "version" : "1.2.0"
       }
     },
     {
