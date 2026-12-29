@@ -18,7 +18,7 @@ let package = Package(
         .package(url: "https://github.com/reown-com/reown-swift", exact: "2.0.0"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
         .package(url: "https://github.com/Soneso/stellar-ios-mac-sdk.git", exact: "3.4.2"),
-        .package(url: "https://github.com/horizontalsystems/StellarKit.Swift", exact: "1.2.1"),
+        .package(url: "https://github.com/horizontalsystems/StellarKit.Swift", exact: "1.3.0"),
     ],
     targets: [
         .target(
