@@ -89,9 +89,9 @@ final class MayaChainEndpointConfigurationProvider: IThorChainEndpointConfigurat
 
 final class ThorChainKitWrapper {
     let thorChainKit: ThorChainKit.Kit
-    private let signer: ThorChainKit.Signer?
+    private let signer: (any ThorChainKit.ISigner)?
 
-    init(thorChainKit: ThorChainKit.Kit, signer: ThorChainKit.Signer?) {
+    init(thorChainKit: ThorChainKit.Kit, signer: (any ThorChainKit.ISigner)?) {
         self.thorChainKit = thorChainKit
         self.signer = signer
     }
@@ -139,17 +139,19 @@ final class ThorChainKitManager {
     private let marketKit: MarketKit.Kit?
     private let walletManager: WalletManager?
     private let autoEnableTokensOnReceive: Bool
+    private let signingKeyProvider: (Account, KeyRef) throws -> SigningKey
     private let kitUpdatedRelay = PublishRelay<Void>()
     private var balanceCancellable: AnyCancellable?
     private var transactionsCancellable: AnyCancellable?
 
-    init(endpointManager: ThorChainEndpointManager, appLabel: String, autoEnableTokensOnReceive: Bool = false, restoreStateManager: RestoreStateManager? = nil, marketKit: MarketKit.Kit? = nil, walletManager: WalletManager? = nil, network: ThorChainKit.Network = .mainnet) {
+    init(endpointManager: ThorChainEndpointManager, appLabel: String, autoEnableTokensOnReceive: Bool = false, restoreStateManager: RestoreStateManager? = nil, marketKit: MarketKit.Kit? = nil, walletManager: WalletManager? = nil, network: ThorChainKit.Network = .mainnet, signingKeyProvider: @escaping (Account, KeyRef) throws -> SigningKey) {
         self.endpointManager = endpointManager
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
         self.restoreStateManager = restoreStateManager
         self.marketKit = marketKit
         self.walletManager = walletManager
         self.network = network
+        self.signingKeyProvider = signingKeyProvider
         queue = DispatchQueue(label: "\(appLabel).thor-chain-kit-manager.\(network.chain.rawValue)", qos: .userInitiated)
 
         endpointManager.endpointObservable
@@ -161,11 +163,12 @@ final class ThorChainKitManager {
             .disposed(by: disposeBag)
     }
 
-    convenience init(endpointProvider: IThorChainEndpointConfigurationProvider, appLabel: String, network: ThorChainKit.Network = .mainnet) {
+    convenience init(endpointProvider: IThorChainEndpointConfigurationProvider, appLabel: String, network: ThorChainKit.Network = .mainnet, signingKeyProvider: @escaping (Account, KeyRef) throws -> SigningKey) {
         self.init(
             endpointManager: ThorChainEndpointManager(endpointProvider: endpointProvider, blockchainType: network.chain == .maya ? .mayaChain : .thorChain),
             appLabel: appLabel,
-            network: network
+            network: network,
+            signingKeyProvider: signingKeyProvider
         )
     }
 
@@ -199,21 +202,17 @@ final class ThorChainKitManager {
     }
 
     private func _kitWrapper(account: Account) throws -> ThorChainKitWrapper {
-        switch account.type {
-        case let .mnemonic(words, _, _):
-            // `mnemonicSeed` is PBKDF2 over the joined words, so an empty list still
-            // yields 64 bytes rather than nil. Reject it here: deriving from it would
-            // produce a publicly computable address and signing key.
-            guard !words.isEmpty, account.type.mnemonicSeed != nil else {
-                throw ThorChainKitManagerError.mnemonicNoSeed
-            }
-        case .thorChainAddress, .mayaChainAddress:
-            ()
-        default:
-            throw ThorChainKitManagerError.unsupportedAccount
+        let address: ThorChainKit.Address
+        let signer: ThorChainSignerAdapter?
+        if let watchedAddress = try watchedAddress(account: account) {
+            address = watchedAddress
+            signer = nil
+        } else {
+            let signingKey = try signingKey(account: account)
+            address = try self.address(signingKey: signingKey)
+            signer = ThorChainSignerAdapter(signingKey: signingKey, purpose: .transaction)
         }
 
-        let address = try ThorChainAddressResolver.address(account: account, network: network)
         let endpointConfiguration = try endpointManager.endpointConfiguration()
         try validate(endpointConfiguration: endpointConfiguration)
 
@@ -229,7 +228,6 @@ final class ThorChainKitManager {
             return wrapper
         }
 
-        let signer = try signer(account: account)
         let kit = try ThorChainKit.Kit.instance(
             address: address,
             walletId: account.id,
@@ -362,19 +360,6 @@ final class ThorChainKitManager {
         }
     }
 
-    private func signer(account: Account) throws -> ThorChainKit.Signer? {
-        switch account.type {
-        case .thorChainAddress, .mayaChainAddress: return nil
-        default: ()
-        }
-
-        guard let seed = account.type.mnemonicSeed else {
-            throw ThorChainKitManagerError.mnemonicNoSeed
-        }
-
-        return try ThorChainKit.Signer.instance(seed: seed)
-    }
-
     private struct CacheIdentity: Equatable {
         let accountId: String
         let address: String
@@ -385,8 +370,41 @@ final class ThorChainKitManager {
     }
 }
 
+extension ThorChainKitManager {
+    /// The account's address on the manager's network: of the stored public key, or the watched address of that network. The
+    /// secret is not read.
+    func address(account: Account) throws -> ThorChainKit.Address {
+        if let watchedAddress = try watchedAddress(account: account) {
+            return watchedAddress
+        }
+
+        return try address(signingKey: signingKey(account: account))
+    }
+
+    private func watchedAddress(account: Account) throws -> ThorChainKit.Address? {
+        switch (account.type, network.chain) {
+        case let (.thorChainAddress(address), .thor), let (.mayaChainAddress(address), .maya):
+            return try ThorChainKit.Address(address, network: network)
+        default:
+            return nil
+        }
+    }
+
+    private func address(signingKey: SigningKey) throws -> ThorChainKit.Address {
+        try ThorChainKit.AccountAddressFactory.address(compressedPublicKey: signingKey.publicKey, network: network)
+    }
+
+    /// The key the account signs with and its stored public key. Throws for an account that cannot sign on the network, and
+    /// when the public key is not stored yet.
+    private func signingKey(account: Account) throws -> SigningKey {
+        guard let key = ThorChainKeyRefs.key(accountType: account.type) else {
+            throw AdapterError.unsupportedAccount
+        }
+
+        return try signingKeyProvider(account, key)
+    }
+}
+
 enum ThorChainKitManagerError: Error, Equatable {
-    case unsupportedAccount
-    case mnemonicNoSeed
     case unapprovedEndpointHost(String)
 }

@@ -8,11 +8,10 @@ extension ThorChainPlugin: SwapCapability {
         [USwapThorChainFinalQuoteBuilder(adapterManager: adapterManager)]
     }
 
-    /// The account's address on the network: derived from the seed, or the watched address of that network.
+    /// The account's address on the network: of the stored public key, or the watched address of that network.
     public func swapDestinationAddress(blockchainType: BlockchainType, account: Account) throws -> String? {
         switch blockchainType {
-        case .thorChain: return try ThorChainAddressResolver.address(account: account, network: .mainnet).raw
-        case .mayaChain: return try ThorChainAddressResolver.address(account: account, network: .mayaMainnet).raw
+        case .thorChain, .mayaChain: return try kitManager(blockchainType: blockchainType).address(account: account).raw
         default: return nil
         }
     }

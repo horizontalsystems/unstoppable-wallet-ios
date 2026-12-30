@@ -118,7 +118,8 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
             autoEnableTokensOnReceive: context.autoEnableTokensOnReceive,
             restoreStateManager: context.restoreStateManager,
             marketKit: context.marketKit,
-            walletManager: context.walletManager
+            walletManager: context.walletManager,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .thorChain) }
         )
         let mayaChainEndpointManager = ThorChainEndpointManager(
             blockchainSettingsStorage: context.blockchainSettingsStorage,
@@ -127,7 +128,12 @@ public final class ThorChainPlugin: BlockchainPlugin, SendCapability {
         )
         // No auto-enable deps for Maya: the catalog has no Maya denoms and the app maps
         // .thorChainAsset to THOR only (ThorChainPlugin.supports(accountType:token:), ThorChainPlugin.adapter(wallet:)).
-        let mayaChainKitManager = ThorChainKitManager(endpointManager: mayaChainEndpointManager, appLabel: context.appLabel, network: .mayaMainnet)
+        let mayaChainKitManager = ThorChainKitManager(
+            endpointManager: mayaChainEndpointManager,
+            appLabel: context.appLabel,
+            network: .mayaMainnet,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .mayaChain) }
+        )
 
         let disposeBag = DisposeBag()
         let adaptersInvalidatedSubject = PassthroughSubject<BlockchainType, Never>()
@@ -245,5 +251,12 @@ extension ThorChainPlugin: LifecycleCapability {
     public func clear(exceptAccountIds: [String]) throws {
         bootstrapped.hiddenNodesStorage.clear(exceptAccountIds: exceptAccountIds)
         try ThorChainKit.Kit.clear(exceptWalletIds: exceptAccountIds, createdBefore: bootstrapped.bootstrappedAt)
+    }
+}
+
+extension ThorChainPlugin: SigningCapability {
+    /// One key serves both networks.
+    public func publicKeyRequests(account: Account) -> [PublicKeyRequest] {
+        ThorChainKeyRefs.key(accountType: account.type).map { [PublicKeyRequest(key: $0, kind: .publicKey)] } ?? []
     }
 }
