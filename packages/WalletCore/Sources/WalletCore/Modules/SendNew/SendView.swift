@@ -98,6 +98,13 @@ public struct SendView: View {
 
             UINotificationFeedbackGenerator().notificationOccurred(.error)
         }
+        .onReceive(viewModel.retryPublisher) { error in
+            if let onSendError {
+                onSendError(error)
+            } else {
+                HudHelper.instance.show(banner: .error(string: error))
+            }
+        }
     }
 
     private func dataView(sendData: ISendData, handler: ISendHandler) -> some View {

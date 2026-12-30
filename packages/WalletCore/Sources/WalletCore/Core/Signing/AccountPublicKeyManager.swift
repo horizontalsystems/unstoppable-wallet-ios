@@ -44,14 +44,10 @@ public extension AccountPublicKeyManager {
         value(accountId: account.id, request: PublicKeyRequest(key: key, kind: .publicKey))
     }
 
-    /// `nil` when it is not stored. Its version is the generic `xpub` for a mnemonic account, and the one of the imported key
-    /// for an extended key account.
+    /// `nil` when it is not stored, or stored with an invalid value. Its version is the generic `xpub` for a mnemonic account,
+    /// and the one of the imported key for an extended key account.
     func extendedPublicKey(account: Account, key: KeyRef) -> HDPublicKey? {
-        guard let data = value(accountId: account.id, request: PublicKeyRequest(key: key, kind: .extendedPublicKey)) else {
-            return nil
-        }
-
-        return try? HDPublicKey(extendedKey: data)
+        try? storedExtendedPublicKey(accountId: account.id, key: key)
     }
 
     /// The bytes of `AccountType.uniqueId()`.
@@ -147,7 +143,12 @@ extension AccountPublicKeyManager {
 
     /// `nil` only when it is not stored: a failed read throws, so that a check against it cannot be skipped by one.
     func storedPublicKey(accountId: String, key: KeyRef) throws -> Data? {
-        try storage.value(accountId: accountId, keyRef: Self.encoded(key), kind: PublicKeyRequest.Kind.publicKey.rawValue)
+        try storedValue(accountId: accountId, request: PublicKeyRequest(key: key, kind: .publicKey))
+    }
+
+    /// `nil` when it is not stored, or when the stored value is not the public key of an HD account. A failed read throws.
+    func storedExtendedPublicKey(accountId: String, key: KeyRef) throws -> HDPublicKey? {
+        try storedValue(accountId: accountId, request: PublicKeyRequest(key: key, kind: .extendedPublicKey)).flatMap { Self.accountPublicKey(extendedKey: $0, key: key) }
     }
 
     /// `values` in the order of `requests`. Throws when nothing may be stored now, so that a parked request keeps waiting.
@@ -159,23 +160,17 @@ extension AccountPublicKeyManager {
         try save(records: records, accountId: accountId)
     }
 
-    /// Reads a public key that is not stored, or stored with an invalid value, from the signer of the account and stores it.
-    /// Returns whether the value read is stored now. A failure is logged, also when the signer returns anything but one valid key.
-    ///
-    /// It is usually not triggered by the user but by `AdapterManager`: at launch, on a timed retry or in the foreground. The
-    /// read is still a `.user` one, which is harmless while no secret source prompts. Before one that does is added, these
-    /// reads must become `.background`, and `onStored` of `AccountSigningKeys` must also be called when a parked read is served.
-    func load(key: KeyRef, signer: any IAccountSigner, context: SigningContext) async -> Bool {
-        let request = PublicKeyRequest(key: key, kind: .publicKey)
-
+    /// Reads a key that is not stored, or stored with an invalid value, from the signer of the account and stores it. Returns
+    /// whether the value read is stored now. A failure is logged, also when the signer returns anything but one valid key.
+    func load(request: PublicKeyRequest, signer: any IAccountSigner, context: SigningContext, initiation: SecretInitiation) async -> Bool {
         do {
-            let values = try await signer.publicKeys(for: [request], context: context, initiation: .user)
-            guard values.count == 1, key.isValid(publicKey: values[0]) else {
+            let values = try await signer.publicKeys(for: [request], context: context, initiation: initiation)
+            guard values.count == 1, Self.isValid(value: values[0], request: request) else {
                 throw AccountSigningKeys.KeyError.invalidPublicKey
             }
             try store(accountId: context.accountId, requests: [request], values: values)
             // nothing is saved for an account that was deleted meanwhile
-            return try storedPublicKey(accountId: context.accountId, key: key) == values[0]
+            return try storedValue(accountId: context.accountId, request: request) == values[0]
         } catch {
             log(accountId: context.accountId, error: error)
             return false
@@ -213,8 +208,31 @@ private extension AccountPublicKeyManager {
         return try String(decoding: encoder.encode(key), as: UTF8.self)
     }
 
+    static func isValid(value: Data, request: PublicKeyRequest) -> Bool {
+        switch request.kind {
+        case .publicKey: return request.key.isValid(publicKey: value)
+        case .extendedPublicKey: return accountPublicKey(extendedKey: value, key: request.key) != nil
+        }
+    }
+
+    /// `nil` unless `extendedKey` is the serialized public key of an HD account (depth 3): the only level the chains derive
+    /// their addresses from.
+    static func accountPublicKey(extendedKey: Data, key: KeyRef) -> HDPublicKey? {
+        guard let extendedKey = try? HDExtendedKey(data: extendedKey), extendedKey.derivedType == .account, case let .public(publicKey) = extendedKey,
+              key.isValid(publicKey: Data(publicKey.raw))
+        else {
+            return nil
+        }
+
+        return publicKey
+    }
+
     func value(accountId: String, request: PublicKeyRequest) -> Data? {
-        try? storage.value(accountId: accountId, keyRef: Self.encoded(request.key), kind: request.kind.rawValue)
+        try? storedValue(accountId: accountId, request: request)
+    }
+
+    func storedValue(accountId: String, request: PublicKeyRequest) throws -> Data? {
+        try storage.value(accountId: accountId, keyRef: Self.encoded(request.key), kind: request.kind.rawValue)
     }
 
     /// Throws `AccountSignerError.secretUnavailable` while the accounts wait to be wiped. For an account that is no longer

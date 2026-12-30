@@ -68,6 +68,7 @@ public class SendViewModel: ObservableObject {
     private var nextRefreshTime: Double?
 
     private let errorSubject = PassthroughSubject<String, Never>()
+    private let retrySubject = PassthroughSubject<String, Never>()
 
     @Published public var state: State = .syncing {
         didSet {
@@ -186,6 +187,11 @@ public extension SendViewModel {
         errorSubject.eraseToAnyPublisher()
     }
 
+    /// The description of an `ISendRetryError`: nothing was sent and a fresh quote is on its way.
+    var retryPublisher: AnyPublisher<String, Never> {
+        retrySubject.eraseToAnyPublisher()
+    }
+
     internal func stopAutoQuoting() {
         timer?.invalidate()
     }
@@ -251,6 +257,8 @@ public extension SendViewModel {
 
                 // Read on the main actor, where the transaction services commit and the UI edits them.
                 let transactionSettings = await MainActor.run { transactionService?.transactionSettings }
+                // a superseded sync must not reach the handler: it would make the newer one fail there
+                try Task.checkCancellation()
                 let _sendData = try await handler.sendData(transactionSettings: transactionSettings, interactive: interactive)
 
                 await self?.syncRates(coins: [handler.baseToken.coin] + _sendData.rateCoins)
@@ -333,7 +341,10 @@ public extension SendViewModel {
             }
 
             sending = false
-            if !(error is IHandledSendError) {
+            if error.convertedError is ISendRetryError {
+                sync()
+                retrySubject.send(error.convertedError.smartDescription)
+            } else if !(error is IHandledSendError) {
                 report(error: error)
             }
             throw error

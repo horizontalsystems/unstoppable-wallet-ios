@@ -26,6 +26,11 @@ public protocol ISendHandler {
 /// must not present its generic error sheet for it.
 public protocol IHandledSendError: Error {}
 
+/// Nothing was sent and the quote is stale: the send screen shows the description of the error in a banner, requests a fresh
+/// quote and lets the user confirm again. It is looked for in `convertedError`, so a kit error can convert to one. Never for an
+/// error after which the transaction may have reached the network (`Error.isMaybeSent`).
+public protocol ISendRetryError: Error {}
+
 public extension ISendHandler {
     func sendData(transactionSettings: TransactionSettings?, interactive _: Bool) async throws -> ISendData {
         try await sendData(transactionSettings: transactionSettings)

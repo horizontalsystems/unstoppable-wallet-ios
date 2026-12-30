@@ -3,6 +3,7 @@ import EvmKit
 import Foundation
 import GRDB
 import HdWalletKit
+import MarketKit
 import os
 import Testing
 import TronKit
@@ -32,6 +33,44 @@ struct AccountPublicKeyBackfillTests {
 
         // the fingerprint, 2 EVM coin types, Tron, and 10 accounts of BTC x4, LTC x4, BCH 145, XEC and DASH (BCH 0 is BTC BIP44)
         #expect(try storage.records(accountId: account.id).count == 1 + 2 + 1 + 110)
+    }
+
+    /// The JSON of a reference is the lookup key of its row: a kit that asks with another one would not find the stored key.
+    @Test func bitcoinAccountKeyMatchesTheRequests() throws {
+        let wallet = try HDWallet(seed: #require(Self.mnemonic.mnemonicSeed), coinType: 0, xPrivKey: HDExtendedKeyVersion.zprv.rawValue, purpose: .bip84)
+        let master = AccountType.hdExtendedKey(key: .private(key: wallet.masterKey))
+        let account = try AccountType.hdExtendedKey(key: .private(key: wallet.privateKey(account: 2)))
+        let path = { CoreKeyRefs.bitcoinAccountPath(purpose: .bip84, coinType: 0, account: $0) }
+
+        let expected: [(AccountType, (UInt32) -> KeyRef)] = [
+            (Self.mnemonic, { .derived(curve: .secp256k1, path: path($0)) }),
+            (master, { KeyRef(curve: .secp256k1, source: .extendedKeyChild(path: path($0))) }),
+            (account, { _ in CoreKeyRefs.secp256k1AccountKey }),
+        ]
+
+        for (accountType, reference) in expected {
+            let requests = CoreKeyRefs.publicKeyRequests(accountType: accountType, blockchainTypes: [.bitcoin])
+            let purposes: [Purpose] = accountType.mnemonicSeed == nil ? [.bip84] : CoreKeyRefs.bitcoinPurposes(blockchainType: .bitcoin)
+            var keys = [KeyRef]()
+
+            for purpose in purposes {
+                for index in 0 ..< CoreKeyRefs.bitcoinAccountCount {
+                    let key = try #require(CoreKeyRefs.bitcoinAccountKey(accountType: accountType, purpose: purpose, coinType: 0, account: index))
+                    if purpose == .bip84 {
+                        #expect(key == reference(index))
+                    }
+                    if !keys.contains(key) {
+                        keys.append(key)
+                    }
+                }
+            }
+
+            #expect(requests == keys.map { PublicKeyRequest(key: $0, kind: .extendedPublicKey) })
+        }
+
+        // a zprv does not open BIP44, and a watched key signs nothing
+        #expect(CoreKeyRefs.bitcoinAccountKey(accountType: master, purpose: .bip44, coinType: 0, account: 0) == nil)
+        #expect(CoreKeyRefs.bitcoinAccountKey(accountType: .hdExtendedKey(key: .public(key: wallet.masterKey.publicKey())), purpose: .bip84, coinType: 0, account: 0) == nil)
     }
 
     @Test func secondRunDerivesNothing() throws {

@@ -1,8 +1,10 @@
 import Foundation
+import HdWalletKit
 
-/// Gives a kit manager the public key an account signs with on its chain. Managers create kits synchronously, and the key may
-/// not be stored yet (the backfill of an updated app is still running, or it failed). It is then read from the signer
-/// asynchronously: the kit is not created now, and the manager is told when to try again. Safe to call from any thread.
+/// Gives a kit manager the public key an account signs with on its chain, or the extended public key its addresses are derived
+/// from. Managers create kits synchronously, and the key may not be stored yet (the backfill of an updated app is still running,
+/// or it failed). It is then read from the signer asynchronously: the kit is not created now, and the manager is told when to
+/// try again. Safe to call from any thread.
 ///
 /// `@unchecked Sendable`: the only mutable state is behind `lock`.
 public final class AccountSigningKeys: @unchecked Sendable {
@@ -12,7 +14,26 @@ public final class AccountSigningKeys: @unchecked Sendable {
 
     private struct RequestId: Hashable {
         let accountId: String
-        let key: KeyRef
+        let request: PublicKeyRequest
+    }
+
+    /// Who is told when a read has ended.
+    private struct Waiters {
+        /// By chain; called only when the key is stored.
+        var onStored = [String: @Sendable () -> Void]()
+        var continuations = [CheckedContinuation<Void, Never>]()
+
+        mutating func add(_ waiter: Waiter, blockchainUid: String) {
+            switch waiter {
+            case let .onStored(callback): onStored[blockchainUid] = callback
+            case let .continuation(continuation): continuations.append(continuation)
+            }
+        }
+    }
+
+    private enum Waiter {
+        case onStored(@Sendable () -> Void)
+        case continuation(CheckedContinuation<Void, Never>)
     }
 
     private let signerProvider: any ISignerProvider
@@ -21,8 +42,8 @@ public final class AccountSigningKeys: @unchecked Sendable {
     private let onLoadFinished: (@Sendable (Bool) -> Void)?
 
     private let lock = NSLock()
-    /// By request, the callbacks of the chains that wait for it: the EVM chains share one key.
-    private var waiting = [RequestId: [String: @Sendable () -> Void]]()
+    /// The reads that are running, each shared by all who need its key: the EVM chains have one in common.
+    private var waiting = [RequestId: Waiters]()
     /// The system uptime at the start of the last read that did not store the key.
     private var lastFailure = [RequestId: TimeInterval]()
 
@@ -47,25 +68,82 @@ public final class AccountSigningKeys: @unchecked Sendable {
             return SigningKey(signer: signer, key: key, publicKey: publicKey, accountId: account.id, blockchainUid: blockchainUid)
         }
 
-        load(id: RequestId(accountId: account.id, key: key), signer: signer, blockchainUid: blockchainUid, onStored: onStored)
+        loadMissing(PublicKeyRequest(key: key, kind: .publicKey), accountId: account.id, signer: signer, blockchainUid: blockchainUid, onStored: onStored)
 
         throw KeyError.notStored
     }
 
-    private func load(id: RequestId, signer: any IAccountSigner, blockchainUid: String, onStored: @escaping @Sendable () -> Void) {
+    /// The account-level key a Bitcoin-family kit derives its addresses from. A missing or invalid one is read, and `onStored`
+    /// called, as in `signingKey(account:key:blockchainUid:onStored:)`.
+    func extendedPublicKey(account: Account, key: KeyRef, blockchainUid: String, onStored: @escaping @Sendable () -> Void) throws -> HDPublicKey {
+        guard let signer = signerProvider.signer(for: account) else {
+            throw KeyError.noSigner
+        }
+
+        if let publicKey = try publicKeyManager.storedExtendedPublicKey(accountId: account.id, key: key) {
+            return publicKey
+        }
+
+        loadMissing(PublicKeyRequest(key: key, kind: .extendedPublicKey), accountId: account.id, signer: signer, blockchainUid: blockchainUid, onStored: onStored)
+
+        throw KeyError.notStored
+    }
+
+    /// The stored key, else the one a single background read stores: it is parked when the secret source needs the user. `nil`
+    /// when the key could not be read, or a read has just failed.
+    func loadExtendedPublicKey(account: Account, key: KeyRef, blockchainUid: String) async -> HDPublicKey? {
+        let accountId = account.id
+
+        do {
+            if let publicKey = try publicKeyManager.storedExtendedPublicKey(accountId: accountId, key: key) {
+                return publicKey
+            }
+        } catch {
+            return nil
+        }
+
+        guard let signer = signerProvider.signer(for: account) else {
+            return nil
+        }
+
+        let id = RequestId(accountId: accountId, request: PublicKeyRequest(key: key, kind: .extendedPublicKey))
+        await withCheckedContinuation {
+            load(id: id, signer: signer, blockchainUid: blockchainUid, initiation: .background, waiter: .continuation($0))
+        }
+
+        return try? publicKeyManager.storedExtendedPublicKey(accountId: accountId, key: key)
+    }
+
+    /// The read of a key a kit cannot be created without. It is usually not triggered by the user but by `AdapterManager`: at
+    /// launch, on a timed retry or in the foreground. The read is still a `.user` one, which is harmless while no secret source
+    /// prompts. Before one that does is added, these reads must become `.background`, and `onStored` must also be called when a
+    /// parked read is served.
+    private func loadMissing(_ request: PublicKeyRequest, accountId: String, signer: any IAccountSigner, blockchainUid: String, onStored: @escaping @Sendable () -> Void) {
+        load(id: RequestId(accountId: accountId, request: request), signer: signer, blockchainUid: blockchainUid, initiation: .user, waiter: .onStored(onStored))
+    }
+
+    /// Joins the read of the key that is running, or starts one. After a recent failure it does neither: a continuation is
+    /// then resumed at once.
+    private func load(id: RequestId, signer: any IAccountSigner, blockchainUid: String, initiation: SecretInitiation, waiter: Waiter) {
         let startTime = ProcessInfo.processInfo.systemUptime
-        let isStarted = lock.withLock {
+        let (isStarted, isRefused) = lock.withLock {
             if waiting[id] != nil {
-                waiting[id]?[blockchainUid] = onStored
-                return false
+                waiting[id]?.add(waiter, blockchainUid: blockchainUid)
+                return (false, false)
             }
 
             if let failure = lastFailure[id], startTime - failure < Self.failureCooldown {
-                return false
+                return (false, true)
             }
 
-            waiting[id] = [blockchainUid: onStored]
-            return true
+            var waiters = Waiters()
+            waiters.add(waiter, blockchainUid: blockchainUid)
+            waiting[id] = waiters
+            return (true, false)
+        }
+
+        if isRefused, case let .continuation(continuation) = waiter {
+            continuation.resume()
         }
 
         guard isStarted else {
@@ -74,15 +152,17 @@ public final class AccountSigningKeys: @unchecked Sendable {
 
         Task { [self] in
             let context = SigningContext(accountId: id.accountId, blockchainUid: blockchainUid, purpose: .transaction)
-            let isStored = await publicKeyManager.load(key: id.key, signer: signer, context: context)
-            let callbacks = lock.withLock {
+            let isStored = await publicKeyManager.load(request: id.request, signer: signer, context: context, initiation: initiation)
+            let waiters = lock.withLock {
                 lastFailure[id] = isStored ? nil : startTime
                 return waiting.removeValue(forKey: id)
             }
 
             if isStored {
-                callbacks?.values.forEach { $0() }
+                waiters?.onStored.values.forEach { $0() }
             }
+
+            waiters?.continuations.forEach { $0.resume() }
 
             onLoadFinished?(isStored)
         }

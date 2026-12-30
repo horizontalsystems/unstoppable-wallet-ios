@@ -45,6 +45,47 @@ public enum CoreKeyRefs {
         }
     }
 
+    /// The reference of the account-level key `m/purpose'/coin'/account'`; `nil` for an account that signs nothing on the
+    /// Bitcoin-family chains, and for a master private key that does not open this purpose and coin type. An account-level
+    /// private key has one key only, `secp256k1AccountKey`, whatever `account` is.
+    public static func bitcoinAccountKey(accountType: AccountType, purpose: Purpose, coinType: UInt32, account: UInt32) -> KeyRef? {
+        let path = bitcoinAccountPath(purpose: purpose, coinType: coinType, account: account)
+
+        switch accountType {
+        case .mnemonic:
+            return .derived(curve: .secp256k1, path: path)
+        case let .hdExtendedKey(key):
+            guard case .private = key else {
+                return nil
+            }
+
+            switch key.derivedType {
+            case .master:
+                let isOpened = bitcoinBlockchainTypes.contains {
+                    bitcoinCoinTypes(blockchainType: $0).contains(coinType) && purposes(extendedKey: key, blockchainType: $0).contains(purpose)
+                }
+                return isOpened ? KeyRef(curve: .secp256k1, source: .extendedKeyChild(path: path)) : nil
+            case .account:
+                return secp256k1AccountKey
+            case .bip32:
+                return nil
+            }
+        default:
+            return nil
+        }
+    }
+
+    /// The key `…/(external ? 0 : 1)/index` below an account key made by `bitcoinAccountKey`.
+    public static func bitcoinChildKey(accountKey: KeyRef, external: Bool, index: UInt32) -> KeyRef {
+        let child = [external ? 0 : 1, index]
+
+        switch accountKey.source {
+        case let .derived(path, seed): return .derived(curve: accountKey.curve, path: path + child, seed: seed)
+        case let .extendedKeyChild(path): return KeyRef(curve: accountKey.curve, source: .extendedKeyChild(path: path + child))
+        case .accountKey: return KeyRef(curve: accountKey.curve, source: .extendedKeyChild(path: child))
+        }
+    }
+
     /// m/44'/coin'/0'/0/0
     private static func bip44Address(coinType: UInt32) -> KeyRef {
         .derived(curve: .secp256k1, path: bitcoinAccountPath(purpose: .bip44, coinType: coinType, account: 0) + [0, 0])
@@ -85,45 +126,32 @@ extension CoreKeyRefs {
                 keys.append(tron)
             }
 
-            let accountPaths = bitcoinAccountPaths(blockchainTypes: blockchainTypes) { bitcoinPurposes(blockchainType: $0) }
+            let accountKeys = bitcoinAccountKeys(accountType: accountType, blockchainTypes: blockchainTypes) { bitcoinPurposes(blockchainType: $0) }
 
-            return keys.map { PublicKeyRequest(key: $0, kind: .publicKey) }
-                + accountPaths.map { PublicKeyRequest(key: .derived(curve: .secp256k1, path: $0), kind: .extendedPublicKey) }
+            return keys.map { PublicKeyRequest(key: $0, kind: .publicKey) } + accountKeys.map { PublicKeyRequest(key: $0, kind: .extendedPublicKey) }
         case .evmPrivateKey:
             return hasEvm ? [PublicKeyRequest(key: secp256k1AccountKey, kind: .publicKey)] : []
         case .trcPrivateKey:
             return hasTron ? [PublicKeyRequest(key: secp256k1AccountKey, kind: .publicKey)] : []
         case let .hdExtendedKey(key):
-            guard case .private = key else {
-                return []
-            }
-
-            switch key.derivedType {
-            case .master:
-                return bitcoinAccountPaths(blockchainTypes: blockchainTypes) { purposes(extendedKey: key, blockchainType: $0) }
-                    .map { PublicKeyRequest(key: KeyRef(curve: .secp256k1, source: .extendedKeyChild(path: $0)), kind: .extendedPublicKey) }
-            case .account:
-                guard blockchainTypes.contains(where: { !purposes(extendedKey: key, blockchainType: $0).isEmpty }) else {
-                    return []
-                }
-                return [PublicKeyRequest(key: secp256k1AccountKey, kind: .extendedPublicKey)]
-            case .bip32:
-                return []
-            }
+            return bitcoinAccountKeys(accountType: accountType, blockchainTypes: blockchainTypes) { purposes(extendedKey: key, blockchainType: $0) }
+                .map { PublicKeyRequest(key: $0, kind: .extendedPublicKey) }
         case .passkeyOwned, .stellarSecretKey, .moneroMnemonic, .evmAddress, .tronAddress, .tonAddress, .solanaAddress, .stellarAccount, .xrpAddress,
              .nearAddress, .thorChainAddress, .mayaChainAddress, .btcAddress, .moneroWatchAccount, .zcashViewingKey:
             return []
         }
     }
 
-    /// Without repetitions: Bitcoin Cash shares coin type 0 with Bitcoin.
-    private static func bitcoinAccountPaths(blockchainTypes: [BlockchainType], purposes: (BlockchainType) -> [Purpose]) -> [[UInt32]] {
-        var seen = Set<[UInt32]>()
+    private static let bitcoinBlockchainTypes: [BlockchainType] = [.bitcoin, .litecoin, .dash, .bitcoinCash, .ecash]
+
+    /// Without repetitions: Bitcoin Cash shares coin type 0 with Bitcoin, and an account-level key is the same for all.
+    private static func bitcoinAccountKeys(accountType: AccountType, blockchainTypes: [BlockchainType], purposes: (BlockchainType) -> [Purpose]) -> [KeyRef] {
+        var seen = Set<KeyRef>()
 
         return blockchainTypes.flatMap { blockchainType in
             purposes(blockchainType).flatMap { purpose in
                 bitcoinCoinTypes(blockchainType: blockchainType).flatMap { coinType in
-                    (0 ..< bitcoinAccountCount).map { bitcoinAccountPath(purpose: purpose, coinType: coinType, account: $0) }
+                    (0 ..< bitcoinAccountCount).compactMap { bitcoinAccountKey(accountType: accountType, purpose: purpose, coinType: coinType, account: $0) }
                 }
             }
         }

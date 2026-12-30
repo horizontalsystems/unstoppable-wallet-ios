@@ -1,4 +1,5 @@
 import GRDB
+import HdWalletKit
 import HsToolKit
 import MarketKit
 
@@ -86,10 +87,30 @@ public final class PluginContext {
     /// the key is stored, and tries again by itself after any failure, as it does for the EVM chains
     /// (`AdapterManager.handleMissingSigningKey`). Safe to call from any thread.
     public func signingKey(account: Account, key: KeyRef, blockchainType: BlockchainType) throws -> SigningKey {
-        let accountId = account.id
+        try waitingForStoredKey(accountId: account.id, blockchainType: blockchainType) { onStored in
+            try signingKeys.signingKey(account: account, key: key, blockchainUid: blockchainType.uid, onStored: onStored)
+        }
+    }
 
+    /// The account-level extended public key a chain package builds its kit from; `key` is one of `CoreKeyRefs`. Throws when it
+    /// is not stored; it is then read from the signer, and the adapters of the chain are created once it is stored, as for
+    /// `signingKey(account:key:blockchainType:)`. Safe to call from any thread.
+    public func extendedPublicKey(account: Account, key: KeyRef, blockchainType: BlockchainType) throws -> HDPublicKey {
+        try waitingForStoredKey(accountId: account.id, blockchainType: blockchainType) { onStored in
+            try signingKeys.extendedPublicKey(account: account, key: key, blockchainUid: blockchainType.uid, onStored: onStored)
+        }
+    }
+
+    /// Reads and stores an extended public key outside any user action, such as that of the next HD account of a running kit.
+    /// `nil` when it could not be read now; a secret source that needs the user parks the read. Safe to call from any thread.
+    public func loadExtendedPublicKey(account: Account, key: KeyRef, blockchainType: BlockchainType) async -> HDPublicKey? {
+        await signingKeys.loadExtendedPublicKey(account: account, key: key, blockchainUid: blockchainType.uid)
+    }
+
+    /// Tells the adapter manager about a key that `lookUp` does not find: at once, to schedule the retries, and once it is stored.
+    private func waitingForStoredKey<T>(accountId: String, blockchainType: BlockchainType, lookUp: (@escaping @Sendable () -> Void) throws -> T) throws -> T {
         do {
-            return try signingKeys.signingKey(account: account, key: key, blockchainUid: blockchainType.uid) { [weak self] in
+            return try lookUp { [weak self] in
                 self?.attachedAdapterManager?.handleStoredPublicKey(blockchainType: blockchainType, accountId: accountId)
             }
         } catch AccountSigningKeys.KeyError.noSigner {
