@@ -60,7 +60,8 @@ public final class TonPlugin: BlockchainPlugin, SendCapability {
     public func bootstrap(context: PluginContext) throws {
         let kitManager = TonKitManager(
             restoreStateManager: context.restoreStateManager, walletManager: context.walletManager,
-            appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
+            appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .ton) }
         )
 
         state = State(context: context, kitManager: kitManager)
@@ -140,4 +141,10 @@ extension TonPlugin: LifecycleCapability {
 
     /// The kit's data is not cleared for removed accounts, as before the plugin.
     public func clear(exceptAccountIds _: [String]) throws {}
+}
+
+extension TonPlugin: SigningCapability {
+    public func publicKeyRequests(account: WalletCore.Account) -> [PublicKeyRequest] {
+        TonKeyRefs.key(accountType: account.type).map { [PublicKeyRequest(key: $0, kind: .publicKey)] } ?? []
+    }
 }

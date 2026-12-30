@@ -86,8 +86,9 @@ class TonSendHelper {
         }
     }
 
-    /// Repeats `operation` after each of `delays` while tonapi.io answers 429. Only for calls that read: the
-    /// broadcast is never repeated through this.
+    /// Repeats `operation` after each of `delays` while tonapi.io answers 429. Only for calls whose
+    /// network requests are reads (building and signing a message included): the broadcast is never repeated
+    /// through this.
     static func retryingRateLimit<T>(
         delays: [TimeInterval] = [2, 4],
         sleep: (TimeInterval) async throws -> Void = { try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) },
@@ -122,15 +123,16 @@ class TonSendHelper {
     static func sendReturningHash(
         transferData: TransferData,
         contract: WalletContract,
-        secretKey: Data
+        signer: any TonKit.ISigner
     ) async throws -> String {
         // The order may already exist on the provider's side (a swap commits before it signs), so a 429 on
-        // the reads behind the message is waited out rather than reported.
+        // the reads behind the message is waited out rather than reported. The kit signs after those reads, so a
+        // repeated read never asks for a second signature.
         let boc = try await retryingRateLimit {
             try await TonKit.Kit.boc(
                 transferData: transferData,
                 contract: contract,
-                secretKey: secretKey,
+                signer: signer,
                 network: TonKitManager.network
             )
         }

@@ -13,7 +13,8 @@ class TonSendHandler: SendHandler {
 
     private let tonKit: TonKit.Kit
     private let contract: WalletContract
-    private let secretKey: Data
+    /// holds no key material; the key is read when the kit asks to sign
+    private let signer: any TonKit.ISigner
     private let token: Token
     let baseToken: Token
     private let adapter: ISendTonAdapter & IBalanceAdapter
@@ -21,10 +22,10 @@ class TonSendHandler: SendHandler {
     private let address: FriendlyAddress
     private let memo: String?
 
-    init(tonKit: TonKit.Kit, contract: WalletContract, secretKey: Data, token: Token, baseToken: Token, adapter: ISendTonAdapter & IBalanceAdapter, amount: Decimal, address: FriendlyAddress, memo: String?) {
+    init(tonKit: TonKit.Kit, contract: WalletContract, signer: any TonKit.ISigner, token: Token, baseToken: Token, adapter: ISendTonAdapter & IBalanceAdapter, amount: Decimal, address: FriendlyAddress, memo: String?) {
         self.tonKit = tonKit
         self.contract = contract
-        self.secretKey = secretKey
+        self.signer = signer
         self.token = token
         self.baseToken = baseToken
         self.adapter = adapter
@@ -105,7 +106,7 @@ extension TonSendHandler: ISendHandlerRefCapturing {
             throw SendError.invalidData
         }
 
-        return try await TonSendHelper.sendReturningHash(transferData: transferData, contract: contract, secretKey: secretKey)
+        return try await TonSendHelper.sendReturningHash(transferData: transferData, contract: contract, signer: signer)
     }
 }
 
@@ -232,18 +233,19 @@ extension TonSendHandler {
     static func instance(token: Token, amount: Decimal, address: FriendlyAddress, memo: String?) -> TonSendHandler? {
         let plugin = TonPlugin.shared
 
-        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .ton, tokenType: .native)), let adapter = plugin.adapterManager.adapter(for: token) as? ISendTonAdapter & IBalanceAdapter, let tonKit = plugin.kitManager.tonKit else {
-            return nil
-        }
-
-        guard let account = plugin.accountManager.activeAccount, let (publicKey, secretKey) = try? TonKitManager.keyPair(accountType: account.type) else {
+        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .ton, tokenType: .native)),
+              let adapter = plugin.adapterManager.adapter(for: token) as? ISendTonAdapter & IBalanceAdapter,
+              let tonKit = plugin.kitManager.tonKit,
+              let account = plugin.accountManager.activeAccount,
+              let signer = try? plugin.kitManager.signer(account: account)
+        else {
             return nil
         }
 
         return TonSendHandler(
             tonKit: tonKit,
-            contract: TonKitManager.contract(publicKey: publicKey),
-            secretKey: secretKey,
+            contract: TonKitManager.contract(publicKey: signer.publicKey),
+            signer: signer,
             token: token,
             baseToken: baseToken,
             adapter: adapter,

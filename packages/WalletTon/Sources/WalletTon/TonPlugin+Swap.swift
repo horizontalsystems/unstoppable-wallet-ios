@@ -11,6 +11,6 @@ extension TonPlugin: SwapCapability {
             return nil
         }
 
-        return try TonKitManager.address(accountType: account.type)
+        return try kitManager.address(account: account)
     }
 }

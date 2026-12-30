@@ -6,10 +6,12 @@ import WalletCore
 class TonSwapBroadcaster: ISwapBroadcaster {
     private let account: WalletCore.Account
     private let adapterManager: AdapterManager
+    private let kitManager: TonKitManager
 
-    init(account: WalletCore.Account, adapterManager: AdapterManager) {
+    init(account: WalletCore.Account, adapterManager: AdapterManager, kitManager: TonKitManager) {
         self.account = account
         self.adapterManager = adapterManager
+        self.kitManager = kitManager
     }
 
     func prepare(_ executable: ISwapExecutable) async throws -> IPrepared {
@@ -24,8 +26,8 @@ class TonSwapBroadcaster: ISwapBroadcaster {
             throw TonSwapError.invalidTransactionData
         }
 
-        let (publicKey, secretKey) = try TonKitManager.keyPair(accountType: account.type)
-        let contract = TonKitManager.contract(publicKey: publicKey)
+        let signer = try kitManager.signer(account: account)
+        let contract = TonKitManager.contract(publicKey: signer.publicKey)
 
         let transferData: TransferData
 
@@ -48,7 +50,7 @@ class TonSwapBroadcaster: ISwapBroadcaster {
         let txHash = try await TonSendHelper.sendReturningHash(
             transferData: transferData,
             contract: contract,
-            secretKey: secretKey
+            signer: signer
         )
 
         return BroadcastResult(txHash: txHash, trackingHandle: nil)
@@ -61,6 +63,6 @@ extension TonSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return TonSwapBroadcaster(account: account, adapterManager: TonPlugin.shared.adapterManager)
+        return TonSwapBroadcaster(account: account, adapterManager: TonPlugin.shared.adapterManager, kitManager: TonPlugin.shared.kitManager)
     }
 }

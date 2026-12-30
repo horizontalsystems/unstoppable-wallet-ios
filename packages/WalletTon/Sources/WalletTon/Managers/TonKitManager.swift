@@ -1,16 +1,16 @@
 import Combine
 import Foundation
-import HdWalletKit
 import MarketKit
 import TonKit
 import TonSwift
-import TweetNacl
 import WalletCore
 
 class TonKitManager {
     private let restoreStateManager: RestoreStateManager
     private let walletManager: WalletManager
     private let autoEnableTokensOnReceive: Bool
+    private let signingKeyProvider: (WalletCore.Account, KeyRef) throws -> SigningKey
+
     private var jettonBalanceCancellable: AnyCancellable?
     private var eventCancellable: AnyCancellable?
 
@@ -19,10 +19,14 @@ class TonKitManager {
 
     private let queue: DispatchQueue
 
-    init(restoreStateManager: RestoreStateManager, walletManager: WalletManager, appLabel: String, autoEnableTokensOnReceive: Bool) {
+    init(
+        restoreStateManager: RestoreStateManager, walletManager: WalletManager, appLabel: String, autoEnableTokensOnReceive: Bool,
+        signingKeyProvider: @escaping (WalletCore.Account, KeyRef) throws -> SigningKey
+    ) {
         self.restoreStateManager = restoreStateManager
         self.walletManager = walletManager
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        self.signingKeyProvider = signingKeyProvider
         queue = DispatchQueue(label: "\(appLabel).ton-kit-manager", qos: .userInitiated)
     }
 
@@ -33,15 +37,10 @@ class TonKitManager {
 
         let address: TonSwift.Address
 
-        switch account.type {
-        case .mnemonic:
-            let (publicKey, _) = try Self.keyPair(accountType: account.type)
-            let contract = Self.contract(publicKey: publicKey)
-            address = try contract.address()
-        case let .tonAddress(_address):
+        if case let .tonAddress(_address) = account.type {
             address = try TonSwift.Address.parse(_address)
-        default:
-            throw AdapterError.unsupportedAccount
+        } else {
+            address = try contract(account: account).address()
         }
 
         let tonKit = try TonKit.Kit.instance(
@@ -175,23 +174,31 @@ extension TonKitManager {
     static func contract(publicKey: Data) -> WalletContract {
         WalletV4R2(publicKey: publicKey)
     }
+}
 
-    static func keyPair(accountType: AccountType) throws -> (publicKey: Data, secretKey: Data) {
-        guard let seed = accountType.mnemonicSeed else {
+extension TonKitManager {
+    /// The key the account signs with and its stored public key. Throws for an account that cannot sign on TON, and when the
+    /// public key is not stored yet.
+    func signingKey(account: WalletCore.Account) throws -> SigningKey {
+        guard let key = TonKeyRefs.key(accountType: account.type) else {
             throw AdapterError.unsupportedAccount
         }
 
-        let hdWallet = HDWallet(seed: seed, coinType: 607, xPrivKey: 0, curve: .ed25519)
-        let privateKey = try hdWallet.privateKey(account: 0)
-        let privateRaw = Data(privateKey.raw.bytes)
-        return try TweetNacl.NaclSign.KeyPair.keyPair(fromSeed: privateRaw)
+        return try signingKeyProvider(account, key)
     }
 
-    static func address(accountType: AccountType) throws -> String {
-        let (publicKey, _) = try keyPair(accountType: accountType)
-        let contract = contract(publicKey: publicKey)
-        let address = try contract.address()
-        return address.toString(testOnly: isTestNet, bounceable: false)
+    /// The wallet contract of the stored public key; the secret is not read.
+    func contract(account: WalletCore.Account) throws -> WalletContract {
+        try Self.contract(publicKey: signingKey(account: account).publicKey)
+    }
+
+    /// The address of an account that can sign on TON.
+    func address(account: WalletCore.Account) throws -> String {
+        try contract(account: account).address().toString(testOnly: Self.isTestNet, bounceable: false)
+    }
+
+    func signer(account: WalletCore.Account) throws -> TonSignerAdapter {
+        try TonSignerAdapter(signingKey: signingKey(account: account), purpose: .transaction)
     }
 }
 

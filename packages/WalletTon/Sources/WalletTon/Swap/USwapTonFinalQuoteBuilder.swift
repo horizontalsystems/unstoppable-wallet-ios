@@ -48,8 +48,7 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
         var fee: Decimal?
 
         do {
-            let (publicKey, _) = try TonKitManager.keyPair(accountType: account.type)
-            let contract = TonKitManager.contract(publicKey: publicKey)
+            let contract = try kitManager.contract(account: account)
             let transferData = try TonSendHelper.transferData(
                 param: transactionParam,
                 contract: contract
@@ -92,8 +91,7 @@ final class USwapTonFinalQuoteBuilder: USwapFinalQuoteBuilder {
         var fee: Decimal?
 
         do {
-            let (publicKey, _) = try TonKitManager.keyPair(accountType: account.type)
-            let contract = TonKitManager.contract(publicKey: publicKey)
+            let contract = try kitManager.contract(account: account)
             let transferData = try adapter.transferData(
                 recipient: recipient,
                 amount: .amount(value: input.amountIn),
