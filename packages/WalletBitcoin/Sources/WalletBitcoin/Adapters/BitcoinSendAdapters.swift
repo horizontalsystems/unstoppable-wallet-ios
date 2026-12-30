@@ -1,8 +1,6 @@
 import BitcoinCore
 import Foundation
-import HsToolKit
 import MarketKit
-import RxSwift
 import WalletCore
 
 protocol ISendBitcoinAdapter {
@@ -16,7 +14,6 @@ protocol ISendBitcoinAdapter {
     func unspentOutputs(filters: UtxoFilters) -> [UnspentOutputInfo]
     func unspentOutputsResult(filters: UtxoFilters) throws -> [UnspentOutputInfo]
     func sendInfo(params: SendParameters) throws -> SendInfo
-    func sendSingle(params: SendParameters, logger: HsToolKit.Logger) -> Single<Void>
     func convertToSatoshi(value: Decimal) -> Int
     func convertToKitSortMode(sort: TransactionDataSortMode) -> TransactionDataSortType
 }

@@ -76,7 +76,7 @@ extension BitcoinSendHandler: ISendHandlerRefCapturing {
             throw SendError.invalidData
         }
 
-        let fullTransaction = try adapter.send(params: data.params)
+        let fullTransaction = try await adapter.send(params: data.params.copy())
 
         return fullTransaction.header.dataHash.hs.reversedHex
     }

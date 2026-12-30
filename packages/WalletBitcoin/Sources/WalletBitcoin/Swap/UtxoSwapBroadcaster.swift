@@ -24,7 +24,7 @@ class UtxoSwapBroadcaster: ISwapBroadcaster {
             throw BitcoinSwapError.noSendParameters
         }
 
-        let fullTransaction = try adapter.send(params: sendParameters)
+        let fullTransaction = try await adapter.send(params: sendParameters.copy())
 
         return BroadcastResult(txHash: fullTransaction.header.dataHash.hs.reversedHex, trackingHandle: nil)
     }

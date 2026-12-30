@@ -2,7 +2,6 @@ import BitcoinCore
 import Foundation
 import HdWalletKit
 import Hodler
-import HsToolKit
 import MarketKit
 import RxSwift
 import WalletCore
@@ -11,6 +10,7 @@ class BitcoinBaseAdapter {
     static let confirmationsThreshold = 1 // Number of confirmations for coins in transaction to be available for spending
     static let txStatusConfirmationsThreshold = 3 // Number of confirmations for transaction status displayed
     private let abstractKit: AbstractKit
+    private let kitLifecycle: BitcoinKitLifecycle
 
     var coinRate: Decimal {
         100_000_000
@@ -35,13 +35,17 @@ class BitcoinBaseAdapter {
     let token: Token
     private let transactionSource: TransactionSource
 
-    init(abstractKit: AbstractKit, wallet: Wallet, syncMode: BitcoinCore.SyncMode) {
+    /// `publicKeySource` is the one the kit was created from, if any; it is attached here.
+    init(abstractKit: AbstractKit, wallet: Wallet, syncMode: BitcoinCore.SyncMode, publicKeySource: BitcoinPublicKeySource? = nil) {
         self.abstractKit = abstractKit
+        kitLifecycle = BitcoinKitLifecycle(kit: abstractKit)
         token = wallet.token
         transactionSource = wallet.transactionSource
         self.syncMode = syncMode
 
         balanceState = .notSynced(error: AppError.unknownError.localizedDescription)
+
+        publicKeySource?.attach(kitLifecycle: kitLifecycle)
     }
 
     func transactionRecord(fromTransaction transaction: TransactionInfo) -> BitcoinTransactionRecord {
@@ -187,15 +191,15 @@ extension BitcoinBaseAdapter: IAdapter {
 
     func start() {
         balanceState = .syncing(progress: nil, remaining: nil, lastBlockDate: nil)
-        abstractKit.start()
+        kitLifecycle.start()
     }
 
     func stop() {
-        abstractKit.stop()
+        kitLifecycle.stop()
     }
 
     func refresh() {
-        abstractKit.start()
+        kitLifecycle.start()
     }
 
     var statusInfo: [(String, Any)] {
@@ -339,28 +343,12 @@ extension BitcoinBaseAdapter {
         try abstractKit.unspentOutputs(filters: filters)
     }
 
-    @discardableResult func send(params: SendParameters) throws -> FullTransaction {
-        try abstractKit.send(params: params)
+    @discardableResult func send(params: SendParameters) async throws -> FullTransaction {
+        try await abstractKit.send(params: params)
     }
 
-    func signedTransaction(params: SendParameters) throws -> FullTransaction {
-        try abstractKit.signedTransaction(params: params)
-    }
-
-    func sendSingle(params: SendParameters, logger: Logger) -> Single<Void> {
-        Single.create { [weak self] observer in
-            do {
-                if let adapter = self {
-                    logger.debug("Sending to \(String(reflecting: adapter.abstractKit))", save: true)
-                    try adapter.send(params: params)
-                }
-                observer(.success(()))
-            } catch {
-                observer(.error(error))
-            }
-
-            return Disposables.create()
-        }
+    func signedTransaction(params: SendParameters) async throws -> FullTransaction {
+        try await abstractKit.signedTransaction(params: params)
     }
 
     func convertToSatoshi(value: Decimal) -> Int {
@@ -466,8 +454,8 @@ extension BitcoinBaseAdapter: ITransactionsAdapter {
         return (replacment: replacment, record: transactionRecord(fromTransaction: replacment.info))
     }
 
-    func send(replacementTransaction: ReplacementTransaction) throws -> FullTransaction {
-        try abstractKit.send(replacementTransaction: replacementTransaction)
+    func send(replacementTransaction: ReplacementTransaction) async throws -> FullTransaction {
+        try await abstractKit.send(replacementTransaction: replacementTransaction)
     }
 }
 

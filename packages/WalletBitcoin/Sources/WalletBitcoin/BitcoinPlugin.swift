@@ -9,6 +9,7 @@ public final class BitcoinPlugin: BlockchainPlugin, SendCapability {
         let context: PluginContext
         let blockchainManager: BtcBlockchainManager
         let feeRateProviderFactory: FeeRateProviderFactory
+        let kitKeysProvider: BitcoinKitKeysProvider
     }
 
     public let id = BlockchainDescriptor.bitcoinFamily
@@ -41,6 +42,10 @@ public final class BitcoinPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.feeRateProviderFactory
     }
 
+    var kitKeysProvider: BitcoinKitKeysProvider {
+        bootstrapped.kitKeysProvider
+    }
+
     var adapterManager: AdapterManager {
         bootstrapped.context.adapterManager
     }
@@ -61,7 +66,8 @@ public final class BitcoinPlugin: BlockchainPlugin, SendCapability {
         state = State(
             context: context,
             blockchainManager: BtcBlockchainManager(marketKit: context.marketKit, storage: context.blockchainSettingsStorage),
-            feeRateProviderFactory: FeeRateProviderFactory()
+            feeRateProviderFactory: FeeRateProviderFactory(),
+            kitKeysProvider: BitcoinKitKeysProvider(context: context)
         )
     }
 }

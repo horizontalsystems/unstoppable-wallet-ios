@@ -7,11 +7,11 @@ class BitcoinResendHandler: SendHandler {
     private let request: BitcoinResendRequest
     private var lastRecord: BitcoinOutgoingTransactionRecord
     private let buildReplacement: (Int) throws -> (ReplacementTransaction, BitcoinTransactionRecord)
-    private let sendReplacement: (ReplacementTransaction) throws -> Void
+    private let sendReplacement: (ReplacementTransaction) async throws -> Void
 
     init(request: BitcoinResendRequest,
          buildReplacement: @escaping (Int) throws -> (ReplacementTransaction, BitcoinTransactionRecord),
-         sendReplacement: @escaping (ReplacementTransaction) throws -> Void)
+         sendReplacement: @escaping (ReplacementTransaction) async throws -> Void)
     {
         self.request = request
         lastRecord = request.transaction
@@ -31,7 +31,7 @@ class BitcoinResendHandler: SendHandler {
             case .cancel: return try adapter.cancelTransaction(transactionHash: request.transaction.transactionHash, minFee: minFee)
             }
         } sendReplacement: { replacement in
-            _ = try adapter.send(replacementTransaction: replacement)
+            _ = try await adapter.send(replacementTransaction: replacement)
         }
     }
 }
@@ -63,6 +63,6 @@ extension BitcoinResendHandler: ISendHandler {
         guard let data = data as? BitcoinResendData, data.canSend, let replacement = data.replacement else {
             throw ReplacementTransactionBuildError.unableToReplace
         }
-        try sendReplacement(replacement)
+        try await sendReplacement(replacement)
     }
 }

@@ -1,5 +1,5 @@
 {
-  "originHash" : "8e274f524fe04ade089cf6c7c8f2b3399666ebf1fe266a69562a9df495df31fd",
+  "originHash" : "88c6c3c48602ab49da87bbee04ba9e3fe7e6791a5205e6f16eac4bcf981513c2",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinCore.Swift",
       "state" : {
-        "revision" : "9d63d5401fedb65856f37945cd6cfba90f4740c0",
-        "version" : "4.0.1"
+        "revision" : "6758058294ed572c60e4987d7d5c7890a25f6b7d",
+        "version" : "4.1.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinKit.Swift",
       "state" : {
-        "revision" : "7792d2084037254b0f12ff021e9ac4d3837b0ff1",
-        "version" : "4.0.0"
+        "revision" : "a7428394cbcced58d8923e045eaeea4dcbaa4cd5",
+        "version" : "4.1.0"
       }
     },
     {

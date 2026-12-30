@@ -25,3 +25,19 @@ extension ReplacementTransactionBuildError: @retroactive LocalizedError {
         }
     }
 }
+
+extension BitcoinCore.SendError: @retroactive ConvertibleError {
+    public var convertedError: Error {
+        switch self {
+        case .inputsAlreadySpent: return BitcoinInputsChangedError()
+        case .asyncSignerRequired, .invalidSignaturesCount, .invalidSignature: return self
+        }
+    }
+}
+
+/// Another transaction of the wallet spent an input while this one was being signed. Nothing was stored or broadcast.
+struct BitcoinInputsChangedError: PluginDescribedError, ISendRetryError {
+    var pluginErrorDescription: PluginErrorDescription {
+        .custom(String(localized: "send.bitcoin.inputs_changed", bundle: .module))
+    }
+}

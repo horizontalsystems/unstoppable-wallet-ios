@@ -18,7 +18,7 @@ class BitcoinHexBroadcaster: IOpenCryptoPayBroadcaster {
         guard let adapter = BitcoinPlugin.shared.adapterManager.adapter(for: token) as? BitcoinBaseAdapter else {
             throw OpenCryptoPayBroadcastError.noAdapter
         }
-        let fullTransaction = try adapter.signedTransaction(params: btcData.params)
+        let fullTransaction = try await adapter.signedTransaction(params: btcData.params.copy())
         let raw = TransactionSerializer.serialize(transaction: fullTransaction)
         let transactionHash = fullTransaction.header.dataHash.hs.reversedHex
         return .init(proof: .hex(raw.hs.hexString), transactionHash: transactionHash)

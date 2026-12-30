@@ -7,51 +7,24 @@ import WalletCore
 
 class BitcoinAdapter: BitcoinBaseAdapter {
     private static let networkType: BitcoinKit.Kit.NetworkType = .mainNet
+    static let coinType: UInt32 = 0
     private let bitcoinKit: BitcoinKit.Kit
 
     init(wallet: Wallet, syncMode: BitcoinCore.SyncMode) throws {
         let logger = BitcoinPlugin.shared.logger.scoped(with: "BitcoinKit")
 
-        switch wallet.account.type {
-        case .mnemonic:
-            guard let seed = wallet.account.type.mnemonicSeed else {
-                throw AdapterError.unsupportedAccount
-            }
+        guard let derivation = wallet.token.type.derivation else {
+            throw AdapterError.wrongParameters
+        }
 
-            guard let derivation = wallet.token.type.derivation else {
-                throw AdapterError.wrongParameters
-            }
+        let purpose = derivation.purpose
+        var publicKeySource: BitcoinPublicKeySource?
 
+        switch try Self.kitKeys(account: wallet.account, purpose: purpose) {
+        case let .source(source, inputSigner):
             bitcoinKit = try BitcoinKit.Kit(
-                seed: seed,
-                purpose: derivation.purpose,
-                walletId: wallet.account.id,
-                syncMode: syncMode,
-                networkType: Self.networkType,
-                confirmationsThreshold: Self.confirmationsThreshold,
-                logger: logger
-            )
-        case let .hdExtendedKey(key):
-            guard let derivation = wallet.token.type.derivation else {
-                throw AdapterError.wrongParameters
-            }
-
-            bitcoinKit = try BitcoinKit.Kit(
-                extendedKey: key,
-                purpose: derivation.purpose,
-                walletId: wallet.account.id,
-                syncMode: syncMode,
-                networkType: Self.networkType,
-                confirmationsThreshold: Self.confirmationsThreshold,
-                logger: logger
-            )
-        case let .btcAddress(address, _, tokenType):
-            guard let purpose = tokenType.derivation?.purpose else {
-                throw AdapterError.wrongParameters
-            }
-
-            bitcoinKit = try BitcoinKit.Kit(
-                watchAddress: address,
+                publicKeySource: source,
+                inputSigner: inputSigner,
                 purpose: purpose,
                 walletId: wallet.account.id,
                 syncMode: syncMode,
@@ -59,11 +32,45 @@ class BitcoinAdapter: BitcoinBaseAdapter {
                 confirmationsThreshold: Self.confirmationsThreshold,
                 logger: logger
             )
-        default:
-            throw AdapterError.unsupportedAccount
+            publicKeySource = source
+        case let .accountKey(publicKey, inputSigner):
+            bitcoinKit = try BitcoinKit.Kit(
+                extendedKey: .public(key: publicKey),
+                inputSigner: inputSigner,
+                purpose: purpose,
+                walletId: wallet.account.id,
+                syncMode: syncMode,
+                networkType: Self.networkType,
+                confirmationsThreshold: Self.confirmationsThreshold,
+                logger: logger
+            )
+        case let .watchKey(key):
+            bitcoinKit = try BitcoinKit.Kit(
+                extendedKey: key,
+                purpose: purpose,
+                walletId: wallet.account.id,
+                syncMode: syncMode,
+                networkType: Self.networkType,
+                confirmationsThreshold: Self.confirmationsThreshold,
+                logger: logger
+            )
+        case let .watchAddress(address, tokenType):
+            guard let watchPurpose = tokenType.derivation?.purpose else {
+                throw AdapterError.wrongParameters
+            }
+
+            bitcoinKit = try BitcoinKit.Kit(
+                watchAddress: address,
+                purpose: watchPurpose,
+                walletId: wallet.account.id,
+                syncMode: syncMode,
+                networkType: Self.networkType,
+                confirmationsThreshold: Self.confirmationsThreshold,
+                logger: logger
+            )
         }
 
-        super.init(abstractKit: bitcoinKit, wallet: wallet, syncMode: syncMode)
+        super.init(abstractKit: bitcoinKit, wallet: wallet, syncMode: syncMode, publicKeySource: publicKeySource)
 
         bitcoinKit.delegate = self
     }
@@ -92,40 +99,32 @@ extension BitcoinAdapter {
         try Kit.clear(exceptFor: excludedWalletIds)
     }
 
-    static func firstAddress(accountType: AccountType, tokenType: TokenType) throws -> String {
-        switch accountType {
-        case .mnemonic:
-            guard let seed = accountType.mnemonicSeed else {
-                throw AdapterError.unsupportedAccount
-            }
-
-            guard let derivation = tokenType.derivation else {
-                throw AdapterError.wrongParameters
-            }
-
-            let address = try BitcoinKit.Kit.firstAddress(
-                seed: seed,
-                purpose: derivation.purpose,
-                networkType: networkType
-            )
-
-            return address.stringValue
-        case let .hdExtendedKey(key):
-            guard let derivation = tokenType.derivation else {
-                throw AdapterError.wrongParameters
-            }
-
-            let address = try BitcoinKit.Kit.firstAddress(
-                extendedKey: key,
-                purpose: derivation.purpose,
-                networkType: networkType
-            )
-
-            return address.stringValue
-        case let .btcAddress(address, _, _):
-            return address
-        default:
-            throw AdapterError.unsupportedAccount
+    /// Throws while the public key of the account is not stored; reading it has then been started.
+    static func firstAddress(account: Account, tokenType: TokenType) throws -> String {
+        guard let derivation = tokenType.derivation else {
+            throw AdapterError.wrongParameters
         }
+
+        return try firstAddress(keys: kitKeys(account: account, purpose: derivation.purpose), purpose: derivation.purpose)
+    }
+
+    static func firstAddress(keys: BitcoinKitKeys, purpose: Purpose) throws -> String {
+        switch keys {
+        case let .source(source, _):
+            guard let publicKey = source.accountPublicKey(account: 0) else {
+                throw BitcoinCore.PublicKeySourceError.accountPublicKeyNotAvailable(account: 0)
+            }
+            return try BitcoinKit.Kit.firstAddress(accountPublicKey: publicKey, purpose: purpose, networkType: networkType).stringValue
+        case let .accountKey(publicKey, _):
+            return try BitcoinKit.Kit.firstAddress(accountPublicKey: publicKey, purpose: purpose, networkType: networkType).stringValue
+        case let .watchKey(key):
+            return try BitcoinKit.Kit.firstAddress(extendedKey: key, purpose: purpose, networkType: networkType).stringValue
+        case let .watchAddress(address, _):
+            return address
+        }
+    }
+
+    private static func kitKeys(account: Account, purpose: Purpose) throws -> BitcoinKitKeys {
+        try BitcoinPlugin.shared.kitKeysProvider.keys(account: account, purpose: purpose, coinType: coinType, blockchainType: .bitcoin)
     }
 }
