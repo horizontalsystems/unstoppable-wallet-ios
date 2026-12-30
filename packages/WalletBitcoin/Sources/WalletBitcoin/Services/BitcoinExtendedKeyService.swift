@@ -2,7 +2,7 @@ import BitcoinCashKit
 import BitcoinKit
 import DashKit
 import Foundation
-import HdWalletKit
+@preconcurrency import HdWalletKit
 import LitecoinKit
 import WalletCore
 
@@ -46,22 +46,35 @@ public enum BitcoinExtendedKeyBlockchain: Equatable, Sendable {
     }
 }
 
-/// Derives the extended key of an account for the chosen derivation, blockchain and account index. It holds the
-/// account's key material and `key` may be a private key: the host never logs, stores or sends either. Meant for the
-/// main thread.
+/// Gives the extended key of an account for the chosen derivation, blockchain and account index: a private key from the
+/// exporter, a public one from the stored public keys. It holds no secret; what `key()` returns may be a private key, which
+/// the host never logs, stores or sends. Meant for the main thread.
 public final class BitcoinExtendedKeyService {
     public let mode: BitcoinExtendedKeyMode
-    private let accountType: AccountType
+    private let walletAccount: WalletCore.Account
+    private let extendedPublicKey: (KeyRef) async throws -> HDPublicKey?
+    private let secretExporter: any IAccountSecretExporter
 
     public private(set) var derivation: MnemonicDerivation = .bip44
     private var selectedBlockchain: BitcoinExtendedKeyBlockchain = .bitcoin
     private var selectedAccount: Int = 0
 
-    init(mode: BitcoinExtendedKeyMode, accountType: AccountType) {
+    /// `extendedPublicKey` gives the public key of the account's secret for a reference made by this class.
+    init(
+        mode: BitcoinExtendedKeyMode, account: WalletCore.Account, secretExporter: any IAccountSecretExporter,
+        extendedPublicKey: @escaping (KeyRef) async throws -> HDPublicKey?
+    ) {
         self.mode = mode
-        self.accountType = accountType
+        walletAccount = account
+        self.secretExporter = secretExporter
+        self.extendedPublicKey = extendedPublicKey
 
         syncDerivation()
+    }
+
+    /// The type of the account and what its imported key opens; the secret is not read from it.
+    private var accountType: AccountType {
+        walletAccount.type
     }
 
     /// The modes the account has a key for.
@@ -119,27 +132,86 @@ public final class BitcoinExtendedKeyService {
         }
     }
 
-    private func key(rootKey: HDPrivateKey) -> String? {
-        let keychain = HDKeychain(privateKey: rootKey)
+    private var selection: Selection {
+        Selection(
+            mode: mode,
+            purpose: derivation.purpose,
+            coinType: selectedBlockchain.coinType,
+            extendedKeyCoinType: selectedBlockchain.extendedKeyCoinType,
+            account: UInt32(selectedAccount)
+        )
+    }
 
-        switch mode {
-        case .bip32RootKey:
-            return rootKey.extended()
-        case .accountExtendedPrivateKey:
-            let version = try? HDExtendedKeyVersion(purpose: derivation.purpose, coinType: selectedBlockchain.extendedKeyCoinType, isPrivate: true)
-            return try? keychain.derivedKey(path: "m/\(derivation.purpose.rawValue)'/\(selectedBlockchain.coinType)'/\(selectedAccount)'").extended(customVersion: version)
-        case .accountExtendedPublicKey:
-            let version = try? HDExtendedKeyVersion(purpose: derivation.purpose, coinType: selectedBlockchain.extendedKeyCoinType, isPrivate: false)
-            return try? keychain.derivedKey(path: "m/\(derivation.purpose.rawValue)'/\(selectedBlockchain.coinType)'/\(selectedAccount)'").publicKey().extended(customVersion: version)
+    @MainActor
+    private func publicKey() async throws -> String? {
+        let selection = selection
+        let version = try HDExtendedKeyVersion(purpose: selection.purpose, coinType: selection.extendedKeyCoinType, isPrivate: false)
+        let path = CoreKeyRefs.bitcoinAccountPath(purpose: selection.purpose, coinType: selection.coinType, account: selection.account)
+
+        switch accountType {
+        case .mnemonic:
+            return try await extendedPublicKey(.derived(curve: .secp256k1, path: path))?.extended(customVersion: version)
+        case let .hdExtendedKey(extendedKey):
+            switch (extendedKey, extendedKey.derivedType) {
+            case (.private, .master):
+                return try await extendedPublicKey(KeyRef(curve: .secp256k1, source: .extendedKeyChild(path: path)))?.extended(customVersion: version)
+            case (.private, .account):
+                return try await extendedPublicKey(CoreKeyRefs.secp256k1AccountKey)?.extended()
+            case let (.public(publicKey), .account):
+                return publicKey.extended()
+            default:
+                return nil
+            }
+        default:
+            return nil
         }
     }
 
-    private func rootKey(seed: Data?) -> HDPrivateKey? {
-        guard let seed, let version = try? HDExtendedKeyVersion(purpose: derivation.purpose, coinType: selectedBlockchain.extendedKeyCoinType) else {
+    private static func privateKey(secret: borrowing AccountSecret, selection: Selection) -> String? {
+        switch copy secret {
+        case .mnemonic:
+            guard let seed = secret.mnemonicSeed, let version = try? HDExtendedKeyVersion(purpose: selection.purpose, coinType: selection.extendedKeyCoinType) else {
+                return nil
+            }
+
+            return privateKey(rootKey: HDPrivateKey(seed: seed, xPrivKey: version.rawValue), selection: selection)
+        case let .hdExtendedKey(extendedKey):
+            guard case let .private(privateKey) = extendedKey else {
+                return nil
+            }
+
+            switch extendedKey.derivedType {
+            case .master: return Self.privateKey(rootKey: privateKey, selection: selection)
+            case .account: return selection.mode == .accountExtendedPrivateKey ? privateKey.extended() : nil
+            case .bip32: return nil
+            }
+        default:
             return nil
         }
+    }
 
-        return HDPrivateKey(seed: seed, xPrivKey: version.rawValue)
+    private static func privateKey(rootKey: HDPrivateKey, selection: Selection) -> String? {
+        switch selection.mode {
+        case .bip32RootKey:
+            return rootKey.extended()
+        case .accountExtendedPrivateKey:
+            let version = try? HDExtendedKeyVersion(purpose: selection.purpose, coinType: selection.extendedKeyCoinType, isPrivate: true)
+            let path = "m/\(selection.purpose.rawValue)'/\(selection.coinType)'/\(selection.account)'"
+            return try? HDKeychain(privateKey: rootKey).derivedKey(path: path).extended(customVersion: version)
+        case .accountExtendedPublicKey:
+            return nil
+        }
+    }
+}
+
+private extension BitcoinExtendedKeyService {
+    /// What `key()` was asked for: the choices may change while the secret is read.
+    struct Selection: Sendable {
+        let mode: BitcoinExtendedKeyMode
+        let purpose: Purpose
+        let coinType: UInt32
+        let extendedKeyCoinType: HDExtendedKeyVersion.ExtendedKeyCoinType
+        let account: UInt32
     }
 }
 
@@ -188,42 +260,16 @@ public extension BitcoinExtendedKeyService {
         derivedFromRoot ? selectedAccount : nil
     }
 
-    /// The key for the current choices, derived on each read; nil when the account has none for `mode`.
-    var key: String? {
-        switch accountType {
-        case .mnemonic:
-            guard let rootKey = rootKey(seed: accountType.mnemonicSeed) else {
-                return nil
-            }
-
-            return key(rootKey: rootKey)
-        case let .hdExtendedKey(extendedKey):
-            switch extendedKey {
-            case let .private(privateKey):
-                switch extendedKey.derivedType {
-                case .master:
-                    return key(rootKey: privateKey)
-                case .account:
-                    switch mode {
-                    case .accountExtendedPrivateKey: return privateKey.extended()
-                    case .accountExtendedPublicKey: return privateKey.publicKey().extended()
-                    default: return nil
-                    }
-                default: return nil
-                }
-            case let .public(publicKey):
-                switch extendedKey.derivedType {
-                case .account:
-                    switch mode {
-                    case .accountExtendedPublicKey: return publicKey.extended()
-                    default: return nil
-                    }
-                default: return nil
-                }
-            }
-        default:
-            return nil
+    /// The key for the current choices; `nil` when the account has none for `mode`. A private key is one read of the secret
+    /// for each call.
+    @MainActor
+    func key() async throws -> String? {
+        guard keyIsPrivate else {
+            return try await publicKey()
         }
+
+        let selection = selection
+        return try await secretExporter.withSecret(of: walletAccount, reason: .revealToUser) { Self.privateKey(secret: $0, selection: selection) }
     }
 
     var keyIsPrivate: Bool {

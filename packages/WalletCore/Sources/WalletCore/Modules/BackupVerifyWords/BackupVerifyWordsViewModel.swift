@@ -11,17 +11,9 @@ class BackupVerifyWordsViewModel: ObservableObject {
     @Published private(set) var inputViewItems: [InputViewItem] = []
     @Published private(set) var wordViewItems: [WordViewItem] = []
 
-    init(account: Account, accountManager: AccountManager = Core.shared.accountManager, appManager: AppManager = Core.shared.appManager) {
+    init(account: Account, words: [String], accountManager: AccountManager = Core.shared.accountManager, appManager: AppManager = Core.shared.appManager) {
         self.account = account
         self.accountManager = accountManager
-
-        let words: [String]
-
-        switch account.type {
-        case let .mnemonic(accountWords, _, _): words = accountWords
-        case let .moneroMnemonic(accountWords, _): words = accountWords
-        default: words = []
-        }
 
         session = BackupVerifyWordsSession(words: words)
 

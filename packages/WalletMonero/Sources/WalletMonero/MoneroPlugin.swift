@@ -70,6 +70,10 @@ public final class MoneroPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.accountManager
     }
 
+    var secretExporter: any IAccountSecretExporter {
+        bootstrapped.context.secretExporter
+    }
+
     var currencyManager: CurrencyManager {
         bootstrapped.context.currencyManager
     }

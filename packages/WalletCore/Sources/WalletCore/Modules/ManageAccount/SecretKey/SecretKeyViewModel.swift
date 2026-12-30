@@ -1,23 +1,36 @@
 import Combine
 
-class SecretKeyViewModel: ObservableObject {
+final class SecretKeyViewModel: RevealViewModel<String> {
     let title: String
-    let hint: String
     let statPage: StatPage
+    private let keyHint: String
     private let copyEvent: StatEvent
-    let key: String
 
     @Published private(set) var hidden = true
 
-    init(title: String, hint: String, statPage: StatPage, copyEvent: StatEvent, key: String) {
+    init(title: String, hint: String, statPage: StatPage, copyEvent: StatEvent, key: @escaping @MainActor () async throws -> String?) {
         self.title = title
-        self.hint = hint
         self.statPage = statPage
         self.copyEvent = copyEvent
-        self.key = key
+        keyHint = hint
+
+        super.init(read: key)
+    }
+
+    var key: String {
+        value ?? ""
+    }
+
+    var hint: String {
+        cardHint(default: keyHint)
     }
 
     func toggleHidden() {
+        guard value != nil else {
+            retryIfFailed()
+            return
+        }
+
         hidden.toggle()
         stat(page: statPage, event: .toggleHidden)
     }

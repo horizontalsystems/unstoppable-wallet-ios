@@ -402,6 +402,7 @@ public class Core {
         appBackupProvider = AppBackupProvider(
             accountManager: accountManager,
             accountFactory: accountFactory,
+            secretExporter: secretExporter,
             walletManager: walletManager,
             watchlistManager: watchlistManager,
             evmSyncSourceManager: evmSyncSourceManager,

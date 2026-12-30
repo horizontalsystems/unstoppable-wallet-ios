@@ -163,3 +163,10 @@ public enum AccountSignerError: Error, Hashable, Sendable {
     /// A background read was parked, because the secret source needs the user.
     case interactionRequired
 }
+
+extension Error {
+    /// Whether a read of a secret was given up by the user or by its caller, which is not a failure to report.
+    var isSecretReadCancellation: Bool {
+        self is CancellationError || self as? AccountSignerError == .userCancelled
+    }
+}

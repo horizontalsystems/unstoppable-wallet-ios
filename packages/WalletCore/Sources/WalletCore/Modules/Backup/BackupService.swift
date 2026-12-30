@@ -23,10 +23,10 @@ class CloudBackupService: IBackupService {
             guard let account = accountManager.account(id: accountId) else {
                 throw BackupModule.BackupError.accountNotFound
             }
-            try cloudBackupManager.save(account: account, passphrase: password, name: name)
+            try await cloudBackupManager.save(account: account, passphrase: password, name: name)
 
         case let .app(accountIds):
-            try cloudBackupManager.save(accountIds: Array(accountIds), passphrase: password, name: name, sections: sections)
+            try await cloudBackupManager.save(accountIds: Array(accountIds), passphrase: password, name: name, sections: sections)
         }
 
         return .saved
@@ -45,10 +45,10 @@ class FileBackupService: IBackupService {
             guard let account = accountManager.account(id: accountId) else {
                 throw BackupModule.BackupError.accountNotFound
             }
-            url = try cloudBackupManager.file(account: account, passphrase: password, name: name)
+            url = try await cloudBackupManager.file(account: account, passphrase: password, name: name)
 
         case let .app(accountIds):
-            url = try cloudBackupManager.file(accountIds: Array(accountIds), passphrase: password, name: name, sections: sections)
+            url = try await cloudBackupManager.file(accountIds: Array(accountIds), passphrase: password, name: name, sections: sections)
         }
 
         return .share(url)

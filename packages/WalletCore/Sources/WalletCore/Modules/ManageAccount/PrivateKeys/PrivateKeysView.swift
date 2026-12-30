@@ -12,14 +12,14 @@ struct PrivateKeysView: View {
             VStack(spacing: .margin24) {
                 if viewModel.showEvmPrivateKey {
                     option(title: "private_keys.evm_private_key".localized, description: "private_keys.evm_private_key.description".localized) {
-                        SecretKeyView(kind: .evmPrivateKey, accountType: viewModel.accountType)
+                        SecretKeyView(kind: .evmPrivateKey, account: viewModel.account)
                             .onFirstAppear { stat(page: .privateKeys, event: .open(page: .evmPrivateKey)) }
                     }
                 }
 
                 if viewModel.showTronPrivateKey {
                     option(title: "private_keys.tron_private_key".localized, description: "private_keys.tron_private_key.description".localized) {
-                        SecretKeyView(kind: .tronPrivateKey, accountType: viewModel.accountType)
+                        SecretKeyView(kind: .tronPrivateKey, account: viewModel.account)
                             .onFirstAppear { stat(page: .privateKeys, event: .open(page: .tronPrivateKey)) }
                     }
                 }

@@ -46,6 +46,12 @@ enum AccountTypeBackupCodec {
 }
 
 extension AccountTypeBackupCodec {
+    /// The data of an account that stores a secret. It exists only inside the export that encrypts it.
+    static func data(secret: borrowing AccountSecret) -> Data {
+        secret.serialized
+    }
+
+    /// The data of a watch account; an account that stores a secret is written with `data(secret:)`.
     /// Android writes a watch account's height into the account data and ignores the wallet's
     /// restore settings for it, so it has to be there for a file to restore on Android
     static func data(accountType: AccountType, watchHeight: Int) -> Data {
@@ -74,7 +80,7 @@ extension AccountTypeBackupCodec {
     /// `AppError.invalidWords` for a wrong word count, `AppError.wordsChecksum` otherwise. A phrase the backup marks as
     /// not BIP39 compliant decodes unvalidated, unless it has no words other than whitespace, which throws
     /// `AppError.invalidWords(count: 0)`, or a word with a comma, which throws `AppError.wordsChecksum`: the words are stored
-    /// joined by commas and would be read back as others.
+    /// joined by commas and would be read back as others. A Monero phrase with a comma in a word throws the same error.
     static func validatedDecode(data: Data, type: AccountType.Abstract) throws -> Decoded? {
         let string = String(decoding: data, as: UTF8.self)
 
@@ -141,6 +147,10 @@ extension AccountTypeBackupCodec {
 
             guard words.count == 25 else {
                 return nil
+            }
+
+            guard !words.contains(where: { $0.contains(",") }) else {
+                throw AppError.wordsChecksum
             }
 
             return Decoded(.moneroMnemonic(words: words, passphrase: passphrase))

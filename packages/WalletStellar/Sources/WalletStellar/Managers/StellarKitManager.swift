@@ -137,9 +137,9 @@ extension StellarKitManager {
 }
 
 extension StellarKitManager {
-    /// The secret seed the Private Keys screen shows; nil for an account that holds none.
-    static func secretSeed(accountType: AccountType) -> String? {
-        switch accountType {
+    /// The secret seed the Private Keys screen shows; `nil` for a secret that has no Stellar key.
+    static func secretSeed(secret: borrowing AccountSecret) -> String? {
+        switch copy secret {
         case let .mnemonic(words, salt, _):
             guard let keyPair = try? WalletUtils.createKeyPair(mnemonic: words.joined(separator: " "), passphrase: salt, index: 0) else {
                 return nil

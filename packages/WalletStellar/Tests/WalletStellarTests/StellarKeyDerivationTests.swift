@@ -6,24 +6,23 @@ import Testing
 
 /// The Stellar part of the app's `KeyDerivationTests`: the secret seed the Private Keys screen shows.
 struct StellarKeyDerivationTests {
-    private static let bip84AccountPublicKey = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
+    private static let bip32RootKey = "xprv9s21ZrQH143K3GJpoapnV8SFfukcVBSfeCficPSGfubmSFDxo1kuHnLisriDvSnRRuL2Qrg5ggqHKNVpxR86QEC8w35uxmGoggxtQTPvfUu"
 
     @Test func stellarSecretKeyFromMnemonic() {
-        let accountType = AccountType.mnemonic(
+        let secret = AccountSecret.mnemonic(
             words: "illness spike retreat truth genius clock brain pass fit cave bargain toe".components(separatedBy: " "),
             salt: "",
             bip39Compliant: true
         )
 
-        #expect(StellarKitManager.secretSeed(accountType: accountType) == "SBGWSG6BTNCKCOB3DIFBGCVMUPQFYPA2G4O34RMTB343OYPXU5DJDVMN")
-        #expect(StellarKitManager.secretSeed(accountType: .stellarSecretKey(secretSeed: "SECRET")) == "SECRET")
+        #expect(StellarKitManager.secretSeed(secret: secret) == "SBGWSG6BTNCKCOB3DIFBGCVMUPQFYPA2G4O34RMTB343OYPXU5DJDVMN")
+        #expect(StellarKitManager.secretSeed(secret: .stellarSecretKey(secretSeed: "SECRET")) == "SECRET")
     }
 
-    @Test func unsupportedAccountTypesHaveNoSecretKey() throws {
-        let evmAddress = AccountType.evmAddress(address: .init(raw: Data(repeating: 1, count: 20)))
-        let hdExtendedKey = try AccountType.hdExtendedKey(key: HDExtendedKey(extendedKey: Self.bip84AccountPublicKey))
+    @Test func unsupportedSecretsHaveNoSecretKey() throws {
+        let hdExtendedKey = try AccountSecret.hdExtendedKey(key: HDExtendedKey(extendedKey: Self.bip32RootKey))
 
-        #expect(StellarKitManager.secretSeed(accountType: evmAddress) == nil)
-        #expect(StellarKitManager.secretSeed(accountType: hdExtendedKey) == nil)
+        #expect(StellarKitManager.secretSeed(secret: .evmPrivateKey(data: Data(repeating: 1, count: 32))) == nil)
+        #expect(StellarKitManager.secretSeed(secret: hdExtendedKey) == nil)
     }
 }

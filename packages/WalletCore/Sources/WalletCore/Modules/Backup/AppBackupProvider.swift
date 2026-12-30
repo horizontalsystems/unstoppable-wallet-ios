@@ -8,6 +8,7 @@ class AppBackupProvider {
 
     private let accountManager: AccountManager
     private let accountFactory: AccountFactory
+    private let secretExporter: any IAccountSecretExporter
     private let walletManager: WalletManager
     private let watchlistManager: WatchlistManager
     private let evmSyncSourceManager: EvmSyncSourceManager
@@ -30,6 +31,7 @@ class AppBackupProvider {
 
     init(accountManager: AccountManager,
          accountFactory: AccountFactory,
+         secretExporter: any IAccountSecretExporter,
          walletManager: WalletManager,
          watchlistManager: WatchlistManager,
          evmSyncSourceManager: EvmSyncSourceManager,
@@ -51,6 +53,7 @@ class AppBackupProvider {
     {
         self.accountManager = accountManager
         self.accountFactory = accountFactory
+        self.secretExporter = secretExporter
         self.walletManager = walletManager
         self.watchlistManager = watchlistManager
         self.evmSyncSourceManager = evmSyncSourceManager
@@ -166,15 +169,6 @@ class AppBackupProvider {
         settingsBackupCapabilities
             .compactMap { capability in raw.pluginSettingsSections[capability.settingsBackupKey].map { capability.customNodeCount(section: $0) } }
             .reduce(0, +)
-    }
-
-    func encrypt(accountIds: [String], passphrase: String) throws -> [CloudRestoreBackupListModule.RestoredBackup] {
-        try accountIds.compactMap {
-            accountManager.account(id: $0)
-        }.compactMap {
-            let walletBackup = try encrypt(account: $0, wallets: enabledWallets(account: $0), passphrase: passphrase)
-            return CloudRestoreBackupListModule.RestoredBackup(name: $0.name, walletBackup: walletBackup)
-        }
     }
 
     func fullBackup(accountIds: [String], sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> RawFullBackup {
@@ -421,10 +415,13 @@ extension AppBackupProvider {
         )
     }
 
-    func encrypt(raw: RawFullBackup, passphrase: String, sections: Set<BackupSection>? = nil) throws -> FullBackup {
-        let wallets = try raw.accounts.map {
-            let walletBackup = try encrypt(account: $0.account, wallets: $0.enabledWallets, passphrase: passphrase)
-            return CloudRestoreBackupListModule.RestoredBackup(name: $0.account.name, walletBackup: walletBackup)
+    /// The accounts of `raw` must be stored ones: their secrets are read from the exporter. One that cannot be read fails the
+    /// backup instead of being left out of it.
+    func encrypt(raw: RawFullBackup, passphrase: String, sections: Set<BackupSection>? = nil) async throws -> FullBackup {
+        var wallets = [CloudRestoreBackupListModule.RestoredBackup]()
+        for rawWallet in raw.accounts {
+            let walletBackup = try await encrypt(account: rawWallet.account, wallets: rawWallet.enabledWallets, passphrase: passphrase)
+            wallets.append(CloudRestoreBackupListModule.RestoredBackup(name: rawWallet.account.name, walletBackup: walletBackup))
         }
 
         let contacts = try ContactBookManager.encrypt(contacts: raw.contacts, passphrase: passphrase)
@@ -456,24 +453,37 @@ extension AppBackupProvider {
         )
     }
 
-    func encrypt(account: Account, wallets: [WalletBackup.EnabledWallet], passphrase: String) throws -> WalletBackup {
+    func encrypt(account: Account, wallets: [WalletBackup.EnabledWallet], passphrase: String) async throws -> WalletBackup {
         // Passkey accounts aren't portable-backup-able (device-bound credential + separate local storage);
         // the UI must not offer backup for them. Data-layer guard (moved off AccountType.Abstract).
         if case .passkeyOwned = account.type {
             throw CodingError.unsupportedAccountType
         }
 
-        // Android reads a watch account's height from the account data only, so it is written there
-        // as well as in the wallet's restore settings; a disabled wallet has no settings to read from
-        let watchHeight = try account.type.watchBirthdayBlockchainType
-            .flatMap { try restoreSettingsManager.readSettings(accountId: account.id, blockchainType: $0).birthdayHeight } ?? 0
-        let message = AccountTypeBackupCodec.data(accountType: account.type, watchHeight: watchHeight)
-        let crypto = try BackupCrypto.encrypt(data: message, passphrase: passphrase)
+        let encrypted: EncryptedAccount
+
+        if secretExporter.canExport(account: account) {
+            // encrypted inside the export, so that the plain secret does not leave it
+            encrypted = try await secretExporter.withSecret(of: account, reason: .backup) { secret in
+                try EncryptedAccount(
+                    id: secret.uniqueId,
+                    crypto: BackupCrypto.encrypt(data: AccountTypeBackupCodec.data(secret: secret), passphrase: passphrase)
+                )
+            }
+        } else {
+            // Android reads a watch account's height from the account data only, so it is written there
+            // as well as in the wallet's restore settings; a disabled wallet has no settings to read from
+            let watchHeight = try account.type.watchBirthdayBlockchainType
+                .flatMap { try restoreSettingsManager.readSettings(accountId: account.id, blockchainType: $0).birthdayHeight } ?? 0
+            let message = AccountTypeBackupCodec.data(accountType: account.type, watchHeight: watchHeight)
+
+            encrypted = try EncryptedAccount(id: account.type.uniqueId(), crypto: BackupCrypto.encrypt(data: message, passphrase: passphrase))
+        }
 
         return WalletBackup(
-            crypto: crypto,
+            crypto: encrypted.crypto,
             enabledWallets: wallets,
-            id: account.type.uniqueId().hs.hex,
+            id: encrypted.id.hs.hex,
             type: AccountType.Abstract(account.type),
             isManualBackedUp: account.backedUp,
             isFileBackedUp: account.fileBackedUp,
@@ -484,6 +494,11 @@ extension AppBackupProvider {
 }
 
 extension AppBackupProvider {
+    private struct EncryptedAccount: Sendable {
+        let id: Data
+        let crypto: BackupCrypto
+    }
+
     enum CodingError: Error {
         case invalidPassword
         case emptyParameters

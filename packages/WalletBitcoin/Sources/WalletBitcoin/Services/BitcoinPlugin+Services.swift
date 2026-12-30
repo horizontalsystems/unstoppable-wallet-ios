@@ -1,3 +1,4 @@
+import HdWalletKit
 import MarketKit
 import WalletCore
 
@@ -49,9 +50,21 @@ public extension BitcoinPlugin {
         transactionService as? BitcoinResendTransactionService
     }
 
-    /// Derives keys from the account's key material: create it only for a screen that shows them.
-    func extendedKeyService(mode: BitcoinExtendedKeyMode, accountType: AccountType) -> BitcoinExtendedKeyService {
-        BitcoinExtendedKeyService(mode: mode, accountType: accountType)
+    /// Gives keys of the account, a private one in the private modes: create it only for a screen that shows them. A public key
+    /// that is not stored yet is read from the account's signer.
+    func extendedKeyService(
+        mode: BitcoinExtendedKeyMode, account: WalletCore.Account, accountPublicKeys: AccountPublicKeyManager, signerProvider: any ISignerProvider,
+        secretExporter: any IAccountSecretExporter
+    ) -> BitcoinExtendedKeyService {
+        BitcoinExtendedKeyService(mode: mode, account: account, secretExporter: secretExporter) { key in
+            if let publicKey = accountPublicKeys.extendedPublicKey(account: account, key: key) {
+                return publicKey
+            }
+
+            let context = SigningContext(accountId: account.id, blockchainUid: nil, purpose: .transaction)
+            let keys = try await signerProvider.signer(for: account)?.publicKeys(for: [PublicKeyRequest(key: key, kind: .extendedPublicKey)], context: context)
+            return try keys?.first.map { try HDPublicKey(extendedKey: $0) }
+        }
     }
 
     /// The extended keys the account has.

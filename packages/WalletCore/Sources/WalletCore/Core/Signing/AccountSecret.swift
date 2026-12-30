@@ -1,3 +1,4 @@
+import Crypto
 import Foundation
 import HdWalletKit
 
@@ -38,6 +39,54 @@ extension AccountSecret {
              .mayaChainAddress, .btcAddress, .moneroWatchAccount, .zcashViewingKey:
             return nil
         }
+    }
+}
+
+public extension AccountSecret {
+    /// The BIP39 seed of a mnemonic, derived as its `bip39Compliant` flag says; `nil` for the other secrets.
+    var mnemonicSeed: Data? {
+        guard case let .mnemonic(words, salt, bip39Compliant) = self else {
+            return nil
+        }
+
+        return bip39Compliant
+            ? Mnemonic.seed(mnemonic: words, passphrase: salt)
+            : Mnemonic.seedNonStandard(mnemonic: words, passphrase: salt)
+    }
+}
+
+extension AccountSecret {
+    /// The plain bytes a backup encrypts, which `AccountType.uniqueId()` hashes too. The format is shared with Android's
+    /// BackupLocalModule and must stay byte-identical, so that backups restore across platforms.
+    var serialized: Data {
+        switch self {
+        case let .mnemonic(words, salt, bip39Compliant):
+            var description = words.joined(separator: " ")
+            if !bip39Compliant {
+                description += "&nonBip39Compliant"
+            }
+            if !salt.isEmpty {
+                description += "@" + salt
+            }
+            return Data(description.utf8)
+        case let .evmPrivateKey(data), let .trcPrivateKey(data):
+            return data
+        case let .stellarSecretKey(secretSeed):
+            return Data(secretSeed.utf8)
+        case let .hdExtendedKey(key):
+            return key.serialized
+        case let .moneroMnemonic(words, passphrase):
+            var description = words.joined(separator: " ")
+            if !passphrase.isEmpty {
+                description += "@" + passphrase
+            }
+            return Data(description.utf8)
+        }
+    }
+
+    /// The bytes of `AccountType.uniqueId()` of the account.
+    var uniqueId: Data {
+        Data(SHA512.hash(data: serialized))
     }
 }
 

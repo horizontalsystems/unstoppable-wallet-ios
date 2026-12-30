@@ -47,60 +47,42 @@ public enum AccountType: Identifiable {
 
     func uniqueId(hashed: Bool = true) -> Data {
         let privateData: Data
-        switch self {
-        case let .mnemonic(words, salt, bip39Compliant):
-            var description = words.joined(separator: " ")
-            if !bip39Compliant {
-                description += "&nonBip39Compliant"
-            }
-            if !salt.isEmpty {
-                description += "@" + salt
-            }
 
-            privateData = description.data(using: .utf8) ?? Data() // always non-null
-        case let .passkeyOwned(credentialID):
-            privateData = credentialID
-        case let .evmPrivateKey(data):
-            privateData = data
-        case let .trcPrivateKey(data):
-            privateData = data
-        case let .stellarSecretKey(secretSeed):
-            privateData = secretSeed.hs.data
-        case let .evmAddress(address):
-            privateData = address.hex.hs.data
-        case let .tronAddress(address):
-            privateData = address.hex.hs.data
-        case let .tonAddress(address):
-            privateData = address.hs.data
-        case let .solanaAddress(address):
-            privateData = address.hs.data
-        case let .stellarAccount(accountId):
-            privateData = accountId.hs.data
-        case let .xrpAddress(address):
-            privateData = address.hs.data
-        case let .nearAddress(address):
-            privateData = address.hs.data
-        case let .thorChainAddress(address):
-            privateData = address.hs.data
-        case let .mayaChainAddress(address):
-            privateData = address.hs.data
-        case let .hdExtendedKey(key):
-            privateData = key.serialized
-        case let .btcAddress(address, blockchainType, tokenType):
-            privateData = "\(address)&\(blockchainType.uid)|\(tokenType.id)".data(using: .utf8) ?? Data()
-        case let .moneroWatchAccount(address, viewKey):
-            privateData = "\(address)|\(viewKey)".data(using: .utf8) ?? Data()
-        case let .zcashViewingKey(ufvk):
-            privateData = ufvk.hs.data
-        case let .moneroMnemonic(words, passphrase):
-            // Must stay byte-identical to Android's BackupLocalModule format so encrypted
-            // backups restore across platforms.
-            var description = words.joined(separator: " ")
-            if !passphrase.isEmpty {
-                description += "@" + passphrase
+        if let secret = AccountSecret(accountType: self) {
+            privateData = secret.serialized
+        } else {
+            switch self {
+            case let .passkeyOwned(credentialID):
+                privateData = credentialID
+            case let .evmAddress(address):
+                privateData = address.hex.hs.data
+            case let .tronAddress(address):
+                privateData = address.hex.hs.data
+            case let .tonAddress(address):
+                privateData = address.hs.data
+            case let .solanaAddress(address):
+                privateData = address.hs.data
+            case let .stellarAccount(accountId):
+                privateData = accountId.hs.data
+            case let .xrpAddress(address):
+                privateData = address.hs.data
+            case let .nearAddress(address):
+                privateData = address.hs.data
+            case let .thorChainAddress(address):
+                privateData = address.hs.data
+            case let .mayaChainAddress(address):
+                privateData = address.hs.data
+            case let .hdExtendedKey(key): // a public key: a private one is a secret
+                privateData = key.serialized
+            case let .btcAddress(address, blockchainType, tokenType):
+                privateData = "\(address)&\(blockchainType.uid)|\(tokenType.id)".data(using: .utf8) ?? Data()
+            case let .moneroWatchAccount(address, viewKey):
+                privateData = "\(address)|\(viewKey)".data(using: .utf8) ?? Data()
+            case let .zcashViewingKey(ufvk):
+                privateData = ufvk.hs.data
+            case .mnemonic, .evmPrivateKey, .trcPrivateKey, .stellarSecretKey, .moneroMnemonic:
+                preconditionFailure("AccountSecret covers every account type with a secret")
             }
-
-            privateData = description.data(using: .utf8) ?? Data()
         }
 
         if hashed {

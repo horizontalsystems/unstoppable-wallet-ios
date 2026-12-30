@@ -134,6 +134,10 @@ class BackupPasswordViewModel: ObservableObject {
             case .invalid: ()
             case .emptyKeychainAccount: errorDescription = "Keychain Empty Error!"
             }
+        } else if error.isSecretReadCancellation {
+            // the user closed the prompt of the secret source: nothing to report
+        } else if error is AccountSignerError {
+            errorDescription = "alert.error".localized
         } else {
             errorDescription = error.localizedDescription
         }

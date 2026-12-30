@@ -103,8 +103,8 @@ final class CloudBackupManagerTests {
         #expect(manager.backedUp(uniqueId: Data([0xBB])))
     }
 
-    @Test func deleteOfAFullBackupRemovesOnlyThatFile() throws {
-        try makeManager().save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
+    @Test func deleteOfAFullBackupRemovesOnlyThatFile() async throws {
+        try await makeManager().save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
         let fullBackupId = try #require(makeManager().fullBackupItems["Full.json"]?.id)
 
         // a wallet backup that shares the full backup's ID
@@ -214,8 +214,8 @@ final class CloudBackupManagerTests {
         #expect(manager.existFilenames.isEmpty)
     }
 
-    @Test func deleteByAccountIsRefusedForAFileThatIsAlsoAFullBackup() throws {
-        try write(combinedBackup(walletId: "aa"), to: "Combined.json")
+    @Test func deleteByAccountIsRefusedForAFileThatIsAlsoAFullBackup() async throws {
+        try await write(combinedBackup(walletId: "aa"), to: "Combined.json")
         let manager = makeManager()
         #expect(manager.oneWalletItems["Combined.json"]?.backup.id == "aa")
 
@@ -228,9 +228,9 @@ final class CloudBackupManagerTests {
 
     // MARK: format
 
-    @Test func fileThatDecodesAsWalletAndFullBackupIsListedOnce() throws {
-        try makeManager().save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
-        let combined = try combinedBackup(walletId: "aa")
+    @Test func fileThatDecodesAsWalletAndFullBackupIsListedOnce() async throws {
+        try await makeManager().save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
+        let combined = try await combinedBackup(walletId: "aa")
         #expect((try? JSONDecoder().decode(FullBackup.self, from: Data(combined.utf8))) != nil)
         #expect((try? JSONDecoder().decode(CloudRestoreBackupListModule.RestoredBackup.self, from: Data(combined.utf8))) != nil)
         try write(combined, to: "Combined.json")
@@ -245,13 +245,13 @@ final class CloudBackupManagerTests {
     // MARK: helpers
 
     /// A full backup that also carries the fields of a V2 wallet backup
-    private func combinedBackup(walletId: String) throws -> String {
+    private func combinedBackup(walletId: String) async throws -> String {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("CloudBackupManagerTests-full-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let manager = CloudBackupManager(directoryUrl: { directory }, appBackupProvider: Core.shared.appBackupProvider, logger: nil, monitorChanges: false, downloadsUbiquitousItems: false)
-        try manager.save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
+        try await manager.save(accountIds: [], passphrase: "Full-Backup-Passphrase-1", name: "Full")
         let full = try String(decoding: Data(contentsOf: directory.appendingPathComponent("Full.json")), as: UTF8.self)
         #expect(full.hasPrefix("{"))
 

@@ -1,6 +1,6 @@
 import Foundation
 
-public class BackupCrypto: Codable {
+public final class BackupCrypto: Codable, Sendable {
     let cipher: String
     let cipherParams: CipherParams
     let cipherText: String
@@ -26,7 +26,7 @@ public class BackupCrypto: Codable {
         self.mac = mac
     }
 
-    public required init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         cipher = try container.decode(String.self, forKey: .cipher)
         cipherParams = try container.decode(CipherParams.self, forKey: .cipherParams)

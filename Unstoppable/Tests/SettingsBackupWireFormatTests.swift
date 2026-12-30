@@ -85,7 +85,7 @@ struct SettingsBackupWireFormatTests {
         #expect(try Self.object(encoded) == Self.object(Data(json.utf8)))
     }
 
-    @Test func evmAutoSelectKeepsItsJsonThroughDecodeAndEncode() throws {
+    @Test func evmAutoSelectKeepsItsJsonThroughDecodeAndEncode() async throws {
         let evmSyncSources = """
         {"selected": [], "custom": [], "auto_select": [{"blockchain_type_id": "ethereum", "enabled": true}, {"blockchain_type_id": "polygon", "enabled": false}]}
         """
@@ -99,7 +99,7 @@ struct SettingsBackupWireFormatTests {
         let encoded = try Self.object(JSONEncoder().encode(decoded))
         #expect(encoded["evm_sync_sources"] as? NSDictionary == expected)
 
-        let settings = try roundTrip(settingsJson: json)
+        let settings = try await roundTrip(settingsJson: json)
         #expect(settings["evm_sync_sources"] as? NSDictionary == expected)
     }
 
@@ -112,9 +112,9 @@ struct SettingsBackupWireFormatTests {
         #expect(String(decoding: encoded, as: UTF8.self).contains(#""id":18446744073709551615"#))
     }
 
-    @Test func fullBackupRoundTripKeepsNodesAndMoneroCredentials() throws {
+    @Test func fullBackupRoundTripKeepsNodesAndMoneroCredentials() async throws {
         let json = try Self.settingsJson(encryptedPassword: Self.encryptedMoneroPassword())
-        let settings = try roundTrip(settingsJson: json)
+        let settings = try await roundTrip(settingsJson: json)
         var expected = try Self.object(Data(json.utf8))
 
         let encryptedPassword = try Self.moneroPassword(settings: settings)
@@ -127,8 +127,8 @@ struct SettingsBackupWireFormatTests {
         #expect(actual == expected)
     }
 
-    @Test func fullBackupWithoutNodeKeysWritesEmptySections() throws {
-        let settings = try roundTrip(settingsJson: Self.settingsWithoutNodesJson)
+    @Test func fullBackupWithoutNodeKeysWritesEmptySections() async throws {
+        let settings = try await roundTrip(settingsJson: Self.settingsWithoutNodesJson)
 
         let emptyNodes: NSDictionary = ["selected": [Any](), "custom": [Any]()]
         #expect(settings["monero_nodes"] as? NSDictionary == emptyNodes)
@@ -164,20 +164,20 @@ struct SettingsBackupWireFormatTests {
         {"selected": [], "custom": []}
         """
 
-        @Test func fullBackupWritesTheDeviceZanoNodes() throws {
-            let zanoNodes = try zanoNodes(sections: Set(BackupSection.allCases))
+        @Test func fullBackupWritesTheDeviceZanoNodes() async throws {
+            let zanoNodes = try await zanoNodes(sections: Set(BackupSection.allCases))
 
             #expect(try zanoNodes == SettingsBackupWireFormatTests.object(Data(Self.expectedZanoNodesJson.utf8)))
         }
 
-        @Test func fullBackupWithoutCustomRpcWritesEmptyZanoNodes() throws {
-            let zanoNodes = try zanoNodes(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+        @Test func fullBackupWithoutCustomRpcWritesEmptyZanoNodes() async throws {
+            let zanoNodes = try await zanoNodes(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
 
             #expect(try zanoNodes == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyZanoNodesJson.utf8)))
         }
 
         /// The `zano_nodes` object of a full backup of the seeded device, with `sections`.
-        private func zanoNodes(sections: Set<BackupSection>) throws -> NSDictionary {
+        private func zanoNodes(sections: Set<BackupSection>) async throws -> NSDictionary {
             let capability = try #require(Core.shared.registry.settingsBackupCapabilities.first { $0.settingsBackupKey == Self.zanoKey })
             let database = try ZanoNodeSeed.database()
 
@@ -196,14 +196,14 @@ struct SettingsBackupWireFormatTests {
             // `ZanoNodeSeed.selectionKey` is a copy of `ZanoNodeManager.nodeKey`: fails here if the two drift apart
             // or the seed did not select its node
             let seededSelectedUrl = try ZanoNodeSeed.seededSelectedUrl()
-            let seededSelection = try database.read { db in
+            let seededSelection = try await database.read { db in
                 try BlockchainSettingRecord.filter(ZanoNodeSeed.selectionFilter).fetchOne(db)
             }
             try #require(seededSelection?.value == seededSelectedUrl)
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
-            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let fullBackup = try await provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
             let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
             let settings = try #require(object["settings"] as? NSDictionary)
 
@@ -239,8 +239,8 @@ struct SettingsBackupWireFormatTests {
         {"selected": [], "custom": []}
         """
 
-        @Test func fullBackupWritesTheDeviceMoneroNodes() throws {
-            let moneroNodes = try moneroNodes(sections: Set(BackupSection.allCases))
+        @Test func fullBackupWritesTheDeviceMoneroNodes() async throws {
+            let moneroNodes = try await moneroNodes(sections: Set(BackupSection.allCases))
 
             let custom = try #require(moneroNodes["custom"] as? [NSDictionary])
             let password = try #require(custom.last?["password"])
@@ -250,14 +250,14 @@ struct SettingsBackupWireFormatTests {
             #expect(try Self.replacingLastPassword(moneroNodes: moneroNodes) == SettingsBackupWireFormatTests.object(Data(Self.expectedMoneroNodesJson.utf8)))
         }
 
-        @Test func fullBackupWithoutCustomRpcWritesEmptyMoneroNodes() throws {
-            let moneroNodes = try moneroNodes(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+        @Test func fullBackupWithoutCustomRpcWritesEmptyMoneroNodes() async throws {
+            let moneroNodes = try await moneroNodes(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
 
             #expect(try moneroNodes == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyMoneroNodesJson.utf8)))
         }
 
         /// The `monero_nodes` object of a full backup of the seeded device, with `sections`.
-        private func moneroNodes(sections: Set<BackupSection>) throws -> NSDictionary {
+        private func moneroNodes(sections: Set<BackupSection>) async throws -> NSDictionary {
             let database = try MoneroNodeSeed.database()
 
             let storedSelection = try MoneroNodeSeed.storedSelection(database: database)
@@ -274,7 +274,7 @@ struct SettingsBackupWireFormatTests {
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
-            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let fullBackup = try await provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
             let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
             let settings = try #require(object["settings"] as? NSDictionary)
 
@@ -317,27 +317,27 @@ struct SettingsBackupWireFormatTests {
         {"blockchain_type_id": "thorchain"}
         """
 
-        @Test func fullBackupWritesTheDeviceThorChainEndpoint() throws {
-            let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases))
+        @Test func fullBackupWritesTheDeviceThorChainEndpoint() async throws {
+            let endpoint = try await thorChainEndpoint(sections: Set(BackupSection.allCases))
 
             #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedEndpointJson.utf8)))
         }
 
-        @Test func fullBackupWritesTheDeviceThorChainAutoSelect() throws {
-            let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases), autoSelect: true)
+        @Test func fullBackupWritesTheDeviceThorChainAutoSelect() async throws {
+            let endpoint = try await thorChainEndpoint(sections: Set(BackupSection.allCases), autoSelect: true)
 
             #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedAutoSelectEndpointJson.utf8)))
         }
 
-        @Test func fullBackupWithoutCustomRpcWritesNoThorChainEndpoint() throws {
-            let endpoint = try thorChainEndpoint(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+        @Test func fullBackupWithoutCustomRpcWritesNoThorChainEndpoint() async throws {
+            let endpoint = try await thorChainEndpoint(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
 
             #expect(try endpoint == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyEndpointJson.utf8)))
         }
 
         /// The `thorchain_sync_source` object of a full backup of the seeded device, with `sections`, and the
         /// Auto-Select flag stored as `autoSelect`, or not stored when it is nil.
-        private func thorChainEndpoint(sections: Set<BackupSection>, autoSelect: Bool? = nil) throws -> NSDictionary {
+        private func thorChainEndpoint(sections: Set<BackupSection>, autoSelect: Bool? = nil) async throws -> NSDictionary {
             let database = try ThorChainEndpointSeed.database()
 
             let storedSettings = try ThorChainEndpointSeed.storedSettings(database: database)
@@ -354,7 +354,7 @@ struct SettingsBackupWireFormatTests {
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
-            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let fullBackup = try await provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
             let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
             let settings = try #require(object["settings"] as? NSDictionary)
 
@@ -391,21 +391,21 @@ struct SettingsBackupWireFormatTests {
         {"selected": [], "custom": []}
         """
 
-        @Test func fullBackupWritesTheDeviceZcashEndpoints() throws {
-            let endpoints = try zcashEndpoints(sections: Set(BackupSection.allCases))
+        @Test func fullBackupWritesTheDeviceZcashEndpoints() async throws {
+            let endpoints = try await zcashEndpoints(sections: Set(BackupSection.allCases))
 
             #expect(try endpoints == SettingsBackupWireFormatTests.object(Data(Self.expectedEndpointsJson.utf8)))
         }
 
-        @Test func fullBackupWithoutCustomRpcWritesEmptyZcashEndpoints() throws {
-            let endpoints = try zcashEndpoints(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
+        @Test func fullBackupWithoutCustomRpcWritesEmptyZcashEndpoints() async throws {
+            let endpoints = try await zcashEndpoints(sections: Set(BackupSection.allCases).subtracting([.customRpc]))
 
             #expect(try endpoints == SettingsBackupWireFormatTests.object(Data(Self.expectedEmptyEndpointsJson.utf8)))
         }
 
         /// The `zcash_endpoints` object of a full backup of the seeded device, with `sections`. The file form has no
         /// `customZcashNodes` key: the custom nodes are written inside `zcash_endpoints` only.
-        private func zcashEndpoints(sections: Set<BackupSection>) throws -> NSDictionary {
+        private func zcashEndpoints(sections: Set<BackupSection>) async throws -> NSDictionary {
             let database = try ZcashNodeSeed.database()
 
             let stored = try ZcashNodeSeed.storedSettings(database: database)
@@ -422,7 +422,7 @@ struct SettingsBackupWireFormatTests {
 
             let provider = Core.shared.appBackupProvider
             let raw = try provider.fullBackup(accountIds: [], sections: sections)
-            let fullBackup = try provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
+            let fullBackup = try await provider.encrypt(raw: raw, passphrase: SettingsBackupWireFormatTests.passphrase, sections: sections)
             let object = try SettingsBackupWireFormatTests.object(JSONEncoder().encode(fullBackup))
             let settings = try #require(object["settings"] as? NSDictionary)
 
@@ -433,12 +433,12 @@ struct SettingsBackupWireFormatTests {
     }
 
     /// The settings object of a full backup decoded, decrypted, encrypted again and encoded by the app.
-    private func roundTrip(settingsJson: String) throws -> NSDictionary {
+    private func roundTrip(settingsJson: String) async throws -> NSDictionary {
         let provider = Core.shared.appBackupProvider
         let fullBackup = try JSONDecoder().decode(FullBackup.self, from: Data(Self.fullBackupJson(settingsJson: settingsJson).utf8))
 
         let raw = try provider.decrypt(fullBackup: fullBackup, passphrase: Self.passphrase)
-        let encrypted = try provider.encrypt(raw: raw, passphrase: Self.passphrase)
+        let encrypted = try await provider.encrypt(raw: raw, passphrase: Self.passphrase)
         let object = try Self.object(JSONEncoder().encode(encrypted))
 
         return try #require(object["settings"] as? NSDictionary)

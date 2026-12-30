@@ -6,7 +6,7 @@ struct ExtendedKeyView: View {
     @StateObject private var viewModel: ExtendedKeyViewModel
 
     /// `service` is created with the screen's state: the key rows build this view before it is opened, and no key is
-    /// derived until then.
+    /// read until then.
     init(service: @autoclosure @escaping () -> BitcoinExtendedKeyService) {
         _viewModel = StateObject(wrappedValue: ExtendedKeyViewModel(service: service()))
     }
@@ -17,7 +17,7 @@ struct ExtendedKeyView: View {
         KeyScreenScaffold(
             title: viewModel.title,
             statPage: viewModel.statPage,
-            buttonDisabled: viewItem.key.isEmpty,
+            buttonDisabled: viewModel.key.isEmpty,
             onButtonTap: { viewModel.copy() }
         ) {
             VStack(spacing: 0) {
@@ -68,10 +68,10 @@ struct ExtendedKeyView: View {
                 .padding(.bottom, .margin32)
 
                 KeyCardView(
-                    text: viewItem.key,
-                    hidden: viewItem.keyIsPrivate && viewModel.keyHidden,
-                    hint: "extended_key.tap_to_show".localized,
-                    onTap: viewItem.keyIsPrivate ? { viewModel.toggleKeyHidden() } : nil
+                    text: viewModel.key,
+                    hidden: viewModel.failed || (viewItem.keyIsPrivate && viewModel.keyHidden),
+                    hint: viewModel.cardHint(default: "extended_key.tap_to_show".localized),
+                    onTap: viewModel.failed || viewItem.keyIsPrivate ? { viewModel.onTapKey() } : nil
                 )
             }
         }

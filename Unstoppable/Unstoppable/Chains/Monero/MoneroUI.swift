@@ -72,7 +72,7 @@ final class MoneroUI: TokenPageUI, ReceiveUI, NetworkSettingsUI, KeyScreensUI, F
             return []
         }
 
-        let accountType = account.type
+        let plugin = plugin
 
         return [
             KeyScreenItem(
@@ -81,7 +81,7 @@ final class MoneroUI: TokenPageUI, ReceiveUI, NetworkSettingsUI, KeyScreensUI, F
                 statPage: .moneroPrivateKeys,
                 testTag: TestTags.privateKeysMoneroPrivateKey,
                 placement: .end,
-                destination: { AnyView(MoneroKeyView(accountType: accountType, mode: .privateKeys)) }
+                destination: { AnyView(MoneroKeyView(mode: .privateKeys) { try await plugin.privateKeys(account: account) }) }
             ),
         ]
     }
@@ -92,7 +92,8 @@ final class MoneroUI: TokenPageUI, ReceiveUI, NetworkSettingsUI, KeyScreensUI, F
             return []
         }
 
-        let accountType = account.type
+        // the screen keeps its read closure while it is open, so it holds the id and not the account with its secret
+        let accountId = account.id
 
         return [
             KeyScreenItem(
@@ -104,8 +105,14 @@ final class MoneroUI: TokenPageUI, ReceiveUI, NetworkSettingsUI, KeyScreensUI, F
                 placement: .end,
                 destination: {
                     AnyView(
-                        MoneroKeyView(accountType: accountType, mode: .publicKeys)
-                            .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPublicKeys)) }
+                        MoneroKeyView(mode: .publicKeys) {
+                            guard let account = Core.shared.accountManager.account(id: accountId) else {
+                                throw AccountSignerError.secretUnavailable
+                            }
+
+                            return MoneroKeys.publicKeys(accountType: account.type)
+                        }
+                        .onFirstAppear { stat(page: .privateKeys, event: .open(page: .moneroPublicKeys)) }
                     )
                 }
             ),

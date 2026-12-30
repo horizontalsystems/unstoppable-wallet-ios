@@ -1,6 +1,6 @@
 import Foundation
 
-class CipherParams: Codable {
+final class CipherParams: Codable, Sendable {
     let iv: String
 
     enum CodingKeys: String, CodingKey {
@@ -11,7 +11,7 @@ class CipherParams: Codable {
         self.iv = iv
     }
 
-    required init(from decoder: Decoder) throws {
+    init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         iv = try container.decode(String.self, forKey: .iv)
     }

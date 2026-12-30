@@ -241,8 +241,8 @@ extension CloudBackupManager {
         iCloudUrl != nil
     }
 
-    func save(account: Account, passphrase: String, name: String) throws {
-        let backup = try appBackupProvider.encrypt(
+    func save(account: Account, passphrase: String, name: String) async throws {
+        let backup = try await appBackupProvider.encrypt(
             account: account,
             wallets: appBackupProvider.enabledWallets(account: account),
             passphrase: passphrase
@@ -257,14 +257,14 @@ extension CloudBackupManager {
         }
     }
 
-    private func data(accountIds: [String], passphrase: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> Data {
+    private func data(accountIds: [String], passphrase: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) async throws -> Data {
         let rawBackup = try appBackupProvider.fullBackup(accountIds: accountIds, sections: sections)
-        let backup = try appBackupProvider.encrypt(raw: rawBackup, passphrase: passphrase, sections: sections)
+        let backup = try await appBackupProvider.encrypt(raw: rawBackup, passphrase: passphrase, sections: sections)
         return try JSONEncoder().encode(backup)
     }
 
-    func file(accountIds: [String], passphrase: String, name: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) throws -> URL {
-        let data = try data(accountIds: accountIds, passphrase: passphrase, sections: sections)
+    func file(accountIds: [String], passphrase: String, name: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) async throws -> URL {
+        let data = try await data(accountIds: accountIds, passphrase: passphrase, sections: sections)
 
         // save book to temporary file
         guard let temporaryFileUrl = ContactBookManager.localUrl?.appendingPathComponent(name + ".json") else {
@@ -275,9 +275,9 @@ extension CloudBackupManager {
         return temporaryFileUrl
     }
 
-    func file(account: Account, passphrase: String, name: String) throws -> URL {
+    func file(account: Account, passphrase: String, name: String) async throws -> URL {
         let wallets = try appBackupProvider.enabledWallets(account: account)
-        let backup = try appBackupProvider.encrypt(account: account, wallets: wallets, passphrase: passphrase)
+        let backup = try await appBackupProvider.encrypt(account: account, wallets: wallets, passphrase: passphrase)
 
         let fileName = "\(name).json"
         guard let temporaryFileUrl = ContactBookManager.localUrl?.appendingPathComponent(fileName) else {
@@ -289,9 +289,9 @@ extension CloudBackupManager {
         return temporaryFileUrl
     }
 
-    func save(accountIds: [String], passphrase: String, name: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) throws {
+    func save(accountIds: [String], passphrase: String, name: String, sections: Set<BackupSection> = Set(BackupSection.allCases)) async throws {
         do {
-            let encoded = try data(accountIds: accountIds, passphrase: passphrase, sections: sections)
+            let encoded = try await data(accountIds: accountIds, passphrase: passphrase, sections: sections)
             try save(encoded: encoded, name: name)
         } catch {
             logger?.log(level: .debug, message: "CloudAccountManager.downloadItems, can't save \(name). Because: \(error)")

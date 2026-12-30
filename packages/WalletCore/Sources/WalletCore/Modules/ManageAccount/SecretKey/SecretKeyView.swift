@@ -3,16 +3,17 @@ import SwiftUI
 public struct SecretKeyView: View {
     @StateObject private var viewModel: SecretKeyViewModel
 
-    init(kind: SecretKeyKind, accountType: AccountType) {
+    init(kind: SecretKeyKind, account: Account) {
         self.init(title: kind.title, hint: kind.hint, statPage: kind.statPage, copyEvent: .copy(entity: kind.statEntity)) {
-            kind.key(accountType: accountType)
+            try await kind.key(account: account)
         }
     }
 
     /// A secret key, hidden until tapped, with a copy button. `statPage` logs the toggle and, with `copyEvent`, the
-    /// copy. `key` is derived once, when the screen's state is first created; nil shows an empty key.
-    public init(title: String, hint: String, statPage: StatPage, copyEvent: StatEvent, key: @escaping () -> String?) {
-        _viewModel = StateObject(wrappedValue: SecretKeyViewModel(title: title, hint: hint, statPage: statPage, copyEvent: copyEvent, key: key() ?? ""))
+    /// copy. `key` is read when the screen's state is first created, and again when the user retries after a failure; nil is
+    /// a failure too.
+    public init(title: String, hint: String, statPage: StatPage, copyEvent: StatEvent, key: @escaping @MainActor () async throws -> String?) {
+        _viewModel = StateObject(wrappedValue: SecretKeyViewModel(title: title, hint: hint, statPage: statPage, copyEvent: copyEvent, key: key))
     }
 
     public var body: some View {

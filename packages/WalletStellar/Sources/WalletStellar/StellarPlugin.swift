@@ -60,6 +60,10 @@ public final class StellarPlugin: BlockchainPlugin, SendCapability {
         bootstrapped.context.coinManager
     }
 
+    var secretExporter: any IAccountSecretExporter {
+        bootstrapped.context.secretExporter
+    }
+
     public func bootstrap(context: PluginContext) throws {
         let kitManager = StellarKitManager(
             restoreStateManager: context.restoreStateManager, walletManager: context.walletManager,

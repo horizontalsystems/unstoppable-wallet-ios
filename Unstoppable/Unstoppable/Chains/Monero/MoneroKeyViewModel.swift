@@ -2,32 +2,22 @@ import Combine
 import WalletCore
 import WalletMonero
 
-@MainActor
-final class MoneroKeyViewModel: ObservableObject {
+final class MoneroKeyViewModel: RevealViewModel<MoneroKeyPair> {
     let mode: Mode
-    private let spendKey: String
-    private let viewKey: String
 
     @Published private(set) var keyType: KeyType = .spend
     @Published private(set) var hidden = true
 
-    init(accountType: AccountType, mode: Mode) {
+    init(mode: Mode, keys: @escaping @MainActor () async throws -> MoneroKeyPair?) {
         self.mode = mode
 
-        switch mode {
-        case .privateKeys:
-            spendKey = MoneroKeys.privateKey(accountType: accountType, spendKey: true)
-            viewKey = MoneroKeys.privateKey(accountType: accountType, spendKey: false)
-        case .publicKeys:
-            spendKey = MoneroKeys.publicKey(accountType: accountType, spendKey: true)
-            viewKey = MoneroKeys.publicKey(accountType: accountType, spendKey: false)
-        }
+        super.init(read: keys)
     }
 
     var key: String {
         switch keyType {
-        case .spend: return spendKey
-        case .view: return viewKey
+        case .spend: return value?.spendKey ?? ""
+        case .view: return value?.viewKey ?? ""
         }
     }
 
@@ -58,7 +48,16 @@ final class MoneroKeyViewModel: ObservableObject {
         stat(page: statPage, event: .selectMoneroKeyType)
     }
 
-    func toggleHidden() {
+    func onTapKey() {
+        guard value != nil else {
+            retryIfFailed()
+            return
+        }
+
+        guard showingPrivateKeys else {
+            return
+        }
+
         hidden.toggle()
         stat(page: statPage, event: .toggleHidden)
     }

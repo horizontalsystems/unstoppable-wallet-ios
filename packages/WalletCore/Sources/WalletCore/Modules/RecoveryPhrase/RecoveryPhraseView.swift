@@ -20,7 +20,7 @@ struct RecoveryPhraseView: View {
                 MnemonicPhraseView(
                     words: viewModel.words,
                     hidden: viewModel.hidden,
-                    hint: "recovery_phrase.tap_to_show".localized
+                    hint: viewModel.cardHint(default: "recovery_phrase.tap_to_show".localized)
                 ) {
                     viewModel.toggleHidden()
                 }

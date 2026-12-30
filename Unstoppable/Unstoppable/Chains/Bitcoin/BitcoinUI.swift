@@ -73,7 +73,7 @@ final class BitcoinUI: ReceiveUI, TokenPageUI, NetworkSettingsUI, KeyScreensUI, 
                     statPage: .bip32RootKey,
                     testTag: TestTags.privateKeysBip32RootKey,
                     placement: .end,
-                    destination: extendedKeyDestination(mode: .bip32RootKey, accountType: account.type)
+                    destination: extendedKeyDestination(mode: .bip32RootKey, account: account)
                 )
             )
         }
@@ -86,7 +86,7 @@ final class BitcoinUI: ReceiveUI, TokenPageUI, NetworkSettingsUI, KeyScreensUI, 
                     statPage: .accountExtendedPrivateKey,
                     testTag: TestTags.privateKeysAccountExtendedPrivateKey,
                     placement: .end,
-                    destination: extendedKeyDestination(mode: .accountExtendedPrivateKey, accountType: account.type)
+                    destination: extendedKeyDestination(mode: .accountExtendedPrivateKey, account: account)
                 )
             )
         }
@@ -106,14 +106,26 @@ final class BitcoinUI: ReceiveUI, TokenPageUI, NetworkSettingsUI, KeyScreensUI, 
                 description: "public_keys.account_extended_public_key.description".localized,
                 statPage: .accountExtendedPublicKey,
                 testTag: TestTags.publicKeysAccountExtendedPublicKey,
-                destination: extendedKeyDestination(mode: .accountExtendedPublicKey, accountType: account.type)
+                destination: extendedKeyDestination(mode: .accountExtendedPublicKey, account: account)
             ),
         ]
     }
 
-    private func extendedKeyDestination(mode: BitcoinExtendedKeyMode, accountType: AccountType) -> () -> AnyView {
+    private func extendedKeyDestination(mode: BitcoinExtendedKeyMode, account: WalletCore.Account) -> () -> AnyView {
         let plugin = plugin
-        return { AnyView(ExtendedKeyView(service: plugin.extendedKeyService(mode: mode, accountType: accountType))) }
+        return {
+            AnyView(
+                ExtendedKeyView(
+                    service: plugin.extendedKeyService(
+                        mode: mode,
+                        account: account,
+                        accountPublicKeys: Core.shared.accountPublicKeyManager,
+                        signerProvider: Core.shared.signerProvider,
+                        secretExporter: Core.shared.secretExporter
+                    )
+                )
+            )
+        }
     }
 
     /// The fee rate screen of a send or a swap.

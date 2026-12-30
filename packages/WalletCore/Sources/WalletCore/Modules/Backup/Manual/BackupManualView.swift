@@ -31,7 +31,7 @@ struct BackupManualView: View {
                     MnemonicPhraseView(
                         words: viewModel.words,
                         hidden: viewModel.hidden,
-                        hint: "backup.tap_to_show".localized
+                        hint: viewModel.cardHint(default: "backup.tap_to_show".localized)
                     ) {
                         viewModel.toggleHidden()
                     }
@@ -64,7 +64,7 @@ struct BackupManualView: View {
                 }
             }
             .navigationDestination(isPresented: $verifyPresented) {
-                BackupVerifyWordsView(account: viewModel.account, isPresented: $isPresented, onComplete: onComplete)
+                BackupVerifyWordsView(account: viewModel.account, words: viewModel.words, isPresented: $isPresented, onComplete: onComplete)
             }
         }
     }

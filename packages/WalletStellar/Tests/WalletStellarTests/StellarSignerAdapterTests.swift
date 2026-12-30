@@ -130,7 +130,8 @@ struct StellarSignerAdapterTests {
 
 extension StellarSignerAdapterTests {
     private static func oldKeyPair(_ accountType: AccountType) throws -> KeyPair {
-        try KeyPair(secretSeed: #require(StellarKitManager.secretSeed(accountType: accountType)))
+        let secret = try #require(AccountSecret(accountType: accountType))
+        return try KeyPair(secretSeed: #require(StellarKitManager.secretSeed(secret: secret)))
     }
 
     private static func account(_ type: AccountType) -> WalletCore.Account {

@@ -1,26 +1,22 @@
 import Combine
 
-class BackupManualViewModel: ObservableObject {
+final class BackupManualViewModel: RevealViewModel<RecoveryPhrase> {
     let account: Account
-    let words: [String]
-    let passphrase: String?
 
     @Published private(set) var hidden = true
 
-    init(account: Account) {
+    init(account: Account, secretExporter: any IAccountSecretExporter = Core.shared.secretExporter) {
         self.account = account
 
-        switch account.type {
-        case let .mnemonic(words, salt, _):
-            self.words = words
-            passphrase = salt.isEmpty ? nil : salt
-        case let .moneroMnemonic(words, passphrase):
-            self.words = words
-            self.passphrase = passphrase.isEmpty ? nil : passphrase
-        default:
-            words = []
-            passphrase = nil
-        }
+        super.init { try await secretExporter.recoveryPhrase(account: account) }
+    }
+
+    var words: [String] {
+        value?.words ?? []
+    }
+
+    var passphrase: String? {
+        value?.passphrase
     }
 
     var canVerify: Bool {
@@ -28,6 +24,11 @@ class BackupManualViewModel: ObservableObject {
     }
 
     func toggleHidden() {
+        guard value != nil else {
+            retryIfFailed()
+            return
+        }
+
         hidden.toggle()
     }
 

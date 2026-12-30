@@ -1,6 +1,6 @@
 import Foundation
 
-class KdfParams: Codable {
+final class KdfParams: Codable, Sendable {
     /// A fresh salt per file, as Android writes since 526b491bf: with a constant one the same passphrase
     /// gives the same key in every backup of every user, so a dictionary can be precomputed once and
     /// files can be correlated. Restore reads the salt back from the file's kdfparams, so older files
@@ -29,7 +29,7 @@ class KdfParams: Codable {
         case salt
     }
 
-    required init(from decoder: Decoder) throws {
+    init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         dklen = try container.decode(Int.self, forKey: .dklen)
         n = try container.decode(UInt64.self, forKey: .n)

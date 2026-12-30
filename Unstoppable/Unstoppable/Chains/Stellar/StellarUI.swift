@@ -34,9 +34,7 @@ final class StellarUI: ReceiveUI, TokenPageUI, KeyScreensUI, PreSwapUI {
     }
 
     func privateKeyItems(account: WalletCore.Account) -> [KeyScreenItem] {
-        let accountType = account.type
-
-        guard StellarKeys.holdsSecretKey(accountType: accountType) else {
+        guard StellarKeys.holdsSecretKey(accountType: account.type) else {
             return []
         }
 
@@ -46,7 +44,7 @@ final class StellarUI: ReceiveUI, TokenPageUI, KeyScreensUI, PreSwapUI {
                 description: "private_keys.stellar_secret_key.description".localized,
                 statPage: .stellarSecretKey,
                 testTag: TestTags.privateKeysStellarSecretKey
-            ) {
+            ) { [plugin] in
                 AnyView(
                     SecretKeyView(
                         title: "stellar_secret_key.title".localized,
@@ -54,7 +52,7 @@ final class StellarUI: ReceiveUI, TokenPageUI, KeyScreensUI, PreSwapUI {
                         statPage: .stellarSecretKey,
                         copyEvent: .copyStellarSecretKey
                     ) {
-                        StellarKeys.secretSeed(accountType: accountType)
+                        try await plugin.secretSeed(account: account)
                     }
                 )
             },

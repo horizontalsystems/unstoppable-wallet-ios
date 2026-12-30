@@ -4,6 +4,7 @@ import Foundation
 class CloudRestoreBackupService {
     private let cloudAccountBackupManager = Core.shared.cloudBackupManager
     private let accountManager = Core.shared.accountManager
+    private let accountPublicKeyManager = Core.shared.accountPublicKeyManager
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -29,7 +30,7 @@ class CloudRestoreBackupService {
     }
 
     private func sync(backups: [String: CloudBackupManager.WalletItem]) {
-        let accountUniqueIds = accountManager.accounts.map { $0.type.uniqueId().hs.hex }
+        let accountUniqueIds = accountManager.accounts.map { accountPublicKeyManager.uniqueId(account: $0).hs.hex }
 
         let items = backups.map { filename, item in
             WalletItem(

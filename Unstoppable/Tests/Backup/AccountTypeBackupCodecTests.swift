@@ -1,4 +1,6 @@
+import CryptoKit
 import Foundation
+import HdWalletKit
 import HsExtensions
 import MarketKit
 import Testing
@@ -270,6 +272,35 @@ struct AccountTypeBackupCodecTests {
         }
     }
 
+    // MARK: secrets
+
+    /// The exported secret gives the plaintext and the id of the backups written from `AccountType` before.
+    @Test func writesSecretsAsBefore() throws {
+        let key = Data(repeating: 0x8F, count: 32)
+        let xprv = try HDExtendedKey(extendedKey: "xprv9s21ZrQH143K3GJpoapnV8SFfukcVBSfeCficPSGfubmSFDxo1kuHnLisriDvSnRRuL2Qrg5ggqHKNVpxR86QEC8w35uxmGoggxtQTPvfUu")
+
+        let vectors: [(AccountType, Data)] = [
+            (.mnemonic(words: ["first", "second"], salt: "", bip39Compliant: true), "first second".hs.data),
+            (.mnemonic(words: ["first", "second"], salt: "s@lt", bip39Compliant: true), "first second@s@lt".hs.data),
+            (.mnemonic(words: ["first", "second"], salt: "salt", bip39Compliant: false), "first second&nonBip39Compliant@salt".hs.data),
+            (.moneroMnemonic(words: ["first", "second"], passphrase: ""), "first second".hs.data),
+            (.moneroMnemonic(words: ["first", "second"], passphrase: "offset"), "first second@offset".hs.data),
+            (.evmPrivateKey(data: key), key),
+            (.trcPrivateKey(data: key), key),
+            (.stellarSecretKey(secretSeed: "SECRET"), "SECRET".hs.data),
+            (.hdExtendedKey(key: xprv), xprv.serialized),
+        ]
+
+        for (accountType, plaintext) in vectors {
+            let secret = try #require(AccountSecret(accountType: accountType))
+
+            #expect(AccountTypeBackupCodec.data(secret: secret) == plaintext)
+            #expect(accountType.uniqueId(hashed: false) == plaintext)
+            #expect(secret.uniqueId == Data(SHA512.hash(data: plaintext)))
+            #expect(secret.uniqueId == accountType.uniqueId())
+        }
+    }
+
     // MARK: other types
 
     @Test func writesPlainStringTypesAsIs() {
@@ -318,7 +349,7 @@ struct AccountTypeBackupCodecTests {
     /// The words are stored joined by commas, so a word with one would be read back as two.
     @Test func rejectsNonCompliantMnemonicWithACommaInAWord() throws {
         func data(_ words: [String]) -> Data {
-            AccountTypeBackupCodec.data(accountType: .mnemonic(words: words, salt: "salt", bip39Compliant: false), watchHeight: 0)
+            AccountTypeBackupCodec.data(secret: .mnemonic(words: words, salt: "salt", bip39Compliant: false))
         }
 
         let error = #expect(throws: AppError.self) {
@@ -331,6 +362,26 @@ struct AccountTypeBackupCodecTests {
 
         let words = ["first", "second", "third"]
         #expect(try decoded(data(words), .mnemonic).accountType == .mnemonic(words: words, salt: "salt", bip39Compliant: false))
+    }
+
+    /// As above: 25 words with a comma in one would be read back as 26.
+    @Test func rejectsMoneroMnemonicWithACommaInAWord() throws {
+        let words = (1 ... 25).map { "word\($0)" }
+        let wordsWithComma: [String] = words.dropLast() + ["wo,rd"]
+
+        for passphrase in ["", "offset"] {
+            let data = AccountTypeBackupCodec.data(secret: .moneroMnemonic(words: wordsWithComma, passphrase: passphrase))
+            let error = #expect(throws: AppError.self) {
+                try AccountTypeBackupCodec.validatedDecode(data: data, type: .moneroMnemonic)
+            }
+            guard case .wordsChecksum? = error else {
+                Issue.record("not the checksum error")
+                return
+            }
+
+            let accountType = AccountType.moneroMnemonic(words: words, passphrase: passphrase)
+            #expect(try decoded(AccountTypeBackupCodec.data(secret: .moneroMnemonic(words: words, passphrase: passphrase)), .moneroMnemonic).accountType == accountType)
+        }
     }
 
     @Test func skipsPasskey() {

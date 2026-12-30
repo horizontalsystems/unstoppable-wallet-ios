@@ -5,8 +5,9 @@ struct BackupVerifyWordsView: View {
     @Binding private var isPresented: Bool
     private let onComplete: (() -> Void)?
 
-    init(account: Account, isPresented: Binding<Bool>, onComplete: (() -> Void)? = nil) {
-        _viewModel = StateObject(wrappedValue: BackupVerifyWordsViewModel(account: account))
+    /// `words` are the ones the backup screen has read from the exporter, so that this step reads no secret.
+    init(account: Account, words: [String], isPresented: Binding<Bool>, onComplete: (() -> Void)? = nil) {
+        _viewModel = StateObject(wrappedValue: BackupVerifyWordsViewModel(account: account, words: words))
         _isPresented = isPresented
         self.onComplete = onComplete
     }

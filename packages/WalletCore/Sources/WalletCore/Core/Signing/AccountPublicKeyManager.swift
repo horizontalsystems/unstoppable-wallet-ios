@@ -57,6 +57,12 @@ public extension AccountPublicKeyManager {
 }
 
 extension AccountPublicKeyManager {
+    /// The id a backup of the account carries: the stored fingerprint, else `AccountType.uniqueId()`, for an account without a
+    /// secret and until the backfill has stored it.
+    func uniqueId(account: Account) -> Data {
+        fingerprint(account: account) ?? account.type.uniqueId()
+    }
+
     /// `backfillIfNeeded` on a background queue, after deleting what a failed removal left behind.
     func startBackfill(accounts: [Account]) {
         queue.async { [weak self] in

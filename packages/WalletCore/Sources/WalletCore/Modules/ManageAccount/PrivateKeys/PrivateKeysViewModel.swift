@@ -29,8 +29,4 @@ struct PrivateKeysViewModel {
         endPluginItems = allPluginItems.filter { $0.placement == .end }
         lastPluginItems = allPluginItems.filter { $0.placement == .last }
     }
-
-    var accountType: AccountType {
-        account.type
-    }
 }

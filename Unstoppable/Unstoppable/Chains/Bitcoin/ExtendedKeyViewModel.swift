@@ -2,7 +2,7 @@ import Combine
 import WalletBitcoin
 import WalletCore
 
-class ExtendedKeyViewModel: ObservableObject {
+final class ExtendedKeyViewModel: RevealViewModel<String> {
     private let service: BitcoinExtendedKeyService
 
     @Published private(set) var viewItem: ViewItem = .empty
@@ -11,7 +11,13 @@ class ExtendedKeyViewModel: ObservableObject {
     init(service: BitcoinExtendedKeyService) {
         self.service = service
 
+        super.init { try await service.key() }
+
         sync()
+    }
+
+    var key: String {
+        value ?? ""
     }
 
     private func sync() {
@@ -21,7 +27,6 @@ class ExtendedKeyViewModel: ObservableObject {
             blockchain: service.blockchain.map(\.title),
             blockchainSwitchable: service.blockchainSwitchable,
             account: service.account.map { "\($0)" },
-            key: service.key ?? "",
             keyIsPrivate: service.keyIsPrivate
         )
         keyHidden = service.keyIsPrivate
@@ -75,22 +80,34 @@ extension ExtendedKeyViewModel {
     func onSelectDerivation(index: Int) {
         service.set(derivation: MnemonicDerivation.allCases[index])
         sync()
+        load()
         stat(page: statPage, event: .select(entity: .derivation))
     }
 
     func onSelectBlockchain(index: Int) {
         service.set(blockchain: service.supportedBlockchains[index])
         sync()
+        load()
         stat(page: statPage, event: .select(entity: .blockchain))
     }
 
     func onSelectAccount(index: Int) {
         service.set(account: index)
         sync()
+        load()
         stat(page: statPage, event: .select(entity: .account))
     }
 
-    func toggleKeyHidden() {
+    func onTapKey() {
+        guard value != nil else {
+            retryIfFailed()
+            return
+        }
+
+        guard viewItem.keyIsPrivate else {
+            return
+        }
+
         keyHidden.toggle()
         stat(page: statPage, event: .toggleHidden)
     }
@@ -99,11 +116,11 @@ extension ExtendedKeyViewModel {
         let statPage = statPage
 
         if viewItem.keyIsPrivate {
-            Coordinator.shared.presentCopyConfirmation(value: viewItem.key) {
+            Coordinator.shared.presentCopyConfirmation(value: key) {
                 stat(page: statPage, event: .copy(entity: .key))
             }
         } else {
-            CopyHelper.copyAndNotify(value: viewItem.key)
+            CopyHelper.copyAndNotify(value: key)
             stat(page: statPage, event: .copy(entity: .key))
         }
     }
@@ -116,11 +133,10 @@ extension ExtendedKeyViewModel {
         let blockchain: String?
         let blockchainSwitchable: Bool
         let account: String?
-        let key: String
         let keyIsPrivate: Bool
 
         static var empty: ViewItem {
-            ViewItem(derivation: "", derivationSwitchable: false, blockchain: nil, blockchainSwitchable: false, account: nil, key: "", keyIsPrivate: false)
+            ViewItem(derivation: "", derivationSwitchable: false, blockchain: nil, blockchainSwitchable: false, account: nil, keyIsPrivate: false)
         }
     }
 }

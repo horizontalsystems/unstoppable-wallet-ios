@@ -1,12 +1,14 @@
 import Foundation
 import SwiftUI
 import WalletCore
+import WalletMonero
 
 struct MoneroKeyView: View {
     @StateObject private var viewModel: MoneroKeyViewModel
 
-    init(accountType: AccountType, mode: MoneroKeyViewModel.Mode) {
-        _viewModel = StateObject(wrappedValue: MoneroKeyViewModel(accountType: accountType, mode: mode))
+    /// `keys` is read when the screen opens.
+    init(mode: MoneroKeyViewModel.Mode, keys: @escaping @MainActor () async throws -> MoneroKeyPair?) {
+        _viewModel = StateObject(wrappedValue: MoneroKeyViewModel(mode: mode, keys: keys))
     }
 
     var body: some View {
@@ -47,10 +49,10 @@ struct MoneroKeyView: View {
 
                     KeyCardView(
                         text: viewModel.key,
-                        hidden: viewModel.showingPrivateKeys && viewModel.hidden,
-                        hint: "monero_private_key.tap_to_show".localized,
+                        hidden: viewModel.failed || (viewModel.showingPrivateKeys && viewModel.hidden),
+                        hint: viewModel.cardHint(default: "monero_private_key.tap_to_show".localized),
                         alignment: .center,
-                        onTap: viewModel.showingPrivateKeys ? { viewModel.toggleHidden() } : nil
+                        onTap: viewModel.failed || viewModel.showingPrivateKeys ? { viewModel.onTapKey() } : nil
                     )
                 }
             }

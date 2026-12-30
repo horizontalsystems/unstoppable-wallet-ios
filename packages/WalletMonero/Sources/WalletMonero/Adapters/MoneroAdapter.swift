@@ -649,19 +649,31 @@ extension MoneroAdapter {
         try Kit.removeAll(except: excludedWalletIds)
     }
 
-    static func key(accountType: AccountType, privateKey: Bool, spendKey: Bool) -> String {
+    static func wallet(accountType: AccountType) -> MoneroWallet? {
         switch accountType {
-        case let .mnemonic(words, passphrase, _):
-            return (try? Kit.key(wallet: .bip39(seed: words, passphrase: passphrase), privateKey: privateKey, spendKey: spendKey)) ?? ""
-
-        case let .moneroMnemonic(words, passphrase):
-            return (try? Kit.key(wallet: .legacy(seed: words, passphrase: passphrase), privateKey: privateKey, spendKey: spendKey)) ?? ""
-
-        case let .moneroWatchAccount(address, viewKey):
-            return (try? Kit.key(wallet: .watch(address: address, viewKey: viewKey), privateKey: privateKey, spendKey: spendKey)) ?? ""
-
-        default: return ""
+        case let .mnemonic(words, passphrase, _): return .bip39(seed: words, passphrase: passphrase)
+        case let .moneroMnemonic(words, passphrase): return .legacy(seed: words, passphrase: passphrase)
+        case let .moneroWatchAccount(address, viewKey): return .watch(address: address, viewKey: viewKey)
+        default: return nil
         }
+    }
+
+    static func wallet(secret: borrowing AccountSecret) -> MoneroWallet? {
+        switch copy secret {
+        case let .mnemonic(words, passphrase, _): return .bip39(seed: words, passphrase: passphrase)
+        case let .moneroMnemonic(words, passphrase): return .legacy(seed: words, passphrase: passphrase)
+        default: return nil
+        }
+    }
+
+    static func keyPair(wallet: MoneroWallet, isPrivate: Bool) -> MoneroKeyPair? {
+        guard let spendKey = try? Kit.key(wallet: wallet, privateKey: isPrivate, spendKey: true), !spendKey.isEmpty,
+              let viewKey = try? Kit.key(wallet: wallet, privateKey: isPrivate, spendKey: false), !viewKey.isEmpty
+        else {
+            return nil
+        }
+
+        return MoneroKeyPair(spendKey: spendKey, viewKey: viewKey)
     }
 
     static func address(accountType: AccountType) -> String {
