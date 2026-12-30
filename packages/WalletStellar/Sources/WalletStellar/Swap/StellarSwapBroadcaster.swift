@@ -20,13 +20,13 @@ class StellarSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
 
-        let keyPair = try StellarKitManager.keyPair(accountType: account.type)
+        let signer = try kitManager.signer(account: account)
 
         let txHash = try await StellarSendHelper.send(
             transactionData: executable.transactionData,
             token: executable.token,
             adjustNativeBalance: false,
-            keyPair: keyPair,
+            signer: signer,
             stellarKit: kitManager.stellarKit
         )
 

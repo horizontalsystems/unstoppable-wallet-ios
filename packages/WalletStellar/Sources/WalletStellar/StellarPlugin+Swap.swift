@@ -11,7 +11,7 @@ extension StellarPlugin: SwapCapability {
             return nil
         }
 
-        return try StellarKitManager.accountId(accountType: account.type)
+        return try kitManager.accountId(account: account)
     }
 
     public func swapActivation(tokenOut: Token) -> SwapActivation? {

@@ -1,13 +1,22 @@
 import Foundation
 
-/// The `S...` form of an ed25519 private key (SEP-23): base32 of a version byte, the 32-byte key and a CRC16-XMODEM checksum.
+/// The `S...` form of an ed25519 private key (SEP-23): base32 of a version byte, the 32-byte key and a 2-byte checksum.
+///
+/// Accepts exactly what `Seed(secret:)` of the Stellar SDK accepts, since an account is imported when the SDK reads its key.
+/// The SDK checks neither the checksum nor the low bits of the version byte, takes lowercase after the leading `S`, and takes
+/// the paddings base32 can have. A stricter decoder would leave such an account without its key.
 enum StellarSecretSeed {
-    private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".utf8)
-    private static let versionByte: UInt8 = 18 << 3
-    private static let length = 56
+    private static let prefix = UInt8(ascii: "S")
+    private static let padding = UInt8(ascii: "=")
+    private static let paddingLengths: Set<Int> = [0, 1, 3, 4, 6]
+    private static let encodedLength = 56
+    private static let seedRange = 1 ..< 33
 
     static func decode(_ string: String) -> Data? {
-        guard string.utf8.count == length else {
+        let characters = Array(string.utf8)
+        let paddingLength = characters.reversed().prefix { $0 == padding }.count
+
+        guard characters.first == prefix, paddingLengths.contains(paddingLength), characters.count - paddingLength == encodedLength else {
             return nil
         }
 
@@ -15,8 +24,8 @@ enum StellarSecretSeed {
         var buffer: UInt32 = 0
         var bitCount = 0
 
-        for character in string.utf8 {
-            guard let value = alphabet.firstIndex(of: character) else {
+        for character in characters.prefix(encodedLength) {
+            guard let value = base32Value(character) else {
                 return nil
             }
 
@@ -29,22 +38,15 @@ enum StellarSecretSeed {
             }
         }
 
-        let payload = bytes.prefix(33)
-        let checksum = crc16(payload)
-
-        guard bytes.count == 35, bytes[0] == versionByte, bytes[33] == UInt8(checksum & 0xFF), bytes[34] == UInt8(checksum >> 8) else {
-            return nil
-        }
-
-        return Data(payload.dropFirst())
+        return Data(bytes[seedRange])
     }
 
-    private static func crc16(_ bytes: ArraySlice<UInt8>) -> UInt16 {
-        bytes.reduce(into: UInt16(0)) { crc, byte in
-            crc ^= UInt16(byte) << 8
-            for _ in 0 ..< 8 {
-                crc = crc & 0x8000 != 0 ? crc << 1 ^ 0x1021 : crc << 1
-            }
+    private static func base32Value(_ character: UInt8) -> UInt8? {
+        switch character {
+        case UInt8(ascii: "A") ... UInt8(ascii: "Z"): return character - UInt8(ascii: "A")
+        case UInt8(ascii: "a") ... UInt8(ascii: "z"): return character - UInt8(ascii: "a")
+        case UInt8(ascii: "2") ... UInt8(ascii: "7"): return character - UInt8(ascii: "2") + 26
+        default: return nil
         }
     }
 }

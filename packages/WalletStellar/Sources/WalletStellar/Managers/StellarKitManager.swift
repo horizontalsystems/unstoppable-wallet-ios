@@ -9,6 +9,7 @@ class StellarKitManager {
     private let restoreStateManager: RestoreStateManager
     private let walletManager: WalletManager
     private let autoEnableTokensOnReceive: Bool
+    private let signingKeyProvider: (WalletCore.Account, KeyRef) throws -> SigningKey
     private var addedAssetCancellable: AnyCancellable?
 
     private weak var _stellarKit: StellarKit.Kit?
@@ -16,10 +17,14 @@ class StellarKitManager {
 
     private let queue: DispatchQueue
 
-    init(restoreStateManager: RestoreStateManager, walletManager: WalletManager, appLabel: String, autoEnableTokensOnReceive: Bool) {
+    init(
+        restoreStateManager: RestoreStateManager, walletManager: WalletManager, appLabel: String, autoEnableTokensOnReceive: Bool,
+        signingKeyProvider: @escaping (WalletCore.Account, KeyRef) throws -> SigningKey
+    ) {
         self.restoreStateManager = restoreStateManager
         self.walletManager = walletManager
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        self.signingKeyProvider = signingKeyProvider
         queue = DispatchQueue(label: "\(appLabel).stellar-kit-manager", qos: .userInitiated)
     }
 
@@ -28,7 +33,7 @@ class StellarKitManager {
             return _stellarKit
         }
 
-        let accountId = try Self.accountId(accountType: account.type)
+        let accountId = try accountId(account: account)
 
         let stellarKit = try StellarKit.Kit.instance(
             accountId: accountId,
@@ -107,17 +112,31 @@ extension StellarKitManager {
 }
 
 extension StellarKitManager {
-    static func keyPair(accountType: AccountType) throws -> KeyPair {
-        switch accountType {
-        case let .mnemonic(words, salt, _):
-            return try WalletUtils.createKeyPair(mnemonic: words.joined(separator: " "), passphrase: salt, index: 0)
-        case let .stellarSecretKey(secretSeed):
-            return try KeyPair(secretSeed: secretSeed)
-        default:
+    /// The key the account signs with and its stored public key. Throws for an account that cannot sign on Stellar, and when
+    /// the public key is not stored yet.
+    func signingKey(account: WalletCore.Account) throws -> SigningKey {
+        guard let key = StellarKeyRefs.key(accountType: account.type) else {
             throw AdapterError.unsupportedAccount
         }
+
+        return try signingKeyProvider(account, key)
     }
 
+    /// The Stellar account id (`G...`), from the stored public key; the secret is not read.
+    func accountId(account: WalletCore.Account) throws -> String {
+        if case let .stellarAccount(accountId) = account.type {
+            return accountId
+        }
+
+        return try StellarKit.Kit.accountId(publicKey: signingKey(account: account).publicKey)
+    }
+
+    func signer(account: WalletCore.Account, purpose: SigningContext.Purpose = .transaction) throws -> StellarSignerAdapter {
+        try StellarSignerAdapter(signingKey: signingKey(account: account), purpose: purpose)
+    }
+}
+
+extension StellarKitManager {
     /// The secret seed the Private Keys screen shows; nil for an account that holds none.
     static func secretSeed(accountType: AccountType) -> String? {
         switch accountType {
@@ -130,21 +149,6 @@ extension StellarKitManager {
             return secretSeed
         default:
             return nil
-        }
-    }
-
-    static func accountId(accountType: AccountType) throws -> String {
-        switch accountType {
-        case .mnemonic:
-            let keyPair = try Self.keyPair(accountType: accountType)
-            return keyPair.accountId
-        case let .stellarSecretKey(secretSeed):
-            let keyPair = try KeyPair(secretSeed: secretSeed)
-            return keyPair.accountId
-        case let .stellarAccount(_accountId):
-            return _accountId
-        default:
-            throw AdapterError.unsupportedAccount
         }
     }
 }

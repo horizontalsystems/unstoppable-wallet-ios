@@ -9,6 +9,13 @@ class WCStellarChainSupport: IWCChainSupport {
     let supportedMethods = ["stellar_signXDR", "stellar_signAndSubmitXDR"]
     let supportedEvents = ["connect", "disconnect", "message"]
 
+    private let accountId: (WalletCore.Account) -> String?
+
+    /// `accountId`: the Stellar account id of an account, `nil` when it is not known.
+    init(accountId: @escaping (WalletCore.Account) -> String?) {
+        self.accountId = accountId
+    }
+
     func supportedChains(account: WalletCore.Account) -> [WalletConnectUtils.Blockchain] {
         guard Self.canSign(account: account) else {
             return []
@@ -19,7 +26,7 @@ class WCStellarChainSupport: IWCChainSupport {
     func account(chain: WalletConnectUtils.Blockchain, account: WalletCore.Account) -> WalletConnectUtils.Account? {
         guard Self.canSign(account: account),
               chain == Self.pubnet,
-              let accountId = try? StellarKitManager.accountId(accountType: account.type)
+              let accountId = accountId(account)
         else {
             return nil
         }
@@ -32,9 +39,6 @@ class WCStellarChainSupport: IWCChainSupport {
     }
 
     private static func canSign(account: WalletCore.Account) -> Bool {
-        switch account.type {
-        case .mnemonic, .stellarSecretKey: return true
-        default: return false
-        }
+        StellarKeyRefs.key(accountType: account.type) != nil
     }
 }

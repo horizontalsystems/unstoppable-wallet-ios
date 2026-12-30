@@ -63,7 +63,8 @@ public final class StellarPlugin: BlockchainPlugin, SendCapability {
     public func bootstrap(context: PluginContext) throws {
         let kitManager = StellarKitManager(
             restoreStateManager: context.restoreStateManager, walletManager: context.walletManager,
-            appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
+            appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .stellar) }
         )
 
         state = State(context: context, kitManager: kitManager)
@@ -131,4 +132,10 @@ extension StellarPlugin: LifecycleCapability {
 
     /// The kit's data is not cleared for removed accounts, as before the plugin.
     public func clear(exceptAccountIds _: [String]) throws {}
+}
+
+extension StellarPlugin: SigningCapability {
+    public func publicKeyRequests(account: Account) -> [PublicKeyRequest] {
+        StellarKeyRefs.key(accountType: account.type).map { [PublicKeyRequest(key: $0, kind: .publicKey)] } ?? []
+    }
 }

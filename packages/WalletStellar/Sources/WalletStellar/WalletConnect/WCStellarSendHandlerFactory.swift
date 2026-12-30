@@ -17,12 +17,12 @@ class WCStellarSendHandlerFactory: IWCSendHandlerFactory {
         guard let payload = request.payload as? WCStellarTransactionPayload,
               let account = accountManager.activeAccount,
               let stellarKit = try? stellarKitManager.stellarKit(account: account),
-              let keyPair = try? StellarKitManager.keyPair(accountType: account.type),
+              StellarKeyRefs.key(accountType: account.type) != nil,
               let baseToken = try? coinManager.token(query: .init(blockchainType: .stellar, tokenType: .native))
         else {
             return nil
         }
 
-        return WCStellarSendHandler(payload: payload, request: request, baseToken: baseToken, stellarKit: stellarKit, keyPair: keyPair, responder: responder, accountName: account.name)
+        return WCStellarSendHandler(payload: payload, request: request, baseToken: baseToken, stellarKit: stellarKit, signerProvider: { [stellarKitManager] in try stellarKitManager.signer(account: account, purpose: .walletConnect) }, responder: responder, accountName: account.name)
     }
 }

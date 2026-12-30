@@ -9,19 +9,20 @@ class WCStellarSendHandler {
     private let payload: WCStellarTransactionPayload
     private let request: WCRequest
     private let stellarKit: StellarKit.Kit
-    private let keyPair: KeyPair
+    /// asked at send time only; the signer it returns holds no key material
+    private let signerProvider: () throws -> any StellarKit.ISigner
     private let responder: WCResponder
     private let accountName: String?
 
     let baseToken: Token
 
-    init(payload: WCStellarTransactionPayload, request: WCRequest, baseToken: Token, stellarKit: StellarKit.Kit, keyPair: KeyPair, responder: WCResponder, accountName: String?) {
+    init(payload: WCStellarTransactionPayload, request: WCRequest, baseToken: Token, stellarKit: StellarKit.Kit, signerProvider: @escaping () throws -> any StellarKit.ISigner, responder: WCResponder, accountName: String?) {
         self.accountName = accountName
         self.payload = payload
         self.request = request
         self.baseToken = baseToken
         self.stellarKit = stellarKit
-        self.keyPair = keyPair
+        self.signerProvider = signerProvider
         self.responder = responder
     }
 }
@@ -74,10 +75,15 @@ extension WCStellarSendHandler: ISendHandler {
         guard !request.isBlocked else { throw SendError.blocked }
         switch (data as? WCSendData)?.inner {
         case let data as WCStellarSignData:
-            let signedXdr = try StellarKit.Kit.sign(transactionEnvelope: data.xdr, keyPair: keyPair)
+            let signedXdr = try await StellarKit.Kit.sign(transactionEnvelope: data.xdr, signer: signerProvider())
+
+            // the signer may have waited for the user
+            try request.checkExpiration()
             try await responder.respond(request: payload, result: AnyCodable(any: ["signedXDR": signedXdr]))
         case let data as WCStellarSubmitData:
-            _ = try await StellarKit.Kit.send(transactionEnvelope: data.xdr, keyPair: keyPair)
+            // the signer may have waited for the user: an expired request is not broadcast
+            let checkedSigner = try WCStellarCheckedSigner(signer: signerProvider()) { [request] in try request.checkExpiration() }
+            _ = try await StellarKit.Kit.send(transactionEnvelope: data.xdr, signer: checkedSigner)
             try await responder.respond(request: payload, result: AnyCodable(any: ["status": "success"]))
         default:
             throw SendError.invalidData

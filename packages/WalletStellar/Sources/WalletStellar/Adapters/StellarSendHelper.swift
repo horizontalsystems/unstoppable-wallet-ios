@@ -77,12 +77,12 @@ class StellarSendHelper {
     static func send(
         operations: [stellarsdk.Operation],
         memo: Memo,
-        keyPair: KeyPair
+        signer: any StellarKit.ISigner
     ) async throws -> String {
         try await StellarKit.Kit.send(
             operations: operations,
             memo: memo,
-            keyPair: keyPair
+            signer: signer
         )
     }
 
@@ -93,14 +93,14 @@ class StellarSendHelper {
         transactionData: TransactionData,
         token _: Token,
         adjustNativeBalance: Bool,
-        keyPair: KeyPair,
+        signer: any StellarKit.ISigner,
         stellarKit: StellarKit.Kit?
     ) async throws -> String {
         switch transactionData {
         case let .envelope(envelope):
             return try await StellarKit.Kit.send(
                 transactionEnvelope: envelope,
-                keyPair: keyPair
+                signer: signer
             )
 
         case let .payment(asset, amount, accountId, memo):
@@ -121,7 +121,7 @@ class StellarSendHelper {
             return try await send(
                 operations: result.operations,
                 memo: memoObject,
-                keyPair: keyPair
+                signer: signer
             )
         }
     }

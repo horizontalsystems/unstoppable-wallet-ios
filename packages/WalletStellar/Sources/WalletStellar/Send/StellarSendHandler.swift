@@ -11,15 +11,16 @@ class StellarSendHandler: SendHandler {
     }
 
     private let stellarKit: StellarKit.Kit
-    private let keyPair: KeyPair
+    /// asked at send time only; the signer it returns holds no key material
+    private let signerProvider: () throws -> any StellarKit.ISigner
     private let token: Token
     let baseToken: Token
     private let data: StellarSendData
     private let memo: String?
 
-    init(stellarKit: StellarKit.Kit, keyPair: KeyPair, token: Token, baseToken: Token, data: StellarSendData, memo: String?) {
+    init(stellarKit: StellarKit.Kit, signerProvider: @escaping () throws -> any StellarKit.ISigner, token: Token, baseToken: Token, data: StellarSendData, memo: String?) {
         self.stellarKit = stellarKit
-        self.keyPair = keyPair
+        self.signerProvider = signerProvider
         self.token = token
         self.baseToken = baseToken
         self.data = data
@@ -94,10 +95,12 @@ extension StellarSendHandler: ISendHandlerRefCapturing {
 
         let memo = data.memo.map { Memo.text($0) } ?? Memo.none
 
+        let signer = try signerProvider()
+
         return try await StellarSendHelper.send(
             operations: operations,
             memo: memo,
-            keyPair: keyPair
+            signer: signer
         )
     }
 }
@@ -204,13 +207,15 @@ extension StellarSendHandler {
     static func instance(data: StellarSendData, token: Token, memo: String?) -> StellarSendHandler? {
         let plugin = StellarPlugin.shared
 
-        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .stellar, tokenType: .native)), let stellarKit = plugin.kitManager.stellarKit, let account = plugin.accountManager.activeAccount, let keyPair = try? StellarKitManager.keyPair(accountType: account.type) else {
+        guard let baseToken = try? plugin.coinManager.token(query: .init(blockchainType: .stellar, tokenType: .native)), let stellarKit = plugin.kitManager.stellarKit, let account = plugin.accountManager.activeAccount, StellarKeyRefs.key(accountType: account.type) != nil else {
             return nil
         }
 
+        let kitManager = plugin.kitManager
+
         return StellarSendHandler(
             stellarKit: stellarKit,
-            keyPair: keyPair,
+            signerProvider: { try kitManager.signer(account: account) },
             token: token,
             baseToken: baseToken,
             data: data,
