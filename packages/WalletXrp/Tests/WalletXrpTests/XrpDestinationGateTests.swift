@@ -136,11 +136,11 @@ extension XrpDestinationGateTests {
             return true
         }
 
-        func send(amount _: Decimal, address _: String, destinationTag _: UInt32?, signer _: XrpKit.Signer) async throws -> String {
+        func send(amount _: Decimal, address _: String, destinationTag _: UInt32?, signer _: any XrpKit.ISigner) async throws -> String {
             fatalError("not sent in these tests")
         }
 
-        func setTrustLine(currency _: String, issuer _: String, limit _: Decimal, signer _: XrpKit.Signer) async throws -> String {
+        func setTrustLine(currency _: String, issuer _: String, limit _: Decimal, signer _: any XrpKit.ISigner) async throws -> String {
             fatalError("not sent in these tests")
         }
     }

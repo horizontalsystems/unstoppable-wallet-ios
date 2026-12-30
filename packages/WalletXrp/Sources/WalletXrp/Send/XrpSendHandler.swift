@@ -9,15 +9,16 @@ class XrpSendHandler: SendHandler {
         return instance(token: payload.token, data: payload.data, destinationTag: payload.destinationTag)
     }
 
-    private let signer: XrpKit.Signer
+    /// asked at send time only; the signer it returns holds no key material
+    private let signerProvider: () throws -> any XrpKit.ISigner
     private let token: Token
     let baseToken: Token
     private let adapter: ISendXrpAdapter & IBalanceAdapter
     private let data: XrpSendData
     private let destinationTag: UInt32?
 
-    init(signer: XrpKit.Signer, token: Token, baseToken: Token, adapter: ISendXrpAdapter & IBalanceAdapter, data: XrpSendData, destinationTag: UInt32?) {
-        self.signer = signer
+    init(signerProvider: @escaping () throws -> any XrpKit.ISigner, token: Token, baseToken: Token, adapter: ISendXrpAdapter & IBalanceAdapter, data: XrpSendData, destinationTag: UInt32?) {
+        self.signerProvider = signerProvider
         self.token = token
         self.baseToken = baseToken
         self.adapter = adapter
@@ -82,6 +83,8 @@ extension XrpSendHandler: ISendHandlerRefCapturing {
         guard let data = data as? SendData else {
             throw SendError.invalidData
         }
+
+        let signer = try signerProvider()
 
         switch data.data {
         case let .payment(amount, address):
@@ -213,11 +216,20 @@ extension XrpSendHandler {
     static func instance(token: Token, data: XrpSendData, destinationTag: UInt32?) -> XrpSendHandler? {
         guard let baseToken = try? XrpPlugin.shared.coinManager.token(query: .init(blockchainType: .xrp, tokenType: .native)), let adapter = XrpPlugin.shared.adapterManager.adapter(for: token) as? ISendXrpAdapter & IBalanceAdapter,
               let account = XrpPlugin.shared.accountManager.activeAccount,
-              let signer = try? XrpKitManager.signer(accountType: account.type)
+              XrpKeyRefs.key(accountType: account.type) != nil
         else {
             return nil
         }
 
-        return XrpSendHandler(signer: signer, token: token, baseToken: baseToken, adapter: adapter, data: data, destinationTag: destinationTag)
+        let kitManager = XrpPlugin.shared.kitManager
+
+        return XrpSendHandler(
+            signerProvider: { try kitManager.signer(account: account) },
+            token: token,
+            baseToken: baseToken,
+            adapter: adapter,
+            data: data,
+            destinationTag: destinationTag
+        )
     }
 }

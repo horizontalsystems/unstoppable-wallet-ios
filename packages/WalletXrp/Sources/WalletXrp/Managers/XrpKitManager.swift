@@ -11,6 +11,7 @@ class XrpKitManager {
     private let nodeManager: XrpNodeManager
     private let testNetManager: TestNetManager
     private let autoEnableTokensOnReceive: Bool
+    private let signingKeyProvider: (Account, KeyRef) throws -> SigningKey
 
     private var trustLinesCancellable: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
@@ -23,7 +24,7 @@ class XrpKitManager {
 
     init(
         restoreStateManager: RestoreStateManager, marketKit: MarketKit.Kit, walletManager: WalletManager, nodeManager: XrpNodeManager, testNetManager: TestNetManager,
-        appLabel: String, autoEnableTokensOnReceive: Bool
+        appLabel: String, autoEnableTokensOnReceive: Bool, signingKeyProvider: @escaping (Account, KeyRef) throws -> SigningKey
     ) {
         self.restoreStateManager = restoreStateManager
         self.marketKit = marketKit
@@ -31,6 +32,7 @@ class XrpKitManager {
         self.nodeManager = nodeManager
         self.testNetManager = testNetManager
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        self.signingKeyProvider = signingKeyProvider
         queue = DispatchQueue(label: "\(appLabel).xrp-kit-manager", qos: .userInitiated)
 
         nodeManager.nodeUpdatedPublisher
@@ -69,7 +71,7 @@ class XrpKitManager {
             return _xrpKit
         }
 
-        let address = try Self.address(accountType: account.type)
+        let address = try address(account: account)
         let network = network
 
         let kit = try XrpKit.Kit.instance(
@@ -171,24 +173,26 @@ extension XrpKitManager {
 }
 
 extension XrpKitManager {
-    static func address(accountType: AccountType) throws -> String {
-        switch accountType {
-        case .mnemonic:
-            guard let seed = accountType.mnemonicSeed else {
-                throw AdapterError.unsupportedAccount
-            }
-            return try XrpKit.Signer.address(seed: seed)
-        case let .xrpAddress(address):
-            return address
-        default:
+    /// The key the account signs with and its stored public key. Throws for an account that cannot sign on the XRP Ledger,
+    /// and when the public key is not stored yet.
+    func signingKey(account: Account) throws -> SigningKey {
+        guard let key = XrpKeyRefs.key(accountType: account.type) else {
             throw AdapterError.unsupportedAccount
         }
+
+        return try signingKeyProvider(account, key)
     }
 
-    static func signer(accountType: AccountType) throws -> XrpKit.Signer {
-        guard let seed = accountType.mnemonicSeed else {
-            throw AdapterError.unsupportedAccount
+    /// From the stored public key; the secret is not read.
+    func address(account: Account) throws -> String {
+        if case let .xrpAddress(address) = account.type {
+            return address
         }
-        return try XrpKit.Signer.instance(seed: seed)
+
+        return try XrpKit.Signer.address(publicKey: signingKey(account: account).publicKey)
+    }
+
+    func signer(account: Account) throws -> XrpSignerAdapter {
+        try XrpSignerAdapter(signingKey: signingKey(account: account), purpose: .transaction)
     }
 }

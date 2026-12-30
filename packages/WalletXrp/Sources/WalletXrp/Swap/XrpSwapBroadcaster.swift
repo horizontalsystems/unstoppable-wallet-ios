@@ -5,10 +5,12 @@ import WalletCore
 class XrpSwapBroadcaster: ISwapBroadcaster {
     private let account: Account
     private let adapterManager: AdapterManager
+    private let kitManager: XrpKitManager
 
-    init(account: Account, adapterManager: AdapterManager) {
+    init(account: Account, adapterManager: AdapterManager, kitManager: XrpKitManager) {
         self.account = account
         self.adapterManager = adapterManager
+        self.kitManager = kitManager
     }
 
     func prepare(_ executable: ISwapExecutable) async throws -> IPrepared {
@@ -23,7 +25,7 @@ class XrpSwapBroadcaster: ISwapBroadcaster {
             throw XrpSwapError.noXrpAdapter
         }
 
-        let signer = try XrpKitManager.signer(accountType: account.type)
+        let signer = try kitManager.signer(account: account)
 
         let hash = try await adapter.send(
             amount: executable.amount,
@@ -42,6 +44,6 @@ extension XrpSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return XrpSwapBroadcaster(account: account, adapterManager: XrpPlugin.shared.adapterManager)
+        return XrpSwapBroadcaster(account: account, adapterManager: XrpPlugin.shared.adapterManager, kitManager: XrpPlugin.shared.kitManager)
     }
 }

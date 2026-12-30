@@ -11,6 +11,6 @@ extension XrpPlugin: SwapCapability {
             return nil
         }
 
-        return try XrpKitManager.address(accountType: account.type)
+        return try kitManager.address(account: account)
     }
 }

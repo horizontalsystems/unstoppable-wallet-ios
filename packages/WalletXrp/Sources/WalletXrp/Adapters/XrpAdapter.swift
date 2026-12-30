@@ -160,11 +160,11 @@ extension XrpAdapter: ISendXrpAdapter {
         true
     }
 
-    func send(amount: Decimal, address: String, destinationTag: UInt32?, signer: XrpKit.Signer) async throws -> String {
+    func send(amount: Decimal, address: String, destinationTag: UInt32?, signer: any XrpKit.ISigner) async throws -> String {
         try await xrpKit.sendXrp(to: address, amount: amount, destinationTag: destinationTag, signer: signer).hash
     }
 
-    func setTrustLine(currency: String, issuer: String, limit: Decimal, signer: XrpKit.Signer) async throws -> String {
+    func setTrustLine(currency: String, issuer: String, limit: Decimal, signer: any XrpKit.ISigner) async throws -> String {
         try await xrpKit.setTrustLine(currency: currency, issuer: issuer, limit: limit, signer: signer).hash
     }
 }

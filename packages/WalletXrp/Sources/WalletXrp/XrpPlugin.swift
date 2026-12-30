@@ -75,7 +75,8 @@ public final class XrpPlugin: BlockchainPlugin, SendCapability {
         let nodeManager = XrpNodeManager(blockchainSettingsStorage: context.blockchainSettingsStorage)
         let kitManager = XrpKitManager(
             restoreStateManager: context.restoreStateManager, marketKit: context.marketKit, walletManager: context.walletManager, nodeManager: nodeManager,
-            testNetManager: context.testNetManager, appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
+            testNetManager: context.testNetManager, appLabel: context.appLabel, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .xrp) }
         )
 
         state = State(context: context, nodeManager: nodeManager, kitManager: kitManager)
@@ -146,5 +147,11 @@ extension XrpPlugin: LifecycleCapability {
 
     public func clear(exceptAccountIds: [String]) throws {
         try XrpAdapter.clear(except: exceptAccountIds)
+    }
+}
+
+extension XrpPlugin: SigningCapability {
+    public func publicKeyRequests(account: Account) -> [PublicKeyRequest] {
+        XrpKeyRefs.key(accountType: account.type).map { [PublicKeyRequest(key: $0, kind: .publicKey)] } ?? []
     }
 }
