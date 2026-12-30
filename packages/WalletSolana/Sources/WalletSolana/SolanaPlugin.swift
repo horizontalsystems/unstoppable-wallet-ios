@@ -145,11 +145,6 @@ extension SolanaPlugin: LifecycleCapability {
     }
 
     public func willEnterForeground() {
-        // the public key may not have been readable while the device was locked
-        if kitManager.isWaitingForSigningKey {
-            adapterManager.initMissingAdapters()
-        }
-
         kitManager.solanaKit?.resume()
         kitManager.solanaKit?.refresh()
     }

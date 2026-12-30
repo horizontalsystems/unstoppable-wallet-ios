@@ -201,8 +201,17 @@ public class AdapterManager {
         }
     }
 
+    /// The kit of a chain package could not be created because the public key of the account is not stored or could not be
+    /// looked up. The chain then gets the retries of a failed EVM kit: the delays of `EvmKitRetryState`, and a new start on
+    /// pull-to-refresh and when the app becomes active. A request that no adapter waits for, such as an address lookup, changes nothing: a retry creates
+    /// adapters only for active wallets of the chain that have none.
+    func handleMissingSigningKey(blockchainType: BlockchainType, accountId: String) {
+        handleFailedEvmKit(blockchainType: blockchainType, accountId: accountId)
+    }
+
     /// Creates the adapters whose kit was waiting for the public key of the account, without waiting for the scheduled retry.
-    private func handleStoredPublicKey(blockchainType: BlockchainType, accountId: String) {
+    /// Used for the chain packages too.
+    func handleStoredPublicKey(blockchainType: BlockchainType, accountId: String) {
         guard let generation = walletManager.activeGeneration else { return }
         lifecycleQueue.async { [weak self] in
             guard let self, walletManager.activeGeneration == generation, walletManager.activeWalletData.account?.id == accountId else {

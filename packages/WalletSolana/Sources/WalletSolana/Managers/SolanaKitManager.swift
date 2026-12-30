@@ -16,7 +16,6 @@ class SolanaKitManager {
 
     private weak var _solanaKit: SolanaKit.Kit?
     private var currentAccount: Account?
-    private var _isWaitingForSigningKey = false
 
     private let queue: DispatchQueue
 
@@ -38,14 +37,7 @@ class SolanaKitManager {
             return _solanaKit
         }
 
-        let addressString: String
-        do {
-            addressString = try address(account: account)
-            _isWaitingForSigningKey = false
-        } catch {
-            _isWaitingForSigningKey = SolanaKeyRefs.key(accountType: account.type) != nil
-            throw error
-        }
+        let addressString = try address(account: account)
 
         let kit = try SolanaKit.Kit.instance(
             address: addressString,
@@ -134,12 +126,6 @@ extension SolanaKitManager {
 }
 
 extension SolanaKitManager {
-    /// Whether the last kit could not be created because the public key of its account is not stored: the adapters are
-    /// created when it is, and tried again when the app comes to the foreground.
-    var isWaitingForSigningKey: Bool {
-        queue.sync { _isWaitingForSigningKey }
-    }
-
     /// The key the account signs with and its stored public key. Throws for an account that cannot sign on Solana, and when
     /// the public key is not stored yet.
     func signingKey(account: Account) throws -> SigningKey {

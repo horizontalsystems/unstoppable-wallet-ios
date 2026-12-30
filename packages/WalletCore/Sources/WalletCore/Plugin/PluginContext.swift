@@ -80,13 +80,23 @@ public final class PluginContext {
     /// from. `key` is the one the plugin declares through `SigningCapability`, so that the signer checks each signature
     /// against the stored public key.
     ///
-    /// Throws when the account has no signer, or when the public key is not stored yet or its stored value is not a valid
-    /// key. The key is then read from the signer, and the missing adapters are created once it is stored
-    /// (`AdapterManager.initMissingAdapters`). Nothing follows a read that failed: a later call reads again. Safe to call
-    /// from any thread.
+    /// Throws when the account has no signer, when the public key is not stored yet or its stored value is not a valid key,
+    /// or when the stored key could not be looked up. Except for an account without a signer, the plugin has nothing more
+    /// to do: a missing key is read from the signer, the adapter manager creates the missing adapters of the chain once
+    /// the key is stored, and tries again by itself after any failure, as it does for the EVM chains
+    /// (`AdapterManager.handleMissingSigningKey`). Safe to call from any thread.
     public func signingKey(account: Account, key: KeyRef, blockchainType: BlockchainType) throws -> SigningKey {
-        try signingKeys.signingKey(account: account, key: key, blockchainUid: blockchainType.uid) { [weak self] in
-            self?.attachedAdapterManager?.initMissingAdapters()
+        let accountId = account.id
+
+        do {
+            return try signingKeys.signingKey(account: account, key: key, blockchainUid: blockchainType.uid) { [weak self] in
+                self?.attachedAdapterManager?.handleStoredPublicKey(blockchainType: blockchainType, accountId: accountId)
+            }
+        } catch AccountSigningKeys.KeyError.noSigner {
+            throw AccountSigningKeys.KeyError.noSigner
+        } catch {
+            attachedAdapterManager?.handleMissingSigningKey(blockchainType: blockchainType, accountId: accountId)
+            throw error
         }
     }
 
