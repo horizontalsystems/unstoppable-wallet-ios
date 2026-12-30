@@ -129,7 +129,7 @@ extension NearAdapter: ISendNearAdapter {
         )
     }
 
-    func send(amount: Decimal, address: String, memo _: String?, estimate _: NearSendEstimate, signer: NearKit.Signer) async throws -> String {
+    func send(amount: Decimal, address: String, memo _: String?, estimate _: NearSendEstimate, signer: any NearKit.ISigner) async throws -> String {
         guard let yocto = BigUInt(amount.hs.roundedString(decimal: Self.decimals)) else {
             throw NearKit.SendError.invalidAmount
         }

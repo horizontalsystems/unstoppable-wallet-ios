@@ -16,7 +16,7 @@ let package = Package(
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "6.29.3"),
         .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
-        .package(url: "https://github.com/horizontalsystems/XrpKit.Swift", exact: "1.0.1"),
+        .package(url: "https://github.com/horizontalsystems/XrpKit.Swift", exact: "1.1.0"),
     ],
     targets: [
         .target(

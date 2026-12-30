@@ -5,10 +5,12 @@ import WalletCore
 class NearSwapBroadcaster: ISwapBroadcaster {
     private let account: Account
     private let adapterManager: AdapterManager
+    private let kitManager: NearKitManager
 
-    init(account: Account, adapterManager: AdapterManager) {
+    init(account: Account, adapterManager: AdapterManager, kitManager: NearKitManager) {
         self.account = account
         self.adapterManager = adapterManager
+        self.kitManager = kitManager
     }
 
     func prepare(_ executable: ISwapExecutable) async throws -> IPrepared {
@@ -27,7 +29,7 @@ class NearSwapBroadcaster: ISwapBroadcaster {
             throw SwapBroadcasterError.dataMismatch
         }
 
-        let signer = try NearKitManager.signer(accountType: account.type)
+        let signer = try kitManager.signer(account: account)
 
         // a broadcast that left a new pending transaction is a success, as on the send screen
         let hash = try await NearSendHelper.send(
@@ -49,6 +51,6 @@ extension NearSwapBroadcaster: ISwapBroadcasterType {
             return nil
         }
 
-        return NearSwapBroadcaster(account: account, adapterManager: NearPlugin.shared.adapterManager)
+        return NearSwapBroadcaster(account: account, adapterManager: NearPlugin.shared.adapterManager, kitManager: NearPlugin.shared.kitManager)
     }
 }

@@ -138,7 +138,7 @@ extension NearRecipientCheckTests {
             fatalError("not estimated in these tests")
         }
 
-        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: NearKit.Signer) async throws -> String {
+        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: any NearKit.ISigner) async throws -> String {
             fatalError("not sent in these tests")
         }
     }

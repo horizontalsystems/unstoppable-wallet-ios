@@ -77,7 +77,8 @@ public final class NearPlugin: BlockchainPlugin, SendCapability, RestoreSettings
         let kitManager = NearKitManager(
             restoreStateManager: context.restoreStateManager, restoreSettingsManager: context.restoreSettingsManager, marketKit: context.marketKit, walletManager: context.walletManager,
             nodeManager: nodeManager, testNetManager: context.testNetManager, appLabel: context.appLabel,
-            fastNearApiKey: fastNearApiKey, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive
+            fastNearApiKey: fastNearApiKey, autoEnableTokensOnReceive: context.autoEnableTokensOnReceive,
+            signingKeyProvider: { [context] in try context.signingKey(account: $0, key: $1, blockchainType: .near) }
         )
 
         state = State(context: context, nodeManager: nodeManager, kitManager: kitManager)
@@ -148,5 +149,11 @@ extension NearPlugin: LifecycleCapability {
 
     public func clear(exceptAccountIds: [String]) throws {
         try NearAdapter.clear(except: exceptAccountIds)
+    }
+}
+
+extension NearPlugin: SigningCapability {
+    public func publicKeyRequests(account: Account) -> [PublicKeyRequest] {
+        NearKeyRefs.key(accountType: account.type).map { [PublicKeyRequest(key: $0, kind: .publicKey)] } ?? []
     }
 }

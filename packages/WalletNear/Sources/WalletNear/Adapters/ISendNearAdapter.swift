@@ -8,7 +8,7 @@ protocol ISendNearAdapter {
     var availableNear: Decimal { get }
     var pendingTransactionHashes: Set<String> { get }
     func estimate(address: String, amount: Decimal, memo: String?) async throws -> NearSendEstimate
-    func send(amount: Decimal, address: String, memo: String?, estimate: NearSendEstimate, signer: NearKit.Signer) async throws -> String
+    func send(amount: Decimal, address: String, memo: String?, estimate: NearSendEstimate, signer: any NearKit.ISigner) async throws -> String
 }
 
 // requiredNear: the NEAR balance the network needs to accept the send, well above the fee because gas is bought up front

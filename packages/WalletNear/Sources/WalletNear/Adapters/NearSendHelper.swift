@@ -104,7 +104,7 @@ enum NearSendHelper {
     /// resolves in the history; reporting a failure then would invite a second send. So a failed
     /// broadcast that left a new pending transaction is a success, as on Android. Failures before
     /// signing leave no record.
-    static func send(adapter: ISendNearAdapter, amount: Decimal, address: String, memo: String?, estimate: NearSendEstimate, signer: NearKit.Signer) async throws -> String {
+    static func send(adapter: ISendNearAdapter, amount: Decimal, address: String, memo: String?, estimate: NearSendEstimate, signer: any NearKit.ISigner) async throws -> String {
         let pendingBefore = adapter.pendingTransactionHashes
 
         do {
@@ -127,6 +127,9 @@ enum NearSendHelper {
                 throw rejectedError(details: details)
             default: throw error
             }
+        } catch let error where error is AccountSignerError || error is NearSignerAdapter.SigningError || error is NearKit.Kit.SignError {
+            // thrown before the broadcast: a new pending transaction is not this one
+            throw error
         } catch {
             if let hash = newPendingHash(adapter: adapter, pendingBefore: pendingBefore) {
                 return hash

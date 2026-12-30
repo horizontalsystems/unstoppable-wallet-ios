@@ -152,7 +152,7 @@ struct NearSendDataTests {
     /// a Private Send or Cross Pay deposit goes out exactly as the order asks; a shortfall is reported instead
     @Test func depositAmountIsNeverReduced() async throws {
         let adapter = MaxSendAdapter()
-        let handler = try Self.handler(adapter: adapter, amount: 1)
+        let handler = Self.handler(adapter: adapter, amount: 1)
         handler.allowsAmountAdjustment = false
 
         let data = try await Self.sendData(handler: handler)
@@ -169,7 +169,7 @@ struct NearSendDataTests {
     @Test func failureThatLeftANewPendingTransactionIsASuccess() async throws {
         let adapter = BroadcastAdapter(pendingBefore: ["old"], pendingAfter: ["old", "new"], error: URLError(.timedOut))
 
-        let hash = try await NearSendHelper.send(adapter: adapter, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: Self.signer())
+        let hash = try await NearSendHelper.send(adapter: adapter, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: StubSigner())
 
         #expect(hash == "new")
     }
@@ -179,7 +179,27 @@ struct NearSendDataTests {
         let adapter = BroadcastAdapter(pendingBefore: ["old"], pendingAfter: ["old"], error: URLError(.timedOut))
 
         await #expect(throws: URLError.self) {
-            try await NearSendHelper.send(adapter: adapter, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: Self.signer())
+            try await NearSendHelper.send(adapter: adapter, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: StubSigner())
+        }
+    }
+
+    /// nothing was signed, so a pending transaction that appeared meanwhile is not this send
+    @Test func signerFailureIsThrownDespiteANewPendingTransaction() async throws {
+        let adapter = BroadcastAdapter(pendingBefore: [], pendingAfter: ["new"], error: AccountSignerError.secretUnavailable)
+
+        await #expect(throws: AccountSignerError.secretUnavailable) {
+            try await NearSendHelper.send(adapter: adapter, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: StubSigner())
+        }
+    }
+
+    /// a failure that is not an `AccountSignerError`, such as of the database, is recognised as the signer's too
+    @Test func otherSignerFailureIsThrownDespiteANewPendingTransaction() async throws {
+        let adapter = BroadcastAdapter(pendingBefore: [], pendingAfter: ["new"], error: nil)
+        let signingKey = SigningKey(signer: FailingAccountSigner(), key: NearKeyRefs.account, publicKey: Data(repeating: 1, count: 32), accountId: "a", blockchainUid: "near")
+        let signer = NearSignerAdapter(signingKey: signingKey, purpose: .transaction)
+
+        await #expect(throws: NearSignerAdapter.SigningError.signingFailed) {
+            try await NearSendHelper.send(adapter: adapter, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: signer)
         }
     }
 
@@ -189,10 +209,10 @@ struct NearSendDataTests {
         let limited = BroadcastAdapter(pendingBefore: [], pendingAfter: [], error: NearKit.SendError.notFullAccessKey)
 
         await #expect(throws: NearSendHelper.SendError.accessLost) {
-            try await NearSendHelper.send(adapter: lost, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: Self.signer())
+            try await NearSendHelper.send(adapter: lost, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: StubSigner())
         }
         await #expect(throws: NearSendHelper.SendError.notFullAccessKey) {
-            try await NearSendHelper.send(adapter: limited, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: Self.signer())
+            try await NearSendHelper.send(adapter: limited, amount: 1, address: "alice.near", memo: nil, estimate: Self.estimate(requiredNear: 1), signer: StubSigner())
         }
     }
 
@@ -268,9 +288,9 @@ extension NearSendDataTests {
         )
     }
 
-    static func handler(token: Token = NearSendDataTests.nearToken, adapter: MaxSendAdapter, amount: Decimal) throws -> NearSendHandler {
-        try NearSendHandler(
-            signer: NearKit.Signer.instance(seed: Data(repeating: 1, count: 64)),
+    static func handler(token: Token = NearSendDataTests.nearToken, adapter: MaxSendAdapter, amount: Decimal) -> NearSendHandler {
+        NearSendHandler(
+            signerProvider: { StubSigner() },
             token: token,
             baseToken: nearToken,
             adapter: adapter,
@@ -325,24 +345,41 @@ extension NearSendDataTests {
             return NearSendEstimate(fee: fee, storageDeposit: nil, requiredNear: Self.reserve + amount, ftTransferEstimate: nil)
         }
 
-        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: NearKit.Signer) async throws -> String {
+        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: any NearKit.ISigner) async throws -> String {
             fatalError("not sent in these tests")
         }
     }
 
-    static func signer() throws -> NearKit.Signer {
-        try NearKit.Signer.instance(seed: Data(repeating: 1, count: 64))
+    /// The adapters of these tests never sign.
+    struct StubSigner: NearKit.ISigner {
+        let publicKey = Data(repeating: 1, count: 32)
+
+        func sign(message _: Data) async throws -> Data {
+            fatalError("not signed in these tests")
+        }
     }
 
-    /// A broadcast that fails; the kit's pending set reads `pendingBefore` until `send` runs, then `pendingAfter`.
+    struct FailingAccountSigner: IAccountSigner {
+        let capabilities = SignerCapabilities(requiresUserInteraction: false)
+
+        func publicKeys(for _: [PublicKeyRequest], context _: SigningContext, initiation _: SecretInitiation) async throws -> [Data] {
+            fatalError("not read in these tests")
+        }
+
+        func sign(_: [SigningRequest], context _: SigningContext) async throws -> [Data] {
+            throw URLError(.unknown)
+        }
+    }
+
+    /// A broadcast that fails, or without an `error` one that only asks the signer; the kit's pending set reads `pendingBefore` until `send` runs, then `pendingAfter`.
     final class BroadcastAdapter: ISendNearAdapter {
         private let lock = NSLock()
         private var sent = false
         private let pendingBefore: Set<String>
         private let pendingAfter: Set<String>
-        private let error: Error
+        private let error: Error?
 
-        init(pendingBefore: Set<String>, pendingAfter: Set<String>, error: Error) {
+        init(pendingBefore: Set<String>, pendingAfter: Set<String>, error: Error?) {
             self.pendingBefore = pendingBefore
             self.pendingAfter = pendingAfter
             self.error = error
@@ -362,11 +399,17 @@ extension NearSendDataTests {
             fatalError("not estimated in these tests")
         }
 
-        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: NearKit.Signer) async throws -> String {
+        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer: any NearKit.ISigner) async throws -> String {
             lock.lock()
             sent = true
             lock.unlock()
-            throw error
+
+            if let error {
+                throw error
+            }
+
+            _ = try await signer.sign(message: Data(repeating: 2, count: 32))
+            return "sent"
         }
     }
 
@@ -382,7 +425,7 @@ extension NearSendDataTests {
             throw error
         }
 
-        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: NearKit.Signer) async throws -> String {
+        func send(amount _: Decimal, address _: String, memo _: String?, estimate _: NearSendEstimate, signer _: any NearKit.ISigner) async throws -> String {
             fatalError("not sent in these tests")
         }
     }

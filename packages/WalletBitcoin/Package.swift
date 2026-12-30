@@ -22,7 +22,7 @@ let package = Package(
         .package(url: "https://github.com/horizontalsystems/ECashKit.Swift.git", exact: "4.0.1"),
         .package(url: "https://github.com/horizontalsystems/FeeRateKit.Swift", exact: "2.1.1"),
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "6.29.3"),
-        .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.3.2"),
+        .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.4.0"),
         .package(url: "https://github.com/horizontalsystems/Hodler.Swift", exact: "3.0.0"),
         .package(url: "https://github.com/horizontalsystems/HsExtensions.Swift.git", exact: "1.0.6"),
         .package(url: "https://github.com/horizontalsystems/HsToolKit.Swift.git", exact: "2.0.7"),

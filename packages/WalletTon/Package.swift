@@ -15,7 +15,7 @@ let package = Package(
         // pinned to the versions the workspace already resolves (Wallet.xcworkspace Package.resolved); TonSwift,
         // TonAPI, TweetNacl and HsExtensions come with TonKit and are declared because the sources import them
         .package(url: "https://github.com/attaswift/BigInt.git", exact: "5.3.0"),
-        .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.3.2"),
+        .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.4.0"),
         .package(url: "https://github.com/horizontalsystems/HsExtensions.Swift.git", exact: "1.0.6"),
         .package(url: "https://github.com/horizontalsystems/HsToolKit.Swift.git", exact: "2.0.7"),
         .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),

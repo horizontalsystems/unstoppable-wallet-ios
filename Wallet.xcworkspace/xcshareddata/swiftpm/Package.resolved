@@ -1,5 +1,5 @@
 {
-  "originHash" : "8412c5ae84d21d7248f8ef2195cae1dd06822648ad0dff40555d29eae5146632",
+  "originHash" : "d397085e0c3862505a5cdc0472b1425f40845751cabb580c4f8c72008339cafe",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -186,8 +186,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/HdWalletKit.Swift",
       "state" : {
-        "revision" : "f01afdc9a3c444261b0ad0c1cad14cc09257e2cb",
-        "version" : "1.3.2"
+        "revision" : "6d5509d8c7896437aa4a9670a21b36e73df7efbb",
+        "version" : "1.4.0"
       }
     },
     {
@@ -204,8 +204,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/HsCryptoKit.Swift",
       "state" : {
-        "revision" : "7c11ad0e690cbb178a70f3b9d1116d0a37a51a41",
-        "version" : "1.3.2"
+        "revision" : "ab7b0c5151d312600dc67a1785a3bc172fcebbf7",
+        "version" : "1.4.0"
       }
     },
     {
@@ -276,8 +276,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/NearKit.Swift.git",
       "state" : {
-        "revision" : "4dfcb8a7ade12f5069577ed538b3ccea75605117",
-        "version" : "1.1.0"
+        "revision" : "90b0e66b7ca1ce6339b0072ef833572e7ccaf895",
+        "version" : "1.2.0"
       }
     },
     {
@@ -573,8 +573,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/ThorChainKit.Swift",
       "state" : {
-        "revision" : "ce9b92caa620b347a767c768f83f4e3e896d6239",
-        "version" : "1.4.0"
+        "revision" : "81921c5ef695e9b8024b29b44c414aab9c32231b",
+        "version" : "1.4.1"
       }
     },
     {
@@ -654,8 +654,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/XrpKit.Swift",
       "state" : {
-        "revision" : "1d23162b5d7db175e0b317756daa3fb9ef89b0da",
-        "version" : "1.0.1"
+        "revision" : "93f7c9625f9e7da8d2d38a2fd567ab176aace9ca",
+        "version" : "1.1.0"
       }
     },
     {

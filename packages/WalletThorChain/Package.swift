@@ -17,11 +17,11 @@ let package = Package(
         .package(url: "https://github.com/Alamofire/Alamofire.git", exact: "5.11.1"),
         .package(url: "https://github.com/attaswift/BigInt.git", exact: "5.3.0"),
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "6.29.3"),
-        .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.3.2"),
-        .package(url: "https://github.com/horizontalsystems/HsCryptoKit.Swift", exact: "1.3.2"),
+        .package(url: "https://github.com/horizontalsystems/HdWalletKit.Swift", exact: "1.4.0"),
+        .package(url: "https://github.com/horizontalsystems/HsCryptoKit.Swift", exact: "1.4.0"),
         .package(url: "https://github.com/horizontalsystems/MarketKit.Swift", exact: "3.6.24"),
         .package(url: "https://github.com/ReactiveX/RxSwift.git", from: "5.1.3"),
-        .package(url: "https://github.com/horizontalsystems/ThorChainKit.Swift", exact: "1.4.0"),
+        .package(url: "https://github.com/horizontalsystems/ThorChainKit.Swift", exact: "1.4.1"),
     ],
     targets: [
         .target(

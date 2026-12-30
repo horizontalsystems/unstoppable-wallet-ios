@@ -13,6 +13,7 @@ class NearKitManager {
     private let testNetManager: TestNetManager
     private let fastNearApiKey: String?
     private let autoEnableTokensOnReceive: Bool
+    private let signingKeyProvider: (Account, KeyRef) throws -> SigningKey
 
     private var ftBalancesCancellable: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
@@ -27,7 +28,8 @@ class NearKitManager {
 
     init(
         restoreStateManager: RestoreStateManager, restoreSettingsManager: RestoreSettingsManager, marketKit: MarketKit.Kit, walletManager: WalletManager,
-        nodeManager: NearNodeManager, testNetManager: TestNetManager, appLabel: String, fastNearApiKey: String?, autoEnableTokensOnReceive: Bool
+        nodeManager: NearNodeManager, testNetManager: TestNetManager, appLabel: String, fastNearApiKey: String?, autoEnableTokensOnReceive: Bool,
+        signingKeyProvider: @escaping (Account, KeyRef) throws -> SigningKey
     ) {
         self.restoreStateManager = restoreStateManager
         self.restoreSettingsManager = restoreSettingsManager
@@ -37,6 +39,7 @@ class NearKitManager {
         self.testNetManager = testNetManager
         self.fastNearApiKey = fastNearApiKey
         self.autoEnableTokensOnReceive = autoEnableTokensOnReceive
+        self.signingKeyProvider = signingKeyProvider
         queue = DispatchQueue(label: "\(appLabel).near-kit-manager", qos: .userInitiated)
 
         nodeManager.nodeUpdatedPublisher
@@ -185,36 +188,33 @@ extension NearKitManager {
 }
 
 extension NearKitManager {
+    /// The key the account signs with and its stored public key. Throws for an account that cannot sign on NEAR, and when
+    /// the public key is not stored yet.
+    func signingKey(account: Account) throws -> SigningKey {
+        guard let key = NearKeyRefs.key(accountType: account.type) else {
+            throw AdapterError.unsupportedAccount
+        }
+
+        return try signingKeyProvider(account, key)
+    }
+
     /// The account the wallet opens: for a restored phrase the one chosen on restore (mainnet only),
-    /// otherwise the phrase's implicit account; for a watch account its address.
+    /// otherwise the implicit account of the stored public key; for a watch account its address. The secret is not read.
     func address(account: Account) throws -> String {
+        if case let .nearAddress(address) = account.type {
+            return address
+        }
+
         if case .mnemonic = account.type, network == .mainNet,
            let chosen = restoreSettingsManager.settings(accountId: account.id, blockchainType: .near).nearAccountId
         {
             return chosen
         }
 
-        return try Self.implicitAddress(accountType: account.type)
+        return try NearKit.Signer.address(publicKey: signingKey(account: account).publicKey)
     }
 
-    private static func implicitAddress(accountType: AccountType) throws -> String {
-        switch accountType {
-        case .mnemonic:
-            guard let seed = accountType.mnemonicSeed else {
-                throw AdapterError.unsupportedAccount
-            }
-            return try NearKit.Signer.address(seed: seed)
-        case let .nearAddress(address):
-            return address
-        default:
-            throw AdapterError.unsupportedAccount
-        }
-    }
-
-    static func signer(accountType: AccountType) throws -> NearKit.Signer {
-        guard let seed = accountType.mnemonicSeed else {
-            throw AdapterError.unsupportedAccount
-        }
-        return try NearKit.Signer.instance(seed: seed)
+    func signer(account: Account) throws -> NearSignerAdapter {
+        try NearSignerAdapter(signingKey: signingKey(account: account), purpose: .transaction)
     }
 }

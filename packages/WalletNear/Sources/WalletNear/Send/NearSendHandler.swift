@@ -9,7 +9,8 @@ class NearSendHandler: SendHandler {
         return instance(token: payload.token, amount: payload.amount, address: payload.address, memo: payload.memo)
     }
 
-    private let signer: NearKit.Signer
+    /// asked at send time only; the signer it returns holds no key material
+    private let signerProvider: () throws -> any NearKit.ISigner
     private let token: Token
     let baseToken: Token
     private let adapter: ISendNearAdapter & IBalanceAdapter
@@ -19,8 +20,8 @@ class NearSendHandler: SendHandler {
     /// a Private Send or Cross Pay deposit must go out exactly as the order asks
     var allowsAmountAdjustment = true
 
-    init(signer: NearKit.Signer, token: Token, baseToken: Token, adapter: ISendNearAdapter & IBalanceAdapter, amount: Decimal, address: String, memo: String?) {
-        self.signer = signer
+    init(signerProvider: @escaping () throws -> any NearKit.ISigner, token: Token, baseToken: Token, adapter: ISendNearAdapter & IBalanceAdapter, amount: Decimal, address: String, memo: String?) {
+        self.signerProvider = signerProvider
         self.token = token
         self.baseToken = baseToken
         self.adapter = adapter
@@ -86,6 +87,8 @@ extension NearSendHandler: ISendHandlerRefCapturing {
         guard let data = data as? SendData, let estimate = data.estimate else {
             throw SendError.invalidData
         }
+
+        let signer = try signerProvider()
 
         return try await NearSendHelper.send(adapter: adapter, amount: data.amount, address: data.address, memo: data.memo, estimate: estimate, signer: signer)
     }
@@ -196,11 +199,21 @@ extension NearSendHandler {
     static func instance(token: Token, amount: Decimal, address: String, memo: String?) -> NearSendHandler? {
         guard let baseToken = try? NearPlugin.shared.coinManager.token(query: .init(blockchainType: .near, tokenType: .native)), let adapter = NearPlugin.shared.adapterManager.adapter(for: token) as? ISendNearAdapter & IBalanceAdapter,
               let account = NearPlugin.shared.accountManager.activeAccount,
-              let signer = try? NearKitManager.signer(accountType: account.type)
+              NearKeyRefs.key(accountType: account.type) != nil
         else {
             return nil
         }
 
-        return NearSendHandler(signer: signer, token: token, baseToken: baseToken, adapter: adapter, amount: amount, address: address, memo: memo)
+        let kitManager = NearPlugin.shared.kitManager
+
+        return NearSendHandler(
+            signerProvider: { try kitManager.signer(account: account) },
+            token: token,
+            baseToken: baseToken,
+            adapter: adapter,
+            amount: amount,
+            address: address,
+            memo: memo
+        )
     }
 }
