@@ -14,7 +14,7 @@ let package = Package(
         .package(path: "../WalletCore"),
         // pinned to the versions the workspace already resolves (Wallet.xcworkspace Package.resolved); Checkpoints is
         // BitcoinCore's own dependency, declared only to pin the block checkpoints a new wallet starts from
-        .package(url: "https://github.com/horizontalsystems/BitcoinCashKit.Swift", exact: "4.0.0"),
+        .package(url: "https://github.com/horizontalsystems/BitcoinCashKit.Swift", exact: "4.1.0"),
         .package(url: "https://github.com/horizontalsystems/BitcoinCore.Swift", exact: "4.1.0"),
         .package(url: "https://github.com/horizontalsystems/BitcoinKit.Swift", exact: "4.1.0"),
         .package(url: "https://github.com/horizontalsystems/Checkpoints", exact: "1.0.34"),
@@ -60,6 +60,7 @@ let package = Package(
             dependencies: [
                 "WalletBitcoin",
                 .product(name: "WalletCore", package: "WalletCore"),
+                .product(name: "BitcoinCashKit", package: "BitcoinCashKit.Swift"),
                 .product(name: "BitcoinCore", package: "BitcoinCore.Swift"),
                 .product(name: "BitcoinKit", package: "BitcoinKit.Swift"),
                 .product(name: "GRDB", package: "GRDB.swift"),

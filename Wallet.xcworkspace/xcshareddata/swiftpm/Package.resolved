@@ -1,5 +1,5 @@
 {
-  "originHash" : "88c6c3c48602ab49da87bbee04ba9e3fe7e6791a5205e6f16eac4bcf981513c2",
+  "originHash" : "a2f030b3155f7691521eac87c26de733fccbd6de7028bac7abe5328603f87425",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/BitcoinCashKit.Swift",
       "state" : {
-        "revision" : "0f2f073608f6b7ab7f4e62ed523636306bd80ceb",
-        "version" : "4.0.0"
+        "revision" : "6bd9737290cece7d62845529d78f5c6a8892d298",
+        "version" : "4.1.0"
       }
     },
     {

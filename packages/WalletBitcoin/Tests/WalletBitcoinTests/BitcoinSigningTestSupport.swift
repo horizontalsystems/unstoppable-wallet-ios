@@ -111,11 +111,11 @@ enum BitcoinSigningFixture {
         return HDWallet(seed: seed, coinType: coinType, xPrivKey: version.rawValue, purpose: purpose)
     }
 
-    static func masterKeyAccount(purpose: Purpose) throws -> AccountType {
-        try .hdExtendedKey(key: .private(key: wallet(purpose: purpose).masterKey))
+    static func masterKeyAccount(purpose: Purpose, coinType: UInt32 = 0) throws -> AccountType {
+        try .hdExtendedKey(key: .private(key: wallet(purpose: purpose, coinType: coinType).masterKey))
     }
 
-    static func accountKeyAccount(purpose: Purpose, account: Int) throws -> AccountType {
-        try .hdExtendedKey(key: .private(key: wallet(purpose: purpose).privateKey(account: account)))
+    static func accountKeyAccount(purpose: Purpose, coinType: UInt32 = 0, account: Int) throws -> AccountType {
+        try .hdExtendedKey(key: .private(key: wallet(purpose: purpose, coinType: coinType).privateKey(account: account)))
     }
 }

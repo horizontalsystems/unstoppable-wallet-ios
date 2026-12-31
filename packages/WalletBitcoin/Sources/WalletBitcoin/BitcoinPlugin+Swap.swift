@@ -16,7 +16,7 @@ extension BitcoinPlugin: SwapCapability {
     public func swapDestinationAddress(token: Token, account: Account) async throws -> String? {
         switch token.blockchainType {
         case .bitcoin: return try BitcoinAdapter.firstAddress(account: account, tokenType: token.type)
-        case .bitcoinCash: return try BitcoinCashAdapter.firstAddress(accountType: account.type, tokenType: token.type)
+        case .bitcoinCash: return try BitcoinCashAdapter.firstAddress(account: account, tokenType: token.type)
         case .ecash: return try ECashAdapter.firstAddress(accountType: account.type)
         case .litecoin: return try LitecoinAdapter.firstAddress(accountType: account.type, tokenType: token.type)
         case .dash: return try DashAdapter.firstAddress(accountType: account.type)
