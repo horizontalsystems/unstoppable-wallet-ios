@@ -1,5 +1,5 @@
 {
-  "originHash" : "a2f030b3155f7691521eac87c26de733fccbd6de7028bac7abe5328603f87425",
+  "originHash" : "5c3b7234baee9d4ef435b7c2f56f094ca443d169fd4f72d4b355770952e5376b",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -249,8 +249,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/LitecoinKit.Swift",
       "state" : {
-        "revision" : "b97252fce090771629b4b1bac426cb6b1857b491",
-        "version" : "4.0.0"
+        "revision" : "fa76d893611819d0719105e938a866d610ef039e",
+        "version" : "4.1.0"
       }
     },
     {

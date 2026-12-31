@@ -3,6 +3,7 @@ import BitcoinCore
 import BitcoinKit
 import Foundation
 import HdWalletKit
+import LitecoinKit
 import MarketKit
 import Testing
 @testable import WalletBitcoin
@@ -75,6 +76,9 @@ struct BitcoinKitKeysTests {
         #expect(BitcoinCashKit.MainNet(coinType: .type0).coinType == 0)
         #expect(BitcoinCashKit.MainNet(coinType: .type145).coinType == 145)
         #expect(CoreKeyRefs.bitcoinCoinTypes(blockchainType: .bitcoinCash) == [BitcoinCashKit.CoinType.type145.rawValue, BitcoinCashKit.CoinType.type0.rawValue])
+
+        #expect(LitecoinAdapter.coinType == LitecoinKit.MainNet().coinType)
+        #expect(CoreKeyRefs.bitcoinCoinTypes(blockchainType: .litecoin) == [LitecoinAdapter.coinType])
     }
 
     @Test(arguments: firstAddresses)
@@ -98,6 +102,21 @@ struct BitcoinKitKeysTests {
 
         for keys in try signingKitKeys(purpose: .bip44, coinType: coinType.rawValue, blockchainType: .bitcoinCash) {
             #expect(try BitcoinCashAdapter.firstAddress(keys: keys, coinType: coinType) == address)
+        }
+    }
+
+    @Test(arguments: [
+        (Purpose.bip44, "LUWPbpM43E2p7ZSh8cyTBEkvpHmr3cB8Ez"),
+        (.bip49, "M7wtsL7wSHDBJVMWWhtQfTMSYYkyooAAXM"),
+        (.bip84, "ltc1qjmxnz78nmc8nq77wuxh25n2es7rzm5c2rkk4wh"),
+        (.bip86, "ltc1puht8rk95c53q3u9w3pf9h3jfcutcrl9lxc7rqsdthjrse4k6sn7q9tuqm9"),
+    ])
+    func litecoinFirstAddressParity(purpose: Purpose, address: String) throws {
+        let seed = try #require(BitcoinSigningFixture.mnemonic.mnemonicSeed)
+        #expect(try LitecoinKit.Kit.firstAddress(seed: seed, purpose: purpose, networkType: .mainNet).stringValue == address)
+
+        for keys in try signingKitKeys(purpose: purpose, coinType: LitecoinAdapter.coinType, blockchainType: .litecoin) {
+            #expect(try LitecoinAdapter.firstAddress(keys: keys, purpose: purpose) == address)
         }
     }
 

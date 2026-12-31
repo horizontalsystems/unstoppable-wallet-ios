@@ -104,7 +104,8 @@ enum BitcoinSigningFixture {
         let version: HDExtendedKeyVersion
         switch purpose {
         case .bip44, .bip86: version = .xprv
-        case .bip49: version = .yprv
+        // CoreKeyRefs opens no purposes for Litecoin with a key whose version does not list Litecoin, and yprv lists only Bitcoin
+        case .bip49: version = coinType == LitecoinAdapter.coinType ? .Mtpv : .yprv
         case .bip84: version = .zprv
         }
 
