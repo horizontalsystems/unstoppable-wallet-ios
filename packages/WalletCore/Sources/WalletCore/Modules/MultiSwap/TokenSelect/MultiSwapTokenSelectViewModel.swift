@@ -9,6 +9,7 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
     private static let topLimit = 25
 
     private var sectionsTask: AnyTask?
+    private var cancellables = Set<AnyCancellable>()
     private var searchTask: AnyTask?
 
     private let marketKit = Core.shared.marketKit
@@ -44,6 +45,21 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
         self.token = token
         self.allowExternalReceive = allowExternalReceive
         self.excludeToken = excludeToken
+
+        adapterManager.adapterDataReadyPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else {
+                    return
+                }
+
+                syncSections()
+
+                if searching {
+                    syncSearchResults()
+                }
+            }
+            .store(in: &cancellables)
 
         syncSections()
     }
@@ -104,7 +120,9 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
             var coinPrices = [String: Decimal]()
 
             for wallet in wallets {
-                balances[wallet.token] = adapterManager.balanceAdapter(for: wallet)?.balanceData.available ?? 0
+                if let balanceAdapter = adapterManager.balanceAdapter(for: wallet) {
+                    balances[wallet.token] = balanceAdapter.balanceData.available
+                }
 
                 if let coinPrice = coinPriceMap[wallet.coin.uid], !coinPrice.expired {
                     coinPrices[wallet.coin.uid] = coinPrice.value
@@ -132,10 +150,17 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
                 .filter { Self.includeToken($0, account: account, allowExternalReceive: allowExternalReceive) && !Self.isExcluded($0, token: token, exclude: excludeToken) }
             let popular = popularTokens.map { Item(token: $0, balance: nil, fiatBalance: nil) }
 
-            let yourTokens = wallets.map(\.token)
+            let walletTokens = wallets.map(\.token)
                 .filter { !Self.isExcluded($0, token: token, exclude: excludeToken) }
+
+            let availableTokens = walletTokens
+                .filter { balances[$0] != nil }
                 .sorted(by: SortCriterion.walletBalance, context: context)
-                .map(item)
+
+            let unavailableTokens = walletTokens
+                .filter { balances[$0] == nil }
+
+            let yourTokens = (availableTokens + unavailableTokens).map(item)
 
             var excludedIds = Set((popularTokens + wallets.map(\.token)).map(\.tokenQuery.id))
             var topTokens = [Item]()
@@ -183,6 +208,10 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
     }
 
     @MainActor private func apply(popular: [Item], yourTokens: [Item], topTokens: [Item], recent: [Item]) {
+        guard !Task.isCancelled else {
+            return
+        }
+
         self.popular = popular
         self.yourTokens = yourTokens
         self.topTokens = topTokens
@@ -190,6 +219,10 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
     }
 
     @MainActor private func apply(searchResults: [Item]) {
+        guard !Task.isCancelled else {
+            return
+        }
+
         self.searchResults = searchResults
     }
 
@@ -214,11 +247,13 @@ class MultiSwapTokenSelectViewModel: ObservableObject {
             var fiatBalances = [Token: Decimal]()
 
             for wallet in wallets {
-                let balance = adapterManager.balanceAdapter(for: wallet)?.balanceData.available ?? 0
-                balances[wallet.token] = balance
+                if let balanceAdapter = adapterManager.balanceAdapter(for: wallet) {
+                    let balance = balanceAdapter.balanceData.available
+                    balances[wallet.token] = balance
 
-                if let coinPrice = coinPriceMap[wallet.coin.uid], !coinPrice.expired {
-                    fiatBalances[wallet.token] = balance * coinPrice.value
+                    if let coinPrice = coinPriceMap[wallet.coin.uid], !coinPrice.expired {
+                        fiatBalances[wallet.token] = balance * coinPrice.value
+                    }
                 }
             }
 
