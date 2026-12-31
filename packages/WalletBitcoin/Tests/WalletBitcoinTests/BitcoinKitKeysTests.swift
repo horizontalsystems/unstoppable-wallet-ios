@@ -2,6 +2,7 @@ import BitcoinCashKit
 import BitcoinCore
 import BitcoinKit
 import DashKit
+import ECashKit
 import Foundation
 import HdWalletKit
 import LitecoinKit
@@ -83,6 +84,9 @@ struct BitcoinKitKeysTests {
 
         #expect(DashAdapter.coinType == DashKit.MainNet().coinType)
         #expect(CoreKeyRefs.bitcoinCoinTypes(blockchainType: .dash) == [DashAdapter.coinType])
+
+        #expect(ECashAdapter.coinType == ECashKit.MainNet().coinType)
+        #expect(CoreKeyRefs.bitcoinCoinTypes(blockchainType: .ecash) == [ECashAdapter.coinType])
     }
 
     @Test(arguments: firstAddresses)
@@ -131,6 +135,17 @@ struct BitcoinKitKeysTests {
 
         for keys in try signingKitKeys(purpose: .bip44, coinType: DashAdapter.coinType, blockchainType: .dash) {
             #expect(try DashAdapter.firstAddress(keys: keys) == address)
+        }
+    }
+
+    @Test func eCashFirstAddressParity() throws {
+        let address = "ecash:qpluxjhhlxfjwsymf9nmctvsdrwzwygadsh2pq0ang"
+        // the seed-based call of this kit is deprecated; its master private key takes the same path
+        let masterKey = try HDExtendedKey.private(key: BitcoinSigningFixture.wallet(purpose: .bip44).masterKey)
+        #expect(try ECashKit.Kit.firstAddress(extendedKey: masterKey, networkType: .mainNet).stringValue == address)
+
+        for keys in try signingKitKeys(purpose: .bip44, coinType: ECashAdapter.coinType, blockchainType: .ecash) {
+            #expect(try ECashAdapter.firstAddress(keys: keys) == address)
         }
     }
 

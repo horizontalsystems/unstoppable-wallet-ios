@@ -1,5 +1,5 @@
 {
-  "originHash" : "fc5acc8b5fbc9facb53a1434d56333b9bc81954f60fa8eb7c04abe0e946dcc32",
+  "originHash" : "bcfa3db52a499013b5f576ceaac624d6c5bc31bbbeb790493e138df829e7fd22",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/ECashKit.Swift.git",
       "state" : {
-        "revision" : "49354e21dad73064bbcb72e43edf6a38f45acb86",
-        "version" : "4.0.1"
+        "revision" : "b4e36bb60d66f32fdc5c8770570fbdbb764ae580",
+        "version" : "4.1.0"
       }
     },
     {

@@ -17,7 +17,7 @@ extension BitcoinPlugin: SwapCapability {
         switch token.blockchainType {
         case .bitcoin: return try BitcoinAdapter.firstAddress(account: account, tokenType: token.type)
         case .bitcoinCash: return try BitcoinCashAdapter.firstAddress(account: account, tokenType: token.type)
-        case .ecash: return try ECashAdapter.firstAddress(accountType: account.type)
+        case .ecash: return try ECashAdapter.firstAddress(account: account)
         case .litecoin: return try LitecoinAdapter.firstAddress(account: account, tokenType: token.type)
         case .dash: return try DashAdapter.firstAddress(account: account)
         default: return nil
