@@ -1,6 +1,7 @@
 import BitcoinCashKit
 import BitcoinCore
 import BitcoinKit
+import DashKit
 import Foundation
 import HdWalletKit
 import LitecoinKit
@@ -79,6 +80,9 @@ struct BitcoinKitKeysTests {
 
         #expect(LitecoinAdapter.coinType == LitecoinKit.MainNet().coinType)
         #expect(CoreKeyRefs.bitcoinCoinTypes(blockchainType: .litecoin) == [LitecoinAdapter.coinType])
+
+        #expect(DashAdapter.coinType == DashKit.MainNet().coinType)
+        #expect(CoreKeyRefs.bitcoinCoinTypes(blockchainType: .dash) == [DashAdapter.coinType])
     }
 
     @Test(arguments: firstAddresses)
@@ -117,6 +121,16 @@ struct BitcoinKitKeysTests {
 
         for keys in try signingKitKeys(purpose: purpose, coinType: LitecoinAdapter.coinType, blockchainType: .litecoin) {
             #expect(try LitecoinAdapter.firstAddress(keys: keys, purpose: purpose) == address)
+        }
+    }
+
+    @Test func dashFirstAddressParity() throws {
+        let address = "XoJA8qE3N2Y3jMLEtZ3vcN42qseZ8LvFf5"
+        let seed = try #require(BitcoinSigningFixture.mnemonic.mnemonicSeed)
+        #expect(try DashKit.Kit.firstAddress(seed: seed, networkType: .mainNet).stringValue == address)
+
+        for keys in try signingKitKeys(purpose: .bip44, coinType: DashAdapter.coinType, blockchainType: .dash) {
+            #expect(try DashAdapter.firstAddress(keys: keys) == address)
         }
     }
 

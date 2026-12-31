@@ -1,5 +1,5 @@
 {
-  "originHash" : "5c3b7234baee9d4ef435b7c2f56f094ca443d169fd4f72d4b355770952e5376b",
+  "originHash" : "fc5acc8b5fbc9facb53a1434d56333b9bc81954f60fa8eb7c04abe0e946dcc32",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -105,8 +105,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/horizontalsystems/DashKit.Swift",
       "state" : {
-        "revision" : "4537e265370689c712a3c1c782bfbde0d934d751",
-        "version" : "4.0.0"
+        "revision" : "a0da59ae5324e1b9e07a000ba77717b5c15b8fa3",
+        "version" : "4.1.0"
       }
     },
     {
