@@ -58,7 +58,7 @@ struct ZcashNodeManagerTests {
         let env = try ZcashNodeTestEnvironment()
         let (defaults, custom) = env.manager.defaultAndCustomNodes(blockchainType: zcash)
 
-        #expect(defaults.count == 9)
+        #expect(defaults.count == 11)
         #expect(custom.isEmpty)
         #expect(defaults.first?.name == "zec.rocks")
         #expect(defaults.first?.url.absoluteString == "https://zec.rocks:443")
